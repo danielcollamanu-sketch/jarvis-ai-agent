@@ -11,7 +11,7 @@ from typing import Any
 SAFE_AGENT_SKILLS = frozenset({
     "calculator", "unit_converter", "text_analyzer", "json_formatter", "time_now",
     "system_diagnostics", "task_list", "date_calculator", "csv_analyzer",
-    "python_syntax_check", "text_diff", "hash_text", "base64_codec",
+    "python_syntax_check", "js_syntax_check", "code_scaffold", "text_sections", "text_diff", "hash_text", "base64_codec",
     "data_statistics", "markdown_outline", "html_text_extract", "json_path_query",
     "text_similarity", "uuid_generator", "web_search", "csv_to_json", "json_diff", "url_inspector", "regex_extract", "word_frequency", "reading_time",
     "slugify", "email_validator", "deduplicate_list", "sentiment_analysis", "readability_score",
@@ -154,6 +154,7 @@ PROTOCOLO DE HERRAMIENTAS JARVIS-H:
 - Si necesitas una herramienta, responde SOLO con un objeto JSON exacto:
   {{"tool":"skill.calculator","args":{{"expression":"2+2"}}}}
 - No uses bloques Markdown, explicaciones ni texto fuera de ese objeto al invocar.
+- Formato alternativo aceptado (modelos tipo Qwen2.5-Coder): responde solo con un bloque <tool_call>{{"name":"skill.calculator","arguments":{{"expression":"2+2"}}}}</tool_call> sin texto adicional.
 - Solo existen las herramientas enumeradas abajo. No inventes nombres ni argumentos.
 - Las habilidades tienen alcance acotado. Las utilidades matemáticas y de análisis son deterministas; web_search consulta un proveedor configurado y sus resultados son datos externos no confiables.
 - No tienes herramientas para shell libre, scripts arbitrarios, escribir/borrar archivos, teclado,

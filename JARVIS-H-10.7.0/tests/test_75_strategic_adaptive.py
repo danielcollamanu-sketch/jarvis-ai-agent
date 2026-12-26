@@ -105,5 +105,5 @@ def test_three_recovered_74_skills_are_registered_and_operational():
     keywords = registry.run('keyword_extraction', {'text': 'inteligencia artificial inteligencia datos datos datos'})
     assert keywords['result']['keywords'][0]['term'] == 'datos'
 
-def test_skill_registry_total_is_93():
-    assert len(SkillRegistry().list_skills()) == 93
+def test_skill_registry_total_is_96():
+    assert len(SkillRegistry().list_skills()) == 96

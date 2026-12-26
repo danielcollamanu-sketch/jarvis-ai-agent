@@ -19,6 +19,7 @@ import threading
 from pathlib import Path
 from core.settings import PROJECT_ROOT
 from core.workspace.game_quality import GameCodeAuditor, GameAuditError
+from core.skills import coder_tools
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlencode, urlsplit
 from urllib.request import Request, urlopen
@@ -308,6 +309,15 @@ class SkillRegistry:
             '{"query":"auditar un videojuego con estados, niveles y guardado","limit":6}',
             self._tool_discover,
         ))
+        self._register(Skill("js_syntax_check", "Validador de sintaxis JavaScript", "Desarrollo",
+                             "Comprueba el balance de llaves/paréntesis y la estructura de un snippet JS/TS sin ejecutarlo.",
+                             r'{"code":"function saludar() { return \"hola\"; }"}', coder_tools.js_syntax_check))
+        self._register(Skill("code_scaffold", "Generador de esqueletos de código", "Desarrollo",
+                             "Genera el esqueleto de una función/clase/endpoint/página a partir de un tipo y un nombre.",
+                             '{"kind":"python_function","name":"saludar"}', coder_tools.code_scaffold))
+        self._register(Skill("text_sections", "Seccionador de textos largos", "Documentos",
+                             "Divide un texto largo en secciones con solape (por títulos Markdown) para procesarlo por partes.",
+                             '{"text":"# Título\\n\\nPrimer párrafo","max_chars":4000}', coder_tools.text_sections))
 
     @staticmethod
     def _skill_guide(item: Skill) -> dict[str, str]:

@@ -14,6 +14,8 @@ from core.brain.cognition import CognitiveEngine
 from core.brain.grounding import grounding_audit
 from core.brain.model_profile import generation_params, load_model_profile, profile_brief, profile_summary
 from core.brain.prompt_craft import craft_prompt_profile
+from core.brain.deep_reasoning import apply_deep_reasoning
+from core.brain.autonomy import autonomy_brief, detect_autonomy_intent
 from core.brain.orchestrator import TaskOrchestrator
 from core.brain.processing import pack_context_pieces
 from core.brain.verification import ResponseVerifier
@@ -105,6 +107,40 @@ class PersonalAgent:
             candidate = candidate[7:-3].strip()
         elif candidate.startswith("```") and candidate.endswith("```"):
             candidate = candidate[3:-3].strip()
+        # Qwen2.5-Coder native tool protocol (ChatML): a lone
+        # <tool_call>{"name": ..., "arguments": {...}}</tool_call> block.
+        # Same strictness as the JARVIS-H JSON format below: the whole
+        # response must be exactly one block, bounded and duplicate-free.
+        qwen_match = re.fullmatch(r"<tool_call>\s*(\{.*\})\s*</tool_call>", candidate, flags=re.S)
+        if qwen_match:
+            if len(candidate) > 8192:
+                return None
+
+            def _reject_qwen_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+                result_q: dict[str, Any] = {}
+                for key_q, value_q in pairs:
+                    if key_q in result_q:
+                        raise ValueError("duplicate_json_key")
+                    result_q[key_q] = value_q
+                return result_q
+
+            try:
+                qwen_payload = json.loads(
+                    qwen_match.group(1), object_pairs_hook=_reject_qwen_duplicates,
+                    parse_constant=lambda value: (_ for _ in ()).throw(ValueError("invalid_constant")))
+            except (ValueError, TypeError, json.JSONDecodeError):
+                return None
+            if not isinstance(qwen_payload, dict) or "name" not in qwen_payload \
+                    or not set(qwen_payload) <= {"name", "arguments"}:
+                return None
+            qwen_name, qwen_args = qwen_payload.get("name"), qwen_payload.get("arguments", {})
+            if not isinstance(qwen_name, str) or not isinstance(qwen_args, dict):
+                return None
+            skill_id = qwen_name[len("skill."):] if qwen_name.startswith("skill.") else qwen_name
+            if not re.fullmatch(r"[a-z0-9_]+", skill_id or ""):
+                return None
+            return f"skill.{skill_id}", qwen_args
+
         if not candidate.startswith("{") or not candidate.endswith("}") or len(candidate) > 8192:
             return None
 
@@ -458,6 +494,17 @@ class PersonalAgent:
                                        profile=model_profile)
         cognitive_data["model_profile"] = {**profile_summary(model_profile), "generation": gen_params}
         profile_top_p = gen_params.get("top_p")
+        # Deep-reasoning scaffolding (decompose->verify->self-critique) for
+        # the deep effort tier: a harness contract, no extra model call.
+        deep_reasoning = apply_deep_reasoning(craft)
+        cognitive_data["deep_reasoning"] = deep_reasoning
+        # Semi-autonomy: open goals ("ve preparando...", "encárgate de...")
+        # become an ordered plan of safe steps for the reactive loop. The
+        # plan only ever proposes allowlisted tools; irreversible steps
+        # still require the explicit-permission flow.
+        autonomy_plan = detect_autonomy_intent(message)
+        if autonomy_plan is not None:
+            cognitive_data["autonomy"] = autonomy_plan
         response_style = response_style if response_style in {"adaptive", "executive", "scholarly", "creative"} else "adaptive"
         initiative_level = initiative_level if initiative_level in {"balanced", "proactive", "bold"} else "proactive"
         interaction_brief = "\n\n".join(part for part in (
@@ -466,6 +513,10 @@ class PersonalAgent:
             best_of_brief(best_of),
             craft["brief"],
             profile_brief(model_profile, domain=best_of.id),
+            ("RAZONAMIENTO PROFUNDO (descomponer → verificar → autocríticar):\n"
+             + "\n".join(deep_reasoning.get("steps", []))
+             if deep_reasoning.get("enabled") else ""),
+            autonomy_brief(autonomy_plan),
         ) if part)
         cognitive_data.update({"response_style": response_style, "initiative_level": initiative_level})
         yield {"event": "start", "data": {"session_id": session_id, "profile_id": profile_id}}

@@ -213,3 +213,20 @@ JARVIS-H replicó su “ADN” de procesamiento sin tocar la base:
 Detalle y límites honestos en
 [`JARVIS-H-10.7.0/docs/QWEN_CODER_PROFILE.md`](JARVIS-H-10.7.0/docs/QWEN_CODER_PROFILE.md).
 Tests: **502 passed** (495 + 7 en `tests/test_112_model_profile.py`).
+
+## Capa v11 — herramientas coder, autonomía supervisada e interfaz nueva
+
+Sobre el perfil Qwen: 3 herramientas nuevas (`js_syntax_check`,
+`code_scaffold`, `text_sections`; registro en 96 skills / 94 seguras), el
+agente acepta el protocolo nativo `<tool_call>{name,arguments}</tool_call>`
+además de su JSON propio, andamiaje de razonamiento profundo
+(descomponer → verificar → autocríticar) para el nivel `deep`,
+semi-autonomía supervisada (planes de pasos seguros ante objetivos
+abiertos, siempre con parada y permiso ante lo irreversible) e interfaz
+reescrita desde cero (`style.css` único) siguiendo el boceto: historial,
+herramientas, segundo plano, sugerencias, respuesta, TV con el sprite,
+prompt + audio, ajustes y panel «lo que la IA quiere aprender».
+
+Detalle en
+[`JARVIS-H-10.7.0/docs/CODER_TOOLS_AUTONOMY_AND_INTERFACE.md`](JARVIS-H-10.7.0/docs/CODER_TOOLS_AUTONOMY_AND_INTERFACE.md).
+Tests: **515 passed** (502 + 13 en `test_113/114/115`) + 6 `.cjs` frontend.
