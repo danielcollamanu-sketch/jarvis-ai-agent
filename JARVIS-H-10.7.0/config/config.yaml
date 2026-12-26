@@ -16,7 +16,9 @@ llm:
 models:
   primary: llama3:8b
   secondary: llama3:8b
-  technical: codellama:7b
+  # Cerebro tecnico de codigo: Qwen2.5-Coder-7B-Instruct (perfil en config/model_profile.json).
+  # Descarga en tu PC: ollama pull qwen2.5-coder:7b  (ver docs/QWEN_CODER_PROFILE.md)
+  technical: qwen2.5-coder:7b
   fallback: llama3:8b
   temperature: 0.35
   max_tokens: 2200

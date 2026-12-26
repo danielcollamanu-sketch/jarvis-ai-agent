@@ -12,6 +12,7 @@ from core.brain.agent_method import load_criteria, load_manual_excerpt, load_pro
 from core.brain.best_of import best_of_brief, best_of_profile
 from core.brain.cognition import CognitiveEngine
 from core.brain.grounding import grounding_audit
+from core.brain.model_profile import generation_params, load_model_profile, profile_brief, profile_summary
 from core.brain.prompt_craft import craft_prompt_profile
 from core.brain.orchestrator import TaskOrchestrator
 from core.brain.processing import pack_context_pieces
@@ -448,14 +449,24 @@ class PersonalAgent:
         craft = craft_prompt_profile(message, cognitive_data, best_of_id=best_of.id,
                                      thinking_mode=thinking_mode)
         cognitive_data["prompt_craft"] = craft
+        # Reference-model profile (Qwen2.5-Coder-7B-Instruct, from the user's
+        # attached configs): sampling traits + capability brief. top_p is
+        # forwarded to providers that accept it via _call_compatible.
+        model_profile = load_model_profile()
+        gen_params = generation_params(domain=best_of.id, task_type=task_type,
+                                       category=str(cognitive_data.get("category", "")),
+                                       profile=model_profile)
+        cognitive_data["model_profile"] = {**profile_summary(model_profile), "generation": gen_params}
+        profile_top_p = gen_params.get("top_p")
         response_style = response_style if response_style in {"adaptive", "executive", "scholarly", "creative"} else "adaptive"
         initiative_level = initiative_level if initiative_level in {"balanced", "proactive", "bold"} else "proactive"
-        interaction_brief = "\n\n".join((
+        interaction_brief = "\n\n".join(part for part in (
             self.interaction_directive(response_style, initiative_level),
             execution_brief,
             best_of_brief(best_of),
             craft["brief"],
-        ))
+            profile_brief(model_profile, domain=best_of.id),
+        ) if part)
         cognitive_data.update({"response_style": response_style, "initiative_level": initiative_level})
         yield {"event": "start", "data": {"session_id": session_id, "profile_id": profile_id}}
         yield {"event": "cognition", "data": cognitive_data}
@@ -564,7 +575,7 @@ class PersonalAgent:
                     message if index == 0 else "Continúa con la petición original y usa los resultados disponibles.",
                     model=selected_model, memory_context=compose_tool_context(), system_addendum=instructions,
                     task_type=task_type, session_id=session_id, profile_id=profile_id,
-                    max_tokens=min(7000, cognitive.output_token_budget))
+                    top_p=profile_top_p, max_tokens=min(7000, cognitive.output_token_budget))
                 call = self._extract_tool_call(response)
                 if call is None:
                     # The model has already produced a final answer. Reuse it instead
@@ -656,7 +667,7 @@ class PersonalAgent:
                     stream = self._call_compatible(
                         stream_fn, final_prompt, model=selected_model, memory_context=context,
                         system_addendum=final_addendum, task_type=task_type,
-                        session_id=session_id, profile_id=profile_id,
+                        session_id=session_id, profile_id=profile_id, top_p=profile_top_p,
                         max_tokens=cognitive.output_token_budget,
                     )
                     for chunk in stream:
@@ -672,7 +683,7 @@ class PersonalAgent:
                     fallback = self._call_compatible(
                         self.llm.chat, final_prompt, model=selected_model, memory_context=context,
                         system_addendum=final_addendum, task_type=task_type,
-                        session_id=session_id, profile_id=profile_id,
+                        session_id=session_id, profile_id=profile_id, top_p=profile_top_p,
                         max_tokens=cognitive.output_token_budget,
                     )
                     chunks.append(fallback)

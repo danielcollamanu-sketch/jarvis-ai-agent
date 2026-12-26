@@ -186,3 +186,30 @@ tests previos siguen verdes. Tests: **492 passed** (478 + 14 en
 Tests: `test_face_autonomy.cjs` (hablando + idle + supresiones),
 `tests/test_111_autonomous_face.py` (reemplazo píxel a píxel y hooks).
 Suite total: **495 passed** + los 6 tests frontend `.cjs` en verde.
+
+## Perfil del modelo adjunto: Qwen2.5-Coder-7B-Instruct replicado
+
+De los archivos que adjuntaste (config/tokenizer/README de
+**Qwen2.5-Coder-7B-Instruct**, Apache-2.0; los pesos de 15,2 GB no venían),
+JARVIS-H replicó su “ADN” de procesamiento sin tocar la base:
+
+- `config/model_profile.json` + `core/brain/model_profile.py`: arquitectura
+  (7,61B, 28 capas, vocab 152064), contexto 32768 → 131072 con YaRN y
+  **muestreo copiado verbatim** (temp 0.7, top_p 0.8, top_k 20, rep 1.1) con
+  ajuste por dominio (código 0.3, razonamiento 0.35, investigación 0.5).
+- `render_chatml()`: reimplementación fiel de su plantilla ChatML — system
+  único primero, bloque `<tools>`, respuestas `<tool_call>`, resultados
+  `<tool_response>` agrupados — para cuando se use su endpoint crudo.
+- Cableado real: cada turno expone `model_profile` en la cognición y reenvía
+  **`top_p=0.8` al proveedor** (chat y streaming) solo cuando el agente lo
+  pasa; la temperatura sigue gobernada por `task_temperatures`. Directivas de
+  “agente de código” y de contexto largo en el brief; `estimated_tokens` por
+  mensaje en `prompt_craft`.
+- El modelo quedó instalado como **cerebro técnico** en
+  `config/config.yaml` (`models.technical: qwen2.5-coder:7b`): en tu PC solo
+  falta `ollama pull qwen2.5-coder:7b` (o importar tu GGUF con el Modelfile
+  del documento, con los parámetros copiados).
+
+Detalle y límites honestos en
+[`JARVIS-H-10.7.0/docs/QWEN_CODER_PROFILE.md`](JARVIS-H-10.7.0/docs/QWEN_CODER_PROFILE.md).
+Tests: **502 passed** (495 + 7 en `tests/test_112_model_profile.py`).

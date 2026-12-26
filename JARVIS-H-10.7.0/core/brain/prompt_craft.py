@@ -17,6 +17,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from core.brain.model_profile import estimate_tokens
+
 GOLDEN_RULES: tuple[str, ...] = (
     "Si falta informacion necesaria para responder bien, pidela en vez de inventar; "
     "declara los supuestos en lugar de presentarlos como hechos.",
@@ -165,6 +167,11 @@ def craft_prompt_profile(message: str, cognitive_data: dict[str, Any] | None = N
         directives.append(
             "Esto es un entregable listo para usar: estructura el contenido como documento "
             "(titulo, secciones y tablas si aplican) y nombra el formato de salida.")
+    estimated_tokens = estimate_tokens(str(message or ""))
+    if estimated_tokens >= 2000:
+        directives.append(
+            f"Contexto extenso (~{estimated_tokens} tokens): trabaja por secciones, "
+            "resume con citas de la parte usada y no pierdas el hilo entre fragmentos.")
     lines = [
         f"ESFUERZO ASIGNADO — Nivel {effort['label']} (modelo de referencia tipo "
         f"{effort['model_hint']}; esta guia se aplica dentro del modelo ya seleccionado, "
@@ -175,4 +182,5 @@ def craft_prompt_profile(message: str, cognitive_data: dict[str, Any] | None = N
         *[f"- {rule}" for rule in GOLDEN_RULES],
     ]
     return {**effort, "domain": domain, "directives": directives,
+            "estimated_tokens": estimated_tokens,
             "golden_rules": list(GOLDEN_RULES), "brief": "\n".join(lines)}

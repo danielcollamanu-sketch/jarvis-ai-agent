@@ -173,6 +173,7 @@ class LLMManager:
         memory_context: str = "",
         task_type: str = "conversation",
         temperature: float | None = None,
+        top_p: float | None = None,
         max_tokens: int | None = None,
         session_id: str = "default",
         profile_id: str = "default",
@@ -229,12 +230,15 @@ class LLMManager:
                     selected_temperature = (self._temperature_for(task_type) if temperature is None
                                             else self._bounded_float(temperature, self.default_temperature, 0.0, 1.2))
                     token_limit = self._max_output_tokens(max_tokens or self.models.get("max_tokens", 1400))
-                    response = self.client.chat.completions.create(
-                        model=model_name,
-                        messages=messages,
-                        temperature=selected_temperature,
-                        max_tokens=token_limit,
-                    )
+                    create_kwargs: dict[str, Any] = {
+                        "model": model_name, "messages": messages,
+                        "temperature": selected_temperature, "max_tokens": token_limit,
+                    }
+                    if top_p is not None:
+                        # Reference-model sampling (Qwen2.5-Coder top_p=0.8);
+                        # only forwarded when the caller supplies it.
+                        create_kwargs["top_p"] = self._bounded_float(top_p, 0.8, 0.0, 1.0)
+                    response = self.client.chat.completions.create(**create_kwargs)
                     choices = getattr(response, "choices", None) or []
                     content = getattr(getattr(choices[0], "message", None), "content", None) if choices else None
                     if not isinstance(content, str) or not content.strip():
@@ -291,7 +295,8 @@ class LLMManager:
     def chat_stream(self, user_input: str, model: str | None = None,
                     memory_context: str = "", task_type: str = "conversation",
                     session_id: str = "default", profile_id: str = "default",
-                    system_addendum: str = "", max_tokens: int | None = None):
+                    system_addendum: str = "", max_tokens: int | None = None,
+                    top_p: float | None = None):
         """Yield text fragments; records estimated token usage if provider usage is absent."""
         if not isinstance(user_input, str):
             raise ValueError("El mensaje debe ser texto.")
@@ -327,14 +332,17 @@ class LLMManager:
         record_here = True
         stream = None
         try:
-            stream = self.client.chat.completions.create(
-                model=chosen,
-                messages=[{"role": "system", "content": system_prompt},
-                          {"role": "user", "content": message}],
-                stream=True,
-                temperature=self._temperature_for(task_type),
-                max_tokens=self._max_output_tokens(max_tokens or self.models.get("max_tokens", 1400)),
-            )
+            stream_kwargs: dict[str, Any] = {
+                "model": chosen,
+                "messages": [{"role": "system", "content": system_prompt},
+                             {"role": "user", "content": message}],
+                "stream": True,
+                "temperature": self._temperature_for(task_type),
+                "max_tokens": self._max_output_tokens(max_tokens or self.models.get("max_tokens", 1400)),
+            }
+            if top_p is not None:
+                stream_kwargs["top_p"] = self._bounded_float(top_p, 0.8, 0.0, 1.0)
+            stream = self.client.chat.completions.create(**stream_kwargs)
             for event in stream:
                 choices = getattr(event, "choices", None) or []
                 if not choices:
