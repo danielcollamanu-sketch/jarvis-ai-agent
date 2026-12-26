@@ -8,8 +8,11 @@ import inspect
 import re
 
 from core.brain.tools import SAFE_AGENT_SKILLS, REACT_INSTRUCTIONS, build_catalog, render_catalog
+from core.brain.agent_method import load_criteria, load_manual_excerpt, load_project_context
 from core.brain.best_of import best_of_brief, best_of_profile
 from core.brain.cognition import CognitiveEngine
+from core.brain.grounding import grounding_audit
+from core.brain.prompt_craft import craft_prompt_profile
 from core.brain.orchestrator import TaskOrchestrator
 from core.brain.processing import pack_context_pieces
 from core.brain.verification import ResponseVerifier
@@ -232,6 +235,25 @@ class PersonalAgent:
             pieces.append((80, "Hechos guardados:\n- " + "\n- ".join(str(item)[:800] for item in facts[:30])))
             memory_blocks += 1
 
+        try:
+            # Folder-agent method: permanent manual (AGENTS.md), learned
+            # criteria memory and per-project context. Read-only and
+            # failure-safe: absent files simply contribute no context.
+            # Like the awareness telemetry below, these are standing
+            # instructions/context, not retrieved personal-memory blocks,
+            # so they do not increment memory_blocks.
+            manual = load_manual_excerpt(max_chars=3000)
+            if manual:
+                pieces.append((92, "MANUAL DEL AGENTE (AGENTS.md — instrucciones permanentes del usuario; sigue sus criterios):\n" + manual))
+            criteria = load_criteria(max_chars=1500)
+            if criteria:
+                pieces.append((90, "CRITERIOS APRENDIDOS (memoria/criterios.md):\n" + criteria))
+            project_slug, project_context = load_project_context(message, max_chars=3000)
+            if project_context:
+                pieces.append((94, f"CONTEXTO DEL PROYECTO {project_slug} (archivos aportados por el usuario):\n" + project_context))
+        except Exception:
+            self.memory_source_failures += 1
+
         if self.awareness:
             try:
                 operational_state = self.awareness()
@@ -421,12 +443,18 @@ class PersonalAgent:
         # contract and is exposed in the cognitive metadata for inspection.
         best_of = best_of_profile(message, cognitive_data, task_type)
         cognitive_data["best_of"] = best_of.to_dict()
+        # Effort tier + golden rules (Claude-guide method): pure computation
+        # over the cognitive profile; shapes the brief, calls no model.
+        craft = craft_prompt_profile(message, cognitive_data, best_of_id=best_of.id,
+                                     thinking_mode=thinking_mode)
+        cognitive_data["prompt_craft"] = craft
         response_style = response_style if response_style in {"adaptive", "executive", "scholarly", "creative"} else "adaptive"
         initiative_level = initiative_level if initiative_level in {"balanced", "proactive", "bold"} else "proactive"
         interaction_brief = "\n\n".join((
             self.interaction_directive(response_style, initiative_level),
             execution_brief,
             best_of_brief(best_of),
+            craft["brief"],
         ))
         cognitive_data.update({"response_style": response_style, "initiative_level": initiative_level})
         yield {"event": "start", "data": {"session_id": session_id, "profile_id": profile_id}}
@@ -750,6 +778,10 @@ class PersonalAgent:
             yield {"event": "chunk", "data": {"text": answer}}
 
         answer = str(answer or "").strip()
+        # Advisory grounding audit (sources/certainty); never blocks or rewrites.
+        grounding = grounding_audit(message, answer, domain=best_of.id,
+                                     category=str(cognitive_data.get("category", "")))
+        cognitive_data["grounding_audit"] = grounding
         duration = self._persist(session_id, profile_id, message, answer, "react_agent" if trace else "personal_agent",
                                  started, bool(answer))
         yield {"event": "end", "data": {"text": answer, "duration_ms": duration,
@@ -762,7 +794,8 @@ class PersonalAgent:
                                             "review_performed": review_performed,
                                             "review_changed": review_changed,
                                             "review_status": review_status,
-                                            "quality_gate": quality_report}}
+                                            "quality_gate": quality_report,
+                                            "grounding_audit": grounding}}
 
     @staticmethod
     def _render_skill_result(skill_id: str, result: dict[str, Any]) -> str:

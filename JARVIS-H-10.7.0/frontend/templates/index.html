@@ -613,6 +613,7 @@
         <section class="panel evolution-mini-panel"><div class="panel-heading"><span>EVOLUCIÓN DE HERRAMIENTAS</span><span class="tiny-mark">R3</span></div><div id="skill-evolution-summary" class="evolution-summary">CALIBRANDO HISTORIAL…</div><div id="skill-evolution-list" class="evolution-tool-list"><div class="evolution-tool-row"><div><b>Esperando ejecuciones</b><small>La fiabilidad y utilidad se medirán con el uso y tu valoración.</small></div><i>—</i></div></div><div class="evolution-footnote">AJUSTE DE SELECCIÓN · SIN AUTOEDICIÓN DE CÓDIGO</div></section>
         <section class="panel activity-panel"><div class="panel-heading"><span>REGISTRO DEL SISTEMA</span><span class="tiny-mark">R4</span></div><div id="activity-log" class="activity-log"><div class="log-line">[LOCAL] Interfaz cargada.</div><div class="log-line">[SAFE] Motor de acciones aislado.</div></div></section>
         <div class="right-rail-foot"><span>OBSERVAR</span><i>→</i><span>PLANIFICAR</span><i>→</i><span>PERMISO</span><i>→</i><span>EJECUTAR</span><i>→</i><span>REVISAR</span></div>
+      </aside>
       <aside class="learn-rail" aria-label="Lo que la IA quiere aprender">
         <div class="panel learning-panel adaptive-training-panel">
             <div class="panel-heading"><span>ENTRENAMIENTO ADAPTATIVO SUPERVISADO</span><button id="btn-refresh-training" class="text-button">ACTUALIZAR ↻</button></div>
@@ -626,6 +627,17 @@
             </div>
             <div class="panel-heading"><span>EJEMPLOS APRENDIDOS</span><button id="btn-export-training" class="text-button">EXPORTAR JSONL ↓</button></div>
             <div id="adaptive-training-list" class="experience-list">Todavía no hay ejemplos.</div>
+          </div>
+        <div class="panel learning-panel agent-method-panel">
+            <div class="panel-heading"><span>MANUAL DEL AGENTE (AGENTS.md)</span><button id="btn-refresh-agent-manual" class="text-button">ACTUALIZAR ↻</button></div>
+            <p class="field-hint">Instrucciones permanentes de tu IA: cómo debe trabajar y qué criterios aplicar siempre. Regla de oro: si falta información, debe preguntar en vez de inventar. Se aplica en cada respuesta.</p>
+            <textarea id="agent-manual-text" maxlength="20000" rows="7" placeholder="Cargando manual del agente..."></textarea>
+            <div class="task-form"><button id="btn-save-agent-manual" class="button primary-button">GUARDAR MANUAL</button><button id="btn-ensure-agent-manual" class="button neutral-button">CREAR SI NO EXISTE</button></div>
+            <div class="correction-form">
+              <textarea id="agent-learn-text" maxlength="4000" placeholder="Escribe una corrección o criterio (ej.: siempre separa el presupuesto por oficios, nunca mezcles materiales)"></textarea>
+              <div class="task-form"><input id="agent-skill-name" maxlength="120" placeholder="Nombre de habilidad (opcional)"><button id="btn-agent-learn" class="button primary-button">APRENDER CRITERIO</button></div>
+            </div>
+            <div id="agent-method-status" class="field-hint">Sin cargar.</div>
           </div>
       </aside>
     </main>

@@ -555,3 +555,6 @@ body{background-image:radial-gradient(ellipse at 48% -20%,#39215d55,transparent 
   #chat-view .chat-window{min-height:250px}
   .tool-launcher-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Manual del agente (AGENTS.md) en el rail de aprendizaje */
+.agent-method-panel textarea{width:calc(100% - 26px);margin:0 13px 10px;padding:9px;background:#07111a;color:var(--text);border:1px solid #244354;border-radius:8px;box-sizing:border-box}

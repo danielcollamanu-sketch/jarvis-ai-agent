@@ -33,6 +33,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from core.settings import get_config, PROJECT_ROOT
 from core.brain.llm_manager import LLMManager
 from core.brain.agent import PersonalAgent
+from core.brain import agent_method
 from core.brain.awareness import OperationalAwareness
 from core.skills.registry import SkillRegistry, SkillError
 from core.memory.memory_engine import MemoryEngine
@@ -211,6 +212,10 @@ async def lifespan(app: FastAPI):
     try:
         app.state.runtime = Runtime()
         logger.info("JARVIS-H iniciado")
+        try:
+            agent_method.ensure_workspace(agent_method.GLOBAL_SLUG)
+        except Exception as exc:
+            logger.warning("No se pudo crear el manual del agente: %s", type(exc).__name__)
         yield
     finally:
         try:
@@ -266,6 +271,27 @@ class ProjectCreateRequest(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     goal: str = Field(default="", max_length=4000)
     tags: list[str] = Field(default_factory=list, max_length=20)
+
+
+class AgentWorkspaceEnsureRequest(BaseModel):
+    slug: str = Field(default="general", max_length=80)
+
+
+class AgentManualSaveRequest(BaseModel):
+    content: str = Field(max_length=20000)
+
+
+class AgentLearnRequest(BaseModel):
+    correction: str = Field(min_length=1, max_length=4000)
+    skill_name: str | None = Field(default=None, max_length=120)
+    objective: str = Field(default="", max_length=1000)
+
+
+class AgentSkillRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    objective: str = Field(default="", max_length=1000)
+    criteria: list[str] = Field(default_factory=list, max_length=50)
+    steps: list[str] = Field(default_factory=list, max_length=30)
 
 
 class ProjectUpdateRequest(BaseModel):
@@ -831,6 +857,52 @@ async def list_specialists():
 @app.post("/api/agents/route")
 async def preview_specialist_route(req: PlanRequest, runtime: Runtime = Depends(require_csrf)):
     return {"routing": route_specialists(req.objective)}
+
+
+@app.get("/api/agent-workspaces")
+async def list_agent_workspaces(runtime: Runtime = Depends(get_runtime)):
+    try: return agent_method.list_workspaces()
+    except OSError as exc: raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/agent-workspaces/ensure", status_code=201)
+async def ensure_agent_workspace(req: AgentWorkspaceEnsureRequest, runtime: Runtime = Depends(require_csrf)):
+    try: return {"workspace": agent_method.ensure_workspace(req.slug or "general")}
+    except (ValueError, OSError) as exc: raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/agent-workspaces/{slug}")
+async def get_agent_workspace(slug: str, runtime: Runtime = Depends(get_runtime)):
+    return {"workspace": agent_method.workspace_summary(slug)}
+
+
+@app.get("/api/agent-workspaces/{slug}/manual")
+async def get_agent_manual(slug: str, runtime: Runtime = Depends(get_runtime)):
+    manual = agent_method.read_manual(slug)
+    return {"slug": agent_method.slugify(slug), "exists": manual is not None,
+            "manual": manual or "", "chars": len(manual or "")}
+
+
+@app.put("/api/agent-workspaces/{slug}/manual")
+async def save_agent_manual(slug: str, req: AgentManualSaveRequest, runtime: Runtime = Depends(require_csrf)):
+    try: return {"manual": agent_method.save_manual(slug, req.content)}
+    except (ValueError, OSError) as exc: raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/agent-workspaces/{slug}/learn")
+async def learn_agent_correction(slug: str, req: AgentLearnRequest, runtime: Runtime = Depends(require_csrf)):
+    try:
+        return {"learning": agent_method.learn_correction(
+            slug, req.correction, skill_name=req.skill_name, objective=req.objective)}
+    except (ValueError, OSError) as exc: raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/agent-workspaces/{slug}/skills", status_code=201)
+async def create_agent_skill(slug: str, req: AgentSkillRequest, runtime: Runtime = Depends(require_csrf)):
+    try:
+        return {"skill": agent_method.consolidate_skill(
+            slug, req.name, objective=req.objective, criteria=req.criteria, steps=req.steps)}
+    except (ValueError, OSError) as exc: raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.get("/api/studios")

@@ -130,3 +130,32 @@ IDs funcionales existentes (tests + JS no se rompen).
 Tests tras este cambio: **478 passed** (pytest; +5 en
 `tests/test_109_interface_wireframe.py`) y los 5 tests frontend `.cjs` en
 verde (incl. `test_face_sheet_pack.cjs`, 10 assertions).
+
+
+## Método carpeta-agente + esfuerzo/respaldo (de los videos, sin tocar la base)
+
+Capa aditiva a partir de los videos «Crea tu primer AGENTE de IA en 15
+minutos» (Xavier Mitjana) y «Guía Completa de CLAUDE: de Cero a Experto
+2026» (Andrés Garza). Detalle en
+[`JARVIS-H-10.7.0/docs/AGENT_METHOD_AND_GROUNDING.md`](JARVIS-H-10.7.0/docs/AGENT_METHOD_AND_GROUNDING.md):
+
+- **Método carpeta-agente**: workspaces en `data/agent_workspaces/<slug>/`
+  con `contexto/`, `habilidades/`, `memoria/`, `proyectos/` y manual
+  `AGENTS.md` editable (en el panel «lo que la IA quiere aprender»). De una
+  corrección tuya, JARVIS-H extrae los criterios («siempre…», «nunca…») a
+  su memoria de criterios y puede consolidarlos en una **habilidad**
+  `SKILL.md` ordenada — el paso «primero a mano, luego bien a la primera»
+  del video. Si nombras un proyecto, su contexto del proyecto se carga solo.
+- **Esfuerzo por tarea** (guía Claude): nivel rápido/equilibrado/profundo
+  tipo Haiku/Sonnet/Opus según complejidad, evidencia y riesgo, con
+  directivas para investigar con fuentes, entregar documentos listos y
+  enseñar paso a paso. Tu elección de modo en la UI siempre manda.
+- **Reglas de oro** en cada brief: si falta información, preguntar en vez
+  de inventar; aplicar siempre los criterios del manual.
+- **Auditoría de respaldo**: marca «RESPALDO DÉBIL» cuando afirma cifras o
+  fechas sin citar fuentes (o con certeza absoluta sin evidencia); es
+  consultiva y no bloquea respuestas. Cuenta fuentes, no verifica la verdad.
+
+La base no se modificó: sin archivos de manual no hay contexto extra, y los
+tests previos siguen verdes. Tests: **492 passed** (478 + 14 en
+`tests/test_110_agent_method_processing.py`).

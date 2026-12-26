@@ -464,6 +464,14 @@ async function sendMessage(fromVoice = false) {
           passed ? 'success' : 'warning');
         const badge = $('cognitive-review-badge');
         if (badge && gate.passed === false) badge.textContent = 'CALIDAD: REVISIÓN PENDIENTE';
+        const grounding = finalData.grounding_audit || {};
+        if (grounding.verdict) {
+          const grounded = grounding.verdict === 'ok';
+          logActivity(grounded ? 'RESPALDO: SIN OBSERVACIONES DE FUENTES' : 'RESPALDO DÉBIL: afirma datos sin fuentes suficientes', !grounded);
+          addDecisionSignal(grounded ? 'RESPALDO CORRECTO' : 'RESPALDO DÉBIL',
+            (grounding.suggestions || []).join(' ') || `Veredicto de respaldo: ${grounding.verdict}`,
+            grounded ? 'success' : 'warning');
+        }
       } else if (eventName === 'error') {
         throw new Error(data.message || 'Error interno durante la respuesta.');
       }
@@ -1393,6 +1401,53 @@ $('btn-save-training-example')?.addEventListener('click', async () => {
   } catch (error) { logActivity(`No se pudo guardar el ejemplo: ${error.message}`, true); }
 });
 $('btn-refresh-training')?.addEventListener('click', loadAdaptiveTraining);
+
+async function loadAgentManual() {
+  const status = $('agent-method-status');
+  try {
+    const data = await api('/api/agent-workspaces/_global/manual');
+    if ($('agent-manual-text')) $('agent-manual-text').value = data.manual || '';
+    if (status) status.textContent = data.exists
+      ? `Manual cargado (${data.chars || 0} caracteres). Se aplica en cada respuesta.`
+      : 'Aún no hay manual: pulsa CREAR SI NO EXISTE.';
+  } catch (error) {
+    if (status) status.textContent = `No se pudo cargar el manual: ${error.message}`;
+  }
+}
+$('btn-refresh-agent-manual')?.addEventListener('click', loadAgentManual);
+$('btn-ensure-agent-manual')?.addEventListener('click', async () => {
+  try {
+    await api('/api/agent-workspaces/ensure', { method: 'POST', body: JSON.stringify({ slug: '_global' }) });
+    logActivity('Manual del agente creado (AGENTS.md). Edítalo con tus criterios permanentes.');
+    await loadAgentManual();
+  } catch (error) { logActivity(`No se pudo crear el manual: ${error.message}`, true); }
+});
+$('btn-save-agent-manual')?.addEventListener('click', async () => {
+  const content = $('agent-manual-text')?.value || '';
+  if (!content.trim()) { logActivity('Escribe el manual antes de guardar.', true); return; }
+  try {
+    await api('/api/agent-workspaces/_global/manual', { method: 'PUT', body: JSON.stringify({ content }) });
+    logActivity('Manual del agente guardado. JARVIS-H lo aplicará en cada respuesta.');
+    await loadAgentManual();
+  } catch (error) { logActivity(`No se pudo guardar el manual: ${error.message}`, true); }
+});
+$('btn-agent-learn')?.addEventListener('click', async () => {
+  const correction = $('agent-learn-text')?.value.trim() || '';
+  if (!correction) { logActivity('Escribe una corrección o criterio para que la IA lo aprenda.', true); return; }
+  try {
+    const data = await api('/api/agent-workspaces/_global/learn', {
+      method: 'POST',
+      body: JSON.stringify({ correction, skill_name: $('agent-skill-name')?.value.trim() || null }),
+    });
+    const learning = data.learning || {};
+    const status = $('agent-method-status');
+    if (status) status.textContent = `Criterios aprendidos: ${learning.criteria_added || 0} nuevo(s), ${learning.criteria_extracted || 0} detectado(s).${learning.skill ? ' Habilidad consolidada.' : ''}`;
+    logActivity('Criterio registrado en la memoria del agente.');
+    $('agent-learn-text').value = '';
+    if ($('agent-skill-name')) $('agent-skill-name').value = '';
+  } catch (error) { logActivity(`No se pudo aprender el criterio: ${error.message}`, true); }
+});
+loadAgentManual();
 $('btn-export-training')?.addEventListener('click', async () => {
   try {
     const data = await api('/api/learning/export');
