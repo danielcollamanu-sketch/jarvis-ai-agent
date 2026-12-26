@@ -230,3 +230,20 @@ prompt + audio, ajustes y panel «lo que la IA quiere aprender».
 Detalle en
 [`JARVIS-H-10.7.0/docs/CODER_TOOLS_AUTONOMY_AND_INTERFACE.md`](JARVIS-H-10.7.0/docs/CODER_TOOLS_AUTONOMY_AND_INTERFACE.md).
 Tests: **515 passed** (502 + 13 en `test_113/114/115`) + 6 `.cjs` frontend.
+
+## Expansión v12 — 41 herramientas más, cerebro ampliado, interfaz agrandada
+
+Registro: **96 → 137 skills** (135 seguras para el agente). Módulo nuevo
+`core/skills/expansion_tools.py` con utilidades deterministas de texto,
+codificación, datos, desarrollo (validador JSON Schema, SemVer, cron real),
+red y fechas — todas acotadas, sin red ni efectos secundarios. El cerebro
+crece: más verbos y mappings en la autonomía supervisada, checklists de
+verificación por dominio en el razonamiento profundo (v1.1.0) y más
+cobertura en la pasada de verificación. La interfaz se agranda: sección
+«Universo de herramientas» con 36 accesos directos en la vista de
+habilidades, TV del sprite de 216 → 254 px y tipografía mayor en todo el
+escenario (IDs y ganchos del boceto intactos).
+
+Detalle en
+[`JARVIS-H-10.7.0/docs/EXPANSION_V12.md`](JARVIS-H-10.7.0/docs/EXPANSION_V12.md).
+Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.

@@ -31,6 +31,17 @@ SAFE_AGENT_SKILLS = frozenset({
     "data_dictionary_builder", "game_economy_loop_audit", "test_fixture_builder", "project_risk_register",
     "evidence_ledger_builder", "decision_sensitivity_audit", "assumption_register_builder", "test_strategy_builder",
     "dependency_graph_audit", "requirements_conflict_audit", "confidence_calibration_report",
+    # v12 expansion (reviewed: pure, deterministic, no side effects):
+    "text_transform", "morse_codec", "roman_numerals", "number_to_words", "nato_phonetic",
+    "text_language_detect", "sentence_stats", "acronym_generator", "palindrome_anagram_check", "lorem_generator",
+    "hex_codec", "url_codec", "html_entity_codec", "base32_codec", "crc32_text",
+    "list_stats", "percentage_calc", "number_format", "loan_schedule", "bmi_calculator",
+    "haversine_distance", "dice_roll",
+    "todo_scanner", "import_analyzer", "python_docstring_audit", "json_schema_validate",
+    "semver_tools", "json_flatten", "regex_tester",
+    "ip_info", "cidr_info", "markdown_links",
+    "date_range_info", "duration_format", "age_calculator",
+    "random_picker", "password_strength", "color_tools", "luhn_check", "isbn_tools", "cron_next",
 })
 
 
@@ -170,6 +181,7 @@ PROTOCOLO DE HERRAMIENTAS JARVIS-H:
 - En tareas APP & WEB, piensa como arquitecto, frontend/backend engineer y revisor de seguridad: requisitos, API, datos, rutas, autenticación, CSRF, rate limits, configuración, migraciones, accesibilidad, pruebas y despliegue. Usa api_route_security_matrix, environment_config_audit, json_schema_diff_audit, test_case_matrix_builder y test_fixture_builder según necesidad.
 - En tareas multimedia, piensa como productor + editor + QA: brief, storyboard, shot list, audio, subtítulos, timeline, loudness, entrega por plataforma y derechos de assets. Usa video_timeline_audit, audio_mix_loudness_audit, media_delivery_audit y creative_rights_manifest_audit cuando haya datos.
 - Cuando una tarea sea compleja, no invoques herramientas al azar: diseña primero el orden lógico, usa solo especialistas relevantes, conserva resultados intermedios y termina con una lista de verificaciones realizadas y pendientes. Si faltan datos críticos, pregunta o declara el supuesto; nunca inventes que ejecutaste motores, editores, pruebas externas o verificaciones legales.
+- El catálogo incluye utilidades deterministas de texto, datos, codificación, fechas, red y desarrollo (regex, semver, esquemas JSON, cron, colores, préstamos, distancias): preférelas frente a respuestas aproximadas cuando la petición encaje.
 HERRAMIENTAS:
 {catalog}
 """

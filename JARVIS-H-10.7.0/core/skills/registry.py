@@ -20,6 +20,7 @@ from pathlib import Path
 from core.settings import PROJECT_ROOT
 from core.workspace.game_quality import GameCodeAuditor, GameAuditError
 from core.skills import coder_tools
+from core.skills import expansion_tools
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlencode, urlsplit
 from urllib.request import Request, urlopen
@@ -318,6 +319,12 @@ class SkillRegistry:
         self._register(Skill("text_sections", "Seccionador de textos largos", "Documentos",
                              "Divide un texto largo en secciones con solape (por títulos Markdown) para procesarlo por partes.",
                              '{"text":"# Título\\n\\nPrimer párrafo","max_chars":4000}', coder_tools.text_sections))
+        # v12 expansion toolset: 41 deterministic skills (see expansion_tools).
+        for skill_id, name, category, description, hint, executor in expansion_tools.EXPANSION_SKILL_SPECS:
+            self._register(Skill(
+                skill_id, name, category, description,
+                json.dumps(hint, ensure_ascii=False), executor,
+            ))
 
     @staticmethod
     def _skill_guide(item: Skill) -> dict[str, str]:

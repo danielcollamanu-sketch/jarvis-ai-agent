@@ -496,7 +496,7 @@ class PersonalAgent:
         profile_top_p = gen_params.get("top_p")
         # Deep-reasoning scaffolding (decompose->verify->self-critique) for
         # the deep effort tier: a harness contract, no extra model call.
-        deep_reasoning = apply_deep_reasoning(craft)
+        deep_reasoning = apply_deep_reasoning(craft, domain=best_of.id)
         cognitive_data["deep_reasoning"] = deep_reasoning
         # Semi-autonomy: open goals ("ve preparando...", "encárgate de...")
         # become an ordered plan of safe steps for the reactive loop. The
@@ -515,6 +515,8 @@ class PersonalAgent:
             profile_brief(model_profile, domain=best_of.id),
             ("RAZONAMIENTO PROFUNDO (descomponer → verificar → autocríticar):\n"
              + "\n".join(deep_reasoning.get("steps", []))
+             + ("\nVerificación por dominio:\n" + "\n".join("- " + item for item in deep_reasoning.get("domain_checklist", []))
+                if deep_reasoning.get("domain_checklist") else "")
              if deep_reasoning.get("enabled") else ""),
             autonomy_brief(autonomy_plan),
         ) if part)

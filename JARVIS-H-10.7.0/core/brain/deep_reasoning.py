@@ -11,16 +11,59 @@ from __future__ import annotations
 
 from typing import Any
 
-DEEP_REASONING_VERSION = "1.0.0"
+DEEP_REASONING_VERSION = "1.1.0"
+
+# Domain-specific verification checklists (v12): each entry is a concrete
+# extra check the model/self-critique pass should run for that domain.
+DOMAIN_CHECKLISTS: dict[str, list[str]] = {
+    "coding": [
+        "Ejecuta (o simula con herramientas) la validación de sintaxis del código antes de entregarlo.",
+        "Comprueba casos borde: vacío, None, límites y errores de tipos.",
+        "Si hay esquema de datos, valida una salida real con json_schema_validate.",
+        "Revisa imports y dependencias con import_analyzer; marca TODOs con todo_scanner.",
+    ],
+    "research": [
+        "Cada afirmación factual lleva fuente o se marca explícitamente como inferencia.",
+        "Contrasta al menos dos fuentes independientes en los puntos críticos.",
+        "Separa evidencia, opinión e incertidumbre en la respuesta.",
+    ],
+    "planning": [
+        "El plan tiene hitos, dependencias, responsables y criterios de éxito medibles.",
+        "Mide los plazos con date_range_info en lugar de estimarlos a ojo.",
+        "Incluye plan B y riesgos con probabilidad e impacto.",
+    ],
+    "data": [
+        "Describe el tamaño y la forma de los datos antes de concluir (list_stats).",
+        "Señala atípicos y sesgos de muestreo; no extrapoles sin avisar.",
+        "Redondea solo al presentar: calcula con precisión completa.",
+    ],
+    "writing": [
+        "Relee buscando afirmaciones sin respaldo y atenuantes innecesarios.",
+        "Verifica que la estructura responde exactamente a lo pedido (formato, longitud, tono).",
+        "Detecta el idioma del texto entregado si el encargo lo exigía.",
+    ],
+    "math": [
+        "Repite el cálculo clave con una herramienta determinista (percentage_calc, list_stats).",
+        "Comprueba unidades y orden de magnitud del resultado.",
+        "Si hay dinero o fechas, valida con loan_schedule/date_range_info según aplique.",
+    ],
+}
 
 
-def deep_reasoning_brief(craft: dict[str, Any]) -> dict[str, Any]:
+def _domain_checklist(domain: str | None) -> list[str]:
+    return list(DOMAIN_CHECKLISTS.get(str(domain or "general").strip().lower(), []))
+
+
+def deep_reasoning_brief(craft: dict[str, Any], domain: str | None = None) -> dict[str, Any]:
     """Reasoning contract for the ``deep`` tier: plan, verify, self-critique."""
     plan = craft.get("plan") if isinstance(craft.get("plan"), list) else []
+    resolved_domain = str(domain or craft.get("task_type") or craft.get("domain") or "general")
     return {
         "enabled": True,
         "version": DEEP_REASONING_VERSION,
         "method": "decompose_verify_critique",
+        "domain": resolved_domain,
+        "domain_checklist": _domain_checklist(resolved_domain),
         "steps": [
             "1) Descompón la petición en subproblemas ordenados; cada paso depende solo de anteriores o es independiente.",
             "2) Resuelve cada paso con la herramienta determinista más simple que lo verifique (no inventes resultados).",
@@ -48,13 +91,16 @@ def verification_pass(draft: str, sources: list[str] | None = None) -> dict[str,
         flags.append("afirmaciones largas sin fuentes suficientes: añade herramientas o marca suposiciones")
     if not text.strip():
         flags.append("respuesta vacía")
+    links = text.count("http://") + text.count("https://")
+    if links and not sources:
+        flags.append(f"{links} enlace(s) sin lista de fuentes que los respalde")
     return {"version": DEEP_REASONING_VERSION, "checked_chars": len(text),
             "hedge_count": hedges, "verified_ratio": round(verified_ratio, 2),
-            "flags": flags, "needs_revision": bool(flags)}
+            "links": links, "flags": flags, "needs_revision": bool(flags)}
 
 
-def apply_deep_reasoning(craft: dict[str, Any]) -> dict[str, Any]:
+def apply_deep_reasoning(craft: dict[str, Any], domain: str | None = None) -> dict[str, Any]:
     """Attach the deep-reasoning contract when the craft tier is ``deep``."""
     if craft.get("effort_tier") != "deep":
         return {"enabled": False, "version": DEEP_REASONING_VERSION}
-    return deep_reasoning_brief(craft)
+    return deep_reasoning_brief(craft, domain=domain)

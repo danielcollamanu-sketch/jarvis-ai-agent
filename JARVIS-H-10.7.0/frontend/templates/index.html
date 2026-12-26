@@ -54,7 +54,7 @@
           <div class="panel-heading"><span>CAPACIDADES</span><span class="tiny-mark">02</span></div>
           <div class="capability"><span class="cap-icon">◈</span><div><b>RAZONAMIENTO</b><small>Modelos enrutados por tipo de tarea</small></div></div>
           <div class="capability"><span class="cap-icon">⌂</span><div><b>MEMORIA</b><small>Recuerdos relevantes y correcciones</small></div></div>
-          <div class="capability"><span class="cap-icon">⌘</span><div><b>HABILIDADES</b><small>96 herramientas adaptativas y verificables</small></div></div>
+          <div class="capability"><span class="cap-icon">⌘</span><div><b>HABILIDADES</b><small>137 herramientas adaptativas y verificables</small></div></div>
           <div class="capability"><span class="cap-icon">◇</span><div><b>ESTRATEGIA</b><small>Planificación, prioridades y riesgos</small></div></div>
           <div class="capability"><span class="cap-icon">♫</span><div><b>VOZ</b><small>Activación manual · navegador o local</small></div></div>
         </section>
@@ -277,8 +277,64 @@
             <div><div class="eyebrow">TOOL FLOW / ORQUESTACIÓN</div><strong>Combina herramientas en una sola operación</strong><p>JARVIS puede encadenar hasta 8 habilidades seguras, pasar resultados entre ellas, revisar dependencias y detenerse cuando una etapa falla. Ideal para auditar un juego, revisar una app o preparar una entrega creativa.</p></div>
             <button type="button" class="button primary-button" data-prompt="Usa skill.workflow_compose para preparar un flujo de herramientas de solo lectura para mi proyecto. Primero descubre las habilidades necesarias, organiza entre 2 y 8 pasos con dependencias, pasa resultados con referencias $ref, ejecuta el flujo permitido y resume resultados y límites. No uses acciones mutables.">PREPARAR UN FLUJO</button>
           </section>
+          <section class="panel tool-universe" aria-label="Universo de herramientas">
+            <div class="panel-heading"><span>UNIVERSO DE HERRAMIENTAS / ACCESO DIRECTO</span><span class="tiny-mark">137 DESTINOS · PULSA Y SE PREPARA TU MENSAJE</span></div>
+            <div class="tool-universe-group"><h3>TEXTO E IDIOMA</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-prompt="Transforma este texto con skill.text_transform: ">✎ Transformar texto</button>
+              <button type="button" class="tool-universe-card" data-prompt="Codifica esto en Morse con skill.morse_codec: ">·− Morse</button>
+              <button type="button" class="tool-universe-card" data-prompt="Convierte a numerales romanos con skill.roman_numerals: ">XIV Romanos</button>
+              <button type="button" class="tool-universe-card" data-prompt="Escribe este número en palabras con skill.number_to_words: ">123 Número en palabras</button>
+              <button type="button" class="tool-universe-card" data-prompt="Deletrea esto con el alfabeto fonético OTAN (skill.nato_phonetic): ">A Alfa · OTAN</button>
+              <button type="button" class="tool-universe-card" data-prompt="Detecta el idioma de este texto con skill.text_language_detect: ">⌕ Detectar idioma</button>
+              <button type="button" class="tool-universe-card" data-prompt="Analiza las frases de este texto con skill.sentence_stats: ">¶ Frases</button>
+              <button type="button" class="tool-universe-card" data-prompt="Crea el acrónimo de esta frase con skill.acronym_generator: ">ABC Acrónimo</button>
+              <button type="button" class="tool-universe-card" data-prompt="Comprueba si es palíndromo o pangrama con skill.palindrome_anagram_check: ">⇄ Palíndromos</button>
+              <button type="button" class="tool-universe-card" data-prompt="Genera un texto Lorem ipsum con skill.lorem_generator (2 párrafos, semilla 7).">▤ Lorem ipsum</button>
+            </div></div>
+            <div class="tool-universe-group"><h3>CODIFICACIÓN</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-prompt="Codifica en hexadecimal con skill.hex_codec: ">0x Hexadecimal</button>
+              <button type="button" class="tool-universe-card" data-prompt="Codifica para URL con skill.url_codec: ">%20 URL</button>
+              <button type="button" class="tool-universe-card" data-prompt="Escapa las entidades HTML con skill.html_entity_codec: ">&lt;&gt; HTML</button>
+              <button type="button" class="tool-universe-card" data-prompt="Codifica en Base32 con skill.base32_codec: ">32 Base32</button>
+              <button type="button" class="tool-universe-card" data-prompt="Calcula el CRC32 y Adler32 de este texto con skill.crc32_text: "># Checksum</button>
+            </div></div>
+            <div class="tool-universe-group"><h3>DATOS Y NÚMEROS</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-prompt="Resume esta lista de números con skill.list_stats: ">∑ Estadísticas</button>
+              <button type="button" class="tool-universe-card" data-prompt="Calcula el cambio porcentual de 80 a 100 con skill.percentage_calc.">% Porcentajes</button>
+              <button type="button" class="tool-universe-card" data-prompt="Formatea este número en es-ES con skill.number_format: 1234567.891">1.234 Formato</button>
+              <button type="button" class="tool-universe-card" data-prompt="Simula un préstamo de 10000 al 5.5% a 36 meses con skill.loan_schedule (saldo al mes 12).">€ Préstamo</button>
+              <button type="button" class="tool-universe-card" data-prompt="Calcula mi IMC con skill.bmi_calculator: peso 72 kg, altura 1.78 m.">⚖ IMC</button>
+              <button type="button" class="tool-universe-card" data-prompt="Mide la distancia entre Madrid y Barcelona con skill.haversine_distance.">◎ Distancia</button>
+              <button type="button" class="tool-universe-card" data-prompt="Tira los dados con skill.dice_roll: 2d6+3 (semilla 11).">⚀ Dados</button>
+            </div></div>
+            <div class="tool-universe-group"><h3>DESARROLLO</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-prompt="Busca los TODO/FIXME de este código con skill.todo_scanner: ">☑ TODOs</button>
+              <button type="button" class="tool-universe-card" data-prompt="Analiza los imports de este código con skill.import_analyzer: ">⇪ Imports</button>
+              <button type="button" class="tool-universe-card" data-prompt="Audita los docstrings de este Python con skill.python_docstring_audit: ">§ Docstrings</button>
+              <button type="button" class="tool-universe-card" data-prompt="Valida estos datos contra mi esquema JSON con skill.json_schema_validate. Te paso ambos ahora: ">✓ Esquema JSON</button>
+              <button type="button" class="tool-universe-card" data-prompt="Compara 1.2.3 y 1.2.10 con skill.semver_tools y dime cuál es mayor y por qué.">v1.2 SemVer</button>
+              <button type="button" class="tool-universe-card" data-prompt="Aplana este JSON con skill.json_flatten: ">⌄ Aplanar JSON</button>
+              <button type="button" class="tool-universe-card" data-prompt="Prueba esta regex con skill.regex_tester: patrón ([A-Za-z]+)@([A-Za-z]+) sobre «ana@correo y luis@web».">⌕ Regex</button>
+            </div></div>
+            <div class="tool-universe-group"><h3>RED Y FECHAS</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-prompt="Analiza esta IP con skill.ip_info: 192.168.1.10">◉ IP</button>
+              <button type="button" class="tool-universe-card" data-prompt="Calcula la red de este CIDR con skill.cidr_info: 192.168.1.0/24">▦ CIDR</button>
+              <button type="button" class="tool-universe-card" data-prompt="Extrae los enlaces de este texto con skill.markdown_links: ">↗ Enlaces</button>
+              <button type="button" class="tool-universe-card" data-prompt="Mide el rango del primer trimestre de 2026 con skill.date_range_info (2026-01-01 a 2026-03-31).">▤ Rango de fechas</button>
+              <button type="button" class="tool-universe-card" data-prompt="Convierte 3661 segundos a formato humano con skill.duration_format.">◷ Duración</button>
+              <button type="button" class="tool-universe-card" data-prompt="Calcula la edad exacta con skill.age_calculator: nacimiento 1990-05-20, hoy 2026-12-26.">🎂 Edad</button>
+            </div></div>
+            <div class="tool-universe-group"><h3>UTILIDADES</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-prompt="Elige al azar con skill.random_picker (semilla 3): Ana, Luis, María, Jorge">🎲 Elección</button>
+              <button type="button" class="tool-universe-card" data-prompt="Evalúa la fortaleza de esta contraseña con skill.password_strength: ">🔒 Contraseña</button>
+              <button type="button" class="tool-universe-card" data-prompt="Convierte este color con skill.color_tools (HEX a RGB/HSL): #8e69d8">🎨 Color</button>
+              <button type="button" class="tool-universe-card" data-prompt="Valida con Luhn este número usando skill.luhn_check: 4539 1488 0343 6467">💳 Luhn</button>
+              <button type="button" class="tool-universe-card" data-prompt="Valida este ISBN con skill.isbn_tools: 978-3-16-148410-0">▤ ISBN</button>
+              <button type="button" class="tool-universe-card" data-prompt="¿Cuándo se ejecuta «0 9 * * 1-5» las próximas 3 veces? Usa skill.cron_next desde 2026-12-26T10:00.">◷ Cron</button>
+            </div></div>
+          </section>
           <section class="panel skill-directory" aria-label="Biblioteca de herramientas">
-            <div class="panel-heading"><span>BUSCADOR DE HERRAMIENTAS</span><span class="tiny-mark">96 SKILLS</span></div>
+            <div class="panel-heading"><span>BUSCADOR DE HERRAMIENTAS</span><span class="tiny-mark">137 SKILLS</span></div>
             <div class="skill-directory-controls"><input id="skill-search" type="search" maxlength="120" placeholder="Busca por nombre o tarea: oleadas, logros, API, sonoridad, exportación…" aria-label="Buscar herramienta"><select id="skill-category-filter" aria-label="Filtrar por categoría"><option value="">TODAS LAS CATEGORÍAS</option></select><span id="skill-directory-count">Cargando herramientas…</span></div>
             <div id="skill-directory-list" class="skill-directory-list" aria-live="polite"><p class="field-hint">Cargando biblioteca local de herramientas…</p></div>
             <pre id="skill-directory-output" class="skill-output">Selecciona «Probar ejemplo» o prepara una herramienta en el chat.</pre>

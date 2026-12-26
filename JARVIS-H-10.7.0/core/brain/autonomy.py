@@ -17,7 +17,9 @@ AUTONOMY_VERSION = "1.0.0"
 _INTENT_PATTERNS = (
     r"\b(ve preparando|prepara (?:el|la|un|una)|deja(?:me)? listo|enc[aá]rgate de|"
     r"sigue trabajando en|trabaja en (?:esto|segundo plano)|oc[aú]pate de|"
-    r"hazte cargo de|ll[aé]valo adelante|adelanta (?:el|la|eso)|contin[aú]a con)\b",
+    r"hazte cargo de|ll[aé]valo adelante|adelanta (?:el|la|eso)|contin[aú]a con|"
+    r"pon en marcha|manos a la obra|trabaja en ello|ded[ií]cate a|"
+    r"prepara un (?:plan|borrador|informe) (?:para|sobre)|ll[eé]valo a cabo)\b",
 )
 
 _STEP_KEYWORDS: tuple[tuple[str, str, str], ...] = (
@@ -28,6 +30,18 @@ _STEP_KEYWORDS: tuple[tuple[str, str, str], ...] = (
     (r"\b(valida|c[oó]digo|javascript|js\b|python|sintaxis)\b", "python_syntax_check", "Validar el código sin ejecutarlo"),
     (r"\b(organiza|estructura|esquema)\b", "markdown_outline", "Estructurar el contenido en secciones"),
     (r"\b(decide|decisi[oó]n|elige|opciones)\b", "decision_matrix", "Evaluar opciones con matriz de decisión"),
+    (r"\b(json|esquema|schema)\b.{0,40}\b(valida|verifica|comprueba)|\b(valida|verifica|comprueba)\b.{0,40}\b(json|esquema|schema)\b",
+     "json_schema_validate", "Validar los datos contra el esquema JSON"),
+    (r"\b(enlaces|links|urls)\b", "markdown_links", "Extraer enlaces e imágenes del contenido"),
+    (r"\b(imports|dependencias del c[oó]digo)\b", "import_analyzer", "Analizar los imports del código"),
+    (r"\b(docstrings?|documentaci[oó]n del c[oó]digo)\b", "python_docstring_audit", "Auditar los docstrings del código"),
+    (r"\b(todos?|notas pendientes en el c[oó]digo)\b", "todo_scanner", "Buscar marcadores TODO/FIXME en el código"),
+    (r"\b(contrase[ñn]a segura|fortaleza de)\b", "password_strength", "Evaluar la fortaleza de la contraseña"),
+    (r"\b(pr[oó]ximas ejecuciones|cu[aá]ndo se ejecuta|programaci[oó]n cron)\b", "cron_next", "Calcular las próximas ejecuciones cron"),
+    (r"\b(distancia entre)\b", "haversine_distance", "Calcular la distancia entre coordenadas"),
+    (r"\b(cr[eé]dito|pr[eé]stamo|hipoteca|cuota mensual)\b", "loan_schedule", "Simular el préstamo y su cuota mensual"),
+    (r"\b(idioma|lengua) del texto\b", "text_language_detect", "Detectar el idioma del texto"),
+    (r"\b(cronograma|calendario) de\b", "date_range_info", "Medir el rango de fechas (días laborables, semanas)"),
 )
 
 
