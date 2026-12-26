@@ -58,6 +58,16 @@
   let current = 'neutral';
   let previewTimer = null;
   let blinkTimer = null;
+  let idleTimer = null;
+  let speaking = false;
+  let lastChunkAt = 0;
+  let driftIndex = 0;
+  let lastDriftAt = 0;
+  function nowMs() {
+    try { if (global.Date && typeof global.Date.now === 'function') return global.Date.now(); } catch (_) { /* no-op */ }
+    return 0;
+  }
+  let lastInteractionAt = nowMs();
   let originalAssets = {};
   let originalStateMap = {};
   let bundledAssets = {};
@@ -73,7 +83,8 @@
       context: global.document.getElementById('face-expression-context'),
       image: global.document.getElementById('showrunner-original-face'),
       bundledImage: global.document.getElementById('showrunner-bundled-face'),
-      assetStatus: global.document.getElementById('face-assets-status')
+      assetStatus: global.document.getElementById('face-assets-status'),
+      autoBadge: global.document.getElementById('face-auto-badge')
     };
   }
   function clearPreview() {
@@ -158,8 +169,13 @@
     return { available: importedCount + bundledCount + sheetCount > 0, count: importedCount + bundledCount + sheetCount,
       imported_count: importedCount, bundled_count: bundledCount, sheet_imported_count: sheetCount, manifest: userManifest || sheetManifest || bundledManifest };
   }
-  function set(name, context) {
+  function set(name, context, options) {
     clearPreview();
+    const autonomous = Boolean(options && options.autonomous);
+    // External calls (conversation phases, tools, manual preview) count as
+    // interaction and hold the idle drift; the autonomy layer passes
+    // {autonomous:true} so its own moves never postpone themselves.
+    if (!autonomous) lastInteractionAt = nowMs();
     const key = Object.prototype.hasOwnProperty.call(expressions, name) ? name : 'neutral';
     current = key;
     const refs = elements();
@@ -172,6 +188,10 @@
     if (refs.label) refs.label.textContent = details.label;
     renderOriginalSprite(refs, key);
     if (refs.context) refs.context.textContent = String(context || details.context).slice(0, 90);
+    if (refs.autoBadge) {
+      refs.autoBadge.textContent = speaking ? 'HABLANDO · EXPRESIÓN AUTOMÁTICA' : 'AUTÓNOMO · EN ESPERA ACTIVA';
+      refs.autoBadge.hidden = !(autonomous || speaking);
+    }
     return key;
   }
   const phaseExpressions = Object.freeze({
@@ -278,10 +298,59 @@
       global.setTimeout(() => { if (refs.face) refs.face.removeAttribute('data-blink'); }, 135);
     }, 5200);
   }
+  // ---- Autonomy: the avatar acts on its own while speaking / on idle ----
+  // No button needed: app.js feeds streamed text through speakingText()
+  // and toggles setSpeaking() around voice playback; detect() (the same
+  // lexicon used at the end of a turn) picks the expression from what is
+  // actually being said. On idle it softly drifts expressions, but never
+  // while the user is interacting (20s grace) or while speaking.
+  function setSpeaking(on) {
+    speaking = Boolean(on);
+    const refs = elements();
+    if (refs.face && refs.face.dataset) {
+      if (speaking) refs.face.dataset.speaking = 'true';
+      else delete refs.face.dataset.speaking;
+    }
+    if (refs.autoBadge) {
+      refs.autoBadge.textContent = speaking ? 'HABLANDO · EXPRESIÓN AUTOMÁTICA' : '';
+      refs.autoBadge.hidden = !speaking;
+    }
+    if (speaking) lastChunkAt = nowMs();
+    return speaking;
+  }
+  function speakingText(text) {
+    const value = String(text || '');
+    if (!value) return current;
+    lastChunkAt = nowMs();
+    if (!speaking) setSpeaking(true);
+    const found = detect(value.slice(-2500), { source: 'assistant' });
+    if (found !== 'neutral') set(found, undefined, { autonomous: true });
+    return current;
+  }
+  function idleTick(nowValue) {
+    const t = typeof nowValue === 'number' ? nowValue : nowMs();
+    if (speaking || t - lastChunkAt < 4000) return current;
+    if (t - lastInteractionAt < 20000) return current;
+    if (t - lastDriftAt < 14000) return current;
+    lastDriftAt = t;
+    const cycle = ['curious', 'smug', 'playful', 'wink', 'neutral', 'skeptical'];
+    const next = cycle[driftIndex % cycle.length];
+    driftIndex += 1;
+    if (next !== current) set(next, 'MODO AUTÓNOMO · EN ESPERA ACTIVA', { autonomous: true });
+    return current;
+  }
+  function startIdleAutonomy() {
+    if (!global.document || typeof global.setInterval !== 'function' || idleTimer !== null) return;
+    try { if (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (_) { /* no-op */ }
+    idleTimer = global.setInterval(() => idleTick(), 4000);
+  }
   bindPreviewButtons();
   loadOriginalAssets();
   startIdleBlink();
+  startIdleAutonomy();
   global.JHFace = Object.freeze({ expressions, detect, set, fromText, fromConversation, fromVoiceEmotion, phase, reset, loadOriginalAssets,
+    speakingText, setSpeaking, idleTick,
     get assetCounts() { return { imported: Object.keys(originalAssets).length, bundled: Object.keys(bundledAssets).length, sheet_imported: Object.keys(sheetAssets).length }; },
-    get current() { return current; }, get blinkTimerActive() { return blinkTimer !== null; } });
+    get current() { return current; }, get blinkTimerActive() { return blinkTimer !== null; },
+    get speaking() { return speaking; }, get idleTimerActive() { return idleTimer !== null; } });
 })(typeof window !== 'undefined' ? window : globalThis);

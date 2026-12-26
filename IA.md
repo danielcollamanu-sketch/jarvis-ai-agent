@@ -159,3 +159,30 @@ minutos» (Xavier Mitjana) y «Guía Completa de CLAUDE: de Cero a Experto
 La base no se modificó: sin archivos de manual no hay contexto extra, y los
 tests previos siguen verdes. Tests: **492 passed** (478 + 14 en
 `tests/test_110_agent_method_processing.py`).
+
+
+## Sprites reemplazados + TV autónoma (sin botones)
+
+- Los 16 retratos del pack incluido (`facepacks/showrunner/`) fueron
+  **reemplazados por tiles de tu hoja** (RGBA 320×320, sha256 nuevo en el
+  manifiesto para invalidar caché; origen actualizado, sigue siendo
+  fan-made no oficial). Ya no se ve ningún retrato anterior: API propia >
+  tu hoja importada > pack incluido… y los tres son ahora tus sprites.
+- **La cara actúa sola mientras JARVIS-H habla**: cada fragmento del
+  streaming alimenta el detector de expresiones existente, así que la TV
+  cambia de expresión según lo que se está diciendo (alegre ante «excelente»,
+  preocupado ante un error, riendo ante una broma…) con un badge
+  «HABLANDO · EXPRESIÓN AUTOMÁTICA» y un brillo pulsante en la TV. La voz
+  (local o del navegador) también enciende ese modo sin tocar nada.
+- **Un poco autónoma en espera**: tras 20 s sin interacción, deriva
+  suavemente entre curiosidad/presunción/mofa/guiño cada ~14 s
+  («MODO AUTÓNOMO»); se suspende al hablar o al interactuar, y respeta
+  `prefers-reduced-motion`. Los botones de previsualización quedan como
+  atajo opcional (ya no hacen falta).
+- Interfaz: TV más grande y con panel fijo (sticky), y el rail derecho —
+  donde vive la TV — ahora también se ve en pantallas medianas y móvil
+  en lugar de ocultarse a ≤1180 px.
+
+Tests: `test_face_autonomy.cjs` (hablando + idle + supresiones),
+`tests/test_111_autonomous_face.py` (reemplazo píxel a píxel y hooks).
+Suite total: **495 passed** + los 6 tests frontend `.cjs` en verde.

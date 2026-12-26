@@ -400,6 +400,7 @@ async function sendMessage(fromVoice = false) {
   let assistantContent = null;
   let bubble = null;
   let accumulated = '';
+  let streamFaceAt = 0;
   let finalData = {};
   try {
     const response = await fetch('/api/agent/stream', {
@@ -433,6 +434,15 @@ async function sendMessage(fromVoice = false) {
       if (eventName === 'chunk') {
         accumulated += String(data.text || '');
         bubble.textContent = accumulated;
+        // Autonomous face: while the answer streams in ("speaking"), the
+        // expression follows what is being said — no button presses.
+        if (window.JHFace && typeof window.JHFace.speakingText === 'function') {
+          const stamp = typeof performance !== 'undefined' ? performance.now() : Date.now();
+          if (!streamFaceAt || stamp - streamFaceAt > 700) {
+            streamFaceAt = stamp;
+            window.JHFace.speakingText(accumulated);
+          }
+        }
         $('chat-container').scrollTop = $('chat-container').scrollHeight;
       } else if (eventName === 'cognition') {
         updateCognitiveProfile(data);
@@ -498,6 +508,7 @@ async function sendMessage(fromVoice = false) {
       if (typeof window.JHFace.fromConversation === 'function') window.JHFace.fromConversation(message, answer, finalData.quality_gate || {});
       else window.JHFace.fromText(answer, finalData.quality_gate && finalData.quality_gate.passed === false ? 'concerned' : 'confident');
     }
+    if (window.JHFace && window.JHFace.setSpeaking) window.JHFace.setSpeaking(false);
     lastCompletedTurn = { userInput: message, assistantOutput: answer, rewarded: false, skillIds: Array.isArray(finalData.tool_trace) ? [...new Set(finalData.tool_trace.map(item => String(item.tool || '').replace(/^skill\./, '')).filter(Boolean))].slice(0, 8) : [] };
     const label = assistantContent.querySelector('.message-label');
     if (label) {
@@ -632,10 +643,11 @@ async function speakText(text) {
       // Playback-rate changes subtly affect timbre/pitch on local Piper output.
       audio.playbackRate = prosody.playback; audio.volume = prosody.volume;
       const indicator = $('voice-emotion-indicator'); if (indicator) indicator.textContent = `EMOCIÓN: ${prosody.label}`;
-      audio.onended = () => { $('voice-state').textContent = 'VOZ: EN ESPERA'; };
-      audio.onerror = () => { $('voice-state').textContent = 'VOZ: ERROR DE AUDIO'; };
+      audio.onended = () => { $('voice-state').textContent = 'VOZ: EN ESPERA'; if (window.JHFace && window.JHFace.setSpeaking) window.JHFace.setSpeaking(false); };
+      audio.onerror = () => { $('voice-state').textContent = 'VOZ: ERROR DE AUDIO'; if (window.JHFace && window.JHFace.setSpeaking) window.JHFace.setSpeaking(false); };
       window.jarvisCurrentAudio?.pause();
       window.jarvisCurrentAudio = audio;
+      if (window.JHFace && window.JHFace.setSpeaking) window.JHFace.setSpeaking(true);
       $('voice-state').textContent = 'VOZ: JARVIS-H HABLANDO (LOCAL)';
       await audio.play();
       return;
@@ -657,9 +669,9 @@ async function speakText(text) {
   const indicator = $('voice-emotion-indicator'); if (indicator) indicator.textContent = `EMOCIÓN: ${prosody.label}`;
   const voice = window.speechSynthesis.getVoices().find((item) => item.voiceURI === selectedVoiceURI);
   if (voice) { utterance.voice = voice; utterance.lang = voice.lang || 'es-PE'; }
-  utterance.onstart = () => { $('voice-state').textContent = 'VOZ: JARVIS-H HABLANDO'; };
-  utterance.onend = () => { $('voice-state').textContent = 'VOZ: EN ESPERA'; };
-  utterance.onerror = () => { $('voice-state').textContent = 'VOZ: ERROR DE AUDIO'; };
+  utterance.onstart = () => { $('voice-state').textContent = 'VOZ: JARVIS-H HABLANDO'; if (window.JHFace && window.JHFace.setSpeaking) window.JHFace.setSpeaking(true); };
+  utterance.onend = () => { $('voice-state').textContent = 'VOZ: EN ESPERA'; if (window.JHFace && window.JHFace.setSpeaking) window.JHFace.setSpeaking(false); };
+  utterance.onerror = () => { $('voice-state').textContent = 'VOZ: ERROR DE AUDIO'; if (window.JHFace && window.JHFace.setSpeaking) window.JHFace.setSpeaking(false); };
   window.speechSynthesis.speak(utterance);
 }
 

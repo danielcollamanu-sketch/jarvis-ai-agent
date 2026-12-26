@@ -1,87 +1,135 @@
 {
   "version": 1,
   "name": "Puzzle Showrunner Expression Pack",
-  "origin": "Generated for this project from the provided visual concept; fan-made, not official character artwork.",
+  "origin": "Replaced 2026-12-26: the 16 included portraits now use tiles from the user-provided Mr. Puzzles sprite sheet (assets/characters/mr_puzzles/user-sprite-sheet.png); fan-made, not official character artwork.",
   "assets": {
     "normal": {
       "url": "/static/facepacks/showrunner/normal.png",
       "label": "Neutral",
-      "file": "normal.png"
+      "file": "normal.png",
+      "sha256": "0fbee6faa6eb93473880a9c730b9049b2cdc192aef74d9b7d656aa90554e233d",
+      "size_bytes": 59170,
+      "source_state": "neutral"
     },
     "curious": {
       "url": "/static/facepacks/showrunner/curious.png",
       "label": "Curious",
-      "file": "curious.png"
+      "file": "curious.png",
+      "sha256": "5e98670026aa717a4083461fafca2371714b4af334181d6f326da7d5231f115b",
+      "size_bytes": 101437,
+      "source_state": "curious"
     },
     "confused": {
       "url": "/static/facepacks/showrunner/confused.png",
       "label": "Thinking",
-      "file": "confused.png"
+      "file": "confused.png",
+      "sha256": "f17603c4128378474bd4efcc80ab559060b64d8745e01f270df398a697ea46d3",
+      "size_bytes": 81448,
+      "source_state": "thinking"
     },
     "narcissistic": {
       "url": "/static/facepacks/showrunner/narcissistic.png",
       "label": "Smug",
-      "file": "narcissistic.png"
+      "file": "narcissistic.png",
+      "sha256": "25b3a1c76aea944ead31a4281e11e5c32f26fc56c6c86ac67f0562c90ab5449d",
+      "size_bytes": 95805,
+      "source_state": "narcissistic"
     },
     "happy_normal": {
       "url": "/static/facepacks/showrunner/happy_normal.png",
       "label": "Happy",
-      "file": "happy_normal.png"
+      "file": "happy_normal.png",
+      "sha256": "48045a5820f37c3e66b320474ad7fac4ec66f30df39fe5b46b88c4c4920480a6",
+      "size_bytes": 86361,
+      "source_state": "happy"
     },
     "laughing": {
       "url": "/static/facepacks/showrunner/laughing.png",
       "label": "Laughing",
-      "file": "laughing.png"
+      "file": "laughing.png",
+      "sha256": "292a4e243bf69accab567d5b8bd104235f962886162e788c433a5191217060c5",
+      "size_bytes": 90478,
+      "source_state": "laughing"
     },
     "shocked": {
       "url": "/static/facepacks/showrunner/shocked.png",
       "label": "Surprised",
-      "file": "shocked.png"
+      "file": "shocked.png",
+      "sha256": "cb01484af2e8e2973325e36d23286323b14dbf43ee198bdd29b34212e6a87d27",
+      "size_bytes": 84288,
+      "source_state": "shocked"
     },
     "what": {
       "url": "/static/facepacks/showrunner/what.png",
       "label": "Astonished",
-      "file": "what.png"
+      "file": "what.png",
+      "sha256": "0164d8f1163c219bf0e195e91010e60d11fc1059aaef41cd26c094d5bcee3b73",
+      "size_bytes": 74499,
+      "source_state": "surprised"
     },
     "annoyed": {
       "url": "/static/facepacks/showrunner/annoyed.png",
       "label": "Skeptical",
-      "file": "annoyed.png"
+      "file": "annoyed.png",
+      "sha256": "b0d17b6bd9ec795c67021802cc6e0486e64cb53a567c2af128cdb06c52041fbb",
+      "size_bytes": 110400,
+      "source_state": "irritated"
     },
     "clenched": {
       "url": "/static/facepacks/showrunner/clenched.png",
       "label": "Angry",
-      "file": "clenched.png"
+      "file": "clenched.png",
+      "sha256": "10f9a970eb4cf9559e51bee2eaa1217bf3058352070966ae03ff10860130cace",
+      "size_bytes": 103076,
+      "source_state": "clenched"
     },
     "worried": {
       "url": "/static/facepacks/showrunner/worried.png",
       "label": "Worried",
-      "file": "worried.png"
+      "file": "worried.png",
+      "sha256": "67b60c2d0c48ff0478cf3037aa0a9d17d2e029aefbfe74cd1ca0fe4d1aedf5dd",
+      "size_bytes": 86229,
+      "source_state": "concerned"
     },
     "sad": {
       "url": "/static/facepacks/showrunner/sad.png",
       "label": "Sad",
-      "file": "sad.png"
+      "file": "sad.png",
+      "sha256": "b55299430ec35e247b573a27271c65395e080542c731884a8be3dd6c674a9023",
+      "size_bytes": 85664,
+      "source_state": "disappointed"
     },
     "maniacal": {
       "url": "/static/facepacks/showrunner/maniacal.png",
       "label": "Maniacal grin",
-      "file": "maniacal.png"
+      "file": "maniacal.png",
+      "sha256": "6d80a0fcec9847564f1bcf8e89843999c8d906b7db35cb2ba6f7fc45324ed6fe",
+      "size_bytes": 101411,
+      "source_state": "maniacal"
     },
     "wink": {
       "url": "/static/facepacks/showrunner/wink.png",
       "label": "Wink",
-      "file": "wink.png"
+      "file": "wink.png",
+      "sha256": "325c4c4b86386dac9606d3e7878b0224fac8c879c7af16cc64e24c94285c301e",
+      "size_bytes": 102317,
+      "source_state": "wink"
     },
     "evil_smile": {
       "url": "/static/facepacks/showrunner/evil_smile.png",
       "label": "Scheming smile",
-      "file": "evil_smile.png"
+      "file": "evil_smile.png",
+      "sha256": "42a2e47437fab8aad62430bd71ba218162ba12cec974b7ab880926773a36d629",
+      "size_bytes": 85124,
+      "source_state": "scheming"
     },
     "blushing": {
       "url": "/static/facepacks/showrunner/blushing.png",
       "label": "Blushing",
-      "file": "blushing.png"
+      "file": "blushing.png",
+      "sha256": "ff881114b29b68b5c91a2352132a90f494644f3a1ae5db2bb3d84116ff723d36",
+      "size_bytes": 92654,
+      "source_state": "blushing"
     }
   },
   "state_map": {
