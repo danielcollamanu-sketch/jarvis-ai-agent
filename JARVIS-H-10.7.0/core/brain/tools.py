@@ -42,6 +42,9 @@ SAFE_AGENT_SKILLS = frozenset({
     "ip_info", "cidr_info", "markdown_links",
     "date_range_info", "duration_format", "age_calculator",
     "random_picker", "password_strength", "color_tools", "luhn_check", "isbn_tools", "cron_next",
+    # v13 coder tools (reviewed: pure text transforms, no execution/network):
+    "git_diff_parse", "jwt_decode", "sql_query_builder", "env_file_audit",
+    "function_extract", "http_status_info", "uuid_parse", "markdown_to_text",
 })
 
 
@@ -90,6 +93,15 @@ def _parameters_from_hint(input_hint: str) -> dict[str, Any]:
     return {"type": "object", "properties": properties, "additionalProperties": True}
 
 
+# Everyday core tools that must stay discoverable in the agent catalog even
+# when a generic query gives them no lexical relevance (v13 ranking fix).
+_CORE_TOOL_IDS = frozenset({
+    "calculator", "unit_converter", "text_analyzer", "json_formatter",
+    "time_now", "date_calculator", "hash_text", "text_diff",
+})
+_CORE_RANK_BONUS = 0.18
+
+
 def _studio_priority_ids(query: str) -> tuple[str, ...]:
     """Keep specialist creator skills in the agent's context for matching work."""
     text = str(query or "").lower()
@@ -130,7 +142,9 @@ def build_catalog(skills: Any, query: str = "", limit: int = 18) -> list[ToolSpe
             items = [item for item in items if item.get("id") in order]
             items.sort(key=lambda item: (0 if item["id"] in preferred else 1,
                                          preferred.index(item["id"]) if item["id"] in preferred else 999,
-                                         -float(order[item["id"]].get("score", 0)), item["id"]))
+                                         -(float(order[item["id"]].get("score", 0))
+                                           + (_CORE_RANK_BONUS if item["id"] in _CORE_TOOL_IDS else 0.0)),
+                                         item["id"]))
         except Exception:
             items = [item for item in items if item.get("id") in SAFE_AGENT_SKILLS]
     elif preferred:

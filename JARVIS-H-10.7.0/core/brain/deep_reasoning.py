@@ -100,7 +100,12 @@ def verification_pass(draft: str, sources: list[str] | None = None) -> dict[str,
 
 
 def apply_deep_reasoning(craft: dict[str, Any], domain: str | None = None) -> dict[str, Any]:
-    """Attach the deep-reasoning contract when the craft tier is ``deep``."""
-    if craft.get("effort_tier") != "deep":
+    """Attach the deep-reasoning contract when the craft tier is ``deep``.
+
+    Accepts both the live craft shape (``tier`` from assess_effort, spread
+    into the craft dict by craft_prompt_profile) and ``effort_tier``.
+    """
+    tier = craft.get("effort_tier") or craft.get("tier")
+    if tier != "deep":
         return {"enabled": False, "version": DEEP_REASONING_VERSION}
     return deep_reasoning_brief(craft, domain=domain)

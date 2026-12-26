@@ -247,3 +247,16 @@ escenario (IDs y ganchos del boceto intactos).
 Detalle en
 [`JARVIS-H-10.7.0/docs/EXPANSION_V12.md`](JARVIS-H-10.7.0/docs/EXPANSION_V12.md).
 Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
+
+- **Entrega completa + v13 (Opus 5.5)**: previsualización en vivo verificada y
+  ZIP con todos los archivos de la IA (`JARVIS-H-10.7.0-completo.zip`). 8
+  herramientas coder nuevas (`git_diff_parse`, `jwt_decode`, `sql_query_builder`,
+  `env_file_audit`, `function_extract`, `http_status_info`, `uuid_parse`,
+  `markdown_to_text`) → **145 skills** (143 seguras). Autocrítica
+  (`verification_pass`) cableada en el agente solo en nivel profundo, pedido
+  con el conteo de citas del grounding y expuesta en el evento `end`
+  (consultiva). Corregido el bug de clave `tier`/`effort_tier` que impedía
+  activar el razonamiento profundo en el flujo real, y añadido bonus de
+  ranking para el núcleo cotidiano en consultas genéricas. Tests: **532
+  passed** + 6 `.cjs`. Detalle en
+  [`JARVIS-H-10.7.0/docs/HANDOVER_AND_V13.md`](JARVIS-H-10.7.0/docs/HANDOVER_AND_V13.md).

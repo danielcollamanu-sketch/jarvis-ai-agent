@@ -325,6 +325,31 @@ class SkillRegistry:
                 skill_id, name, category, description,
                 json.dumps(hint, ensure_ascii=False), executor,
             ))
+        # v13 coder tools (Qwen-style agent abilities, still no execution).
+        self._register(Skill("git_diff_parse", "Analizador de diffs Git", "Desarrollo",
+                             "Resume un diff unificado: archivos, líneas añadidas/eliminadas y hunks por archivo.",
+                             '{"diff":"diff --git a/a.py b/a.py\\n--- a/a.py\\n+++ b/a.py\\n@@ -1 +1 @@\\n-old\\n+new\\n"}', coder_tools.git_diff_parse))
+        self._register(Skill("jwt_decode", "Decodificador JWT (sin verificar)", "Desarrollo",
+                             "Decodifica cabecera y payload de un JWT en Base64url; nunca verifica la firma.",
+                             '{"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMiLCJleHAiOjIwMDAwMDAwMDB9.firma"}', coder_tools.jwt_decode))
+        self._register(Skill("sql_query_builder", "Constructor de consultas SQL seguras", "Desarrollo",
+                             "Construye un SELECT parametrizado (%s) con identificadores y operadores validados.",
+                             '{"table":"users","columns":["id","name"],"where":[{"column":"age","operator":">=","value":18}],"limit":10}', coder_tools.sql_query_builder))
+        self._register(Skill("env_file_audit", "Auditor de archivos .env", "Desarrollo",
+                             "Revisa claves de un .env (duplicadas, vacías, cortas) sin devolver ningún valor.",
+                             '{"text":"API_KEY=supersecreto123\\nDEBUG=true\\nAPI_KEY=otra\\nVACIA=\\n"}', coder_tools.env_file_audit))
+        self._register(Skill("function_extract", "Extractor de funciones", "Desarrollo",
+                             "Localiza y extrae el código de una función Python/JS por nombre, con su rango de líneas.",
+                             '{"code":"def saludar():\\n    return 1\\n","name":"saludar","language":"python"}', coder_tools.function_extract))
+        self._register(Skill("http_status_info", "Info de códigos HTTP", "Red",
+                             "Explica un código de estado HTTP: nombre, clase, descripción y si conviene reintentar.",
+                             '{"code":429}', coder_tools.http_status_info))
+        self._register(Skill("uuid_parse", "Analizador de UUID", "Utilidades",
+                             "Valida un UUID y extrae versión, variante y (en v1) su timestamp temporal.",
+                             '{"value":"6ba7b810-9dad-11d1-80b4-00c04fd430c8"}', coder_tools.uuid_parse))
+        self._register(Skill("markdown_to_text", "Markdown a texto plano", "Documentos",
+                             "Convierte Markdown a texto plano legible, conservando el contenido de los bloques de código.",
+                             '{"text":"# Título\\n\\nHola **mundo**, ver [docs](https://example.com)."}', coder_tools.markdown_to_text))
 
     @staticmethod
     def _skill_guide(item: Skill) -> dict[str, str]:

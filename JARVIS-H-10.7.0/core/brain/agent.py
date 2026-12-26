@@ -14,7 +14,7 @@ from core.brain.cognition import CognitiveEngine
 from core.brain.grounding import grounding_audit
 from core.brain.model_profile import generation_params, load_model_profile, profile_brief, profile_summary
 from core.brain.prompt_craft import craft_prompt_profile
-from core.brain.deep_reasoning import apply_deep_reasoning
+from core.brain.deep_reasoning import apply_deep_reasoning, verification_pass
 from core.brain.autonomy import autonomy_brief, detect_autonomy_intent
 from core.brain.orchestrator import TaskOrchestrator
 from core.brain.processing import pack_context_pieces
@@ -846,6 +846,15 @@ class PersonalAgent:
         grounding = grounding_audit(message, answer, domain=best_of.id,
                                      category=str(cognitive_data.get("category", "")))
         cognitive_data["grounding_audit"] = grounding
+        # Self-critique pass for the deep tier (advisory, never rewrites):
+        # flags hedging/unverified claims in the final draft. Citation
+        # count from the grounding audit feeds the verified-ratio estimate.
+        verification = None
+        if deep_reasoning.get("enabled"):
+            citation_count = grounding.get("citation_count", 0) if isinstance(grounding, dict) else 0
+            verification = verification_pass(
+                answer, sources=["cita"] * citation_count if isinstance(citation_count, int) else [])
+            cognitive_data["verification"] = verification
         duration = self._persist(session_id, profile_id, message, answer, "react_agent" if trace else "personal_agent",
                                  started, bool(answer))
         yield {"event": "end", "data": {"text": answer, "duration_ms": duration,
@@ -859,7 +868,8 @@ class PersonalAgent:
                                             "review_changed": review_changed,
                                             "review_status": review_status,
                                             "quality_gate": quality_report,
-                                            "grounding_audit": grounding}}
+                                            "grounding_audit": grounding,
+                                            "verification": verification}}
 
     @staticmethod
     def _render_skill_result(skill_id: str, result: dict[str, Any]) -> str:
