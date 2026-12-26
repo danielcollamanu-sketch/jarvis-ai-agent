@@ -45,7 +45,7 @@ Hooks mínimos y seguros en `agent.py` / `backend/main.py`:
   `cognitive_profile`). Es **consultivo**: nunca bloquea, reescribe ni
   dispara reparaciones; la auditoría de contrato existente
   (`verification.py`) sigue mandando en eso. La UI muestra el veredicto en
-  el registro/sinais de decisión.
+  el registro/señales de decisión.
 - Arranque: se crea el workspace global `_global` una sola vez (plantilla
   editable; nunca se sobrescriben ediciones del usuario).
 - API nueva (CSRF en mutaciones, como el resto): `GET /api/agent-workspaces`,
