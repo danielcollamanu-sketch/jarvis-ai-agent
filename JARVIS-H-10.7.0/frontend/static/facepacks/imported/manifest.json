@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "name": "Mr. Puzzles sprite sheet pack (user-provided)",
+  "origin": "Cortado de la hoja de sprites 1080x1080 aportada por el usuario el 2026-12-26 (grid 60px, 201 tiles Mr. Puzzles en filas 0-13); texturas de pantalla importadas con prioridad sobre el pack bundled. La hoja completa se conserva en assets/characters/mr_puzzles/user-sprite-sheet.png.",
+  "assets": {
+    "neutral": {
+      "url": "/static/facepacks/imported/neutral.png",
+      "label": "Neutral",
+      "file": "neutral.png",
+      "sheet_cell": "r11c8",
+      "sha256": "b3a601dce1515b079196c382c1a1c017364fa6c71717742524de4f0ab1275bf1",
+      "size_bytes": 50129
+    },
+    "thinking": {
+      "url": "/static/facepacks/imported/thinking.png",
+      "label": "Pensando",
+      "file": "thinking.png",
+      "sheet_cell": "r3c2",
+      "sha256": "16e1d32b7624db0362f0009a3a355df257b704328ace83290e277a525d5d789f",
+      "size_bytes": 69112
+    },
+    "curious": {
+      "url": "/static/facepacks/imported/curious.png",
+      "label": "Curioso",
+      "file": "curious.png",
+      "sheet_cell": "r12c11",
+      "sha256": "dd34b0affa87bfc2e4576d73da29eb1fbbebf8d19220b99be19add31f8dcb017",
+      "size_bytes": 87521
+    },
+    "playful": {
+      "url": "/static/facepacks/imported/playful.png",
+      "label": "Travieso",
+      "file": "playful.png",
+      "sheet_cell": "r7c0",
+      "sha256": "09abcbf313b4118b684efa326cfd5ce1c376d63f344686061f26a1734722343b",
+      "size_bytes": 72786
+    },
+    "smug": {
+      "url": "/static/facepacks/imported/smug.png",
+      "label": "Presumido",
+      "file": "smug.png",
+      "sheet_cell": "r2c11",
+      "sha256": "75c35dcb47858da681cad302f29523dcb92e93cc417c9b3310d95aa5bb8651c8",
+      "size_bytes": 83037
+    },
+    "happy": {
+      "url": "/static/facepacks/imported/happy.png",
+      "label": "Feliz",
+      "file": "happy.png",
+      "sheet_cell": "r3c12",
+      "sha256": "ca636dfa53c90f47fb90a42493c56e6399189695676eb5a7296373e1b2dd7f51",
+      "size_bytes": 74089
+    },
+    "surprised": {
+      "url": "/static/facepacks/imported/surprised.png",
+      "label": "Sorprendido",
+      "file": "surprised.png",
+      "sheet_cell": "r2c10",
+      "sha256": "0b9f0825e62a6be23596d5126967513577604ab5fd167aed764b84e03f7d4f7d",
+      "size_bytes": 63546
+    },
+    "concerned": {
+      "url": "/static/facepacks/imported/concerned.png",
+      "label": "Preocupado",
+      "file": "concerned.png",
+      "sheet_cell": "r10c16",
+      "sha256": "efd6d0b79b03cd2981977466d17db8051b2432dc0d9bb311cbddf1e5437ebed4",
+      "size_bytes": 73386
+    },
+    "confident": {
+      "url": "/static/facepacks/imported/confident.png",
+      "label": "Seguro",
+      "file": "confident.png",
+      "sheet_cell": "r3c4",
+      "sha256": "a2871e2c9e53df3ead025e4e9df78b2e3ab36d16c2e6a481d95a1a8604792b57",
+      "size_bytes": 57974
+    },
+    "triumphant": {
+      "url": "/static/facepacks/imported/triumphant.png",
+      "label": "Triunfal",
+      "file": "triumphant.png",
+      "sheet_cell": "r3c15",
+      "sha256": "ae17e18a111f872e347d83163c47692b483fe2a35e6e1c95c00ad8a685ebf2ab",
+      "size_bytes": 75527
+    },
+    "skeptical": {
+      "url": "/static/facepacks/imported/skeptical.png",
+      "label": "Escéptico",
+      "file": "skeptical.png",
+      "sheet_cell": "r2c15",
+      "sha256": "9d7b240a8ada7829fc96fb07ec50bdb374cc02c09e4c2c8c16def2c1d3ba7b0f",
+      "size_bytes": 61223
+    },
+    "laughing": {
+      "url": "/static/facepacks/imported/laughing.png",
+      "label": "Riendo",
+      "file": "laughing.png",
+      "sheet_cell": "r9c13",
+      "sha256": "9fdc6f84bc7973d3635074df36ea37283d6055f0c7199fe0dd03de6e7e4ffc23",
+      "size_bytes": 77497
+    },
+    "irritated": {
+      "url": "/static/facepacks/imported/irritated.png",
+      "label": "Molesto",
+      "file": "irritated.png",
+      "sheet_cell": "r6c2",
+      "sha256": "329d1a564b306f7ca4fe5cb3b99ed681a67b2a720322caa1efae276f594078e8",
+      "size_bytes": 95365
+    },
+    "scheming": {
+      "url": "/static/facepacks/imported/scheming.png",
+      "label": "Calculador",
+      "file": "scheming.png",
+      "sheet_cell": "r3c16",
+      "sha256": "933f80eefbf87a83e21bac59e35195ee4c54717ea61898c02af24712b40313eb",
+      "size_bytes": 75250
+    },
+    "wink": {
+      "url": "/static/facepacks/imported/wink.png",
+      "label": "Guiño",
+      "file": "wink.png",
+      "sheet_cell": "r2c3",
+      "sha256": "4e2438aafc3791de1653aa53a2800374b8238ca63019c0180bd1f8418355146a",
+      "size_bytes": 88248
+    },
+    "disappointed": {
+      "url": "/static/facepacks/imported/disappointed.png",
+      "label": "Decepcionado",
+      "file": "disappointed.png",
+      "sheet_cell": "r6c4",
+      "sha256": "ea50c8c28a372b682aebe691ad3644699e23eebdbcbc642b22e0d2a96c1617ce",
+      "size_bytes": 73156
+    },
+    "maniacal": {
+      "url": "/static/facepacks/imported/maniacal.png",
+      "label": "Maníaco",
+      "file": "maniacal.png",
+      "sheet_cell": "r0c5",
+      "sha256": "08faa0e0f592d23c576bb719cb8c9d6a595f748eb63d71341e64709e33db29ee",
+      "size_bytes": 87656
+    },
+    "narcissistic": {
+      "url": "/static/facepacks/imported/narcissistic.png",
+      "label": "Vanidoso",
+      "file": "narcissistic.png",
+      "sheet_cell": "r10c3",
+      "sha256": "85696a11b99b7a71691c4c0e3a0a52d46b15f4c5707e13143f016b87f323987f",
+      "size_bytes": 81361
+    },
+    "sadistic": {
+      "url": "/static/facepacks/imported/sadistic.png",
+      "label": "Villanesco",
+      "file": "sadistic.png",
+      "sheet_cell": "r9c11",
+      "sha256": "715e2308b2467ac937828b23da339feadd6a6bd73380a618eccfa4dd50f15c37",
+      "size_bytes": 78053
+    },
+    "shocked": {
+      "url": "/static/facepacks/imported/shocked.png",
+      "label": "Atónito",
+      "file": "shocked.png",
+      "sheet_cell": "r6c12",
+      "sha256": "bba77ba1aa26aeb53cc4516569716ae15df37ccc0b3625d54e860ca3eb3465c6",
+      "size_bytes": 72087
+    },
+    "clenched": {
+      "url": "/static/facepacks/imported/clenched.png",
+      "label": "Dientes apretados",
+      "file": "clenched.png",
+      "sheet_cell": "r12c16",
+      "sha256": "4473cf44f3e84972c86fa8d294b09c5fd35ce97383e6f51d8d5a885e1f375842",
+      "size_bytes": 88780
+    },
+    "insane": {
+      "url": "/static/facepacks/imported/insane.png",
+      "label": "Caótico",
+      "file": "insane.png",
+      "sheet_cell": "r2c13",
+      "sha256": "18a253586a459cb0de5986964c3fd5123d2bee537474f2758eb9e2d657ee2a40",
+      "size_bytes": 84166
+    },
+    "blushing": {
+      "url": "/static/facepacks/imported/blushing.png",
+      "label": "Sonrojado",
+      "file": "blushing.png",
+      "sheet_cell": "r10c0",
+      "sha256": "d319eddecaedec775ae10d96d10cb7e41bcc82e532ef4a90030e5396868b451d",
+      "size_bytes": 78711
+    },
+    "proud": {
+      "url": "/static/facepacks/imported/proud.png",
+      "label": "Orgulloso",
+      "file": "proud.png",
+      "sheet_cell": "r9c14",
+      "sha256": "39b7a01666986da2006b0c2f1a1cdc258a027ade6a2033ba59b10748d34b0995",
+      "size_bytes": 84420
+    }
+  },
+  "state_map": {
+    "neutral": "neutral",
+    "thinking": "thinking",
+    "curious": "curious",
+    "playful": "playful",
+    "smug": "smug",
+    "happy": "happy",
+    "surprised": "surprised",
+    "concerned": "concerned",
+    "confident": "confident",
+    "triumphant": "triumphant",
+    "skeptical": "skeptical",
+    "laughing": "laughing",
+    "irritated": "irritated",
+    "scheming": "scheming",
+    "wink": "wink",
+    "disappointed": "disappointed",
+    "maniacal": "maniacal",
+    "narcissistic": "narcissistic",
+    "sadistic": "sadistic",
+    "shocked": "shocked",
+    "clenched": "clenched",
+    "insane": "insane",
+    "blushing": "blushing",
+    "proud": "proud"
+  }
+}

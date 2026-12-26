@@ -520,3 +520,38 @@ body{background-image:radial-gradient(ellipse at 48% -20%,#39215d55,transparent 
 #showrunner-face[data-face-source="bundled"] .face-top-hat,#showrunner-face[data-face-source="bundled"] .face-antenna,#showrunner-face[data-face-source="bundled"] .face-tv-shell,#showrunner-face[data-face-source="bundled"] .face-bowtie,#showrunner-face[data-face-source="bundled"] .face-suit-collar{visibility:hidden!important}
 /* Backward compatibility for existing themes that used the legacy face-source token. */
 #showrunner-face[data-face-source="original"] .face-brows,#showrunner-face[data-face-source="original"] .face-eyes,#showrunner-face[data-face-source="original"] .face-nose,#showrunner-face[data-face-source="original"] .face-mouth,#showrunner-face[data-face-source="original"] .face-cheek,#showrunner-face[data-face-source="original"] .face-test-pattern{display:none!important}
+
+/* ===== WIREFRAME v3 (boceto del usuario): historial | centro | TV | aprender ===== */
+.workspace{grid-template-columns:205px minmax(0,1fr) 320px 270px}
+.learn-rail{display:flex;flex-direction:column;gap:14px;min-width:0;overflow-y:auto;padding-right:2px}
+.learn-rail:before{content:"LO QUE LA IA QUIERE APRENDER";display:block;padding:9px 12px;border:1px solid #2b3d55;border-radius:12px;background:#0b1220;color:#8fd0ff;font-size:10px;font-weight:800;letter-spacing:.14em;text-align:center}
+.learn-rail .panel{margin:0}
+.historial-panel #session-list{max-height:280px;overflow-y:auto}
+.topbar .top-center{border:1px solid #2b3d55;border-radius:999px;padding:7px 16px;background:#0b1220}
+.topbar .top-center:before{content:"HERRAMIENTAS ·";color:#8fd0ff;font-size:9px;font-weight:800;letter-spacing:.16em}
+#btn-goto-background{margin-inline:8px}
+.footer #btn-goto-settings{margin-inline:10px}
+#chat-view{display:flex;flex-direction:column}
+#chat-view .view-heading{order:0}
+#chat-view .tool-launcher{order:1;border-radius:28px}
+#chat-view .cognition-console{order:2}
+#chat-view .chat-window{order:3;flex:1 1 auto;min-height:300px}
+#chat-view .composer-wrap{order:4}
+#chat-view .arrival-stage{order:5}
+#chat-view .executive-deck{order:6}
+#chat-view .quick-guide{order:7}
+.tool-launcher-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.command-chips:before{content:"SUGERENCIAS ·";align-self:center;color:#8fd0ff;font-size:9px;font-weight:800;letter-spacing:.14em;white-space:nowrap}
+.composer-wrap{border:1px solid #2b3d55;border-radius:18px;background:#0b1220;padding:12px}
+@media (max-width:1180px){
+  .workspace{grid-template-columns:205px minmax(0,1fr)}
+  .learn-rail{grid-column:1/-1;flex-direction:row;overflow:visible}
+  .learn-rail:before{flex:1 1 100%}
+  .learn-rail .panel{flex:1 1 320px}
+  .tool-launcher-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .learn-rail{order:3!important;display:flex!important;flex-direction:column}
+  #chat-view .chat-window{min-height:250px}
+  .tool-launcher-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

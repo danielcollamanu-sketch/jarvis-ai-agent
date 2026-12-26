@@ -18,7 +18,7 @@
         <div><div class="brand-name">JARVIS-H</div><div class="brand-subtitle">PUZZLE SHOWRUNNER / ADVANCED COGNITIVE CORE <span>10.5</span></div></div>
       </div>
       <div class="top-center"><span class="pulse-dot"></span><span id="system-label">INICIALIZANDO SISTEMAS</span></div>
-      <div class="top-right"><span class="local-badge">BACKEND LOCAL</span><span id="clock">--:--:--</span></div>
+      <div class="top-right"><span class="local-badge">BACKEND LOCAL</span><button id="btn-goto-background" class="button neutral-button nav-tab" type="button" data-view="settings-view" title="Segundo plano y continuidad">SEGUNDO PLANO</button><span id="clock">--:--:--</span></div>
     </header>
 
 
@@ -58,6 +58,10 @@
           <div class="capability"><span class="cap-icon">◇</span><div><b>ESTRATEGIA</b><small>Planificación, prioridades y riesgos</small></div></div>
           <div class="capability"><span class="cap-icon">♫</span><div><b>VOZ</b><small>Activación manual · navegador o local</small></div></div>
         </section>
+        <div class="panel learning-panel historial-panel">
+            <div class="panel-heading"><span>HISTORIAL DE CONVERSACIONES</span><button id="btn-refresh-sessions" class="text-button">ACTUALIZAR ↻</button></div>
+            <div id="session-list" class="fact-list">Cargando sesiones…</div>
+          </div>
         <div class="rail-foot">J-H / BUILD 10.7.0<br><span>SEGURIDAD POR DEFECTO</span></div>
       </aside>
 
@@ -448,23 +452,6 @@
           <div class="panel learning-panel"><div class="panel-heading"><span>ANÁLISIS DE APRENDIZAJE</span><button id="btn-refresh-insights" class="text-button">ACTUALIZAR ↻</button></div><div id="learning-insights" class="experience-list">Calculando métricas…</div></div>
           <div class="panel learning-panel"><div class="panel-heading"><span>BUSCAR EN LA MEMORIA</span><span class="tiny-mark">M4</span></div><div class="plan-form"><input id="memory-search-query" maxlength="4000" placeholder="Buscar recuerdos, conversaciones o experiencias"><button id="btn-search-memory" class="button primary-button">BUSCAR</button></div><div id="memory-search-results" class="experience-list">Escribe una consulta para recuperar recuerdos relevantes.</div><div style="padding:0 13px 10px"><button id="btn-consolidate-memory" class="button neutral-button">CONSOLIDAR DUPLICADOS</button></div></div>
           <div class="panel learning-panel"><div class="panel-heading"><span>EXPERIENCIAS RECIENTES</span><span class="tiny-mark">M5</span></div><div id="experience-list" class="experience-list">Sin experiencias registradas.</div></div>
-          <div class="panel learning-panel adaptive-training-panel">
-            <div class="panel-heading"><span>ENTRENAMIENTO ADAPTATIVO SUPERVISADO</span><button id="btn-refresh-training" class="text-button">ACTUALIZAR ↻</button></div>
-            <p class="field-hint">Califica las respuestas de JARVIS-H o enséñale ejemplos ideales. Los ejemplos relevantes se recuperan en conversaciones futuras. Esto no modifica los pesos del modelo.</p>
-            <div id="adaptive-learning-stats" class="metrics-row">Cargando métricas de aprendizaje…</div>
-            <div class="correction-form">
-              <input id="training-user-input" maxlength="12000" placeholder="Petición o situación de ejemplo">
-              <textarea id="training-ideal-output" maxlength="12000" placeholder="Respuesta ideal que JARVIS-H debería tomar como referencia"></textarea>
-              <div class="task-form"><select id="training-task-type"><option value="conversation">Conversación</option><option value="study">Estudio</option><option value="technical">Técnico</option><option value="coding">Programación</option><option value="reasoning">Razonamiento</option><option value="planning">Planificación</option><option value="creative">Creatividad</option><option value="translation">Traducción</option><option value="summary">Resumen</option></select><button id="btn-save-training-example" class="button primary-button">AÑADIR EJEMPLO</button></div>
-              <input id="training-notes" maxlength="1000" placeholder="Nota opcional: tono, formato o criterio que debe respetar">
-            </div>
-            <div class="panel-heading"><span>EJEMPLOS APRENDIDOS</span><button id="btn-export-training" class="text-button">EXPORTAR JSONL ↓</button></div>
-            <div id="adaptive-training-list" class="experience-list">Todavía no hay ejemplos.</div>
-          </div>
-          <div class="panel learning-panel">
-            <div class="panel-heading"><span>HISTORIAL DE CONVERSACIONES</span><button id="btn-refresh-sessions" class="text-button">ACTUALIZAR ↻</button></div>
-            <div id="session-list" class="fact-list">Cargando sesiones…</div>
-          </div>
         </section>
 
         <section id="automation-view" class="view">
@@ -626,9 +613,23 @@
         <section class="panel evolution-mini-panel"><div class="panel-heading"><span>EVOLUCIÓN DE HERRAMIENTAS</span><span class="tiny-mark">R3</span></div><div id="skill-evolution-summary" class="evolution-summary">CALIBRANDO HISTORIAL…</div><div id="skill-evolution-list" class="evolution-tool-list"><div class="evolution-tool-row"><div><b>Esperando ejecuciones</b><small>La fiabilidad y utilidad se medirán con el uso y tu valoración.</small></div><i>—</i></div></div><div class="evolution-footnote">AJUSTE DE SELECCIÓN · SIN AUTOEDICIÓN DE CÓDIGO</div></section>
         <section class="panel activity-panel"><div class="panel-heading"><span>REGISTRO DEL SISTEMA</span><span class="tiny-mark">R4</span></div><div id="activity-log" class="activity-log"><div class="log-line">[LOCAL] Interfaz cargada.</div><div class="log-line">[SAFE] Motor de acciones aislado.</div></div></section>
         <div class="right-rail-foot"><span>OBSERVAR</span><i>→</i><span>PLANIFICAR</span><i>→</i><span>PERMISO</span><i>→</i><span>EJECUTAR</span><i>→</i><span>REVISAR</span></div>
+      <aside class="learn-rail" aria-label="Lo que la IA quiere aprender">
+        <div class="panel learning-panel adaptive-training-panel">
+            <div class="panel-heading"><span>ENTRENAMIENTO ADAPTATIVO SUPERVISADO</span><button id="btn-refresh-training" class="text-button">ACTUALIZAR ↻</button></div>
+            <p class="field-hint">Califica las respuestas de JARVIS-H o enséñale ejemplos ideales. Los ejemplos relevantes se recuperan en conversaciones futuras. Esto no modifica los pesos del modelo.</p>
+            <div id="adaptive-learning-stats" class="metrics-row">Cargando métricas de aprendizaje…</div>
+            <div class="correction-form">
+              <input id="training-user-input" maxlength="12000" placeholder="Petición o situación de ejemplo">
+              <textarea id="training-ideal-output" maxlength="12000" placeholder="Respuesta ideal que JARVIS-H debería tomar como referencia"></textarea>
+              <div class="task-form"><select id="training-task-type"><option value="conversation">Conversación</option><option value="study">Estudio</option><option value="technical">Técnico</option><option value="coding">Programación</option><option value="reasoning">Razonamiento</option><option value="planning">Planificación</option><option value="creative">Creatividad</option><option value="translation">Traducción</option><option value="summary">Resumen</option></select><button id="btn-save-training-example" class="button primary-button">AÑADIR EJEMPLO</button></div>
+              <input id="training-notes" maxlength="1000" placeholder="Nota opcional: tono, formato o criterio que debe respetar">
+            </div>
+            <div class="panel-heading"><span>EJEMPLOS APRENDIDOS</span><button id="btn-export-training" class="text-button">EXPORTAR JSONL ↓</button></div>
+            <div id="adaptive-training-list" class="experience-list">Todavía no hay ejemplos.</div>
+          </div>
       </aside>
     </main>
-    <footer class="footer"><span>JARVIS-H / ADVANCED PERSONAL AI</span><span>PRIVATE BY DESIGN <i>◆</i> CONTROLLED EXECUTION</span></footer>
+    <footer class="footer"><span>JARVIS-H / ADVANCED PERSONAL AI</span><button id="btn-goto-settings" class="button neutral-button nav-tab" type="button" data-view="settings-view">AJUSTES</button><span>PRIVATE BY DESIGN <i>◆</i> CONTROLLED EXECUTION</span></footer>
   </div>
   <script src="/static/emotion_voice.js" defer></script>
   <script src="/static/face_expressions.js" defer></script>

@@ -62,6 +62,8 @@
   let originalStateMap = {};
   let bundledAssets = {};
   let bundledStateMap = {};
+  let sheetAssets = {};
+  let sheetStateMap = {};
   let manifestLoaded = false;
   function elements() {
     if (!global.document) return {};
@@ -91,6 +93,15 @@
       refs.face.dataset.faceSource = 'imported';
       return;
     }
+    const sheetKey = sheetStateMap[state] || (Object.prototype.hasOwnProperty.call(sheetAssets, state) ? state : null);
+    const sheetAsset = sheetKey && sheetAssets[sheetKey];
+    if (sheetAsset && typeof sheetAsset.url === 'string' && /^\/static\/facepacks\/imported\/[a-z0-9_-]+\.png$/.test(sheetAsset.url)) {
+      const revision = String(sheetAsset.sha256 || sheetAsset.size_bytes || 'sheet').slice(0, 20);
+      if (refs.image) { refs.image.src = `${sheetAsset.url}?v=${encodeURIComponent(revision)}`; refs.image.hidden = false; }
+      if (refs.bundledImage) { refs.bundledImage.removeAttribute('src'); refs.bundledImage.hidden = true; }
+      refs.face.dataset.faceSource = 'imported';
+      return;
+    }
     if (bundledAsset && refs.bundledImage && typeof bundledAsset.url === 'string' && /^\/static\/facepacks\/showrunner\/[a-z0-9_-]+\.png$/.test(bundledAsset.url)) {
       const revision = String(bundledAsset.sha256 || bundledAsset.size_bytes || 'bundled').slice(0, 20);
       refs.bundledImage.src = `${bundledAsset.url}?v=${encodeURIComponent(revision)}`;
@@ -105,12 +116,14 @@
   }
   async function loadOriginalAssets(force = false) {
     if (!global.document || typeof global.fetch !== 'function') return { available: false, count: 0 };
-    if (manifestLoaded && !force) return { available: true, count: Object.keys(originalAssets).length + Object.keys(bundledAssets).length };
+    if (manifestLoaded && !force) return { available: true, count: Object.keys(originalAssets).length + Object.keys(bundledAssets).length + Object.keys(sheetAssets).length };
     let userManifest = null;
     let bundledManifest = null;
+    let sheetManifest = null;
     const outcomes = await Promise.allSettled([
       global.fetch('/static/facepacks/showrunner/manifest.json', { credentials: 'same-origin', cache: 'no-store' }),
-      global.fetch('/api/face-assets/manifest', { credentials: 'same-origin', cache: 'no-store' })
+      global.fetch('/api/face-assets/manifest', { credentials: 'same-origin', cache: 'no-store' }),
+      global.fetch('/static/facepacks/imported/manifest.json', { credentials: 'same-origin', cache: 'no-store' })
     ]);
     if (outcomes[0].status === 'fulfilled' && outcomes[0].value.ok) {
       try { bundledManifest = await outcomes[0].value.json(); } catch (_) { bundledManifest = null; }
@@ -118,21 +131,32 @@
     if (outcomes[1].status === 'fulfilled' && outcomes[1].value.ok) {
       try { userManifest = await outcomes[1].value.json(); } catch (_) { userManifest = null; }
     }
+    if (outcomes[2] && outcomes[2].status === 'fulfilled' && outcomes[2].value.ok) {
+      try { sheetManifest = await outcomes[2].value.json(); } catch (_) { sheetManifest = null; }
+    }
     bundledAssets = bundledManifest && bundledManifest.assets && typeof bundledManifest.assets === 'object' ? bundledManifest.assets : {};
     bundledStateMap = bundledManifest && bundledManifest.state_map && typeof bundledManifest.state_map === 'object' ? bundledManifest.state_map : {};
     originalAssets = userManifest && userManifest.assets && typeof userManifest.assets === 'object' ? userManifest.assets : {};
     originalStateMap = userManifest && userManifest.state_map && typeof userManifest.state_map === 'object' ? userManifest.state_map : {};
-    manifestLoaded = Boolean(bundledManifest || userManifest);
+    sheetAssets = {};
+    const rawSheetAssets = sheetManifest && sheetManifest.assets && typeof sheetManifest.assets === 'object' ? sheetManifest.assets : {};
+    for (const [key, asset] of Object.entries(rawSheetAssets)) {
+      if (asset && typeof asset.url === 'string' && /^\/static\/facepacks\/imported\/[a-z0-9_-]+\.png$/.test(asset.url)) sheetAssets[key] = asset;
+    }
+    sheetStateMap = sheetManifest && sheetManifest.state_map && typeof sheetManifest.state_map === 'object' ? sheetManifest.state_map : {};
+    manifestLoaded = Boolean(bundledManifest || userManifest || sheetManifest);
     const refs = elements();
     const importedCount = Object.keys(originalAssets).length;
     const bundledCount = Object.keys(bundledAssets).length;
+    const sheetCount = Object.keys(sheetAssets).length;
     if (refs.assetStatus) refs.assetStatus.textContent = importedCount
       ? `${importedCount} SPRITES PROPIOS · ${bundledCount} DE BASE · PRIORIDAD A LOS IMPORTADOS`
+      : sheetCount ? `${sheetCount} SPRITES DE TU HOJA · ${bundledCount} DE BASE · PRIORIDAD A LOS IMPORTADOS`
       : bundledCount ? `${bundledCount} EXPRESIONES INCLUIDAS · LISTAS DESDE EL PRIMER INICIO`
       : 'SIN PAQUETE VISUAL · FALLBACK CSS ACTIVO';
     renderOriginalSprite(refs, current);
-    return { available: importedCount + bundledCount > 0, count: importedCount + bundledCount,
-      imported_count: importedCount, bundled_count: bundledCount, manifest: userManifest || bundledManifest };
+    return { available: importedCount + bundledCount + sheetCount > 0, count: importedCount + bundledCount + sheetCount,
+      imported_count: importedCount, bundled_count: bundledCount, sheet_imported_count: sheetCount, manifest: userManifest || sheetManifest || bundledManifest };
   }
   function set(name, context) {
     clearPreview();
@@ -258,6 +282,6 @@
   loadOriginalAssets();
   startIdleBlink();
   global.JHFace = Object.freeze({ expressions, detect, set, fromText, fromConversation, fromVoiceEmotion, phase, reset, loadOriginalAssets,
-    get assetCounts() { return { imported: Object.keys(originalAssets).length, bundled: Object.keys(bundledAssets).length }; },
+    get assetCounts() { return { imported: Object.keys(originalAssets).length, bundled: Object.keys(bundledAssets).length, sheet_imported: Object.keys(sheetAssets).length }; },
     get current() { return current; }, get blinkTimerActive() { return blinkTimer !== null; } });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -100,3 +100,33 @@ La reorganización de Drive quedó **propuesta y sin ejecutar** (esperando tu
 confirmación). En esta sesión solo se leyó la carpeta IA y se descargó el ZIP
 a este workspace para restaurarlo; no se movió, renombró, borró ni compartió
 nada en tu Drive.
+
+
+## Sprites del usuario e interfaz según boceto (aplicado)
+
+Se usó la **hoja de sprites aportada por el usuario** (Mr. Puzzles, 1080×1080,
+rejilla exacta de 60×60 px = 18×18 celdas, 201 tiles con contenido). De ella
+se generaron **24 expresiones** normalizadas a 320×320 en
+`JARVIS-H-10.7.0/frontend/static/facepacks/imported/` (+ `manifest.json` con
+sha256 por archivo). La hoja completa quedó archivada en
+`JARVIS-H-10.7.0/assets/characters/mr_puzzles/user-sprite-sheet.png`.
+Prioridad de render del avatar TV en `face_expressions.js`:
+**API `/api/face-assets` > pack de la hoja del usuario > pack incluido
+fan-made**. Estados asignados visualmente, p. ej. `maniacal` (sonrisa de
+terror, r0c5), `insane` (demonio, r2c13), `blushing` (corazones, r10c0),
+`narcissistic` (ojos $ , r10c3), `scheming` (trollface, r3c16).
+
+También se aplicó la **distribución del boceto del usuario**
+(`JARVIS-H-10.7.0/assets/interface-wireframe-v3.png`): historial de
+conversaciones en el rail izquierdo; herramientas en la barra superior;
+botón **SEGUNDO PLANO** arriba a la derecha; sugerencias sobre el chat; la
+respuesta de la IA como zona central principal; la TV con la expresión según
+la emoción/personalidad a la derecha del centro; el puerto del prompt abajo
+con el botón de hablar por audio integrado; botón **AJUSTES** en la franja
+inferior; y el panel **«lo que la IA quiere aprender»** (entrenamiento
+adaptativo) como rail vertical derecho extremo. Se conservaron todos los
+IDs funcionales existentes (tests + JS no se rompen).
+
+Tests tras este cambio: **478 passed** (pytest; +5 en
+`tests/test_109_interface_wireframe.py`) y los 5 tests frontend `.cjs` en
+verde (incl. `test_face_sheet_pack.cjs`, 10 assertions).
