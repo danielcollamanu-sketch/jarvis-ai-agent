@@ -22,6 +22,7 @@ from core.workspace.game_quality import GameCodeAuditor, GameAuditError
 from core.skills import coder_tools
 from core.skills import expansion_tools
 from core.skills import v14_tools
+from core.skills import v15_tools
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlencode, urlsplit
 from urllib.request import Request, urlopen
@@ -328,6 +329,12 @@ class SkillRegistry:
             ))
         # v14 toolset: 12 deterministic skills (see v14_tools).
         for skill_id, name, category, description, hint, executor in v14_tools.V14_SKILL_SPECS:
+            self._register(Skill(
+                skill_id, name, category, description,
+                json.dumps(hint, ensure_ascii=False), executor,
+            ))
+        # v15 toolset: 9 deterministic skills (see v15_tools).
+        for skill_id, name, category, description, hint, executor in v15_tools.V15_SKILL_SPECS:
             self._register(Skill(
                 skill_id, name, category, description,
                 json.dumps(hint, ensure_ascii=False), executor,

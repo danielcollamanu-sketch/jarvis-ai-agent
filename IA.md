@@ -270,3 +270,14 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   «DATOS Y DEV · V14» con 12 tarjetas y contadores a 157. Tests: **545 passed**
   + 6 `.cjs`. ZIP completo regenerado. Detalle en
   [`JARVIS-H-10.7.0/docs/V14_MAXIMUM.md`](JARVIS-H-10.7.0/docs/V14_MAXIMUM.md).
+- **v15 «Perfección»**: 9 herramientas nuevas (`git_log_parse`, `yaml_pretty`
+  con enmascarado, `word_diff`, `sparkline`, `iban_tools` mod-97,
+  `phone_normalize` E.164, `binary_codec`, `text_wrap`, `moon_phase`) → **166
+  skills** (164 seguras). Guardarraíles permanentes en `test_119`: auditoría
+  anti-secuestro del token canónico `calculator` y consulta matemática en
+  español. `deep_reasoning` v1.2.0: alias `code→coding`/`business→planning`
+  (los checklists por dominio nunca se aplicaban con los nombres cortos de
+  `prompt_craft`) + ítems enlazados a las herramientas recientes. Interfaz:
+  sección «PERFECCIÓN · V15». Tests: **558 passed** + 6 `.cjs`; LOC 37.375.
+  Detalle en
+  [`JARVIS-H-10.7.0/docs/V15_PERFECTION.md`](JARVIS-H-10.7.0/docs/V15_PERFECTION.md).

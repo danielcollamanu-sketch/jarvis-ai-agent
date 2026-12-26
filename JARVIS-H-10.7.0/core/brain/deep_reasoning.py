@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import Any
 
-DEEP_REASONING_VERSION = "1.1.0"
+DEEP_REASONING_VERSION = "1.2.0"
 
 # Domain-specific verification checklists (v12): each entry is a concrete
 # extra check the model/self-critique pass should run for that domain.
@@ -21,6 +21,7 @@ DOMAIN_CHECKLISTS: dict[str, list[str]] = {
         "Comprueba casos borde: vacío, None, límites y errores de tipos.",
         "Si hay esquema de datos, valida una salida real con json_schema_validate.",
         "Revisa imports y dependencias con import_analyzer; marca TODOs con todo_scanner.",
+        "Si aparece configuración, audita y enmascara los secretos con config_parse/env_file_audit; nunca los cites en claro.",
     ],
     "research": [
         "Cada afirmación factual lleva fuente o se marca explícitamente como inferencia.",
@@ -36,6 +37,7 @@ DOMAIN_CHECKLISTS: dict[str, list[str]] = {
         "Describe el tamaño y la forma de los datos antes de concluir (list_stats).",
         "Señala atípicos y sesgos de muestreo; no extrapoles sin avisar.",
         "Redondea solo al presentar: calcula con precisión completa.",
+        "Valida zonas horarias y conteos de días laborables con timezone_convert/business_days antes de agregar por período.",
     ],
     "writing": [
         "Relee buscando afirmaciones sin respaldo y atenuantes innecesarios.",
@@ -46,12 +48,21 @@ DOMAIN_CHECKLISTS: dict[str, list[str]] = {
         "Repite el cálculo clave con una herramienta determinista (percentage_calc, list_stats).",
         "Comprueba unidades y orden de magnitud del resultado.",
         "Si hay dinero o fechas, valida con loan_schedule/date_range_info según aplique.",
+        "Grafica la serie con sparkline/list_stats para cazar valores fuera de rango antes de concluir.",
     ],
 }
 
 
+# prompt_craft emits short domain names ("code", "business") while the
+# checklists use long ones ("coding", "planning"); alias them so a checklist
+# is never silently dropped (v15 perfection fix).
+_DOMAIN_ALIASES = {"code": "coding", "business": "planning"}
+
+
 def _domain_checklist(domain: str | None) -> list[str]:
-    return list(DOMAIN_CHECKLISTS.get(str(domain or "general").strip().lower(), []))
+    key = str(domain or "general").strip().lower()
+    key = _DOMAIN_ALIASES.get(key, key)
+    return list(DOMAIN_CHECKLISTS.get(key, []))
 
 
 def deep_reasoning_brief(craft: dict[str, Any], domain: str | None = None) -> dict[str, Any]:

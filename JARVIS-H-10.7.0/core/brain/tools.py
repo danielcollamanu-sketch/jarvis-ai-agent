@@ -49,6 +49,9 @@ SAFE_AGENT_SKILLS = frozenset({
     "levenshtein_distance", "summarize_text", "case_convert", "config_parse",
     "timezone_convert", "cron_describe", "xml_pretty", "log_filter",
     "integer_tools", "business_days", "markdown_table", "json_to_csv",
+    # v15 tools (reviewed: pure deterministic transforms/parsers, secrets masked):
+    "git_log_parse", "yaml_pretty", "word_diff", "sparkline", "iban_tools",
+    "phone_normalize", "binary_codec", "text_wrap", "moon_phase",
 })
 
 
@@ -201,6 +204,7 @@ PROTOCOLO DE HERRAMIENTAS JARVIS-H:
 - Cuando una tarea sea compleja, no invoques herramientas al azar: diseña primero el orden lógico, usa solo especialistas relevantes, conserva resultados intermedios y termina con una lista de verificaciones realizadas y pendientes. Si faltan datos críticos, pregunta o declara el supuesto; nunca inventes que ejecutaste motores, editores, pruebas externas o verificaciones legales.
 - El catálogo incluye utilidades deterministas de texto, datos, codificación, fechas, red y desarrollo (regex, semver, esquemas JSON, cron, colores, préstamos, distancias): preférelas frente a respuestas aproximadas cuando la petición encaje.
 - Incluye además (v14): resúmenes extractivos (summarize_text), distancia de edición (levenshtein_distance), capitalización (case_convert), parseo de configuración con secretos enmascarados (config_parse), zonas horarias (timezone_convert), descripción cron (cron_describe), XML (xml_pretty), filtros de logs (log_filter), enteros primos/factores (integer_tools), días laborables (business_days), tablas Markdown (markdown_table) y JSON→CSV (json_to_csv).
+- Y en v15: parseo de git log (git_log_parse), formato YAML con secretos enmascarados (yaml_pretty), diff por palabras (word_diff), sparklines (sparkline), IBAN (iban_tools), teléfonos E.164 (phone_normalize), códec binario (binary_codec), ajuste de líneas (text_wrap) y fase lunar aproximada (moon_phase).
 HERRAMIENTAS:
 {catalog}
 """
