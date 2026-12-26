@@ -8,8 +8,10 @@ import inspect
 import re
 
 from core.brain.tools import SAFE_AGENT_SKILLS, REACT_INSTRUCTIONS, build_catalog, render_catalog
+from core.brain.best_of import best_of_brief, best_of_profile
 from core.brain.cognition import CognitiveEngine
 from core.brain.orchestrator import TaskOrchestrator
+from core.brain.processing import pack_context_pieces
 from core.brain.verification import ResponseVerifier
 
 
@@ -267,20 +269,11 @@ class PersonalAgent:
         requested_chars = configured_chars if max_chars_override is None else bounded_int(
             max_chars_override, configured_chars, 1000, 32000)
         max_chars = max(1000, min(requested_chars, configured_chars, 32000))
-        packed: list[str] = []
-        remaining = max_chars
-        for _priority, block in sorted(pieces, key=lambda item: item[0], reverse=True):
-            if remaining <= 0:
-                break
-            block = str(block).strip()
-            if not block:
-                continue
-            clipped = block[:remaining]
-            packed.append(clipped)
-            remaining -= len(clipped) + 2
+        packed_text = pack_context_pieces(pieces, max_chars)
         if self.memory_source_failures:
-            packed.append(f"[Diagnóstico de contexto: {self.memory_source_failures} fuente(s) opcional(es) no disponible(s); se continuó sin bloquear la respuesta.]")
-        return "\n\n".join(packed), memory_blocks
+            diagnostic = f"[Diagnóstico de contexto: {self.memory_source_failures} fuente(s) opcional(es) no disponible(s); se continuó sin bloquear la respuesta.]"
+            packed_text = "\n\n".join(part for part in (packed_text, diagnostic) if part)
+        return packed_text, memory_blocks
 
     def _invoke_safe_tool(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
         skill_id = name.partition(".")[2]
@@ -423,11 +416,17 @@ class PersonalAgent:
         task_assessment = self.orchestrator.assess(message, cognitive_data)
         cognitive_data.update(task_assessment)
         execution_brief = self.orchestrator.execution_brief(task_assessment)
+        # Best-of routing (inspired by the best AI for each task): pure
+        # computation, no extra model call; it specializes the prompt
+        # contract and is exposed in the cognitive metadata for inspection.
+        best_of = best_of_profile(message, cognitive_data, task_type)
+        cognitive_data["best_of"] = best_of.to_dict()
         response_style = response_style if response_style in {"adaptive", "executive", "scholarly", "creative"} else "adaptive"
         initiative_level = initiative_level if initiative_level in {"balanced", "proactive", "bold"} else "proactive"
         interaction_brief = "\n\n".join((
             self.interaction_directive(response_style, initiative_level),
             execution_brief,
+            best_of_brief(best_of),
         ))
         cognitive_data.update({"response_style": response_style, "initiative_level": initiative_level})
         yield {"event": "start", "data": {"session_id": session_id, "profile_id": profile_id}}

@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+from collections import OrderedDict
 from dataclasses import asdict, dataclass, field
 import re
+import threading
 from typing import Any
 
 
@@ -121,6 +123,13 @@ class CognitiveEngine:
             "standard": bounded_budget("standard", 1600, 600, 3000),
             "extended": bounded_budget("extended", 5200, 1000, 7000),
         }
+        # Bounded LRU cache for analyze(): the same request is re-analyzed
+        # several times per turn (agent pipeline, memory-context sizing, SSE
+        # endpoint). Profiles are frozen dataclasses and analysis is a pure
+        # function of (message, task type, thinking mode) for a fixed config.
+        self._analyze_cache: OrderedDict[tuple[str, str, str], CognitiveProfile] = OrderedDict()
+        self._analyze_cache_lock = threading.Lock()
+        self._analyze_cache_max = 512
 
     @staticmethod
     def _complexity(message: str, constraints: int, category: str) -> float:
@@ -315,6 +324,29 @@ class CognitiveEngine:
         return mode, depth, tuple(signals)
 
     def analyze(self, message: str, requested_task_type: str = "conversation",
+                thinking_mode: str = "auto") -> CognitiveProfile:
+        """Cached wrapper over the deterministic analysis (behavior-preserving)."""
+        cache = getattr(self, "_analyze_cache", None)
+        lock = getattr(self, "_analyze_cache_lock", None)
+        if cache is None or lock is None:  # Engines built without __init__ (defensive).
+            return self._analyze_compute(message, requested_task_type, thinking_mode)
+        mode = thinking_mode if thinking_mode in {"auto", "fast", "deep"} else "auto"
+        key = (str(message or ""), str(requested_task_type or "conversation").strip().lower(), mode)
+        with lock:
+            hit = cache.get(key)
+            if hit is not None:
+                cache.move_to_end(key)
+                return hit
+        profile = self._analyze_compute(message, requested_task_type, thinking_mode)
+        with lock:
+            cache[key] = profile
+            cache.move_to_end(key)
+            limit = int(getattr(self, "_analyze_cache_max", 512) or 512)
+            while len(cache) > limit:
+                cache.popitem(last=False)
+        return profile
+
+    def _analyze_compute(self, message: str, requested_task_type: str = "conversation",
                 thinking_mode: str = "auto") -> CognitiveProfile:
         text = str(message or "").strip()
         mode = thinking_mode if thinking_mode in {"auto", "fast", "deep"} else "auto"

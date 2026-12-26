@@ -80,6 +80,20 @@ versión previa de `jarvis-ai-agent` y **se conserva intacta**. JARVIS-H 10.7.0
 es la línea posterior (otra arquitectura: `backend/`, `frontend/`, `voice/`,
 `tools/`, `engine/`) y vive en su propia carpeta para no mezclar ambas.
 
+## Mejora de procesamiento «best-of» (aplicada después de la restauración)
+
+A partir del ranking del Short «La mejor IA para cada cosa», el pipeline ahora
+incluye un **router por dominio** (`core/brain/best_of.py`): escribir →
+estilo Claude, investigar →Perplexity, apps/webs →Replit, estudiar →
+NotebookLM (desde tus documentos), programar →Claude Code y negocios →
+analista Claude, con ChatGPT como generalista de fallback. Sin llamadas
+extra al modelo: la especialización viaja en el brief operativo y en
+`cognitive_profile.best_of`. Además: caché LRU del análisis cognitivo
+(se repetía 2–3 veces por turno) y empaquetado de contexto sin duplicados
+(−52,8 % de caracteres en contexto solapado, benchmark local). Detalle y
+mediciones en [`JARVIS-H-10.7.0/docs/BEST_OF_PROCESSING.md`](JARVIS-H-10.7.0/docs/BEST_OF_PROCESSING.md).
+Tests: **473 passed** (461 originales + 12 nuevos en `tests/test_108_best_of_processing.py`).
+
 ## Nota sobre tu Drive
 
 La reorganización de Drive quedó **propuesta y sin ejecutar** (esperando tu
