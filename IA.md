@@ -1,0 +1,88 @@
+# IA — JARVIS-H 10.7.0 (restaurada desde Google Drive)
+
+La IA de tu carpeta **IA** de Google Drive ya está creada y ejecutándose en este
+repositorio, en la carpeta [`JARVIS-H-10.7.0/`](JARVIS-H-10.7.0/).
+
+## Procedencia y verificación
+
+- Origen: `JARVIS-H_10.7.0_Adaptive-Interaction-Showrunner-Tool-Workbench.zip`
+  (carpeta **IA** de tu Drive, 2.489.829 bytes).
+- **SHA-256 verificado** contra `JARVIS-H_10.7.0_SHA256.txt` de Drive:
+  `26743aa2f5f49d865febfb8a35b8a6620283945b7193be179b72d3cb3a935d9e` ✔ coincide.
+- Se revisó el código antes de ejecutarlo: sin claves hardcodeadas ni webhooks
+  de exfiltración. Es un agente con herramientas (subprocess/eval en skills),
+  con frenos por defecto: modo supervisado, aprobaciones, raíces permitidas,
+  control de escritorio deshabilitado y superficie solo-loopback por defecto.
+
+## Qué incluye (todo lo del proyecto)
+
+- **Interacción adaptativa 10.7.0**: 4 estilos de comunicación (conversación
+  natural, apoyo calmado, mentor paciente, anfitrión lúdico), profundidad
+  explicativa por niveles y **director de expresiones** por puntuación de
+  señales (filtra negaciones como «no hay ningún error»), con pack visual
+  **fan-made** de Mr. Puzzles (el pin de Pinterest de referencia exacta no fue
+  accesible; ver `JARVIS-H-10.7.0/docs/PINTEREST_REFERENCE_STATUS.md`).
+- **Guías de herramientas**: cada skill expone caso de uso, pasos, verificación,
+  recuperación ante fallos y límites; `tool_discover` transporta su guía.
+- **Backend FastAPI** (`backend/main.py`): chat SSE, memoria SQLite, tareas,
+  skills/registry, workflows, conocimiento, aprendizaje adaptativo,
+  evolución con aprobación, proyectos/artefactos, jobs en segundo plano,
+  notificaciones/recordatorios, diagnósticos de salud, perfiles y backups.
+- **Frontend** (`frontend/`): `app.js`, `face_expressions.js`,
+  `emotion_voice.js`, facepack showrunner (14 expresiones) y motor Canvas 2D.
+- **Voz**: síntesis/reconocimiento del navegador y proveedores locales
+  opcionales (Whisper/Piper/XTTS) desactivados por defecto.
+- **Configuración** en `config/config.yaml` + `config/personalities.yaml`
+  (personalidad `puzzle_showrunner`, voz `es-PE`).
+
+## Validación ejecutada aquí (2026-12-26)
+
+- `pytest -q` → **461 passed** (con extras de office: Pillow, openpyxl… y numpy).
+- `node --check` en `app.js`, `face_expressions.js`, `emotion_voice.js` ✔
+- Tests frontend `.cjs`: emotion_voice (10), canvas 2D smoke, face
+  expressions y face assets (14) ✔
+- Coincide con el `VALIDATION.txt` de tu paquete 10.7.0.
+
+## Cómo ejecutarla
+
+```bash
+cd JARVIS-H-10.7.0
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt   # + extras si los quieres
+.venv/bin/python main.py                          # http://127.0.0.1:8000
+```
+
+Por defecto escucha **solo en loopback** (127.0.0.1:8000). Solo para entornos
+controlados puedes fijar `JARVIS_HOST=0.0.0.0`, `JARVIS_PORT=...` y hosts
+extra en `JARVIS_ALLOWED_HOSTS=...` (parche mínimo aplicado en `main.py` y
+`backend/main.py`; sin esas variables, el comportamiento original no cambia).
+
+## Activar el motor de conversación (importante)
+
+La interfaz, la memoria, las skills locales y el sistema de cognición funcionan
+sin modelo, pero **las respuestas de chat necesitan un LLM** (OpenAI-compatible).
+Por defecto apunta a Ollama local (`llama3:8b` en `http://127.0.0.1:11434/v1`).
+En tu PC:
+
+```bash
+ollama pull llama3:8b
+ollama serve
+```
+
+o configura en `.env` (ver `.env.example`): `JARVIS_LLM_BASE_URL`,
+`JARVIS_LLM_API_KEY`, `JARVIS_MODEL_PRIMARY`, etc. Sin motor verás el aviso
+«No pude conectar con el motor lingüístico…», tal como está diseñado.
+
+## Relación con el agente anterior de este repo
+
+La carpeta raíz (`core/`, `device/`, `network/`, `skills/`, `main.py`) es la
+versión previa de `jarvis-ai-agent` y **se conserva intacta**. JARVIS-H 10.7.0
+es la línea posterior (otra arquitectura: `backend/`, `frontend/`, `voice/`,
+`tools/`, `engine/`) y vive en su propia carpeta para no mezclar ambas.
+
+## Nota sobre tu Drive
+
+La reorganización de Drive quedó **propuesta y sin ejecutar** (esperando tu
+confirmación). En esta sesión solo se leyó la carpeta IA y se descargó el ZIP
+a este workspace para restaurarlo; no se movió, renombró, borró ni compartió
+nada en tu Drive.

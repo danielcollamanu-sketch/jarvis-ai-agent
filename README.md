@@ -2,6 +2,12 @@
 
 Advanced AI Agent with JARVIS personality - Autonomous learning, distributed network, self-modifying code, and device integration.
 
+> **IA actual — JARVIS-H 10.7.0:** la IA completa restaurada desde la carpeta
+> «IA» de Google Drive vive en [`JARVIS-H-10.7.0/`](JARVIS-H-10.7.0/).
+> Ver [`IA.md`](IA.md) para procedencia (SHA-256 verificado), validación
+> (461 tests) y cómo ejecutarla. El agente anterior documentado abajo se
+> conserva intacto en la raíz del repo.
+
 ## Features
 
 - **JARVIS Personality**: Cultured, witty, sophisticated AI with evolving personality

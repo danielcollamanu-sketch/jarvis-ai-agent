@@ -1,0 +1,12 @@
+JARVIS-H 10.7.0 — VALIDATION REPORT
+
+Python regression: 461 passed (pytest -q).
+Frontend checks: face expression routing, bundled/imported sprite priority, voice emotion and Canvas engine smoke passed.
+JavaScript syntax: frontend/static/app.js, frontend/static/face_expressions.js and frontend/static/emotion_voice.js passed node --check.
+Canvas smoke: menu -> running -> pause; render loop executed with mocked Canvas context.
+Python compilation: core, backend, tools, engine and voice passed compileall.
+Configuration: config/config.yaml and config/personalities.yaml parsed successfully with YAML; frontend index parsed with HTMLParser.
+
+Pinterest reference: exact pin 33073378510545528 was not retrievable in this environment. A related image search result was not treated as the requested original pack or substituted. Existing bundled portraits remain marked fan-made; user-imported sprites have priority.
+
+Limitations: no real Chromium browser run (blocked by environment policy), no live external LLM provider, no physical audio-device test, and no Windows executable build. No model weights were trained. No consciousness is claimed.

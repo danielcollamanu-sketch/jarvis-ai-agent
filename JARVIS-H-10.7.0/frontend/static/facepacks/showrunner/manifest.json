@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "name": "Puzzle Showrunner Expression Pack",
+  "origin": "Generated for this project from the provided visual concept; fan-made, not official character artwork.",
+  "assets": {
+    "normal": {
+      "url": "/static/facepacks/showrunner/normal.png",
+      "label": "Neutral",
+      "file": "normal.png"
+    },
+    "curious": {
+      "url": "/static/facepacks/showrunner/curious.png",
+      "label": "Curious",
+      "file": "curious.png"
+    },
+    "confused": {
+      "url": "/static/facepacks/showrunner/confused.png",
+      "label": "Thinking",
+      "file": "confused.png"
+    },
+    "narcissistic": {
+      "url": "/static/facepacks/showrunner/narcissistic.png",
+      "label": "Smug",
+      "file": "narcissistic.png"
+    },
+    "happy_normal": {
+      "url": "/static/facepacks/showrunner/happy_normal.png",
+      "label": "Happy",
+      "file": "happy_normal.png"
+    },
+    "laughing": {
+      "url": "/static/facepacks/showrunner/laughing.png",
+      "label": "Laughing",
+      "file": "laughing.png"
+    },
+    "shocked": {
+      "url": "/static/facepacks/showrunner/shocked.png",
+      "label": "Surprised",
+      "file": "shocked.png"
+    },
+    "what": {
+      "url": "/static/facepacks/showrunner/what.png",
+      "label": "Astonished",
+      "file": "what.png"
+    },
+    "annoyed": {
+      "url": "/static/facepacks/showrunner/annoyed.png",
+      "label": "Skeptical",
+      "file": "annoyed.png"
+    },
+    "clenched": {
+      "url": "/static/facepacks/showrunner/clenched.png",
+      "label": "Angry",
+      "file": "clenched.png"
+    },
+    "worried": {
+      "url": "/static/facepacks/showrunner/worried.png",
+      "label": "Worried",
+      "file": "worried.png"
+    },
+    "sad": {
+      "url": "/static/facepacks/showrunner/sad.png",
+      "label": "Sad",
+      "file": "sad.png"
+    },
+    "maniacal": {
+      "url": "/static/facepacks/showrunner/maniacal.png",
+      "label": "Maniacal grin",
+      "file": "maniacal.png"
+    },
+    "wink": {
+      "url": "/static/facepacks/showrunner/wink.png",
+      "label": "Wink",
+      "file": "wink.png"
+    },
+    "evil_smile": {
+      "url": "/static/facepacks/showrunner/evil_smile.png",
+      "label": "Scheming smile",
+      "file": "evil_smile.png"
+    },
+    "blushing": {
+      "url": "/static/facepacks/showrunner/blushing.png",
+      "label": "Blushing",
+      "file": "blushing.png"
+    }
+  },
+  "state_map": {
+    "neutral": "normal",
+    "thinking": "confused",
+    "curious": "curious",
+    "playful": "maniacal",
+    "smug": "narcissistic",
+    "happy": "happy_normal",
+    "surprised": "shocked",
+    "concerned": "worried",
+    "confident": "normal",
+    "triumphant": "happy_normal",
+    "skeptical": "annoyed",
+    "laughing": "laughing",
+    "irritated": "annoyed",
+    "scheming": "evil_smile",
+    "wink": "wink",
+    "disappointed": "sad",
+    "maniacal": "maniacal",
+    "narcissistic": "narcissistic",
+    "sadistic": "evil_smile",
+    "shocked": "shocked",
+    "clenched": "clenched",
+    "insane": "maniacal",
+    "blushing": "blushing",
+    "proud": "happy_normal"
+  }
+}

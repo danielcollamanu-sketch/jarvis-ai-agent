@@ -1,0 +1,15 @@
+# Persistent user state is local-only and must never enter source releases.
+*
+!.gitignore
+!.gitkeep
+!evolution/
+evolution/*
+!evolution/.gitkeep
+!logs/
+logs/*
+!logs/.gitkeep
+!face_assets/
+face_assets/*
+!face_assets/mr_puzzles/
+face_assets/mr_puzzles/*
+!face_assets/mr_puzzles/.gitkeep

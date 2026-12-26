@@ -1,0 +1,4 @@
+# Optional voice-profile synthesis dependency.
+# Install a CPU/CUDA-compatible PyTorch + torchaudio build separately first.
+# See VOICE_CLONE_SETUP.md for the supported Python range and setup sequence.
+coqui-tts==0.28.0
