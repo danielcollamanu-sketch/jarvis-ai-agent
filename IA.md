@@ -260,3 +260,13 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   ranking para el núcleo cotidiano en consultas genéricas. Tests: **532
   passed** + 6 `.cjs`. Detalle en
   [`JARVIS-H-10.7.0/docs/HANDOVER_AND_V13.md`](JARVIS-H-10.7.0/docs/HANDOVER_AND_V13.md).
+- **v14 «al tope»**: 12 herramientas deterministas nuevas (`levenshtein_distance`,
+  `summarize_text`, `case_convert`, `config_parse` con secretos enmascarados,
+  `timezone_convert`, `cron_describe`, `xml_pretty`, `log_filter`,
+  `integer_tools`, `business_days`, `markdown_table`, `json_to_csv`) → **157
+  skills** (155 seguras). Caché de tokens en el ranker (sin cambio de
+  comportamiento) y auditoría de descripciones frente a la canonicalización de
+  sinónimos del tokenizador («suma»/«raíz»→`calculator`). Interfaz: sección
+  «DATOS Y DEV · V14» con 12 tarjetas y contadores a 157. Tests: **545 passed**
+  + 6 `.cjs`. ZIP completo regenerado. Detalle en
+  [`JARVIS-H-10.7.0/docs/V14_MAXIMUM.md`](JARVIS-H-10.7.0/docs/V14_MAXIMUM.md).

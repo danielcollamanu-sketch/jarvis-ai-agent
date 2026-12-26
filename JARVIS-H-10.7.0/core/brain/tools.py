@@ -45,6 +45,10 @@ SAFE_AGENT_SKILLS = frozenset({
     # v13 coder tools (reviewed: pure text transforms, no execution/network):
     "git_diff_parse", "jwt_decode", "sql_query_builder", "env_file_audit",
     "function_extract", "http_status_info", "uuid_parse", "markdown_to_text",
+    # v14 tools (reviewed: pure transforms/parsing, secrets masked, no network):
+    "levenshtein_distance", "summarize_text", "case_convert", "config_parse",
+    "timezone_convert", "cron_describe", "xml_pretty", "log_filter",
+    "integer_tools", "business_days", "markdown_table", "json_to_csv",
 })
 
 
@@ -196,6 +200,7 @@ PROTOCOLO DE HERRAMIENTAS JARVIS-H:
 - En tareas multimedia, piensa como productor + editor + QA: brief, storyboard, shot list, audio, subtítulos, timeline, loudness, entrega por plataforma y derechos de assets. Usa video_timeline_audit, audio_mix_loudness_audit, media_delivery_audit y creative_rights_manifest_audit cuando haya datos.
 - Cuando una tarea sea compleja, no invoques herramientas al azar: diseña primero el orden lógico, usa solo especialistas relevantes, conserva resultados intermedios y termina con una lista de verificaciones realizadas y pendientes. Si faltan datos críticos, pregunta o declara el supuesto; nunca inventes que ejecutaste motores, editores, pruebas externas o verificaciones legales.
 - El catálogo incluye utilidades deterministas de texto, datos, codificación, fechas, red y desarrollo (regex, semver, esquemas JSON, cron, colores, préstamos, distancias): preférelas frente a respuestas aproximadas cuando la petición encaje.
+- Incluye además (v14): resúmenes extractivos (summarize_text), distancia de edición (levenshtein_distance), capitalización (case_convert), parseo de configuración con secretos enmascarados (config_parse), zonas horarias (timezone_convert), descripción cron (cron_describe), XML (xml_pretty), filtros de logs (log_filter), enteros primos/factores (integer_tools), días laborables (business_days), tablas Markdown (markdown_table) y JSON→CSV (json_to_csv).
 HERRAMIENTAS:
 {catalog}
 """

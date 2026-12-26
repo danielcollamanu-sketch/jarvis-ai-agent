@@ -21,6 +21,7 @@ from core.settings import PROJECT_ROOT
 from core.workspace.game_quality import GameCodeAuditor, GameAuditError
 from core.skills import coder_tools
 from core.skills import expansion_tools
+from core.skills import v14_tools
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlencode, urlsplit
 from urllib.request import Request, urlopen
@@ -321,6 +322,12 @@ class SkillRegistry:
                              '{"text":"# Título\\n\\nPrimer párrafo","max_chars":4000}', coder_tools.text_sections))
         # v12 expansion toolset: 41 deterministic skills (see expansion_tools).
         for skill_id, name, category, description, hint, executor in expansion_tools.EXPANSION_SKILL_SPECS:
+            self._register(Skill(
+                skill_id, name, category, description,
+                json.dumps(hint, ensure_ascii=False), executor,
+            ))
+        # v14 toolset: 12 deterministic skills (see v14_tools).
+        for skill_id, name, category, description, hint, executor in v14_tools.V14_SKILL_SPECS:
             self._register(Skill(
                 skill_id, name, category, description,
                 json.dumps(hint, ensure_ascii=False), executor,
@@ -640,7 +647,14 @@ class SkillRegistry:
         for item in items:
             skill_id = item["id"]
             row = usage.get(skill_id, self._empty_usage_row())
-            skill_terms = self._tokens(" ".join((skill_id, item["name"], item["category"], item["description"], item["input_hint"])))
+            joined = " ".join((skill_id, item["name"], item["category"], item["description"], item["input_hint"]))
+            terms_cache = getattr(self, "_skill_terms_cache", None)
+            if terms_cache is None:
+                terms_cache = self._skill_terms_cache = {}
+            cache_key = hash(joined)
+            skill_terms = terms_cache.get(cache_key)
+            if skill_terms is None:
+                skill_terms = terms_cache[cache_key] = self._tokens(joined)
             overlap = len(terms & skill_terms) / max(1, len(terms)) if terms else 0.0
             # Smooth small samples toward a neutral prior; feedback carries a little extra weight.
             uses = int(row.get("uses", 0))

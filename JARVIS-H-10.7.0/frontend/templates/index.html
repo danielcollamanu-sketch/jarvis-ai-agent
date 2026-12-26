@@ -54,7 +54,7 @@
           <div class="panel-heading"><span>CAPACIDADES</span><span class="tiny-mark">02</span></div>
           <div class="capability"><span class="cap-icon">◈</span><div><b>RAZONAMIENTO</b><small>Modelos enrutados por tipo de tarea</small></div></div>
           <div class="capability"><span class="cap-icon">⌂</span><div><b>MEMORIA</b><small>Recuerdos relevantes y correcciones</small></div></div>
-          <div class="capability"><span class="cap-icon">⌘</span><div><b>HABILIDADES</b><small>145 herramientas adaptativas y verificables</small></div></div>
+          <div class="capability"><span class="cap-icon">⌘</span><div><b>HABILIDADES</b><small>157 herramientas adaptativas y verificables</small></div></div>
           <div class="capability"><span class="cap-icon">◇</span><div><b>ESTRATEGIA</b><small>Planificación, prioridades y riesgos</small></div></div>
           <div class="capability"><span class="cap-icon">♫</span><div><b>VOZ</b><small>Activación manual · navegador o local</small></div></div>
         </section>
@@ -278,7 +278,7 @@
             <button type="button" class="button primary-button" data-prompt="Usa skill.workflow_compose para preparar un flujo de herramientas de solo lectura para mi proyecto. Primero descubre las habilidades necesarias, organiza entre 2 y 8 pasos con dependencias, pasa resultados con referencias $ref, ejecuta el flujo permitido y resume resultados y límites. No uses acciones mutables.">PREPARAR UN FLUJO</button>
           </section>
           <section class="panel tool-universe" aria-label="Universo de herramientas">
-            <div class="panel-heading"><span>UNIVERSO DE HERRAMIENTAS / ACCESO DIRECTO</span><span class="tiny-mark">145 DESTINOS · PULSA Y SE PREPARA TU MENSAJE</span></div>
+            <div class="panel-heading"><span>UNIVERSO DE HERRAMIENTAS / ACCESO DIRECTO</span><span class="tiny-mark">157 DESTINOS · PULSA Y SE PREPARA TU MENSAJE</span></div>
             <div class="tool-universe-group"><h3>TEXTO E IDIOMA</h3><div class="tool-universe-grid">
               <button type="button" class="tool-universe-card" data-prompt="Transforma este texto con skill.text_transform: ">✎ Transformar texto</button>
               <button type="button" class="tool-universe-card" data-prompt="Codifica esto en Morse con skill.morse_codec: ">·− Morse</button>
@@ -297,6 +297,20 @@
               <button type="button" class="tool-universe-card" data-prompt="Escapa las entidades HTML con skill.html_entity_codec: ">&lt;&gt; HTML</button>
               <button type="button" class="tool-universe-card" data-prompt="Codifica en Base32 con skill.base32_codec: ">32 Base32</button>
               <button type="button" class="tool-universe-card" data-prompt="Calcula el CRC32 y Adler32 de este texto con skill.crc32_text: "># Checksum</button>
+            </div></div>
+            <div class="tool-universe-group"><h3>DATOS Y DEV · V14</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-prompt="Resume este texto con skill.summarize_text (3 frases): ">≡ Resumir texto</button>
+              <button type="button" class="tool-universe-card" data-prompt="Compara estos dos textos con skill.levenshtein_distance: ">Δ Distancia de edición</button>
+              <button type="button" class="tool-universe-card" data-prompt="Convierte la capitalización con skill.case_convert (snake_case): ">ab_ Snake case</button>
+              <button type="button" class="tool-universe-card" data-prompt="Parsea esta configuración con skill.config_parse y enmascara los secretos: ">⚙ Config INI/TOML</button>
+              <button type="button" class="tool-universe-card" data-prompt="Convierte esta hora de zona horaria con skill.timezone_convert: ">◷ Zona horaria</button>
+              <button type="button" class="tool-universe-card" data-prompt="Explícame esta expresión cron con skill.cron_describe: 0 9 * * MON-FRI">⏰ Cron</button>
+              <button type="button" class="tool-universe-card" data-prompt="Formatea este XML con skill.xml_pretty: ">&lt;/&gt; XML bonito</button>
+              <button type="button" class="tool-universe-card" data-prompt="Filtra este log con skill.log_filter (nivel mínimo WARN): ">▤ Filtro de logs</button>
+              <button type="button" class="tool-universe-card" data-prompt="Factoriza este número con skill.integer_tools (factors): ">∑ Enteros</button>
+              <button type="button" class="tool-universe-card" data-prompt="Calcula días laborables con skill.business_days: ">▦ Días laborables</button>
+              <button type="button" class="tool-universe-card" data-prompt="Crea una tabla Markdown con skill.markdown_table: ">|⋯ Tabla Markdown</button>
+              <button type="button" class="tool-universe-card" data-prompt="Convierte este JSON a CSV con skill.json_to_csv: ">⤓ JSON→CSV</button>
             </div></div>
             <div class="tool-universe-group"><h3>DATOS Y NÚMEROS</h3><div class="tool-universe-grid">
               <button type="button" class="tool-universe-card" data-prompt="Resume esta lista de números con skill.list_stats: ">∑ Estadísticas</button>
@@ -334,7 +348,7 @@
             </div></div>
           </section>
           <section class="panel skill-directory" aria-label="Biblioteca de herramientas">
-            <div class="panel-heading"><span>BUSCADOR DE HERRAMIENTAS</span><span class="tiny-mark">145 SKILLS</span></div>
+            <div class="panel-heading"><span>BUSCADOR DE HERRAMIENTAS</span><span class="tiny-mark">157 SKILLS</span></div>
             <div class="skill-directory-controls"><input id="skill-search" type="search" maxlength="120" placeholder="Busca por nombre o tarea: oleadas, logros, API, sonoridad, exportación…" aria-label="Buscar herramienta"><select id="skill-category-filter" aria-label="Filtrar por categoría"><option value="">TODAS LAS CATEGORÍAS</option></select><span id="skill-directory-count">Cargando herramientas…</span></div>
             <div id="skill-directory-list" class="skill-directory-list" aria-live="polite"><p class="field-hint">Cargando biblioteca local de herramientas…</p></div>
             <pre id="skill-directory-output" class="skill-output">Selecciona «Probar ejemplo» o prepara una herramienta en el chat.</pre>
