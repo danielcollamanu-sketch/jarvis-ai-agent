@@ -384,4 +384,20 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   `noticia→search` diagnosticado y corregido en las pistas. Tests:
   **661 passed** + 7 `.cjs`; fuzz 5.562 llamadas, 0 crashes. Detalle en
   [`JARVIS-H-10.7.0/docs/V22_CENTERED_EMOTION.md`](JARVIS-H-10.7.0/docs/V22_CENTERED_EMOTION.md).
+- **v23 Reconstructor + laboratorio local**: dos piezas aportadas por el usuario
+  (generadas con otra IA), revisadas y probadas antes de integrarlas.
+  `tools/reconstruir_jarvis.py` convierte el `.txt` completo de vuelta en el
+  árbol de archivos con validación estricta de rutas (sin `..`, sin nombres
+  reservados de Windows, sin duplicados case-fold; nunca sobrescribe) —
+  round-trip verificado: 241/241 archivos sin diferencias reales.
+  `jarvis_lab.py` es un laboratorio CLI independiente (solo Ollama en
+  localhost, sin tocar servidor ni permisos): modo profundo en 4 etapas
+  plan→borrador→revisión→final con revisor opcional en otro modelo, memoria
+  SQLite por proyecto que solo guarda lo aprobado con `recordar`, fuentes
+  `--fuente` como datos no verificados e imágenes vía modelo visual local;
+  honesto en que revisar no verifica hechos ni ejecuta código. Sin
+  habilidades nuevas (184/182 intactos); suite **670 passed**. El `.txt`
+  de entrega se regeneró como v23 con ambas piezas. Detalle en
+  [`JARVIS-H-10.7.0/docs/V23_LAB_AND_REBUILDER.md`](JARVIS-H-10.7.0/docs/V23_LAB_AND_REBUILDER.md).
+
 
