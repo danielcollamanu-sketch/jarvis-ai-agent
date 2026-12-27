@@ -763,6 +763,10 @@ class RequestBodyLimitMiddleware:
 class SecurityHeadersMiddleware:
     def __init__(self, app):
         self.app = app
+        # Live-preview proxies (Arena) embed this UI in an iframe on their
+        # subdomain. ONLY with the explicit opt-in JARVIS_ALLOW_PREVIEW_HOSTS=1
+        # do we relax framing to SAMEORIGIN/'self'; the default stays DENY.
+        self._preview_ok = os.environ.get("JARVIS_ALLOW_PREVIEW_HOSTS") == "1"
 
     async def __call__(self, scope, receive, send):
         if scope.get("type") != "http":
@@ -771,13 +775,19 @@ class SecurityHeadersMiddleware:
         async def secured_send(message):
             if message["type"] == "http.response.start":
                 headers = list(message.get("headers", []))
+                if self._preview_ok:
+                    frame_options = b"SAMEORIGIN"
+                    frame_ancestors = b"frame-ancestors 'self'"
+                else:
+                    frame_options = b"DENY"
+                    frame_ancestors = b"frame-ancestors 'none'"
                 additions = {
-                    b"x-frame-options": b"DENY",
+                    b"x-frame-options": frame_options,
                     b"x-content-type-options": b"nosniff",
                     b"referrer-policy": b"no-referrer",
                     b"content-security-policy": (b"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
                         b"img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self'; "
-                        b"font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"),
+                        b"font-src 'self' data:; object-src 'none'; base-uri 'self'; " + frame_ancestors),
                 }
                 existing = {k.lower() for k, _ in headers}
                 headers.extend((k, v) for k, v in additions.items() if k not in existing)
@@ -820,11 +830,25 @@ APP_VERSION = (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip() or 
 app = FastAPI(title="JARVIS-H", version=APP_VERSION, lifespan=lifespan)
 # Por defecto solo loopback. JARVIS_ALLOWED_HOSTS (separado por comas) permite
 # añadir hosts explícitos, p. ej. el dominio de una vista previa desplegada.
-_trusted_hosts = ["127.0.0.1", "localhost"]
-for _extra_host in os.environ.get("JARVIS_ALLOWED_HOSTS", "").split(","):
-    _extra_host = _extra_host.strip()
-    if _extra_host and _extra_host not in _trusted_hosts:
-        _trusted_hosts.append(_extra_host)
+def _build_trusted_hosts(environ: Any = None) -> list[str]:
+    """Allowed Host headers: loopback by default, explicit extras by env.
+
+    JARVIS_ALLOWED_HOSTS adds comma-separated hosts. JARVIS_ALLOW_PREVIEW_HOSTS=1
+    additionally allows the sandbox preview subdomains (*.e2b.app) used by the
+    Arena live-preview proxy — opt-in only, never the default.
+    """
+    env = os.environ if environ is None else environ
+    hosts = ["127.0.0.1", "localhost"]
+    for _extra_host in str(env.get("JARVIS_ALLOWED_HOSTS", "")).split(","):
+        _extra_host = _extra_host.strip()
+        if _extra_host and _extra_host not in hosts:
+            hosts.append(_extra_host)
+    if str(env.get("JARVIS_ALLOW_PREVIEW_HOSTS", "")).strip() == "1" and "*.e2b.app" not in hosts:
+        hosts.append("*.e2b.app")
+    return hosts
+
+
+_trusted_hosts = _build_trusted_hosts()
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=_trusted_hosts)
 app.add_middleware(RequestBodyLimitMiddleware, default_limit=2 * 1024 * 1024)
 app.add_middleware(SecurityHeadersMiddleware)

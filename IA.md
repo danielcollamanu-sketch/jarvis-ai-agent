@@ -357,3 +357,16 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   Ctrl+K al buscador y grupo «COMPLEJAS · V20». Tests: **638 passed** + 6
   `.cjs`; fuzz 0 crashes; LOC 41.225. Detalle en
   [`JARVIS-H-10.7.0/docs/V20_COMPLEX_TASKS.md`](JARVIS-H-10.7.0/docs/V20_COMPLEX_TASKS.md).
+- **v21 Previsualización visible + interfaz del boceto**: la preview de
+  Arena no cargaba por dos bloqueos — bind a `127.0.0.1` y cabeceras
+  anti-iframe (`X-Frame-Options: DENY`, `frame-ancestors 'none'`) más
+  `TrustedHost` solo-loopback. Ahora: `_build_trusted_hosts()` pura
+  (loopback por defecto; `*.e2b.app` solo con
+  `JARVIS_ALLOW_PREVIEW_HOSTS=1`) y framing `SAMEORIGIN`/`'self'` solo con
+  ese opt-in (por defecto DENY intacto, pins de seguridad verdes). Arranque
+  preview: `JARVIS_HOST=0.0.0.0 JARVIS_ALLOW_PREVIEW_HOSTS=1`. Interfaz:
+  icono de la IA (favicon + cara TV 254 px) con la leyenda del boceto
+  «Expresión según su emoción y personalidad…» bajo la expresión, barra
+  superior con HERRAMIENTAS y SEGUNDO PLANO en la esquina, buscador con
+  pista de Ctrl+K. Tests: **646 passed** + 6 `.cjs`; LOC 41.464. Detalle en
+  [`JARVIS-H-10.7.0/docs/V21_PREVIEW_AND_INTERFACE.md`](JARVIS-H-10.7.0/docs/V21_PREVIEW_AND_INTERFACE.md).
