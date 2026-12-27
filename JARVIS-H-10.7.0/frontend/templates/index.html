@@ -9,7 +9,7 @@
   <title>JARVIS-H | Intelligent Workspace</title>
   <link rel="icon" type="image/png" sizes="512x512" href="/static/jarvis_h_icon.png">
   <link rel="shortcut icon" href="/static/jarvis_h_icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=31">
+  <link rel="stylesheet" href="/static/style.css?v=32">
 </head>
 <body>
   <div class="app-shell">
@@ -19,7 +19,7 @@
         <div><div class="brand-name">JARVIS-H</div><div class="brand-subtitle">PUZZLE SHOWRUNNER / ADVANCED COGNITIVE CORE <span>10.5</span></div></div>
       </div>
       <div class="top-center"><span class="pulse-dot"></span><span id="system-label">INICIALIZANDO SISTEMAS</span></div>
-      <div class="top-right"><span class="local-badge">BACKEND LOCAL</span><button id="btn-goto-background" class="button neutral-button nav-tab" type="button" data-view="settings-view" title="Segundo plano y continuidad">SEGUNDO PLANO</button><span id="clock">--:--:--</span></div>
+      <div class="top-right"><button id="btn-command-palette" class="button neutral-button" type="button" title="Buscar laboratorio, pestaña o herramienta (Ctrl+K)">⌘K BUSCAR</button><span class="local-badge" id="backend-badge" title="Estado del motor de lenguaje (Ollama)">BACKEND LOCAL</span><button id="btn-goto-background" class="button neutral-button nav-tab" type="button" data-view="settings-view" title="Segundo plano y continuidad">SEGUNDO PLANO</button><span id="clock">--:--:--</span></div>
     </header>
 
 
@@ -934,8 +934,15 @@
     </main>
     <footer class="footer"><span>JARVIS-H / ADVANCED PERSONAL AI</span><button id="btn-goto-settings" class="button neutral-button nav-tab" type="button" data-view="settings-view">AJUSTES</button><span>PRIVATE BY DESIGN <i>◆</i> CONTROLLED EXECUTION</span></footer>
   </div>
-  <script src="/static/emotion_voice.js?v=31" defer></script>
-  <script src="/static/face_expressions.js?v=31" defer></script>
-  <script src="/static/app.js?v=31" defer></script>
+  <div id="command-palette" class="command-palette" hidden role="dialog" aria-modal="true" aria-label="Buscar laboratorio, pestaña o herramienta">
+    <div class="command-palette-box">
+      <input id="command-palette-input" type="text" autocomplete="off" spellcheck="false" placeholder="Buscar laboratorio, pestaña o herramienta…">
+      <div id="command-palette-results" class="command-palette-results" role="listbox"></div>
+      <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
+    </div>
+  </div>
+  <script src="/static/emotion_voice.js?v=32" defer></script>
+  <script src="/static/face_expressions.js?v=32" defer></script>
+  <script src="/static/app.js?v=32" defer></script>
 </body>
 </html>

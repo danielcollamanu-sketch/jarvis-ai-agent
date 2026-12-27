@@ -1,5 +1,5 @@
 ================================================================================
-  JARVIS-H 10.7.0 (VERSION v31) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
+  JARVIS-H 10.7.0 (VERSION v32) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
 ================================================================================
 Este archivo .txt contiene TODOS los archivos de texto del proyecto JARVIS-H
 (codigo Python/JS/HTML/CSS, pruebas, documentacion y configuracion), para que
@@ -12,7 +12,7 @@ Cada archivo del proyecto viene precedido por una linea separadora asi:
 seguido del contenido completo del archivo, tal cual esta en el proyecto.
 Los archivos estan ordenados: raiz, backend, core (cerebro y herramientas),
 frontend (interfaz), engine, tools, voice, config, assets de texto, tests
-y docs (historial de versiones v16 a v31).
+y docs (historial de versiones v16 a v32).
 
 QUE NO ESTA EN ESTE TEXTO (son archivos binarios, van en el ZIP/7z de GitHub)
 -----------------------------------------------------------------------------
@@ -33,7 +33,7 @@ navegador, estudios de creacion y modo online/offline. Incluye jarvis_lab.py (la
 plan/borrador/revision/final con memoria aprobada por el usuario) y
 tools/reconstruir_jarvis.py (reconstruye este proyecto desde este mismo
 documento). Incluye ademas las habilidades deep_task_scaffold y memory_recall_rank.
-756 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. Edicion Produccion: python main.py --doctor (preflight),
+761 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. v32: paleta de comandos Ctrl+K (labs, vistas y 186 habilidades), persistencia de vista/lab tras recargar, badge vivo del motor y Ctrl+Enter en el ejecutor; ZIP completo verificado con instalacion limpia en Python. Edicion Produccion: python main.py --doctor (preflight),
 logs rotativos, /healthz y /readyz, token de API opcional, Dockerfile,
 docker-compose.yml, servicio systemd y guia docs/PRODUCTION.md.
 
@@ -27501,15 +27501,16 @@ function labMediaResult(prefix, media) {
   }
 }
 
-function openLab(id) {
+function openLab(id, opts = {}) {
   const info = LAB_INFO[id]; if (!info) return;
   activeLab = id;
+  writeLocalSetting('jarvis_active_lab', id);
   document.querySelectorAll('.lab-view').forEach((view) => { view.hidden = view.id !== `lab-view-${id}`; });
   labSet('lab-panel-title', info.title);
   labSet('lab-panel-desc', info.desc);
   const panel = $('lab-panel'); if (!panel) return;
   panel.hidden = false;
-  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!opts.silent) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (info.studio) loadLabStudio(info.prefix);
   else if (id === 'office') loadLabOfficeProjects();
   else if (id === 'audio' || id === 'video') loadLabMedia(id);
@@ -27522,7 +27523,7 @@ function openLab(id) {
 document.querySelectorAll('[data-lab]').forEach((button) => {
   button.addEventListener('click', () => openLab(button.dataset.lab));
 });
-$('btn-lab-close')?.addEventListener('click', () => { const p = $('lab-panel'); if (p) p.hidden = true; activeLab = null; });
+$('btn-lab-close')?.addEventListener('click', () => { const p = $('lab-panel'); if (p) p.hidden = true; activeLab = null; writeLocalSetting('jarvis_active_lab', ''); });
 
 // --- Labs de estudio: game / app_web / creative --------------------------
 async function loadLabStudio(prefix) {
@@ -27968,6 +27969,138 @@ document.querySelectorAll('[data-objective]').forEach((button) => {
   });
 });
 
+
+// --- Paleta de comandos (Ctrl+K) y badge vivo del modelo (v32) ---
+function normSearchText(value) {
+  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+let paletteIndex = [];
+let paletteSelected = 0;
+let palettePreviousFocus = null;
+function paletteEntries() {
+  const entries = [];
+  Object.entries(LAB_INFO).forEach(([id, info]) => {
+    entries.push({ kind: 'Lab', label: info.title, detail: info.desc || '', run: () => openLab(id) });
+  });
+  document.querySelectorAll('.nav-tab[data-view]').forEach((tab) => {
+    entries.push({ kind: 'Vista', label: tab.textContent.trim(), detail: tab.dataset.view, run: () => tab.click() });
+  });
+  (window.JARVIS_SKILLS || []).forEach((skill) => {
+    entries.push({ kind: 'Herramienta', label: skill.name, detail: `${skill.category || 'general'} · ${skill.id}`, run: () => openTool(skill.id) });
+  });
+  return entries;
+}
+function renderPaletteResults() {
+  const input = $('command-palette-input');
+  const host = $('command-palette-results');
+  if (!input || !host) return;
+  const query = normSearchText(input.value);
+  const matches = paletteIndex.filter((entry) => !query
+    || normSearchText(`${entry.kind} ${entry.label} ${entry.detail}`).includes(query)).slice(0, 12);
+  host.replaceChildren();
+  if (!matches.length) {
+    const empty = document.createElement('p');
+    empty.className = 'field-hint';
+    empty.textContent = 'Sin resultados para esta búsqueda.';
+    host.appendChild(empty);
+    host.dataset.count = '0';
+    return;
+  }
+  if (paletteSelected >= matches.length) paletteSelected = matches.length - 1;
+  if (paletteSelected < 0) paletteSelected = 0;
+  matches.forEach((entry, index) => {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = `palette-item${index === paletteSelected ? ' selected' : ''}`;
+    const kind = document.createElement('span'); kind.className = 'palette-kind'; kind.textContent = entry.kind.toUpperCase();
+    const label = document.createElement('span'); label.className = 'palette-label'; label.textContent = entry.label;
+    const detail = document.createElement('span'); detail.className = 'palette-detail'; detail.textContent = entry.detail;
+    item.append(kind, label, detail);
+    item.addEventListener('click', () => { closeCommandPalette(); entry.run(); });
+    item.addEventListener('mouseenter', () => {
+      if (paletteSelected !== index) { paletteSelected = index; renderPaletteResults(); }
+    });
+    host.appendChild(item);
+  });
+  host.dataset.count = String(matches.length);
+}
+function openCommandPalette() {
+  const box = $('command-palette'); const input = $('command-palette-input');
+  if (!box || !input) return;
+  palettePreviousFocus = document.activeElement;
+  paletteIndex = paletteEntries();
+  paletteSelected = 0;
+  input.value = '';
+  box.hidden = false;
+  renderPaletteResults();
+  input.focus();
+  input.select?.();
+}
+function closeCommandPalette() {
+  const box = $('command-palette');
+  if (box) box.hidden = true;
+  if (palettePreviousFocus && typeof palettePreviousFocus.focus === 'function') palettePreviousFocus.focus();
+}
+function paletteStep(delta) {
+  const host = $('command-palette-results');
+  const count = Number(host?.dataset.count || 0);
+  if (!count) return;
+  paletteSelected = (paletteSelected + delta + count) % count;
+  renderPaletteResults();
+}
+$('btn-command-palette')?.addEventListener('click', openCommandPalette);
+$('command-palette-input')?.addEventListener('input', () => { paletteSelected = 0; renderPaletteResults(); });
+$('command-palette-input')?.addEventListener('keydown', (event) => {
+  if (event.key === 'ArrowDown') { event.preventDefault(); paletteStep(1); }
+  else if (event.key === 'ArrowUp') { event.preventDefault(); paletteStep(-1); }
+  else if (event.key === 'Enter') {
+    event.preventDefault();
+    const host = $('command-palette-results');
+    const buttons = host ? [...host.querySelectorAll('.palette-item')] : [];
+    const target = buttons[paletteSelected] || buttons[0];
+    if (target) target.click();
+  }
+});
+$('command-palette')?.addEventListener('click', (event) => {
+  if (event.target.id === 'command-palette') closeCommandPalette();
+});
+document.addEventListener('keydown', (event) => {
+  const palette = $('command-palette');
+  const isOpen = palette && !palette.hidden;
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault();
+    if (isOpen) closeCommandPalette(); else openCommandPalette();
+  } else if (event.key === 'Escape' && isOpen) {
+    closeCommandPalette();
+  }
+});
+// Badge vivo del motor de lenguaje: refleja Ollama/conectividad real (v32)
+async function refreshBackendBadge() {
+  const badge = $('backend-badge'); if (!badge) return;
+  try {
+    const data = await api('/api/connectivity');
+    const online = Boolean(data.llm_configured && data.online);
+    badge.textContent = data.llm_configured
+      ? (online ? 'MODELO EN LÍNEA' : 'SIN CONEXIÓN · LOCAL')
+      : 'MODO LOCAL · SIN MODELO';
+    badge.classList.toggle('badge-online', online);
+    badge.classList.toggle('badge-local', !online);
+    badge.title = data.reason ? `Motor de lenguaje: ${data.reason}` : 'Estado del motor de lenguaje';
+  } catch (error) {
+    badge.textContent = 'ESTADO SIN CONEXIÓN';
+    badge.classList.remove('badge-online');
+  }
+}
+refreshBackendBadge();
+setInterval(refreshBackendBadge, 20000);
+// Ctrl+Enter ejecuta la herramienta sin salir del editor de argumentos (v32)
+$('skill-runner-args')?.addEventListener('keydown', (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+    event.preventDefault();
+    $('btn-skill-runner')?.click();
+  }
+});
+
 if ($('toggle-auto-speak')) $('toggle-auto-speak').checked = autoSpeak;
 if ($('toggle-notifications')) $('toggle-notifications').checked = notificationsEnabled;
 populateSpeechVoices();
@@ -28120,6 +28253,7 @@ document.querySelectorAll('.nav-tab').forEach((button) => {
     const targetView = document.getElementById(button.dataset.view || '');
     if (targetView) targetView.classList.add('active-view');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (button.dataset.view) writeLocalSetting('jarvis_active_view', button.dataset.view);
     if (button.dataset.view === 'workspace-view') loadWorkspace();
     if (button.dataset.view === 'skills-view') loadSkills();
     if (button.dataset.view === 'tasks-view') loadTasks();
@@ -28131,6 +28265,18 @@ document.querySelectorAll('.nav-tab').forEach((button) => {
     if (button.dataset.view === 'evolution-view') loadEvolutionProposals();
   });
 });
+
+// v32: restaura la última pestaña (y el laboratorio abierto) al recargar.
+(function restoreActiveView() {
+  try {
+    const savedView = readLocalSetting('jarvis_active_view', '');
+    if (savedView && savedView !== 'chat-view') {
+      document.querySelector(`[data-view="${savedView}"]`)?.click();
+    }
+    const savedLab = readLocalSetting('jarvis_active_lab', '');
+    if (savedLab && LAB_INFO[savedLab]) openLab(savedLab, { silent: true });
+  } catch (error) { /* almacenamiento no disponible: vista por defecto */ }
+})();
 
 let activeWorkspaceProjectId = null;
 
@@ -31798,6 +31944,23 @@ input,select,textarea{font-family:var(--sans)}
 ::-webkit-scrollbar-track{background:transparent}
 @media(max-width:1180px){.left-rail .nav-tab:hover{transform:none}}
 
+
+/* ---------- Paleta de comandos y badge vivo (v32) ---------- */
+.command-palette{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:rgba(6,4,14,.72);backdrop-filter:blur(6px)}
+.command-palette[hidden]{display:none!important}
+.command-palette-box{width:min(640px,100%);border:1px solid var(--line-bright);border-radius:16px;background:linear-gradient(160deg,#1e1738,#0f0c1d);box-shadow:0 30px 80px rgba(0,0,0,.6);padding:14px}
+.command-palette-box input{width:100%;padding:12px 14px;font-size:13px}
+.command-palette-results{display:grid;gap:5px;margin-top:10px;max-height:46vh;overflow:auto}
+.palette-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:#e9e2ff;cursor:pointer}
+.palette-item:hover{background:#241a3d}
+.palette-item.selected{border-color:var(--line-bright);background:linear-gradient(90deg,#37245a,#201636)}
+.palette-kind{flex:none;font:800 8px var(--mono);letter-spacing:1px;color:var(--gold);border:1px solid var(--gold-deep);border-radius:999px;padding:3px 8px}
+.palette-label{font:700 11px var(--mono);overflow-wrap:anywhere}
+.palette-detail{margin-left:auto;flex:none;font:9px var(--mono);color:var(--muted);max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.command-palette-foot{margin-top:10px;font:9px var(--mono);letter-spacing:.8px;color:var(--muted)}
+.local-badge.badge-online{border-color:#2f7d53;color:#7ee2a8;background:rgba(47,125,83,.14)}
+.local-badge.badge-local{border-color:var(--gold-deep);color:var(--gold)}
+
 ===== ARCHIVO: JARVIS-H-10.7.0/frontend/templates/index.html =====
 <!DOCTYPE html>
 <html lang="es">
@@ -31810,7 +31973,7 @@ input,select,textarea{font-family:var(--sans)}
   <title>JARVIS-H | Intelligent Workspace</title>
   <link rel="icon" type="image/png" sizes="512x512" href="/static/jarvis_h_icon.png">
   <link rel="shortcut icon" href="/static/jarvis_h_icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=31">
+  <link rel="stylesheet" href="/static/style.css?v=32">
 </head>
 <body>
   <div class="app-shell">
@@ -31820,7 +31983,7 @@ input,select,textarea{font-family:var(--sans)}
         <div><div class="brand-name">JARVIS-H</div><div class="brand-subtitle">PUZZLE SHOWRUNNER / ADVANCED COGNITIVE CORE <span>10.5</span></div></div>
       </div>
       <div class="top-center"><span class="pulse-dot"></span><span id="system-label">INICIALIZANDO SISTEMAS</span></div>
-      <div class="top-right"><span class="local-badge">BACKEND LOCAL</span><button id="btn-goto-background" class="button neutral-button nav-tab" type="button" data-view="settings-view" title="Segundo plano y continuidad">SEGUNDO PLANO</button><span id="clock">--:--:--</span></div>
+      <div class="top-right"><button id="btn-command-palette" class="button neutral-button" type="button" title="Buscar laboratorio, pestaña o herramienta (Ctrl+K)">⌘K BUSCAR</button><span class="local-badge" id="backend-badge" title="Estado del motor de lenguaje (Ollama)">BACKEND LOCAL</span><button id="btn-goto-background" class="button neutral-button nav-tab" type="button" data-view="settings-view" title="Segundo plano y continuidad">SEGUNDO PLANO</button><span id="clock">--:--:--</span></div>
     </header>
 
 
@@ -32735,9 +32898,16 @@ input,select,textarea{font-family:var(--sans)}
     </main>
     <footer class="footer"><span>JARVIS-H / ADVANCED PERSONAL AI</span><button id="btn-goto-settings" class="button neutral-button nav-tab" type="button" data-view="settings-view">AJUSTES</button><span>PRIVATE BY DESIGN <i>◆</i> CONTROLLED EXECUTION</span></footer>
   </div>
-  <script src="/static/emotion_voice.js?v=31" defer></script>
-  <script src="/static/face_expressions.js?v=31" defer></script>
-  <script src="/static/app.js?v=31" defer></script>
+  <div id="command-palette" class="command-palette" hidden role="dialog" aria-modal="true" aria-label="Buscar laboratorio, pestaña o herramienta">
+    <div class="command-palette-box">
+      <input id="command-palette-input" type="text" autocomplete="off" spellcheck="false" placeholder="Buscar laboratorio, pestaña o herramienta…">
+      <div id="command-palette-results" class="command-palette-results" role="listbox"></div>
+      <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
+    </div>
+  </div>
+  <script src="/static/emotion_voice.js?v=32" defer></script>
+  <script src="/static/face_expressions.js?v=32" defer></script>
+  <script src="/static/app.js?v=32" defer></script>
 </body>
 </html>
 
@@ -42472,7 +42642,7 @@ botones data-lab pero el app.js cacheado era anterior a v29 y solo
 cableaba data-prompt; sin `?v=` en las URLs, el navegador sirve
 JS/CSS viejos de forma indefinida tras cada actualización.
 
-Fijado aquí: las 4 URLs de assets llevan ?v=31, la página raíz se
+Fijado aquí: las 4 URLs de assets llevan ?v=32, la página raíz se
 sirve con Cache-Control: no-cache, y el cableado data-lab/data-tool
 permanece en app.js.
 """
@@ -42487,7 +42657,7 @@ MAIN = (ROOT / "backend" / "main.py").read_text(encoding="utf-8")
 
 def test_assets_are_versioned():
     for asset in ("style.css", "emotion_voice.js", "face_expressions.js", "app.js"):
-        assert f"/static/{asset}?v=31" in HTML, asset
+        assert f"/static/{asset}?v=32" in HTML, asset
 
 
 def test_root_page_is_not_cached():
@@ -42507,6 +42677,69 @@ def test_every_data_lab_has_view_and_info():
     for lab in labs:
         assert f'id="lab-view-{lab}"' in HTML, lab
         assert f"{lab}:" in JS, lab
+
+===== ARCHIVO: JARVIS-H-10.7.0/tests/test_138_v32_features.py =====
+"""v32: paleta de comandos, persistencia de vista/lab y badge vivo.
+
+- Paleta Ctrl+K: overlay con input/resultados; se construye desde
+  LAB_INFO + pestañas + catálogo de skills y ejecuta las mismas
+  acciones reales (openLab/openTool/click de pestaña), con ↑↓/Enter/Esc.
+- Persistencia: la pestaña activa y el laboratorio abierto se guardan
+  y se restauran al recargar (openLab admite {silent} para no
+  desplazar la página al restaurar).
+- Badge del header: refleja /api/connectivity (en línea / sin modelo)
+  con clases CSS propias; se actualiza al cargar y cada 20 s.
+- Ejecutor: Ctrl+Enter en el textarea de argumentos ejecuta la
+  herramienta sin salir del editor.
+"""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML = (ROOT / "frontend" / "templates" / "index.html").read_text(encoding="utf-8")
+JS = (ROOT / "frontend" / "static" / "app.js").read_text(encoding="utf-8")
+CSS = (ROOT / "frontend" / "static" / "style.css").read_text(encoding="utf-8")
+
+
+def test_command_palette_markup():
+    for element_id in ("command-palette", "command-palette-input",
+                       "command-palette-results", "btn-command-palette"):
+        assert f'id="{element_id}"' in HTML
+    assert "Ctrl+K" in HTML
+
+
+def test_command_palette_logic():
+    assert "function openCommandPalette" in JS
+    assert "function paletteEntries" in JS
+    assert "function renderPaletteResults" in JS
+    assert "event.key === 'Escape'" in JS
+    assert "ArrowDown" in JS and "ArrowUp" in JS
+    assert "openTool(skill.id)" in JS
+    assert "openLab(id)" in JS
+
+
+def test_view_and_lab_persistence():
+    assert "jarvis_active_view" in JS
+    assert "jarvis_active_lab" in JS
+    assert "writeLocalSetting('jarvis_active_view'" in JS
+    assert "restoreActiveView" in JS
+    assert "opts.silent" in JS
+    assert "openLab(savedLab, { silent: true })" in JS
+
+
+def test_backend_badge_is_live():
+    assert 'id="backend-badge"' in HTML
+    assert "/api/connectivity" in JS
+    assert "MODELO EN LÍNEA" in JS
+    assert "MODO LOCAL · SIN MODELO" in JS
+    assert ".badge-online" in CSS
+    assert ".command-palette[hidden]" in CSS
+
+
+def test_runner_ctrl_enter_executes():
+    assert "skill-runner-args" in JS
+    assert "btn-skill-runner" in JS
+    assert "ctrlKey" in JS
+    assert "event.key === 'Enter'" in JS
 
 ===== ARCHIVO: JARVIS-H-10.7.0/tests/test_67_toolbox_and_attachments.py =====
 import os

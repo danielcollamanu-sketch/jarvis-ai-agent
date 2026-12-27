@@ -943,3 +943,20 @@ input,select,textarea{font-family:var(--sans)}
 ::-webkit-scrollbar-thumb{background:#3b2d5e;border-radius:99px}
 ::-webkit-scrollbar-track{background:transparent}
 @media(max-width:1180px){.left-rail .nav-tab:hover{transform:none}}
+
+
+/* ---------- Paleta de comandos y badge vivo (v32) ---------- */
+.command-palette{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:rgba(6,4,14,.72);backdrop-filter:blur(6px)}
+.command-palette[hidden]{display:none!important}
+.command-palette-box{width:min(640px,100%);border:1px solid var(--line-bright);border-radius:16px;background:linear-gradient(160deg,#1e1738,#0f0c1d);box-shadow:0 30px 80px rgba(0,0,0,.6);padding:14px}
+.command-palette-box input{width:100%;padding:12px 14px;font-size:13px}
+.command-palette-results{display:grid;gap:5px;margin-top:10px;max-height:46vh;overflow:auto}
+.palette-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:#e9e2ff;cursor:pointer}
+.palette-item:hover{background:#241a3d}
+.palette-item.selected{border-color:var(--line-bright);background:linear-gradient(90deg,#37245a,#201636)}
+.palette-kind{flex:none;font:800 8px var(--mono);letter-spacing:1px;color:var(--gold);border:1px solid var(--gold-deep);border-radius:999px;padding:3px 8px}
+.palette-label{font:700 11px var(--mono);overflow-wrap:anywhere}
+.palette-detail{margin-left:auto;flex:none;font:9px var(--mono);color:var(--muted);max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.command-palette-foot{margin-top:10px;font:9px var(--mono);letter-spacing:.8px;color:var(--muted)}
+.local-badge.badge-online{border-color:#2f7d53;color:#7ee2a8;background:rgba(47,125,83,.14)}
+.local-badge.badge-local{border-color:var(--gold-deep);color:var(--gold)}

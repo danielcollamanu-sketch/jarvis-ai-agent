@@ -108,7 +108,7 @@ def test_hud_exposes_intelligence_controls_and_decision_signals():
         assert page.status_code == 200
         for marker in (
             'id="executive-deck"', 'id="response-style"', 'id="initiative-level"',
-            'id="active-objective"', 'id="decision-stream"', 'data-prompt=',
+            'id="active-objective"', 'id="decision-stream"', 'data-tool=',
         ):
             assert marker in page.text
 

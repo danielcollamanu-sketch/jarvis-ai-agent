@@ -501,6 +501,17 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   `Cache-Control: no-cache` en la página raíz. Suite 756 passed +
   7/7 `.cjs`; pruebas en
   `JARVIS-H-10.7.0/tests/test_137_v31_asset_versioning.py`.
+- **v32 Paleta de comandos, persistencia y ZIP completo**: paleta
+  Ctrl/Cmd+K que busca entre los 11 labs, las vistas y las 186
+  habilidades (↑↓/Enter/Esc) y abre la herramienta elegida; la vista
+  y el lab activos se recuerdan tras recargar (`localStorage`); badge
+  vivo del motor en la barra lateral desde `/api/connectivity`;
+  Ctrl+Enter ejecuta la habilidad en el Ejecutor de skills. Suite
+  761 passed + 7/7 `.cjs`; pruebas en
+  `JARVIS-H-10.7.0/tests/test_138_v32_features.py`. Entregable ZIP
+  completo `JARVIS-H-10.7.0-v32-completo.zip` (332 archivos, 5,93 MB)
+  verificado con instalacion limpia en Python (venv + `pip install
+  -r requirements.txt` + arranque real).
 
 
 

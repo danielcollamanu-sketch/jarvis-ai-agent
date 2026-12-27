@@ -799,15 +799,16 @@ function labMediaResult(prefix, media) {
   }
 }
 
-function openLab(id) {
+function openLab(id, opts = {}) {
   const info = LAB_INFO[id]; if (!info) return;
   activeLab = id;
+  writeLocalSetting('jarvis_active_lab', id);
   document.querySelectorAll('.lab-view').forEach((view) => { view.hidden = view.id !== `lab-view-${id}`; });
   labSet('lab-panel-title', info.title);
   labSet('lab-panel-desc', info.desc);
   const panel = $('lab-panel'); if (!panel) return;
   panel.hidden = false;
-  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!opts.silent) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (info.studio) loadLabStudio(info.prefix);
   else if (id === 'office') loadLabOfficeProjects();
   else if (id === 'audio' || id === 'video') loadLabMedia(id);
@@ -820,7 +821,7 @@ function openLab(id) {
 document.querySelectorAll('[data-lab]').forEach((button) => {
   button.addEventListener('click', () => openLab(button.dataset.lab));
 });
-$('btn-lab-close')?.addEventListener('click', () => { const p = $('lab-panel'); if (p) p.hidden = true; activeLab = null; });
+$('btn-lab-close')?.addEventListener('click', () => { const p = $('lab-panel'); if (p) p.hidden = true; activeLab = null; writeLocalSetting('jarvis_active_lab', ''); });
 
 // --- Labs de estudio: game / app_web / creative --------------------------
 async function loadLabStudio(prefix) {
@@ -1266,6 +1267,138 @@ document.querySelectorAll('[data-objective]').forEach((button) => {
   });
 });
 
+
+// --- Paleta de comandos (Ctrl+K) y badge vivo del modelo (v32) ---
+function normSearchText(value) {
+  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+let paletteIndex = [];
+let paletteSelected = 0;
+let palettePreviousFocus = null;
+function paletteEntries() {
+  const entries = [];
+  Object.entries(LAB_INFO).forEach(([id, info]) => {
+    entries.push({ kind: 'Lab', label: info.title, detail: info.desc || '', run: () => openLab(id) });
+  });
+  document.querySelectorAll('.nav-tab[data-view]').forEach((tab) => {
+    entries.push({ kind: 'Vista', label: tab.textContent.trim(), detail: tab.dataset.view, run: () => tab.click() });
+  });
+  (window.JARVIS_SKILLS || []).forEach((skill) => {
+    entries.push({ kind: 'Herramienta', label: skill.name, detail: `${skill.category || 'general'} · ${skill.id}`, run: () => openTool(skill.id) });
+  });
+  return entries;
+}
+function renderPaletteResults() {
+  const input = $('command-palette-input');
+  const host = $('command-palette-results');
+  if (!input || !host) return;
+  const query = normSearchText(input.value);
+  const matches = paletteIndex.filter((entry) => !query
+    || normSearchText(`${entry.kind} ${entry.label} ${entry.detail}`).includes(query)).slice(0, 12);
+  host.replaceChildren();
+  if (!matches.length) {
+    const empty = document.createElement('p');
+    empty.className = 'field-hint';
+    empty.textContent = 'Sin resultados para esta búsqueda.';
+    host.appendChild(empty);
+    host.dataset.count = '0';
+    return;
+  }
+  if (paletteSelected >= matches.length) paletteSelected = matches.length - 1;
+  if (paletteSelected < 0) paletteSelected = 0;
+  matches.forEach((entry, index) => {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = `palette-item${index === paletteSelected ? ' selected' : ''}`;
+    const kind = document.createElement('span'); kind.className = 'palette-kind'; kind.textContent = entry.kind.toUpperCase();
+    const label = document.createElement('span'); label.className = 'palette-label'; label.textContent = entry.label;
+    const detail = document.createElement('span'); detail.className = 'palette-detail'; detail.textContent = entry.detail;
+    item.append(kind, label, detail);
+    item.addEventListener('click', () => { closeCommandPalette(); entry.run(); });
+    item.addEventListener('mouseenter', () => {
+      if (paletteSelected !== index) { paletteSelected = index; renderPaletteResults(); }
+    });
+    host.appendChild(item);
+  });
+  host.dataset.count = String(matches.length);
+}
+function openCommandPalette() {
+  const box = $('command-palette'); const input = $('command-palette-input');
+  if (!box || !input) return;
+  palettePreviousFocus = document.activeElement;
+  paletteIndex = paletteEntries();
+  paletteSelected = 0;
+  input.value = '';
+  box.hidden = false;
+  renderPaletteResults();
+  input.focus();
+  input.select?.();
+}
+function closeCommandPalette() {
+  const box = $('command-palette');
+  if (box) box.hidden = true;
+  if (palettePreviousFocus && typeof palettePreviousFocus.focus === 'function') palettePreviousFocus.focus();
+}
+function paletteStep(delta) {
+  const host = $('command-palette-results');
+  const count = Number(host?.dataset.count || 0);
+  if (!count) return;
+  paletteSelected = (paletteSelected + delta + count) % count;
+  renderPaletteResults();
+}
+$('btn-command-palette')?.addEventListener('click', openCommandPalette);
+$('command-palette-input')?.addEventListener('input', () => { paletteSelected = 0; renderPaletteResults(); });
+$('command-palette-input')?.addEventListener('keydown', (event) => {
+  if (event.key === 'ArrowDown') { event.preventDefault(); paletteStep(1); }
+  else if (event.key === 'ArrowUp') { event.preventDefault(); paletteStep(-1); }
+  else if (event.key === 'Enter') {
+    event.preventDefault();
+    const host = $('command-palette-results');
+    const buttons = host ? [...host.querySelectorAll('.palette-item')] : [];
+    const target = buttons[paletteSelected] || buttons[0];
+    if (target) target.click();
+  }
+});
+$('command-palette')?.addEventListener('click', (event) => {
+  if (event.target.id === 'command-palette') closeCommandPalette();
+});
+document.addEventListener('keydown', (event) => {
+  const palette = $('command-palette');
+  const isOpen = palette && !palette.hidden;
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault();
+    if (isOpen) closeCommandPalette(); else openCommandPalette();
+  } else if (event.key === 'Escape' && isOpen) {
+    closeCommandPalette();
+  }
+});
+// Badge vivo del motor de lenguaje: refleja Ollama/conectividad real (v32)
+async function refreshBackendBadge() {
+  const badge = $('backend-badge'); if (!badge) return;
+  try {
+    const data = await api('/api/connectivity');
+    const online = Boolean(data.llm_configured && data.online);
+    badge.textContent = data.llm_configured
+      ? (online ? 'MODELO EN LÍNEA' : 'SIN CONEXIÓN · LOCAL')
+      : 'MODO LOCAL · SIN MODELO';
+    badge.classList.toggle('badge-online', online);
+    badge.classList.toggle('badge-local', !online);
+    badge.title = data.reason ? `Motor de lenguaje: ${data.reason}` : 'Estado del motor de lenguaje';
+  } catch (error) {
+    badge.textContent = 'ESTADO SIN CONEXIÓN';
+    badge.classList.remove('badge-online');
+  }
+}
+refreshBackendBadge();
+setInterval(refreshBackendBadge, 20000);
+// Ctrl+Enter ejecuta la herramienta sin salir del editor de argumentos (v32)
+$('skill-runner-args')?.addEventListener('keydown', (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+    event.preventDefault();
+    $('btn-skill-runner')?.click();
+  }
+});
+
 if ($('toggle-auto-speak')) $('toggle-auto-speak').checked = autoSpeak;
 if ($('toggle-notifications')) $('toggle-notifications').checked = notificationsEnabled;
 populateSpeechVoices();
@@ -1418,6 +1551,7 @@ document.querySelectorAll('.nav-tab').forEach((button) => {
     const targetView = document.getElementById(button.dataset.view || '');
     if (targetView) targetView.classList.add('active-view');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (button.dataset.view) writeLocalSetting('jarvis_active_view', button.dataset.view);
     if (button.dataset.view === 'workspace-view') loadWorkspace();
     if (button.dataset.view === 'skills-view') loadSkills();
     if (button.dataset.view === 'tasks-view') loadTasks();
@@ -1429,6 +1563,18 @@ document.querySelectorAll('.nav-tab').forEach((button) => {
     if (button.dataset.view === 'evolution-view') loadEvolutionProposals();
   });
 });
+
+// v32: restaura la última pestaña (y el laboratorio abierto) al recargar.
+(function restoreActiveView() {
+  try {
+    const savedView = readLocalSetting('jarvis_active_view', '');
+    if (savedView && savedView !== 'chat-view') {
+      document.querySelector(`[data-view="${savedView}"]`)?.click();
+    }
+    const savedLab = readLocalSetting('jarvis_active_lab', '');
+    if (savedLab && LAB_INFO[savedLab]) openLab(savedLab, { silent: true });
+  } catch (error) { /* almacenamiento no disponible: vista por defecto */ }
+})();
 
 let activeWorkspaceProjectId = null;
 
