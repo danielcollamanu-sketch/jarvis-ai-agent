@@ -212,6 +212,10 @@ def craft_prompt_profile(message: str, cognitive_data: dict[str, Any] | None = N
             "Es una tarea de varios pasos: enumera los pasos, ejecútalos en orden con la herramienta "
             "adecuada para cada uno y verifica el resultado de cada paso antes de seguir; no mezcles "
             "resultados de pasos distintos.")
+        directives.append(
+            "Declara criterios de aceptación observables antes de ejecutar y etiqueta cada "
+            "afirmación clave como evidencia, inferencia o dato faltante; al revisar tu "
+            "borrador, corrige solo lo que el objetivo o las fuentes respalden.")
     if _DELIVERABLE.search(str(message or "")):
         directives.append(
             "Esto es un entregable listo para usar: estructura el contenido como documento "

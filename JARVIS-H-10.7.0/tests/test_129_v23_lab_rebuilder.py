@@ -82,10 +82,10 @@ def test_reconstructor_rejects_traversal_and_duplicates(tmp_path):
 
 def test_reconstructor_full_txt_round_trip_counts():
     """El TXT entregado en la raiz del repo reconstruye sin diferencias."""
-    txt = ROOT.parent / "JARVIS-H-10.7.0-v22-completo.txt"
-    if not txt.exists():
+    candidates = sorted(ROOT.parent.glob("JARVIS-H-10.7.0-v*-completo.txt"))
+    if not candidates:
         pytest.skip("TXT de entrega no presente junto al proyecto")
-    markers = txt.read_text(encoding="utf-8").count("===== ARCHIVO: ")
+    markers = candidates[-1].read_text(encoding="utf-8").count("===== ARCHIVO: ")
     assert markers >= 200  # el documento completo trae cientos de archivos
 
 

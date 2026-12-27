@@ -63,6 +63,8 @@ SAFE_AGENT_SKILLS = frozenset({
     "csv_reconcile", "schedule_conflicts", "table_join",
     # v22 tools (reviewed: pure bounded text transforms, no I/O, no model):
     "emotion_analyze", "tone_rewrite", "speech_script",
+    # v24 tools (reviewed: pure lab-method scaffolding/ranking, no I/O):
+    "deep_task_scaffold", "memory_recall_rank",
 })
 
 
@@ -230,6 +232,7 @@ PROTOCOLO DE HERRAMIENTAS JARVIS-H:
 - Y en v19 (bucle pide→mira→corrige): verifica código sin ejecutarlo y sugiere correcciones (code_verify_loop), organiza facturas detectando duplicadas y priorizando vencimientos (invoice_organizer) y construye quizzes jugables con puntuación por dificultad (quiz_builder).
 - Y en v20 (tareas complejas): reconcilia dos CSV por clave con añadidas/quitadas/cambiadas (csv_reconcile), detecta solapes de agenda por persona o recurso (schedule_conflicts) y une tablas estilo SQL por clave (table_join); en flujos compuestos, los pasos admiten condición (when) y modo opcional que no detiene las ramas independientes.
 - Y en v22 (emoción según lo que pides y cómo lo dices): analiza la emoción y la entrega de un texto (mayúsculas, exclamaciones, emoji, urgencia) con su expresión, tono y prosodia sugeridos (emotion_analyze), reescribe textos en siete tonos registrando cada cambio (tone_rewrite) y convierte textos en guiones hablables con emoción y tiempos por frase (speech_script).
+- Y en v24 (método de laboratorio integrado): prepara tareas complejas en 4 etapas con criterios de aceptación observables, notas relevantes y etiquetas de evidencia/inferencia/dato faltante (deep_task_scaffold) y ordena notas ya confirmadas por relevancia frente a un objetivo (memory_recall_rank); ambas son andamiaje puro sin ejecución ni red — el laboratorio completo con Ollama local sigue en jarvis_lab.py.
 HERRAMIENTAS:
 {catalog}
 """

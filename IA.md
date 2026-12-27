@@ -399,5 +399,17 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   habilidades nuevas (184/182 intactos); suite **670 passed**. El `.txt`
   de entrega se regeneró como v23 con ambas piezas. Detalle en
   [`JARVIS-H-10.7.0/docs/V23_LAB_AND_REBUILDER.md`](JARVIS-H-10.7.0/docs/V23_LAB_AND_REBUILDER.md).
+- **v24 Método del laboratorio como habilidades**: `deep_task_scaffold` lleva el
+  flujo de 4 etapas del `jarvis_lab` al agente como andamiaje puro (plan con
+  criterios de aceptación observables, borrador, contraste y versión final,
+  con notas relevantes rankeadas, etiquetas evidencia/inferencia/dato
+  faltante y límites honestos) y `memory_recall_rank` rankea notas ya
+  confirmadas por solape de palabras sin tocar disco — **186/184**. La
+  directiva multiparte de `prompt_craft` suma criterios de aceptación y
+  etiquetado de evidencia; el reconstructor gana modo `--check` (valida y
+  resume sin escribir). Tests: **680 passed** + 7 `.cjs`; fuzz 5.628 llamadas,
+  0 crashes. Detalle en
+  [`JARVIS-H-10.7.0/docs/V24_LAB_SKILLS.md`](JARVIS-H-10.7.0/docs/V24_LAB_SKILLS.md).
+
 
 

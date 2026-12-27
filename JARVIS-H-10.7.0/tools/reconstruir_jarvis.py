@@ -24,6 +24,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("txt", type=Path)
     parser.add_argument("--salida", type=Path, default=Path("JARVIS-H-reconstruido"))
+    parser.add_argument("--check", action="store_true",
+                        help="solo valida el documento y resume; no escribe nada")
     args = parser.parse_args()
 
     text = args.txt.read_text(encoding="utf-8-sig")
@@ -64,6 +66,13 @@ def main():
         if i + 1 < len(markers) and body.endswith("\n"):
             body = body[:-1]
         entries[path] = body
+
+    if args.check:
+        total = sum(len(body.encode("utf-8")) for body in entries.values())
+        print(f"Documento válido: {len(entries)} archivos, {total} bytes de contenido (sin escribir nada).")
+        for path in entries:
+            print(f"  {path}")
+        return
 
     try:
         args.salida.mkdir(parents=True, exist_ok=False)
