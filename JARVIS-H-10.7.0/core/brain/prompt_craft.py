@@ -50,8 +50,9 @@ _LIVE_INFO = re.compile(
     r"qué está pasando|que esta pasando)\b", re.I)
 # User correcting/adjusting a previous answer: revise in place, don't restart.
 _CORRECTION = re.compile(
-    r"\b(corrige|correcci[oó]n|en realidad no|mejor hazlo|hazlo mejor|"
-    r"está mal|esta mal|equivocado|rectifica|eso no es así|eso no es asi)\b", re.I)
+    r"\b(corrige|correcci[oó]n|en realidad no|mejor hazlo|hazlo mejor|hazlo m[aá]s|"
+    r"está mal|esta mal|equivocado|rectifica|modifica|aj[uú]stalo|ampl[ií]alo|"
+    r"ac[oó]rtalo|ponlo|qu[ií]talo|eso no es así|eso no es asi)\b", re.I)
 
 _DOMAIN_BY_BESTOF = {
     "investigacion": "research", "codigo": "code", "apps_web": "code",
@@ -195,7 +196,8 @@ def craft_prompt_profile(message: str, cognitive_data: dict[str, Any] | None = N
     if _CORRECTION.search(str(message or "")):
         directives.append(
             "El usuario corrige o ajusta algo anterior: reconoce la corrección, corrige solo lo afectado "
-            "y confirma qué cambió; no reinicies desde cero ni repitas lo que ya estaba bien.")
+            "y confirma qué cambió; no reinicies desde cero ni repitas lo que ya estaba bien. "
+            "Itera sobre tu propio resultado: mira tu borrador, corrige lo que falle y vuelve a mostrarlo.")
     if _DELIVERABLE.search(str(message or "")):
         directives.append(
             "Esto es un entregable listo para usar: estructura el contenido como documento "

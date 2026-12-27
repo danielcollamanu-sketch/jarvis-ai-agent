@@ -328,3 +328,18 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   `json_yaml_convert` → **175 skills** (173 seguras). Tests: **615 passed**
   + 6 `.cjs`; fuzz 0 crashes; LOC 39.610. Detalle en
   [`JARVIS-H-10.7.0/docs/V18_PERFECTION_PASS.md`](JARVIS-H-10.7.0/docs/V18_PERFECTION_PASS.md).
+- **v19 Bucle pide→mira→corrige (estilo Opus 5.6)**: batería benchmark de
+  16 tareas exactas (`test_124`, marcador perfecto) que duplica las pruebas
+  de los vídeos a escala determinista. Herramientas: `code_verify_loop`
+  (escribe→prueba→corrige estático, sin ejecutar: sintaxis con sugerencia,
+  heurísticas de nombres/imports, conteo de asserts), `invoice_organizer`
+  (facturas con duplicadas, totales y prioridad de pago) y `quiz_builder`
+  (quiz jugable con rondas, dificultad ×1/×2/×3 y aprobado 60 %) →
+  **178 skills** (176 seguras). Procesamiento: `deep_reasoning` 1.5.0
+  (`self_review` «mira tu borrador como una pantalla», `completeness`
+  anti-brevity), `verification_pass` con `review_score` 0-100 y acciones de
+  auto-revisión, señal de corrección con verbos de ajuste iterativo.
+  Interfaz: botón **DETENER** que aborta el streaming conservando el texto
+  parcial y deteniendo la cara. Tests: **627 passed** + 6 `.cjs`; fuzz 0
+  crashes; LOC 40.550. Detalle en
+  [`JARVIS-H-10.7.0/docs/V19_OPUS56_LOOP.md`](JARVIS-H-10.7.0/docs/V19_OPUS56_LOOP.md).

@@ -57,6 +57,8 @@ SAFE_AGENT_SKILLS = frozenset({
     "markdown_report_builder", "regex_explain",
     # v18 tools (reviewed: pure transforms; regex_replace shares the ReDoS guard):
     "regex_replace", "timestamp_parse", "json_yaml_convert",
+    # v19 tools (reviewed: static analysis without execution, pure parsing):
+    "code_verify_loop", "invoice_organizer", "quiz_builder",
 })
 
 
@@ -221,6 +223,7 @@ PROTOCOLO DE HERRAMIENTAS JARVIS-H:
 - Y en v15: parseo de git log (git_log_parse), formato YAML con secretos enmascarados (yaml_pretty), diff por palabras (word_diff), sparklines (sparkline), IBAN (iban_tools), teléfonos E.164 (phone_normalize), códec binario (binary_codec), ajuste de líneas (text_wrap) y fase lunar aproximada (moon_phase).
 - Y en v17 (herramientas complejas): infiere esquemas JSON desde muestras (json_schema_generate), pivota tablas por grupo (table_pivot), redacta datos personales con validación (text_redact), analiza logs por firmas (log_analyze), ensambla informes Markdown completos (markdown_report_builder) y explica regex token a token (regex_explain).
 - Y en v18: sustituye con regex de forma segura con backreferences (regex_replace), interpreta epochs y fechas en texto a ISO/unix (timestamp_parse) y convierte JSON↔YAML con secretos enmascarados (json_yaml_convert).
+- Y en v19 (bucle pide→mira→corrige): verifica código sin ejecutarlo y sugiere correcciones (code_verify_loop), organiza facturas detectando duplicadas y priorizando vencimientos (invoice_organizer) y construye quizzes jugables con puntuación por dificultad (quiz_builder).
 HERRAMIENTAS:
 {catalog}
 """

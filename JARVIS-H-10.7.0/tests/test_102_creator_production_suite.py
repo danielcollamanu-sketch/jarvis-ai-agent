@@ -28,7 +28,7 @@ def run(registry, skill, args):
 def test_catalog_has_172_skills_and_all_examples_are_strict_json(tmp_path, monkeypatch):
     registry = make_registry(tmp_path, monkeypatch)
     items = registry.list_skills()
-    assert len(items) == 175
+    assert len(items) == 178
     ids = {item["id"] for item in items}
     assert NEW_CREATOR_SKILLS <= ids
     assert NEW_CREATOR_SKILLS <= SAFE_AGENT_SKILLS
@@ -198,7 +198,7 @@ def test_skill_directory_displays_input_fields_and_example_details():
     root = Path(__file__).resolve().parents[1]
     html = (root / "frontend" / "templates" / "index.html").read_text(encoding="utf-8")
     js = (root / "frontend" / "static" / "app.js").read_text(encoding="utf-8")
-    assert "175 SKILLS" in html
+    assert "178 SKILLS" in html
     assert "DATOS QUE NECESITA" in js
     assert "VER EJEMPLO DE USO" in js
     assert "CONTINUAR EN CHAT" not in js or "Preparar" in js

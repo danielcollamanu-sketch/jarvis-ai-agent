@@ -365,6 +365,8 @@ function setBusy(value) {
   $('btn-send').textContent = value ? 'PROCESANDO…' : 'ENVIAR ↗';
 }
 
+let activeStreamController = null;
+
 async function sendMessage(fromVoice = false) {
   if (busy) return;
   const visibleMessage = $('user-input').value.trim();
@@ -403,10 +405,14 @@ async function sendMessage(fromVoice = false) {
   let streamFaceAt = 0;
   let finalData = {};
   try {
+    activeStreamController = new AbortController();
+    const stopGenerationBtn = $('btn-stop-generation');
+    if (stopGenerationBtn) stopGenerationBtn.hidden = false;
     const response = await fetch('/api/agent/stream', {
       method: 'POST',
       headers: { 'X-Jarvis-Token': TOKEN, 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
       credentials: 'same-origin',
+      signal: activeStreamController.signal,
       body: JSON.stringify({ message, session_id: SESSION_ID, profile_id: ACTIVE_PROFILE, task_type: 'conversation', thinking_mode: thinkingMode, response_style: responseStyle, initiative_level: initiativeLevel }),
     });
     if (!response.ok) {
@@ -547,6 +553,15 @@ async function sendMessage(fromVoice = false) {
     logActivity(`Respuesta recibida en ${Number(finalData.duration_ms || 0)} ms.`);
     if (autoSpeak || speakNextResponse || fromVoice) speakText(answer);
   } catch (error) {
+    if (error && error.name === 'AbortError') {
+      if (bubble) {
+        bubble.classList.remove('streaming-bubble');
+        bubble.textContent = `${accumulated || 'Generación detenida.'}\n\n[Generación detenida por el usuario]`;
+      } else appendMessage('Generación detenida por el usuario.', 'assistant', 'DETENIDA');
+      if (window.JHFace) { window.JHFace.setSpeaking(false); window.JHFace.set('concerned', 'GENERACIÓN DETENIDA POR EL USUARIO'); }
+      updateCognitivePhase('', 'GENERACIÓN DETENIDA');
+      logActivity('Generación detenida por el usuario.', true);
+    } else {
     if (window.JHFace) window.JHFace.set('concerned', 'ERROR DE PROCESAMIENTO · REVISANDO INCIDENCIA');
     if (bubble) {
       bubble.classList.remove('streaming-bubble');
@@ -554,8 +569,11 @@ async function sendMessage(fromVoice = false) {
     } else appendMessage(`No pude completar la consulta. ${error.message}`, 'assistant', 'ERROR');
     updateCognitivePhase('', 'PROCESO INTERRUMPIDO');
     logActivity(`Error de conversación: ${error.message}`, true);
+    }
   } finally {
     speakNextResponse = false;
+    if ($('btn-stop-generation')) $('btn-stop-generation').hidden = true;
+    activeStreamController = null;
     setBusy(false);
     $('user-input').focus();
   }
@@ -1838,6 +1856,9 @@ $('attachment-input')?.addEventListener('change', async (event) => {
 });
 
 $('btn-send')?.addEventListener('click', () => sendMessage(false));
+$('btn-stop-generation')?.addEventListener('click', () => {
+  if (activeStreamController) activeStreamController.abort();
+});
 $('btn-voice')?.addEventListener('click', startVoiceInput);
 $('user-input')?.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(false); }

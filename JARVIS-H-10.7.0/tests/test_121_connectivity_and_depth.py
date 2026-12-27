@@ -87,7 +87,7 @@ def test_complex_profiles_reach_deep_tier() -> None:
 
 def test_deep_brief_carries_new_contract_fields() -> None:
     brief = deep_reasoning_brief({})
-    assert DEEP_REASONING_VERSION == "1.4.0"
+    assert DEEP_REASONING_VERSION == "1.5.0"
     assert "Supuesto:" in brief["assumption_policy"]
     assert "dos vías" in brief["cross_check"]
 

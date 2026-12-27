@@ -24,6 +24,7 @@ from core.skills import v14_tools
 from core.skills import v15_tools
 from core.skills import v17_tools
 from core.skills import v18_tools
+from core.skills import v19_tools
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlencode, urlsplit
 from urllib.request import Request, urlopen
@@ -349,6 +350,12 @@ class SkillRegistry:
             ))
         # v18 toolset: 3 skills (see v18_tools).
         for skill_id, name, category, description, hint, executor in v18_tools.V18_SKILL_SPECS:
+            self._register(Skill(
+                skill_id, name, category, description,
+                json.dumps(hint, ensure_ascii=False), executor,
+            ))
+        # v19 toolset: 3 skills (see v19_tools).
+        for skill_id, name, category, description, hint, executor in v19_tools.V19_SKILL_SPECS:
             self._register(Skill(
                 skill_id, name, category, description,
                 json.dumps(hint, ensure_ascii=False), executor,

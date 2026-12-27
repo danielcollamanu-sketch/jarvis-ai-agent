@@ -78,7 +78,7 @@ def test_verification_numeric_claims_silent_with_sources() -> None:
 
 
 def test_deep_reasoning_v13_items() -> None:
-    assert DEEP_REASONING_VERSION == "1.4.0"
+    assert DEEP_REASONING_VERSION == "1.5.0"
     assert any("data_quality_audit" in item for item in _domain_checklist("data"))
     assert any("herramienta o de una fuente" in item for item in _domain_checklist("math"))
 

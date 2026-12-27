@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-DEEP_REASONING_VERSION = "1.4.0"
+DEEP_REASONING_VERSION = "1.5.0"
 
 # Domain-specific verification checklists (v12): each entry is a concrete
 # extra check the model/self-critique pass should run for that domain.
@@ -90,6 +90,8 @@ def deep_reasoning_brief(craft: dict[str, Any], domain: str | None = None) -> di
         "stop_rule": "si un paso no puede verificarse, dilo y detente en él en lugar de inventar el resto",
         "assumption_policy": "Declara cada suposición con la marca «Supuesto:» y qué la invalidaría; nunca la disfraces de hecho.",
         "cross_check": "Toda cifra clave se verifica por dos vías (herramienta determinista y estimación o fuente independiente); si discrepan, reporta la discrepancia.",
+        "self_review": "Antes de entregar, mira tu borrador como quien mira una pantalla: léelo buscando afirmaciones sin respaldo, cifras sin fuente y huecos lógicos, y corrígelo en el acto (pide, mira, corrige).",
+        "completeness": "No te quedes corto: si el tema pide más desarrollo o un ejemplo concreto para entenderse, amplía antes de cerrar; sé breve solo cuando la brevedad no oculte pasos necesarios.",
     }
 
 
@@ -128,10 +130,40 @@ def verification_pass(draft: str, sources: list[str] | None = None) -> dict[str,
     over_count = sum(_lowered.count(w) for w in over_terms)
     if over_count >= 2:
         flags.append(f"{over_count} marca(s) de certeza absoluta ({', '.join(over_terms[:3])}): verifica esas afirmaciones o matiza")
+    penalty = 0
+    for _f in flags:
+        if "respuesta vacía" in _f:
+            penalty += 40
+        elif "sin fuente listada" in _f or "enlace(s) sin lista" in _f:
+            penalty += 15
+        elif "certeza absoluta" in _f or "incertidumbre alta" in _f:
+            penalty += 10
+        elif "supuesto(s)" in _f or "fuentes suficientes" in _f:
+            penalty += 5
+        else:
+            penalty += 8
+    review_score = max(0, 100 - penalty)
+    _action_map = (
+        ("certeza absoluta", "matiza o verifica las afirmaciones enunciadas con certeza absoluta"),
+        ("sin fuente listada", "verifica cada cifra/fecha con una herramienta determinista o márcala como estimación"),
+        ("supuesto(s)", "verifica cada supuesto explícito o decláralo abiertamente"),
+        ("enlace(s) sin lista", "añade la lista de fuentes que respalda los enlaces citados"),
+        ("incertidumbre alta", "reduce los atenuantes verificando datos o reformulando"),
+        ("sin fuentes suficientes", "apoya el texto largo con herramientas o fuentes listadas"),
+        ("respuesta vacía", "redacta una respuesta completa"),
+    )
+    self_review_actions = []
+    for _f in flags:
+        for _needle, _action in _action_map:
+            if _needle in _f:
+                self_review_actions.append(_action)
+                break
+        else:
+            self_review_actions.append("revisa el borrador punto por punto antes de entregar")
     return {"version": DEEP_REASONING_VERSION, "checked_chars": len(text), "numeric_claims": numeric_claims, "assumptions": assumptions,
             "overconfidence_terms": over_terms, "overconfidence_count": over_count,
             "hedge_count": hedges, "verified_ratio": round(verified_ratio, 2),
-            "links": links, "flags": flags, "needs_revision": bool(flags)}
+            "links": links, "flags": flags, "needs_revision": bool(flags), "review_score": review_score, "self_review_actions": self_review_actions[:5]}
 
 
 def apply_deep_reasoning(craft: dict[str, Any], domain: str | None = None) -> dict[str, Any]:

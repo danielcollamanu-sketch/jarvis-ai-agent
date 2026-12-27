@@ -397,6 +397,7 @@ input,select,textarea{font-family:var(--sans)}
 #voice-state{color:var(--gold)}
 #connectivity-badge{color:#9fb4c8;font-weight:700}
 #connectivity-badge.online{color:#3ddc84}
+#btn-stop-generation[hidden]{display:none!important}
 .command-chips{display:flex;gap:7px;flex-wrap:wrap;padding:10px 0 4px;align-items:center}
 .command-chips:before{content:"SUGERENCIAS ·";align-self:center;color:var(--gold);font-size:9px;font-weight:800;letter-spacing:.14em;white-space:nowrap}
 .command-chips button{
