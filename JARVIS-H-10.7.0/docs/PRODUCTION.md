@@ -90,6 +90,7 @@ sudo systemctl enable --now jarvis-h
 | `JARVIS_LOG_MAX_MB` / `JARVIS_LOG_BACKUPS` | 5 / 5 | Rotación del log |
 | `JARVIS_LLM_BASE_URL`, `JARVIS_LLM_API_KEY`, `JARVIS_MODEL_*` | Ollama local | Proveedor y modelos |
 | `BRAVE_SEARCH_API_KEY`, `OPENAI_API_KEY` | vacías | Integraciones opcionales |
+| `MR_PUZZLES_*`, `RVC_ROOT`, `RVC_PYTHON`, `JARVIS_TTS_*`, `JARVIS_VOICE_*` | apagado | Voz RVC local (v27); detalle en `docs/V27_MR_PUZZLES_VOICE.md` |
 
 ## Operación diaria
 

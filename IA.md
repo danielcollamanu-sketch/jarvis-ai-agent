@@ -435,6 +435,18 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   acepta `× ÷ −` y coma decimal. Tests: **705 passed** + 7 `.cjs`.
   Detalle en
   [`JARVIS-H-10.7.0/docs/V26_OFFLINE_FALLBACK.md`](JARVIS-H-10.7.0/docs/V26_OFFLINE_FALLBACK.md).
+- **v27 Voz Mr. Puzzles (RVC local)**: integración completa del paquete
+  aportado (NVIDIA + TTS local) sobre el JARVIS-H real: pipeline
+  texto→XTTS/Piper→RVC→WAV (`voice/rvc_config|tts_engine|rvc_engine|
+  mr_puzzles_pipeline|player`), conversión con argv fijo sin shell y
+  timeout, pitch por emoción, endpoints status/synthesize/audio con
+  CSRF y rate-limit, panel «VOZ MR. PUZZLES · RVC» en la interfaz,
+  check en el doctor, config `voice.mr_puzzles` + variables
+  `MR_PUZZLES_*`/`RVC_*` y `.gitignore` para que el `.pth` nunca se
+  versione. Apagada por defecto; sin motor/modelo responde 503 con la
+  lista exacta de piezas faltantes. Detalle en
+  [`JARVIS-H-10.7.0/docs/V27_MR_PUZZLES_VOICE.md`](JARVIS-H-10.7.0/docs/V27_MR_PUZZLES_VOICE.md).
+
 
 
 

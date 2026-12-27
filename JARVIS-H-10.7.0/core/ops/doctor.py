@@ -180,6 +180,25 @@ def run_doctor(
                          "Desarrollo (JARVIS_ENV no es production): loopback por defecto; "
                          "para un despliegue real usa JARVIS_ENV=production."))
 
+    # Voz Mr. Puzzles (RVC): opcional; solo preocupa si está activada a medias.
+    try:
+        from voice.rvc_config import mr_puzzles_status
+        voice_status = mr_puzzles_status(cfg, env, root)
+    except Exception as exc:  # el doctor nunca muere por un chequeo opcional
+        voice_status = {"enabled": False, "ready": False, "missing": [type(exc).__name__]}
+    if not voice_status.get("enabled"):
+        checks.append(_check("mr_puzzles_voice", "Voz Mr. Puzzles (RVC)", "skip",
+                             "Desactivada; habilítala con voice.mr_puzzles.enabled "
+                             "o MR_PUZZLES_VOICE_ENABLED=1 (docs/V27_MR_PUZZLES_VOICE.md)."))
+    elif voice_status.get("ready"):
+        checks.append(_check("mr_puzzles_voice", "Voz Mr. Puzzles (RVC)", "ok",
+                             "Motor, modelo y TTS local presentes: puede sintetizar."))
+    else:
+        checks.append(_check("mr_puzzles_voice", "Voz Mr. Puzzles (RVC)", "warn",
+                             "Activada pero incompleta. Falta: "
+                             + "; ".join(voice_status.get("missing") or ["piezas por determinar"])
+                             + "."))
+
     if check_llm:
         checks.append(_check_llm(cfg, llm_timeout))
     else:

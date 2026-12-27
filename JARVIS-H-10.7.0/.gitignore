@@ -29,3 +29,9 @@ workspace/projects/*
 workspace/exports/*
 !workspace/exports/.gitkeep
 workspace/generated_images/
+
+# Voz RVC (v27): motor, modelo y audios generados nunca se versionan.
+vendor/
+voice/models/
+voice/reference/
+runtime/voice/

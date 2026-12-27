@@ -232,6 +232,14 @@
               <audio id="voice-profile-player" controls class="voice-profile-player"></audio>
               <div id="voice-profile-status" class="skill-output">Motor de perfiles desactivado hasta habilitarlo y configurar el modelo local.</div>
             </section>
+            <section class="panel mr-puzzles-panel">
+              <div class="panel-heading"><span>VOZ MR. PUZZLES · RVC</span><span class="tiny-mark">GPU</span></div>
+              <p class="workspace-panel-copy">Tu JARVIS habla con la voz del modelo RVC local que configures: TTS local en español → conversión RVC → audio. Requiere motor RVC, tu archivo .pth y activación en config.yaml (voice.mr_puzzles). Este panel no descarga modelos por su cuenta.</p>
+              <label for="mr-puzzles-text">TEXTO A HABLAR CON LA VOZ DEL MODELO</label><textarea id="mr-puzzles-text" rows="3" maxlength="1000" placeholder="Escribe lo que JARVIS dirá con la voz Mr. Puzzles…"></textarea>
+              <button id="btn-mr-puzzles-voice" class="button primary-button full-width">HABLAR CON VOZ MR. PUZZLES</button>
+              <audio id="mr-puzzles-player" controls class="voice-profile-player"></audio>
+              <div id="mr-puzzles-status" class="skill-output">Comprobando motor RVC local…</div>
+            </section>
             <section class="panel">
               <div class="panel-heading"><span>EQUIPO DE ESPECIALISTAS</span><span class="tiny-mark">CORE</span></div>
               <p class="workspace-panel-copy">Previsualiza qué disciplinas deberían colaborar en una solicitud compleja.</p>

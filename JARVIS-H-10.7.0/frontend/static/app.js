@@ -931,7 +931,7 @@ function makeWorkspaceRow(titleText, detailText = '') {
 }
 
 async function loadWorkspace() {
-  await Promise.all([loadProjects(), loadPcApps(), loadMediaStatus(), loadBackgroundVoiceStatus(), loadVoiceProfiles(), loadWorkspaceUploads(), loadProjectTemplates()]);
+  await Promise.all([loadProjects(), loadPcApps(), loadMediaStatus(), loadBackgroundVoiceStatus(), loadVoiceProfiles(), loadMrPuzzlesVoiceStatus(), loadWorkspaceUploads(), loadProjectTemplates()]);
 }
 
 async function loadProjects() {
@@ -1344,6 +1344,39 @@ $('btn-synthesize-voice-profile')?.addEventListener('click', async () => {
     $('voice-profile-status').textContent = `Audio generado localmente · perfil ${data.profile_id}.`;
     await $('voice-profile-player').play().catch(() => {});
   } catch (error) { $('voice-profile-status').textContent = error.message; }
+});
+
+async function loadMrPuzzlesVoiceStatus() {
+  const target = $('mr-puzzles-status');
+  if (!target) return;
+  try {
+    const data = await api('/api/voice/mr-puzzles/status');
+    const s = data.status || {};
+    if (!s.enabled) {
+      target.textContent = 'Desactivada en configuración. Actívala con voice.mr_puzzles.enabled: true (o MR_PUZZLES_VOICE_ENABLED=1) y coloca el motor RVC y tu .pth; guía en docs/V27_MR_PUZZLES_VOICE.md.';
+    } else if (s.ready) {
+      target.textContent = `Lista · TTS local: ${s.base_tts || '—'} · modelo RVC presente${s.index_present ? ' con índice' : ''}. El audio se genera en tu GPU y se reproduce aquí.`;
+    } else {
+      target.textContent = `Activada, pero falta: ${(s.missing || []).join('; ')}.`;
+    }
+  } catch (error) { target.textContent = error.message; }
+}
+$('btn-mr-puzzles-voice')?.addEventListener('click', async () => {
+  const text = $('mr-puzzles-text')?.value.trim();
+  if (!text) { $('mr-puzzles-status').textContent = 'Escribe primero el texto que la voz dirá.'; return; }
+  const button = $('btn-mr-puzzles-voice');
+  try {
+    button.disabled = true;
+    $('mr-puzzles-status').textContent = 'Generando voz local (TTS → RVC en tu GPU)… puede tardar según el texto.';
+    const data = await api('/api/voice/mr-puzzles/synthesize', { method: 'POST', body: JSON.stringify({ text }) });
+    $('mr-puzzles-player').src = data.url;
+    $('mr-puzzles-status').textContent = 'Audio generado con el modelo RVC. Reprodúcelo o vuelve a generar otro texto.';
+    logActivity('Voz Mr. Puzzles (RVC) sintetizada localmente.');
+    await $('mr-puzzles-player').play().catch(() => {});
+  } catch (error) {
+    $('mr-puzzles-status').textContent = error.message;
+    logActivity(`Voz Mr. Puzzles: ${error.message}`, true);
+  } finally { button.disabled = false; }
 });
 
 let backgroundVoicePoll = null;

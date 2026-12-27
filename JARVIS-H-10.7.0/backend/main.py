@@ -70,6 +70,7 @@ from tools.media_processor import MediaProcessor, MediaError
 from tools.file_imports import FileImportService, FileImportError
 from core.brain.specialists import route_specialists, SPECIALISTS
 from voice.background_listener import BackgroundVoiceListener
+from voice.mr_puzzles_pipeline import MrPuzzlesVoice, VoiceEngineError
 from backend.streaming import sse_event
 
 
@@ -132,6 +133,9 @@ class Runtime:
         self.actions = ActionEngine()
         self.voice = VoiceManager(self.config)
         self.local_voice = LocalVoiceService(self.config)
+        # Voz Mr. Puzzles (RVC local, v27): construcción perezosa y sin
+        # cargar torch/XTTS; si está desactivada, solo reporta estado.
+        self.mr_puzzles = MrPuzzlesVoice(self.config)
         self.authorized_voice_profiles = AuthorizedVoiceProfiles(self.config)
         self.projects = ProjectStore(self.config.get("projects", {}).get("db_path", "data/projects.db"))
         self.artifacts = ArtifactFactory(self.projects)
@@ -484,6 +488,11 @@ class VoiceProfileSynthesizeRequest(BaseModel):
     language: str = Field(default="es", min_length=2, max_length=5)
 
 
+class MrPuzzlesSynthesizeRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=1000)
+    emotion: str | None = Field(default=None, max_length=32)
+
+
 class ImageGenerateRequest(BaseModel):
     prompt: str = Field(min_length=8, max_length=4000)
     model: Literal["gpt-image-2.5-flare", "gpt-image-2.5-sunburst"] = "gpt-image-2.5-flare"
@@ -834,6 +843,8 @@ CHAT_IP_RATE_LIMITER = SessionRateLimiter(max_per_minute=80, max_sessions=256)
 USAGE_RATE_LIMITER = SessionRateLimiter(max_per_minute=30, max_sessions=1)
 INGEST_RATE_LIMITER = SessionRateLimiter(max_per_minute=5, max_sessions=1)
 IMAGE_RATE_LIMITER = SessionRateLimiter(max_per_minute=3, window_seconds=60, max_sessions=128)
+# La síntesis RVC es pesada (GPU): presupuesto propio y pequeño por IP.
+VOICE_SYNTH_RATE_LIMITER = SessionRateLimiter(max_per_minute=6, window_seconds=60, max_sessions=256)
 
 
 APP_VERSION = (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip() or "unknown"
@@ -900,6 +911,7 @@ async def system_capabilities(runtime: Runtime = Depends(get_runtime)):
         "image_generation_configured": bool(os.environ.get("OPENAI_API_KEY", "").strip()),
         "voice_local": runtime.local_voice.status(),
         "voice_profiles": runtime.authorized_voice_profiles.status(),
+        "mr_puzzles_voice": _mr_puzzles_voice(runtime).status(),
         "background_backend": True,
     }
 
@@ -2089,6 +2101,62 @@ async def synthesize_authorized_voice_profile(req: VoiceProfileSynthesizeRequest
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+def _mr_puzzles_voice(runtime: Runtime) -> MrPuzzlesVoice:
+    voice = getattr(runtime, "mr_puzzles", None)
+    if voice is None:
+        voice = MrPuzzlesVoice(getattr(runtime, "config", {}))
+        runtime.mr_puzzles = voice  # type: ignore[attr-defined]
+    return voice
+
+
+@app.get("/api/voice/mr-puzzles/status")
+async def mr_puzzles_voice_status(runtime: Runtime = Depends(get_runtime)):
+    """Estado de la voz RVC: activación, piezas presentes y qué falta."""
+    return {"status": _mr_puzzles_voice(runtime).status()}
+
+
+@app.post("/api/voice/mr-puzzles/synthesize", status_code=201)
+async def synthesize_mr_puzzles_voice(req: MrPuzzlesSynthesizeRequest, request: Request,
+                                      runtime: Runtime = Depends(require_csrf)):
+    """Texto → TTS local → RVC → WAV en runtime/voice (solo si está lista)."""
+    VOICE_SYNTH_RATE_LIMITER.check(request.client.host if request.client else "unknown")
+    voice = _mr_puzzles_voice(runtime)
+    status = voice.status()
+    if not status["enabled"]:
+        raise HTTPException(
+            status_code=503,
+            detail="La voz Mr. Puzzles (RVC) no está activada. Habilítala con "
+                   "voice.mr_puzzles.enabled: true o MR_PUZZLES_VOICE_ENABLED=1 "
+                   "y coloca el motor RVC y tu modelo .pth (docs/V27_MR_PUZZLES_VOICE.md).")
+    if not status["ready"]:
+        raise HTTPException(
+            status_code=503,
+            detail="Falta para sintetizar: " + "; ".join(status["missing"]))
+    try:
+        output = await run_in_threadpool(
+            voice.synthesize, req.text, None, req.emotion)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except VoiceEngineError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    filename = output.name
+    return {"status": "generated", "filename": filename,
+            "url": f"/api/voice/mr-puzzles/audio/{filename}",
+            "emotion": req.emotion}
+
+
+@app.get("/api/voice/mr-puzzles/audio/{filename}")
+async def get_mr_puzzles_audio(filename: str, runtime: Runtime = Depends(get_runtime)):
+    """Sirve un WAV generado, solo desde el directorio de trabajo RVC."""
+    if not re.fullmatch(r"mr_puzzles_[A-Za-z0-9]+\.wav", filename):
+        raise HTTPException(status_code=404, detail="Audio no encontrado.")
+    work_dir = _mr_puzzles_voice(runtime).work_dir().resolve()
+    target = (work_dir / filename).resolve()
+    if target.parent != work_dir or not target.is_file():
+        raise HTTPException(status_code=404, detail="Audio no encontrado.")
+    return FileResponse(target, media_type="audio/wav")
 
 
 @app.post("/api/plan")

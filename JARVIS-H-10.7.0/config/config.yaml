@@ -86,6 +86,26 @@ voice:
   xtts_model_path: models/xtts/model.pth
   xtts_config_path: models/xtts/config.json
   xtts_gpu: false
+  # Voz Mr. Puzzles (RVC local v27): apagada hasta habilitarla y colocar
+  # el motor RVC + tu modelo .pth/.index (ver docs/V27_MR_PUZZLES_VOICE.md).
+  # Las rutas admiten variables de entorno con prioridad sobre este bloque.
+  mr_puzzles:
+    enabled: false
+    rvc_dir: vendor/Retrieval-based-Voice-Conversion-WebUI
+    rvc_python: ""
+    model_path: voice/models/mr_puzzles/Mr_Puzzles_v2.pth
+    index_path: voice/models/mr_puzzles/added_IVF481_Flat_nprobe_1_Mr_Puzzles_v2.index
+    reference_wav: voice/reference/neutral_es.wav
+    work_dir: runtime/voice
+    language: es
+    device: cuda
+    play_audio: false
+    pitch: 0
+    index_rate: 0.75
+    f0_method: rmvpe
+    protect: 0.33
+    rms_mix_rate: 1.0
+    timeout_seconds: 600
   always_listening: false
   adaptive_emotion:
     enabled_by_default: true
