@@ -1,0 +1,33 @@
+# JARVIS-H como servicio systemd (Linux). Plantilla: ajusta rutas/usuario.
+#   sudo cp deploy/jarvis-h.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now jarvis-h
+#   journalctl -u jarvis-h -f        y   python main.py --doctor para preflight
+[Unit]
+Description=JARVIS-H agente IA local (edición producción)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=jarvis-h
+Group=jarvis-h
+WorkingDirectory=/opt/jarvis-h/JARVIS-H-10.7.0
+# Preflight obligatorio: si la configuración no es apta, el servicio no arranca.
+ExecStartPre=/opt/jarvis-h/JARVIS-H-10.7.0/.venv/bin/python main.py --doctor
+ExecStart=/opt/jarvis-h/JARVIS-H-10.7.0/.venv/bin/python main.py
+EnvironmentFile=-/opt/jarvis-h/JARVIS-H-10.7.0/.env
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=35
+KillSignal=SIGINT
+# Endurecimiento: el proceso solo escribe en data/ y workspace/.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/jarvis-h/JARVIS-H-10.7.0/data /opt/jarvis-h/JARVIS-H-10.7.0/workspace
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

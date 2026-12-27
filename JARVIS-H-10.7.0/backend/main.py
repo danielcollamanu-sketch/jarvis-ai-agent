@@ -30,7 +30,9 @@ from urllib.error import HTTPError, URLError
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from core.settings import get_config, PROJECT_ROOT
+from core.settings import APP_EDITION, environment_name, get_config, PROJECT_ROOT
+from core.ops.logging_config import configure_logging, log_settings_from_env
+from core.ops.middleware import ApiTokenMiddleware, RequestIdMiddleware, configured_api_token
 from core.brain.llm_manager import LLMManager
 from core.brain.agent import PersonalAgent
 from core.brain import agent_method
@@ -73,10 +75,17 @@ from backend.streaming import sse_event
 
 LOG_DIR = PROJECT_ROOT / "data" / "logs"
 LOG_DIR.mkdir(parents=True, exist_ok=True)
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
-    handlers=[logging.FileHandler(LOG_DIR / "jarvis.log", encoding="utf-8"), logging.StreamHandler()],
+# Producción: log rotativo acotado (nunca crece sin límite) y JSON por
+# defecto en modo producción; texto legible en desarrollo. Ver
+# core/ops/logging_config.py y JARVIS_LOG_* en .env.example.
+_log_settings = log_settings_from_env(
+    default_format="json" if environment_name() == "production" else "text")
+configure_logging(
+    level=_log_settings["level"],
+    fmt=_log_settings["format"],
+    log_file=LOG_DIR / "jarvis.log",
+    max_bytes=_log_settings["max_bytes"],
+    backups=_log_settings["backups"],
 )
 logger = logging.getLogger("jarvis.backend")
 
@@ -212,7 +221,8 @@ async def lifespan(app: FastAPI):
     app.state.runtime_lock = process_lock
     try:
         app.state.runtime = Runtime()
-        logger.info("JARVIS-H iniciado")
+        logger.info("JARVIS-H iniciado — v%s (%s · %s)",
+                    APP_VERSION, APP_EDITION, environment_name())
         try:
             agent_method.ensure_workspace(agent_method.GLOBAL_SLUG)
         except Exception as exc:
@@ -827,7 +837,20 @@ IMAGE_RATE_LIMITER = SessionRateLimiter(max_per_minute=3, window_seconds=60, max
 
 
 APP_VERSION = (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip() or "unknown"
-app = FastAPI(title="JARVIS-H", version=APP_VERSION, lifespan=lifespan)
+# En producción la documentación interactiva (OpenAPI) queda cerrada salvo
+# que el operador la abra a propósito con JARVIS_ENABLE_DOCS=1.
+_IS_PRODUCTION = environment_name() == "production"
+_DOCS_ENABLED = not _IS_PRODUCTION or os.environ.get("JARVIS_ENABLE_DOCS") == "1"
+app = FastAPI(
+    title="JARVIS-H",
+    description="Agente IA local de un solo usuario (edición producción): "
+                "conversación, 186 herramientas locales y memoria propia.",
+    version=APP_VERSION,
+    lifespan=lifespan,
+    docs_url="/docs" if _DOCS_ENABLED else None,
+    redoc_url="/redoc" if _DOCS_ENABLED else None,
+    openapi_url="/openapi.json" if _DOCS_ENABLED else None,
+)
 # Por defecto solo loopback. JARVIS_ALLOWED_HOSTS (separado por comas) permite
 # añadir hosts explícitos, p. ej. el dominio de una vista previa desplegada.
 def _build_trusted_hosts(environ: Any = None) -> list[str]:
@@ -852,6 +875,11 @@ _trusted_hosts = _build_trusted_hosts()
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=_trusted_hosts)
 app.add_middleware(RequestBodyLimitMiddleware, default_limit=2 * 1024 * 1024)
 app.add_middleware(SecurityHeadersMiddleware)
+# v25 producción: token de API solo si JARVIS_API_TOKEN está configurado
+# (sin token = comportamiento local histórico intacto) y correlación de
+# peticiones con log de acceso sin cuerpos (RequestId queda el más externo).
+app.add_middleware(ApiTokenMiddleware, token=configured_api_token())
+app.add_middleware(RequestIdMiddleware)
 
 
 @app.get("/api/system/capabilities")
@@ -859,6 +887,9 @@ async def system_capabilities(runtime: Runtime = Depends(get_runtime)):
     import importlib.util
     return {
         "version": APP_VERSION,
+        "edition": APP_EDITION,
+        "environment": environment_name(),
+        "api_token_configured": bool(configured_api_token()),
         "projects": True,
         "office_formats": {name: importlib.util.find_spec(module) is not None for name, module in {
             "docx": "docx", "xlsx": "openpyxl", "pptx": "pptx", "pdf": "reportlab"}.items()},
@@ -1736,29 +1767,59 @@ async def read_root(runtime: Runtime = Depends(get_runtime)):
         return HTMLResponse("<h1>JARVIS-H</h1><p>No se encontró la interfaz.</p>", status_code=500)
     page = index_path.read_text(encoding="utf-8")
     page = page.replace("__JARVIS_CSRF_TOKEN__", html.escape(runtime.csrf_token, quote=True))
+    # Token de API (solo si el operador lo configuró; vacío en el modo
+    # local por defecto). Mismo nivel de confianza que el CSRF: la página
+    # solo se sirve a hosts confiables (loopback/proxy del operador).
+    page = page.replace("__JARVIS_API_TOKEN__",
+                        html.escape(configured_api_token(), quote=True))
     return HTMLResponse(page)
+
+
+async def _build_health_payload(runtime: Runtime) -> tuple[dict[str, Any], bool]:
+    diagnostics = await run_in_threadpool(build_diagnostics, runtime)
+    healthy = bool(diagnostics.get("healthy"))
+    payload = {
+        "status": "ok" if healthy else "degraded",
+        "version": APP_VERSION,
+        "edition": APP_EDITION,
+        "environment": environment_name(),
+        "pid": os.getpid(),
+        "uptime_seconds": diagnostics.get("uptime_seconds", 0),
+        "components": {
+            "job_worker": bool(diagnostics.get("components", {}).get("job_worker")),
+            "reminder_scheduler": bool(diagnostics.get("components", {}).get("reminder_scheduler")),
+            "audit_integrity": bool(diagnostics.get("audit", {}).get("actions_intact"))
+                and bool(diagnostics.get("audit", {}).get("jobs_intact")),
+            "databases": all(item.get("status") == "ok"
+                              for item in diagnostics.get("databases", {}).values()),
+        },
+    }
+    return payload, healthy
+
+
+@app.get("/healthz")
+async def liveness_check():
+    """Liveness estándar: el proceso responde. Sin dependencias ni runtime."""
+    return {"status": "ok", "version": APP_VERSION, "edition": APP_EDITION}
+
+
+@app.get("/readyz")
+async def readiness_check(runtime: Runtime = Depends(get_runtime)):
+    """Readiness estándar: núcleo listo y subsistemas íntegros (como /api/health)."""
+    try:
+        payload, healthy = await _build_health_payload(runtime)
+        return JSONResponse(payload, status_code=200 if healthy else 503)
+    except Exception as exc:
+        logger.warning("Readiness degradado: %s", type(exc).__name__)
+        return JSONResponse({"status": "degraded", "version": APP_VERSION,
+                             "reason": "diagnostics_unavailable"}, status_code=503)
 
 
 @app.get("/api/health")
 async def health_check(runtime: Runtime = Depends(get_runtime)):
     """Public, low-disclosure health probe. Returns 503 when a core subsystem is degraded."""
     try:
-        diagnostics = await run_in_threadpool(build_diagnostics, runtime)
-        healthy = bool(diagnostics.get("healthy"))
-        payload = {
-            "status": "ok" if healthy else "degraded",
-            "version": APP_VERSION,
-            "pid": os.getpid(),
-            "uptime_seconds": diagnostics.get("uptime_seconds", 0),
-            "components": {
-                "job_worker": bool(diagnostics.get("components", {}).get("job_worker")),
-                "reminder_scheduler": bool(diagnostics.get("components", {}).get("reminder_scheduler")),
-                "audit_integrity": bool(diagnostics.get("audit", {}).get("actions_intact"))
-                    and bool(diagnostics.get("audit", {}).get("jobs_intact")),
-                "databases": all(item.get("status") == "ok"
-                                  for item in diagnostics.get("databases", {}).values()),
-            },
-        }
+        payload, healthy = await _build_health_payload(runtime)
         return JSONResponse(payload, status_code=200 if healthy else 503)
     except Exception as exc:
         logger.warning("Healthcheck degradado: %s", type(exc).__name__)
@@ -1789,6 +1850,8 @@ async def get_status(runtime: Runtime = Depends(require_csrf)):
     return {
         "name": "JARVIS-H",
         "version": str(runtime.config.get("app", {}).get("version", APP_VERSION)),
+        "edition": APP_EDITION,
+        "environment": environment_name(),
         "uptime_seconds": int(time.time() - runtime.started_at),
         "llm": runtime.llm.last_health_status,
         "llm_error": runtime.llm.last_health_error,

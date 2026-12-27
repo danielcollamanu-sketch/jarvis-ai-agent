@@ -34,6 +34,9 @@ function writeLocalSetting(key, value) {
 }
 
 const TOKEN = document.querySelector('meta[name="jarvis-token"]')?.content || '';
+// Token de API del despliegue (vacío en el modo local por defecto; el
+// backend lo exige en /api/* solo cuando JARVIS_API_TOKEN está configurado).
+const API_TOKEN = document.querySelector('meta[name="jarvis-api-token"]')?.content || '';
 let SESSION_ID = (() => {
   try {
     const existing = sessionStorage.getItem('jarvis_session_id');
@@ -75,6 +78,7 @@ let initiativeLevel = ['balanced', 'proactive', 'bold'].includes(storedInitiativ
 async function api(path, options = {}) {
   const headers = new Headers(options.headers || {});
   headers.set('X-Jarvis-Token', TOKEN);
+  if (API_TOKEN) headers.set('X-Jarvis-Api-Token', API_TOKEN);
   // Los endpoints actuales reciben JSON. No forzar el tipo sobre FormData/Blob.
   const bodyIsNativePayload = (typeof FormData !== 'undefined' && options.body instanceof FormData)
     || (typeof Blob !== 'undefined' && options.body instanceof Blob)
@@ -415,7 +419,7 @@ async function sendMessage(fromVoice = false) {
     if (stopGenerationBtn) stopGenerationBtn.hidden = false;
     const response = await fetch('/api/agent/stream', {
       method: 'POST',
-      headers: { 'X-Jarvis-Token': TOKEN, 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
+      headers: { 'X-Jarvis-Token': TOKEN, ...(API_TOKEN ? { 'X-Jarvis-Api-Token': API_TOKEN } : {}), 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
       credentials: 'same-origin',
       signal: activeStreamController.signal,
       body: JSON.stringify({ message, session_id: SESSION_ID, profile_id: ACTIVE_PROFILE, task_type: 'conversation', thinking_mode: thinkingMode, response_style: responseStyle, initiative_level: initiativeLevel }),

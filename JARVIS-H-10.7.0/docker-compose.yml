@@ -1,0 +1,38 @@
+# JARVIS-H en producción local con Docker.
+#   docker compose up -d --build
+#   docker compose logs -f jarvis
+# El puerto se publica SOLO en loopback del host por defecto. Para servir
+# en red real: termina TLS/autenticación en un reverse proxy (ver
+# deploy/nginx-jarvis-h.conf.example) y fija JARVIS_ENV=production más
+# JARVIS_API_TOKEN en un .env privado (nunca commitees ese archivo).
+services:
+  jarvis:
+    build: .
+    image: jarvis-h:10.7.0
+    container_name: jarvis-h
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      # El proceso escucha en todas las interfaces DEL CONTENEDOR; desde
+      # el host solo es alcanzable por 127.0.0.1 (ver ports arriba).
+      JARVIS_HOST: "0.0.0.0"
+      JARVIS_PORT: "8000"
+      # Descomenta para endurecer (con JARVIS_API_TOKEN en tu .env):
+      # JARVIS_ENV: "production"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - jarvis-data:/app/data
+      - jarvis-workspace:/app/workspace
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+
+volumes:
+  jarvis-data:
+  jarvis-workspace:

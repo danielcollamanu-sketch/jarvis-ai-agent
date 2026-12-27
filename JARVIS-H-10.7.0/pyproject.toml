@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jarvis-h"
+version = "10.7.0"
+description = "JARVIS-H — agente IA local de un solo usuario (edición producción)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110,<1.0",
+    "uvicorn[standard]>=0.29,<1.0",
+    "openai>=1.30,<3.0",
+    "PyYAML>=6.0,<7.0",
+    "pydantic>=2.6,<3.0",
+    "psutil>=5.9,<8.0",
+]
+
+# La batería se ejecuta con: python -m pytest tests -q
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120

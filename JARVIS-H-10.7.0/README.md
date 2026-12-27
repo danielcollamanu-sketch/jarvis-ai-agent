@@ -1,5 +1,18 @@
 # JARVIS-H 10.7.0 — Expressive Showrunner, Didactic Tools & 2D Engine
 
+## Edición Producción (v25) — deja de ser un prototipo
+
+JARVIS-H se despliega ahora como un servicio serio de un solo usuario:
+`python main.py --doctor` audita la instalación antes de arrancar (y el
+arranque se niega si la configuración no es válida), los logs rotan con
+límite y correlación por petición, existen sondas estándar de
+vida/preparación (`/healthz`, `/readyz`), y hay despliegue reproducible
+con Docker (usuario sin privilegios + HEALTHCHECK), systemd con
+preflight obligatorio y reverse proxy TLS de ejemplo. Fijando
+`JARVIS_ENV=production` se aplican guardas duras: sin hosts de preview,
+token de API obligatorio fuera de loopback y documentación interactiva
+cerrada. La guía completa está en [`docs/PRODUCTION.md`](docs/PRODUCTION.md).
+
 Esta versión conserva el orden del boceto: navegación e historial a la izquierda, conversación y compositor en el centro, y panel derecho para la actuación facial de JARVIS-H. Los tres estudios creativos permanecen como GAME STUDIO, APP & WEB STUDIO y CREATIVE STUDIO.
 
 ## 10.7.0 — Expresiones integradas, herramientas didácticas y 2D Engine Lab

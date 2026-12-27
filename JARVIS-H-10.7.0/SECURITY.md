@@ -227,3 +227,14 @@ La escucha local de micrófono está desactivada por defecto. Solo inicia despu�
 El router de especialistas 7.0 es heurístico y selecciona perfiles de directrices para el mismo agente/modelo; no son modelos independientes ni un sistema multiagente autónomo. El sistema no cambia los pesos del LLM. Las integraciones Office, voz, FFmpeg, búsqueda y generación de imágenes requieren dependencias o claves adicionales.
 
 `projects.db` forma parte de los backups de bases. Los archivos binarios de proyectos se exportan separadamente mediante ZIP; los respaldos de bases de datos no contienen automáticamente esos directorios. Conserva los ZIP de proyecto junto a los backups.
+
+## Despliegue en producción (v25)
+
+El modelo sigue siendo local y de un solo usuario (loopback, hosts confiables y CSRF por ejecución). Lo que cambia en v25 es que las guardas dejan de ser consejos:
+
+- `JARVIS_ENV=production` prohíbe `JARVIS_ALLOW_PREVIEW_HOSTS`, cierra la documentación interactiva OpenAPI salvo `JARVIS_ENABLE_DOCS=1` y exige `JARVIS_API_TOKEN` para enlazar fuera de loopback. El arranque valida la configuración completa y se niega (código 2) si es inválida; `python main.py --doctor` ejecuta el mismo diagnóstico sin arrancar (configuración, dependencias, directorios, `PRAGMA quick_check` en solo lectura, disco y, con `--llm`, el proveedor).
+- Si `JARVIS_API_TOKEN` está configurado, todo `/api/*` exige la cabecera `X-Jarvis-Api-Token` en tiempo constante, salvo el probe público `/api/health`. El token nunca se registra en logs. El diseño previsto es inyectarlo desde el reverse proxy tras su propia autenticación (TLS en el proxy, backend solo en loopback); en el despliegue local de un usuario la página lo recibe como la meta del CSRF, con el mismo nivel de confianza.
+- Cada petición recibe `X-Request-ID` (se acepta uno entrante bien formado o se genera) y deja una línea de acceso sin cuerpos ni query. Los logs rotan con límite (`JARVIS_LOG_MAX_MB`/`JARVIS_LOG_BACKUPS`) y en producción usan JSON por defecto.
+- Existen `/healthz` (liveness sin dependencias) y `/readyz` (readiness con el mismo criterio que `/api/health`). Docker publica solo `127.0.0.1` en el host y corre sin privilegios; la unidad systemd exige superar `--doctor` antes de arrancar.
+
+Límites que permanecen: no hay cuentas multiusuario ni sesiones de login, el TLS se termina en el proxy, y el token no convierte el servicio en seguro para exponerlo directamente a internet. Nunca publiques el puerto del backend sin proxy con TLS y autenticación.

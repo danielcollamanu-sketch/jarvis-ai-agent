@@ -10,7 +10,6 @@
 """
 from pathlib import Path
 
-import pytest
 from fastapi import FastAPI
 from starlette.testclient import TestClient
 
@@ -92,6 +91,12 @@ def test_top_bar_herramientas_and_segundo_plano():
 
 
 def test_main_py_loopback_by_default_env_override():
-    assert 'os.environ.get("JARVIS_HOST")' in MAIN_PY
-    assert 'app_cfg.get("host", "127.0.0.1")' in MAIN_PY
-    assert "JARVIS_ALLOW_PREVIEW_HOSTS" in MAIN_PY
+    # v25: host/puerto se resuelven en core.settings.resolve_bind (env >
+    # YAML > 127.0.0.1:8000) y la validación de producción vive allí;
+    # main.py solo consume esas piezas y añade --doctor/--version.
+    settings_py = (ROOT / "core" / "settings.py").read_text(encoding="utf-8")
+    assert "resolve_bind" in MAIN_PY
+    assert 'os.environ.get("JARVIS_HOST")' not in MAIN_PY
+    assert '"127.0.0.1:8000"' in settings_py or '127.0.0.1' in settings_py
+    assert "validate_runtime_config" in MAIN_PY
+    assert "--doctor" in MAIN_PY

@@ -410,6 +410,21 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   resume sin escribir). Tests: **680 passed** + 7 `.cjs`; fuzz 5.628 llamadas,
   0 crashes. Detalle en
   [`JARVIS-H-10.7.0/docs/V24_LAB_SKILLS.md`](JARVIS-H-10.7.0/docs/V24_LAB_SKILLS.md).
+- **v25 Edición Producción (fin del prototipo)**: `python main.py --doctor`
+  audita el despliegue antes de arrancar (Python, dependencias, config
+  válida, directorios escribibles, quick_check SQLite en solo lectura,
+  disco, versión declarada y sonda LLM con `--llm`) y el arranque se niega
+  con código 2 si la config es inválida. `JARVIS_ENV=production` prohíbe
+  hosts de preview, exige `JARVIS_API_TOKEN` fuera de loopback (middleware
+  401 con exención de salud) y cierra la doc OpenAPI salvo apertura
+  explícita. Logs rotativos acotados con JSON en producción y
+  `X-Request-ID` correlado en cada respuesta; sondas `/healthz` y
+  `/readyz`. Despliegue reproducible: Dockerfile sin privilegios +
+  HEALTHCHECK, compose solo-loopback, systemd con preflight obligatorio
+  y endurecimiento, nginx TLS de ejemplo, CI en GitHub (doctor + pytest
+  + frontend .cjs). Detalle en
+  [`JARVIS-H-10.7.0/docs/PRODUCTION.md`](JARVIS-H-10.7.0/docs/PRODUCTION.md).
+
 
 
 
