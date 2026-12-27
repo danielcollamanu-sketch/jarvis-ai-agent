@@ -1863,6 +1863,12 @@ $('btn-voice')?.addEventListener('click', startVoiceInput);
 $('user-input')?.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(false); }
 });
+document.addEventListener('keydown', (event) => {
+  if ((event.ctrlKey || event.metaKey) && String(event.key || '').toLowerCase() === 'k') {
+    const search = $('skill-search');
+    if (search) { event.preventDefault(); search.focus(); if (search.select) search.select(); }
+  }
+});
 $('user-input')?.addEventListener('input', () => {
   $('user-input').style.height = 'auto';
   $('user-input').style.height = `${Math.min($('user-input').scrollHeight, 130)}px`;

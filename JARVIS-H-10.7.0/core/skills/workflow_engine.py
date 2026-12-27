@@ -122,10 +122,23 @@ def run_skill_workflow(registry: Any, args: dict[str, Any], *, allowed_skill_ids
             raise WorkflowError(f"depends_on de '{step_id}' debe ser una lista de IDs.")
         refs: set[str] = set()
         _find_refs(arguments, refs)
+        optional_raw = raw.get("optional", False)
+        if not isinstance(optional_raw, bool):
+            raise WorkflowError(f"«optional» de '{step_id}' debe ser booleano.")
+        when_raw = raw.get("when")
+        if when_raw is not None:
+            if not isinstance(when_raw, dict):
+                raise WorkflowError(f"«when» de '{step_id}' debe ser un objeto con $ref.")
+            when_ref = when_raw.get("$ref")
+            when_match = _REF.fullmatch(when_ref) if isinstance(when_ref, str) else None
+            if when_match is None:
+                raise WorkflowError(f"«when» de '{step_id}' necesita un $ref válido (paso.result.campo).")
+            refs.add(when_match.group(1))
         merged_dependencies = sorted(set(dependencies) | refs)
         clean.append({"id": step_id, "title": str(raw.get("title", skill_id))[:160],
                       "skill_id": skill_id, "arguments": arguments,
                       "depends_on": merged_dependencies,
+                      "optional": optional_raw, "when": when_raw,
                       "estimated_minutes": 1})
 
     graph_tasks = [{key: item[key] for key in ("id", "title", "depends_on", "estimated_minutes")} for item in clean]
@@ -139,17 +152,38 @@ def run_skill_workflow(registry: Any, args: dict[str, Any], *, allowed_skill_ids
     trace: list[dict[str, Any]] = []
     total_output = 0
     failed: set[str] = set()
+    condition_skipped: set[str] = set()
+    hard_failed: set[str] = set()
     for layer in graph.layers():
         # Parallel layers are reported as eligible, but deliberately executed in a
         # stable sequential order: no thread pool or race over shared application state.
         for step_id in layer:
             step = by_id[step_id]
-            blockers = sorted(set(step["depends_on"]) & failed)
-            if blockers:
+            failed_blockers = sorted(set(step["depends_on"]) & failed)
+            skipped_blockers = sorted(set(step["depends_on"]) & condition_skipped)
+            if failed_blockers:
                 failed.add(step_id)
                 trace.append({"step_id": step_id, "skill_id": step["skill_id"],
-                              "status": "skipped_dependency_failed", "blocked_by": blockers})
+                              "status": "skipped_dependency_failed", "blocked_by": failed_blockers})
                 continue
+            if skipped_blockers:
+                condition_skipped.add(step_id)
+                trace.append({"step_id": step_id, "skill_id": step["skill_id"],
+                              "status": "skipped_dependency_skipped", "blocked_by": skipped_blockers})
+                continue
+            when = step.get("when")
+            if isinstance(when, dict):
+                try:
+                    ref_value = _resolve({"$ref": when.get("$ref")}, outputs)
+                except WorkflowError:
+                    condition_ok = False
+                else:
+                    condition_ok = (ref_value == when.get("equals")) if "equals" in when else bool(ref_value)
+                if not condition_ok:
+                    condition_skipped.add(step_id)
+                    trace.append({"step_id": step_id, "skill_id": step["skill_id"],
+                                  "status": "skipped_condition"})
+                    continue
             resolved_args = _resolve(step["arguments"], outputs)
             if _encoded_size(resolved_args) > 12_000:
                 raise WorkflowError(f"Los argumentos resueltos de '{step_id}' superan 12 KB.")
@@ -169,8 +203,10 @@ def run_skill_workflow(registry: Any, args: dict[str, Any], *, allowed_skill_ids
                 failed.add(step_id)
                 trace.append({"step_id": step_id, "skill_id": step["skill_id"],
                               "status": "failed", "error": f"{type(exc).__name__}: {str(exc)[:160]}"})
-                break
-        if failed:
+                if not step.get("optional"):
+                    hard_failed.add(step_id)
+                    break
+        if hard_failed:
             completed_or_traced = {item["step_id"] for item in trace}
             for pending_id in [task_id for layer_ids in graph.layers() for task_id in layer_ids if task_id not in completed_or_traced]:
                 trace.append({"step_id": pending_id, "skill_id": by_id[pending_id]["skill_id"],
@@ -178,13 +214,15 @@ def run_skill_workflow(registry: Any, args: dict[str, Any], *, allowed_skill_ids
             break
 
     completed = [item["step_id"] for item in trace if item["status"] == "completed"]
+    condition_done = [item["step_id"] for item in trace if item["status"] == "skipped_condition"]
     errors = [item for item in trace if item["status"] in {"failed", "skipped_dependency_failed", "skipped_workflow_stopped"}]
     return {
-        "status": "completed" if not errors and len(completed) == len(clean) else "partial_or_failed",
+        "status": "completed" if not errors and len(completed) + len(condition_done) == len(clean) else "partial_or_failed",
         "step_count": len(clean),
         "completed_count": len(completed),
         "failed_count": sum(1 for item in trace if item["status"] == "failed"),
         "skipped_count": sum(1 for item in trace if item["status"].startswith("skipped_")),
+        "condition_skipped_count": len(condition_skipped),
         "execution_order": [item["step_id"] for item in trace],
         "eligible_layers": graph.layers(),
         "critical_path_steps_estimate": len(graph.layers()),

@@ -196,7 +196,10 @@ _IPV4_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 _IBAN_RE = re.compile(r"\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}\b")
 _CARD_RE = re.compile(r"\b(?:\d[ -]?){13,19}\d\b")
 _PHONE_RE = re.compile(r"(?:\+\d{1,3}[\s.-]?)?(?:\d{3}[\s.-]?){2}\d{3}\b")
-_REDACT_TYPES = {"email", "phone", "credit_card", "url", "ip", "iban"}
+_DNI_RE = re.compile(r"\b(?:[XYZ]\d{7}|\d{8})[A-Z]\b")
+_JWT_RE = re.compile(r"\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b")
+_REDACT_TYPES = {"email", "phone", "credit_card", "url", "ip", "iban", "dni", "jwt"}
+_DNI_LETTERS = "TRWAGMYFPDXBNJZSQVHLCKE"
 
 
 def _luhn_ok(digits: str) -> bool:
@@ -211,6 +214,23 @@ def _luhn_ok(digits: str) -> bool:
         total += d
         alternate = not alternate
     return total % 10 == 0
+
+
+def _dni_ok(candidate: str) -> bool:
+    """Spanish DNI/NIE checksum: (number mod 23) maps to the control letter."""
+    text = candidate.strip().upper()
+    if len(text) != 9:
+        return False
+    prefix, digits, letter = text[0], text[1:8], text[8]
+    if prefix in "XYZ":
+        number_text = str("XYZ".index(prefix)) + digits
+    elif prefix.isdigit():
+        number_text = prefix + digits
+    else:
+        return False
+    if not number_text.isdigit():
+        return False
+    return _DNI_LETTERS[int(number_text) % 23] == letter
 
 
 def _ip_ok(candidate: str) -> bool:
@@ -239,6 +259,18 @@ def text_redact(args: dict[str, Any]) -> dict[str, Any]:
     counts = {t: 0 for t in sorted(types)}
     result = text
 
+    if "dni" in types:
+        def _dni_sub(match: re.Match[str]) -> str:
+            if _dni_ok(match.group(0)):
+                counts["dni"] += 1
+                return "[REDACTED_DNI]"
+            return match.group(0)
+        result = _DNI_RE.sub(_dni_sub, result)
+    if "jwt" in types:
+        def _jwt_sub(match: re.Match[str]) -> str:
+            counts["jwt"] += 1
+            return "[REDACTED_JWT]"
+        result = _JWT_RE.sub(_jwt_sub, result)
     if "iban" in types:
         def _iban_sub(match: re.Match[str]) -> str:
             compact = re.sub(r"\s+", "", match.group(0))

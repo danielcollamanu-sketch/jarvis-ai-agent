@@ -172,12 +172,12 @@ def text_sections(args: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("No se recibió texto para seccionar.")
     try:
         max_chars = int(args.get("max_chars", 4000))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         max_chars = 4000
     max_chars = max(500, min(max_chars, 10000))
     try:
         overlap = int(args.get("overlap", 200))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         overlap = 200
     overlap = max(0, min(overlap, 1000))
 
@@ -484,7 +484,7 @@ _HTTP_STATUS = {
 def http_status_info(args: dict[str, Any]) -> dict[str, Any]:
     try:
         code = int(args.get("code"))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         raise ValueError("«code» debe ser un código HTTP entero (100–599).") from None
     if not 100 <= code <= 599:
         raise ValueError("«code» debe estar entre 100 y 599.")

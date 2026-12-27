@@ -53,6 +53,10 @@ _CORRECTION = re.compile(
     r"\b(corrige|correcci[oó]n|en realidad no|mejor hazlo|hazlo mejor|hazlo m[aá]s|"
     r"está mal|esta mal|equivocado|rectifica|modifica|aj[uú]stalo|ampl[ií]alo|"
     r"ac[oó]rtalo|ponlo|qu[ií]talo|eso no es así|eso no es asi)\b", re.I)
+# Explicit multi-part requests: sequence markers or a numbered list of steps.
+_MULTIPART = re.compile(
+    r"\b(?:primero|segundo|tercero|y adem[aá]s|por otro lado|en primer lugar|"
+    r"a continuaci[oó]n|despu[eé]s)\b", re.I)
 
 _DOMAIN_BY_BESTOF = {
     "investigacion": "research", "codigo": "code", "apps_web": "code",
@@ -132,6 +136,9 @@ def _score(message: str, data: dict[str, Any]) -> tuple[float, list[str]]:
         score = max(0.0, score - 0.10)
     if _CORRECTION.search(text):
         add(0.05, "corrección del usuario: revisar lo anterior")
+    numbered = len(re.findall(r"(?m)^\s*\d{1,2}[.)]\s", text))
+    if numbered >= 3 or len(_MULTIPART.findall(text)) >= 2:
+        add(0.07, "tarea multiparte: descomponer en pasos")
     return max(0.0, min(1.0, score)), reasons[:4]
 
 
@@ -198,6 +205,13 @@ def craft_prompt_profile(message: str, cognitive_data: dict[str, Any] | None = N
             "El usuario corrige o ajusta algo anterior: reconoce la corrección, corrige solo lo afectado "
             "y confirma qué cambió; no reinicies desde cero ni repitas lo que ya estaba bien. "
             "Itera sobre tu propio resultado: mira tu borrador, corrige lo que falle y vuelve a mostrarlo.")
+    _numbered_steps = len(re.findall(r"(?m)^\s*\d{1,2}[.)]\s", str(message or "")))
+    _multipart = _numbered_steps >= 3 or len(_MULTIPART.findall(str(message or ""))) >= 2
+    if _multipart:
+        directives.append(
+            "Es una tarea de varios pasos: enumera los pasos, ejecútalos en orden con la herramienta "
+            "adecuada para cada uno y verifica el resultado de cada paso antes de seguir; no mezcles "
+            "resultados de pasos distintos.")
     if _DELIVERABLE.search(str(message or "")):
         directives.append(
             "Esto es un entregable listo para usar: estructura el contenido como documento "
@@ -217,6 +231,6 @@ def craft_prompt_profile(message: str, cognitive_data: dict[str, Any] | None = N
         "REGLAS DE ORO DEL AGENTE:",
         *[f"- {rule}" for rule in GOLDEN_RULES],
     ]
-    return {**effort, "domain": domain, "live_info": bool(_LIVE_INFO.search(str(message or ""))), "correction": bool(_CORRECTION.search(str(message or ""))), "connectivity_mode": _conn_mode, "directives": directives,
+    return {**effort, "domain": domain, "live_info": bool(_LIVE_INFO.search(str(message or ""))), "correction": bool(_CORRECTION.search(str(message or ""))), "multipart": _multipart, "connectivity_mode": _conn_mode, "directives": directives,
             "estimated_tokens": estimated_tokens,
             "golden_rules": list(GOLDEN_RULES), "brief": "\n".join(lines)}

@@ -343,3 +343,17 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   parcial y deteniendo la cara. Tests: **627 passed** + 6 `.cjs`; fuzz 0
   crashes; LOC 40.550. Detalle en
   [`JARVIS-H-10.7.0/docs/V19_OPUS56_LOOP.md`](JARVIS-H-10.7.0/docs/V19_OPUS56_LOOP.md).
+- **v20 Tareas complejas**: `workflow_compose` gana pasos condicionales
+  (`when` con `$ref`/`equals`: saltar sin romper el flujo) y opcionales
+  (`optional`: su fallo ya no detiene las ramas independientes; el fallo
+  duro conserva el comportamiento anterior). Herramientas: `csv_reconcile`
+  (diff por clave de dos CSV), `schedule_conflicts` (solapes por
+  persona/recurso con minutos) y `table_join` (JOIN SQL) → **181 skills**
+  (179 seguras). `text_redact` suma DNI/NIE con checksum mod-23 y JWT.
+  Procesamiento: señal multiparte en `prompt_craft` (pasos verificados) y
+  bandera de texto largo sin estructura en `verification_pass`.
+  Correcciones por fuzz agresivo: 8 puntos `int()` ya capturan
+  `OverflowError` (uuid/secure_token/_integer/http_status…). Interfaz:
+  Ctrl+K al buscador y grupo «COMPLEJAS · V20». Tests: **638 passed** + 6
+  `.cjs`; fuzz 0 crashes; LOC 41.225. Detalle en
+  [`JARVIS-H-10.7.0/docs/V20_COMPLEX_TASKS.md`](JARVIS-H-10.7.0/docs/V20_COMPLEX_TASKS.md).

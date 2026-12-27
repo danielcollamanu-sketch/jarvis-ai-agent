@@ -25,6 +25,7 @@ from core.skills import v15_tools
 from core.skills import v17_tools
 from core.skills import v18_tools
 from core.skills import v19_tools
+from core.skills import v20_tools
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlencode, urlsplit
 from urllib.request import Request, urlopen
@@ -356,6 +357,12 @@ class SkillRegistry:
             ))
         # v19 toolset: 3 skills (see v19_tools).
         for skill_id, name, category, description, hint, executor in v19_tools.V19_SKILL_SPECS:
+            self._register(Skill(
+                skill_id, name, category, description,
+                json.dumps(hint, ensure_ascii=False), executor,
+            ))
+        # v20 toolset: 3 skills (see v20_tools).
+        for skill_id, name, category, description, hint, executor in v20_tools.V20_SKILL_SPECS:
             self._register(Skill(
                 skill_id, name, category, description,
                 json.dumps(hint, ensure_ascii=False), executor,
@@ -1064,7 +1071,7 @@ class SkillRegistry:
             raise SkillError("Estado inválido.")
         try:
             limit = int(args.get("limit", 20))
-        except (TypeError, ValueError) as exc:
+        except (TypeError, ValueError, OverflowError) as exc:
             raise SkillError("El límite debe ser un número entero.") from exc
         return {"tasks": self.tasks.list(status=status, limit=max(1, min(limit, 100)))}
 
@@ -1365,7 +1372,7 @@ class SkillRegistry:
                     "uuid": str(uuid.uuid5(namespace, name))}
         try:
             count = int(args.get("count", 1))
-        except (TypeError, ValueError) as exc:
+        except (TypeError, ValueError, OverflowError) as exc:
             raise SkillError("count debe ser un entero.") from exc
         if isinstance(args.get("count", 1), bool) or not 1 <= count <= 20:
             raise SkillError("count debe estar entre 1 y 20.")
@@ -1376,7 +1383,7 @@ class SkillRegistry:
     def _secure_token(args: dict[str, Any]) -> dict[str, Any]:
         try:
             size = int(args.get("bytes", 32))
-        except (TypeError, ValueError) as exc:
+        except (TypeError, ValueError, OverflowError) as exc:
             raise SkillError("bytes debe ser un entero.") from exc
         if isinstance(args.get("bytes", 32), bool) or not 16 <= size <= 64:
             raise SkillError("El tamaño debe estar entre 16 y 64 bytes.")

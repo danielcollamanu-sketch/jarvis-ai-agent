@@ -19,7 +19,7 @@ def _run(registry, skill_id, args):
 def test_all_expansion_skills_registered_and_agent_safe() -> None:
     registry = SkillRegistry()
     ids = {s["id"] for s in registry.list_skills()}
-    assert len(ids) == 178
+    assert len(ids) == 181
     for spec in expansion_tools.EXPANSION_SKILL_SPECS:
         assert spec[0] in ids
         assert spec[0] in SAFE_AGENT_SKILLS

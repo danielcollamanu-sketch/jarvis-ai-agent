@@ -49,7 +49,7 @@ def _int_value(value: Any, key: str) -> int:
         return int(value)
     try:
         return int(value)  # type: ignore[arg-type]
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         raise ValueError(f"El campo «{key}» debe ser un entero.") from None
 
 

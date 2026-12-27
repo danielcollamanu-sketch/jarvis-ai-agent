@@ -54,7 +54,7 @@ def _integer(args: dict[str, Any], key: str, default: int | None = None) -> int:
         raise ValueError(f"Falta el campo entero «{key}».")
     try:
         return int(value)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         raise ValueError(f"El campo «{key}» debe ser un entero.") from None
 
 

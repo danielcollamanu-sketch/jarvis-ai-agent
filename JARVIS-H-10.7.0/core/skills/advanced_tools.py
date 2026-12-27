@@ -488,7 +488,7 @@ def project_risk_register(args: dict[str, Any]) -> dict[str, Any]:
 def build_advanced_skills(skill_type: type) -> list[Any]:
     return [
         skill_type("workflow_compose", "Compositor de flujos de herramientas", "Orquestación",
-                   "Encadena hasta 8 habilidades seguras de solo lectura, pasa resultados con referencias $ref y detiene dependencias cuando un paso falla.",
+                   "Encadena hasta 8 habilidades seguras de solo lectura, pasa resultados con referencias $ref, admite pasos condicionales (when) y opcionales que no detienen el flujo, y detiene dependencias cuando un paso falla.",
                    '{"steps":[{"id":"format","skill_id":"json_formatter","arguments":{"text":"{\\"name\\":\\"Ada\\",\\"age\\":36}"}},{"id":"read_name","skill_id":"json_path_query","depends_on":["format"],"arguments":{"text":{"$ref":"format.result.formatted"},"path":"name"}}]}',
                    None),
         skill_type("game_state_machine_audit", "Auditor de máquinas de estado", "GAME STUDIO",
