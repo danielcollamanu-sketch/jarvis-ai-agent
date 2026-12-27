@@ -446,6 +446,18 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   versione. Apagada por defecto; sin motor/modelo responde 503 con la
   lista exacta de piezas faltantes. Detalle en
   [`JARVIS-H-10.7.0/docs/V27_MR_PUZZLES_VOICE.md`](JARVIS-H-10.7.0/docs/V27_MR_PUZZLES_VOICE.md).
+- **v28 Resiliencia LLM + modo local ampliado**: arreglo en origen del
+  «No pude conectar con el motor lingüístico» — cortocircuito de 60 s tras
+  agotar los intentos (sin tormenta de reintentos ni spam en el log; lo
+  simple se responde al instante en local y un éxito lo limpia al
+  momento), cliente httpx `trust_env=False` solo para loopback (un
+  `HTTP_PROXY` del entorno ya no rompe Ollama abierto en 127.0.0.1), y
+  modo local más capaz: conversiones de unidades, transformaciones de
+  texto (al revés, mayúsculas/minúsculas, conteos), fechas (mañana, ayer,
+  días para Navidad/fin de año), conocimiento de sí mismo y chistes.
+  Limpieza total: pyflakes con 0 hallazgos en todo el árbol. Suite 735
+  passed + 7/7 `.cjs`; pruebas nuevas en
+  `JARVIS-H-10.7.0/tests/test_134_v28_llm_resilience.py` (17).
 
 
 

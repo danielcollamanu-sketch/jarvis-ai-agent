@@ -125,7 +125,7 @@ def _try_arithmetic(normalized: str) -> str | None:
 # ---------------------------------------------------------------------- intents
 
 _GREETING_RE = re.compile(
-    r"^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|hello|hi)"
+    r"^(hola|buenas|buenos dias|buenas tardes|buenas noches|buen dia|hey|hello|hi)"
     r"(\s*,?\s+jarvis)?(\s*,?\s*(que tal|como estas|como estas hoy))?[. ]*$")
 
 
@@ -139,6 +139,161 @@ def _greeting_reply(hour: int) -> str:
     return (f"{opening} Soy JARVIS-H. {_MODO_LOCAL} "
             "¿En qué te ayudo? Puedo darte la hora, hacer cálculos simples "
             "y mostrarte mis herramientas locales mientras tanto.")
+
+
+# ------------------------------------------------------------- v28: más local
+
+_UNIT_FACTORS: dict[str, tuple[str, float]] = {
+    "km": ("m", 1000.0), "metros": ("m", 1.0),
+    "millas": ("m", 1609.344),
+    "horas": ("min", 60.0), "hora": ("min", 60.0),
+    "minutos": ("min", 1.0), "min": ("min", 1.0),
+    "dias": ("min", 1440.0), "dia": ("min", 1440.0),
+    "kg": ("g", 1000.0), "gramos": ("g", 1.0), "g": ("g", 1.0),
+    "litros": ("ml", 1000.0), "litro": ("ml", 1000.0), "ml": ("ml", 1.0),
+}
+_UNIT_RE = r"(km|metros|millas|horas?|minutos|min|dias|dia|kg|gramos|litros?|ml|g)"
+
+
+def _date_phrase(moment: datetime) -> str:
+    return (f"{_WEEKDAYS[moment.weekday()]} {moment.day} de "
+            f"{_MONTHS[moment.month - 1]} de {moment.year}")
+
+
+def _try_date_math(text: str, now: datetime) -> str | None:
+    from datetime import timedelta
+    if text in ("manana", "y manana") or re.fullmatch(r"(que dia sera|que dia es) manana", text):
+        return f"Mañana es {_date_phrase(now + timedelta(days=1))}."
+    if text in ("ayer", "y ayer") or re.fullmatch(r"(que dia fue|que dia era) ayer", text):
+        return f"Ayer fue {_date_phrase(now - timedelta(days=1))}."
+    if "cuantos dias faltan" in text and "fin de ano" in text:
+        target = now.replace(month=12, day=31).date()
+        days = (target - now.date()).days
+        return f"Faltan {days} día(s) para que termine el año ({_date_phrase(now.replace(month=12, day=31))})."
+    if "cuantos dias faltan" in text and "navidad" in text:
+        from datetime import date
+        target = date(now.year, 12, 25)
+        if target < now.date():
+            target = date(now.year + 1, 12, 25)
+        days = (target - now.date()).days
+        if days == 0:
+            return "¡Hoy es Navidad! ¡Felices fiestas!"
+        return f"Faltan {days} día(s) para Navidad ({_date_phrase(datetime(target.year, target.month, target.day))})."
+    return None
+
+
+def _try_units(text: str) -> str | None:
+    def fmt(value: float) -> str:
+        return _format_number(value)
+
+    def convert(value: float, from_unit: str, to_unit: str) -> float | None:
+        src = _UNIT_FACTORS.get(from_unit)
+        dst = _UNIT_FACTORS.get(to_unit)
+        if not src or not dst or src[0] != dst[0]:
+            return None
+        return value * src[1] / dst[1]
+
+    match = re.search(r"(\d+(?:[.,]\d+)?)\s*" + _UNIT_RE + r"\s+(?:a|en)\s+" + _UNIT_RE + r"\b", text)
+    if match:
+        try:
+            value = float(match.group(1).replace(",", "."))
+            result = convert(value, match.group(2), match.group(3))
+            if result is not None:
+                return f"{fmt(value)} {match.group(2)} = {fmt(result)} {match.group(3)}."
+        except (ValueError, OverflowError):
+            return None
+    match = re.search(r"(?:cuantos|cuantas)\s+" + _UNIT_RE + r"\s+(?:son|es)\s+(\d+(?:[.,]\d+)?)\s*" + _UNIT_RE + r"\b", text)
+    if match:
+        try:
+            value = float(match.group(2).replace(",", "."))
+            result = convert(value, match.group(3), match.group(1))
+            if result is not None:
+                return f"{fmt(value)} {match.group(3)} = {fmt(result)} {match.group(1)}."
+        except (ValueError, OverflowError):
+            return None
+    return None
+
+
+def _remainder_after(raw: str, prefix: str) -> str:
+    if ":" in raw:
+        return raw.split(":", 1)[1].strip()[:500]
+    drop = len(prefix.split())
+    parts = raw.strip().split(None, drop)
+    return parts[-1].strip()[:500] if len(parts) > drop else ""
+
+
+def _try_text_transform(raw: str, text: str) -> str | None:
+    rules = (
+        (("escribe al reves", "texto al reves", "al reves", "invierte el texto", "invierte"),
+         lambda r: r[::-1]),
+        (("todo en mayusculas", "escribe en mayusculas", "en mayusculas", "grita"),
+         lambda r: r.upper()),
+        (("todo en minusculas", "escribe en minusculas", "en minusculas"),
+         lambda r: r.lower()),
+    )
+    for prefixes, transform in rules:
+        for prefix in prefixes:
+            if text.startswith(prefix):
+                remainder = _remainder_after(raw, prefix)
+                return transform(remainder) if remainder else None
+    for prefix in ("cuenta las palabras de", "cuantas palabras tiene", "cuenta las palabras"):
+        if text.startswith(prefix):
+            remainder = _remainder_after(raw, prefix)
+            if remainder:
+                return (f"«{remainder}» tiene {len(remainder.split())} palabra(s) "
+                        f"y {len(remainder)} caracteres.")
+            return None  # Prefijo reconocido sin texto: no caer al prefijo corto.
+    for prefix in ("cuenta los caracteres de", "cuantos caracteres tiene", "cuenta los caracteres"):
+        if text.startswith(prefix):
+            remainder = _remainder_after(raw, prefix)
+            if remainder:
+                return f"«{remainder}» tiene {len(remainder)} caracteres."
+            return None
+    return None
+
+
+_JOKES = (
+    "¿Por qué los programadores confunden Halloween con Navidad? Porque OCT 31 == DEC 25.",
+    "Hay solo dos cosas difíciles en informática: ponerles nombre a las cosas y los errores de off-by-one… off-by-one.",
+    "¿Qué le dice una función a otra? «Nos vemos en el stack.»",
+    "¿Cuántos programadores hacen falta para cambiar una bombilla? Ninguno: es un problema de hardware.",
+)
+
+
+def _try_knowledge(text: str, model_name: str) -> str | None:
+    if re.search(r"(que version|tu version|version de jarvis|que build|en que version)", text):
+        return "Soy JARVIS-H build 10.7.0, edición producción (v28). La interfaz y el doctor lo muestran siempre."
+    if re.search(r"cuantas (herramientas|habilidades|skills)|cuantos skills", text):
+        return ("Tengo 186 habilidades registradas (184 seguras para el agente). "
+                "Las ves todas en el panel de herramientas: calculadora, fechas, "
+                "texto, archivos, voz, estudios creativos y más.")
+    if "que es ollama" in text:
+        return ("Ollama es el motor local que ejecuta mi modelo de lenguaje en "
+                "tu PC (sin nube): JARVIS-H le habla por http://127.0.0.1:11434. "
+                "Se descarga en ollama.com; al abrirlo ya sirve el modelo "
+                "configurado. En esta vista previa no hay Ollama, por eso "
+                "estoy en modo local.")
+    if re.search(r"que modelo (usas|necesitas)|cual es tu modelo|modelo de lenguaje|que modelo de ia", text):
+        return (f"Mi modelo principal configurado es {model_name} vía Ollama "
+                "(y qwen2.5-coder:7b para código). Si no responde: abre Ollama, "
+                "descarga el modelo con `ollama pull " + str(model_name) +
+                "` y verifica con `python main.py --doctor --llm`.")
+    if re.search(r"como funciona (tu|la) voz|voz (mr puzzles|rvc)|como hablas", text):
+        return ("Mi voz Mr. Puzzles (v27) es local: un TTS en español genera el "
+                "audio y el modelo RVC (.pth) lo transforma en tu GPU. Se usa "
+                "desde el panel «VOZ MR. PUZZLES · RVC» tras activar "
+                "voice.mr_puzzles.enabled; guía en docs/V27_MR_PUZZLES_VOICE.md.")
+    if re.search(r"donde (estas|vives|resides)|en que pais estas", text):
+        return ("Estoy en este equipo: JARVIS-H corre localmente y tus datos no "
+                "salen a la nube. Ahora mismo estoy en una vista previa sin "
+                "servidor de modelo, en modo local.")
+    if re.search(r"que edad tienes|cuantos anos tienes", text):
+        return "No tengo edad: soy software (build 10.7.0). Mi «cumpleaños» sería cada versión nueva."
+    if re.fullmatch(r"(que pasa|que esta pasando)( contigo| aqui)?", text):
+        return ("Estoy en modo local: la interfaz y las herramientas funcionan, "
+                "pero el modelo de lenguaje no responde. `python main.py --doctor --llm` "
+                "diagnostica el enlace en segundos.")
+    return None
 
 
 def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | None:
@@ -159,6 +314,18 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
         return (f"Hoy es { _WEEKDAYS[now.weekday()]} {now.day} de "
                 f"{_MONTHS[now.month - 1]} de {now.year}.")
 
+    date_math = _try_date_math(text, now)
+    if date_math:
+        return date_math
+
+    units = _try_units(text)
+    if units:
+        return units
+
+    transformed = _try_text_transform(raw, text)
+    if transformed:
+        return transformed
+
     if _GREETING_RE.match(text):
         return _greeting_reply(now.hour)
 
@@ -166,6 +333,13 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
         return ("Bien, gracias — en modo local y listo. "
                 + _MODO_LOCAL +
                 " ¿Qué necesitas?")
+
+    knowledge = _try_knowledge(text, model_name)
+    if knowledge:
+        return knowledge
+
+    if re.search(r"\b(chiste|algo gracioso|hazme reir)\b", text):
+        return _JOKES[sum(ord(c) for c in text) % len(_JOKES)]
 
     if re.search(r"\b(estas ahi|sigues ahi|funcionas|me escuchas|respondes)\b", text) \
             or "ollama" in text or "sin conexion" in text or "no respondes" in text:

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import queue
 import threading
-import time
 from typing import Any, Callable
 
 
@@ -39,12 +38,14 @@ class BackgroundVoiceListener:
             raise RuntimeError("La voz persistente está desactivada. Configura background_voice.enabled: true.")
         if not callable(callback): raise ValueError("Falta el procesador de voz.")
         if self._thread and self._thread.is_alive(): return self.status()
+        import importlib.util as _importlib_util
         try:
-            import sounddevice  # noqa: F401
-            import numpy  # noqa: F401
-            from faster_whisper import WhisperModel
-        except ImportError as exc:
-            raise RuntimeError("Faltan extras de voz local. Instala requirements-voice-local.txt.") from exc
+            _voice_missing = any(_importlib_util.find_spec(_name) is None
+                                 for _name in ("sounddevice", "numpy", "faster_whisper"))
+        except Exception:
+            _voice_missing = True
+        if _voice_missing:
+            raise RuntimeError("Faltan extras de voz local. Instala requirements-voice-local.txt.")
         self._callback = callback
         # Discard any stale buffered microphone chunks from a previous run.
         while True:

@@ -26,6 +26,30 @@ class LLMUnavailableError(RuntimeError):
     pass
 
 
+# Cortocircuito: tras agotar los intentos, no se vuelve a golpear el
+# proveedor durante este tiempo (lo simple se responde en local y el
+# resto recibe la guía al instante, sin tormenta de reintentos ni spam
+# en el log). Un éxito limpia el cortocircuito enseguida.
+_DOWN_COOLDOWN_SECONDS = 60.0
+
+
+def _loopback_http_client(base_url: str, timeout: float):
+    """httpx sin proxy para proveedores en loopback.
+
+    Causa real y frecuente de «Ollama está abierto pero APIConnectionError»:
+    un HTTP_PROXY del entorno/desktop hace que httpx envíe 127.0.0.1 a
+    través del proxy. Ollama local nunca debe pasar por un proxy.
+    """
+    try:
+        from urllib.parse import urlparse
+        if urlparse(str(base_url)).hostname not in ("127.0.0.1", "localhost", "::1"):
+            return None
+        import httpx
+        return httpx.Client(trust_env=False, timeout=timeout)
+    except Exception:
+        return None
+
+
 class LLMManager:
     """Cliente OpenAI-compatible (Ollama por defecto), con fallback limitado."""
 
@@ -64,15 +88,20 @@ class LLMManager:
         # Las claves remotas se leen del entorno y nunca se guardan en YAML ni se imprimen.
         self.api_key = os.getenv("JARVIS_LLM_API_KEY", ollama.get("api_key", "ollama"))
         self.client = None
+        self._provider_down_until = 0.0
         if OpenAI is not None:
-            self.client = OpenAI(
-                base_url=self.base_url,
-                api_key=self.api_key,
-                timeout=timeout,
+            client_kwargs: dict[str, Any] = {
+                "base_url": self.base_url,
+                "api_key": self.api_key,
+                "timeout": timeout,
                 # Retry policy is managed here so fallback-model routing and
                 # telemetry observe each bounded attempt consistently.
-                max_retries=0,
-            )
+                "max_retries": 0,
+            }
+            loopback_client = _loopback_http_client(self.base_url, timeout)
+            if loopback_client is not None:
+                client_kwargs["http_client"] = loopback_client
+            self.client = OpenAI(**client_kwargs)
         personality_path = self.config_path.parent / "personalities.yaml"
         personality_cfg = self.config.get("personality", {})
         personality_mode = personality_cfg.get("mode") if isinstance(personality_cfg, dict) else None
@@ -191,12 +220,17 @@ class LLMManager:
             local = offline_response(message, model_name=self.select_model(task_type))
             return local or "No está instalada la biblioteca del motor lingüístico. Ejecuta: pip install -r requirements.txt."
         chosen = model or self.select_model(task_type)
-        # Degradación elegante: si el proveedor ya demostró estar caído,
-        # lo simple se responde en local al instante (sin esperar timeouts).
-        if getattr(self, "last_health_status", "unknown") == "offline":
+        # Degradación elegante + cortocircuito: si el proveedor ya demostró
+        # estar caído (o está en enfriamiento), lo simple se responde en
+        # local al instante y lo demás recibe la guía sin tocar la red.
+        _down_until = float(getattr(self, "_provider_down_until", 0.0) or 0.0)
+        if getattr(self, "last_health_status", "unknown") == "offline" \
+                or time.monotonic() < _down_until:
             local = offline_response(message, model_name=chosen)
             if local is not None:
                 return local
+            if time.monotonic() < _down_until:
+                return unavailable_message(chosen)
         started = time.perf_counter()
         fallback = self.models.get("fallback")
         attempts = [chosen]
@@ -252,6 +286,7 @@ class LLMManager:
                         raise LLMUnavailableError("El modelo devolvió una respuesta vacía.")
                     self.last_health_error = None
                     self.last_health_status = "online"
+                    self._provider_down_until = 0.0
                     usage = getattr(response, "usage", None)
                     prompt_tokens = getattr(usage, "prompt_tokens", None)
                     completion_tokens = getattr(usage, "completion_tokens", None)
@@ -275,9 +310,11 @@ class LLMManager:
                         time.sleep(delay)
         # Sin modelo: lo simple se responde en local; lo demás recibe la
         # guía de reconexión (sin mostrar el nombre técnico de la excepción).
-        # Agotados todos los intentos, el proveedor queda «offline» para
-        # que lo simple se responda al instante en las siguientes llamadas.
+        # Agotados todos los intentos, el proveedor queda «offline» y en
+        # cortocircuito para que lo simple se responda al instante y lo
+        # demás reciba la guía sin reintentos durante el enfriamiento.
         self.last_health_status = "offline"
+        self._provider_down_until = time.monotonic() + _DOWN_COOLDOWN_SECONDS
         local = offline_response(message, model_name=chosen)
         if local is not None:
             return local
@@ -318,10 +355,15 @@ class LLMManager:
             yield local or "No está instalada la biblioteca del motor lingüístico. Ejecuta: pip install -r requirements.txt."
             return
         chosen = model or self.select_model(task_type)
-        if getattr(self, "last_health_status", "unknown") == "offline":
+        _down_until = float(getattr(self, "_provider_down_until", 0.0) or 0.0)
+        if getattr(self, "last_health_status", "unknown") == "offline" \
+                or time.monotonic() < _down_until:
             local = offline_response(message, model_name=chosen)
             if local is not None:
                 yield local
+                return
+            if time.monotonic() < _down_until:
+                yield unavailable_message(chosen)
                 return
         system_prompt = self.personality.get_system_prompt() + (
             "\n\nPROTOCOLO DE RESPUESTA: responde en el idioma del usuario; "
@@ -366,10 +408,14 @@ class LLMManager:
                     yield delta
             self.last_health_error = None
             self.last_health_status = "online"
+            self._provider_down_until = 0.0
         except Exception as exc:
             self.last_health_error = f"{type(exc).__name__}: consulta el registro local para más detalle."
             self.last_health_status = "offline"
             if not pieces:
+                # Cortocircuito también aquí: el chat() de respaldo no
+                # debe reintentar todos los modelos otra vez.
+                self._provider_down_until = time.monotonic() + _DOWN_COOLDOWN_SECONDS
                 record_here = False  # chat() records the fallback call itself.
                 fallback = self.chat(message, model=chosen, memory_context=memory_context,
                                      task_type=task_type, session_id=session_id, profile_id=profile_id,
