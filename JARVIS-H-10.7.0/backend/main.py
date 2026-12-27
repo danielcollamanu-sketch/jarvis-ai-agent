@@ -1812,7 +1812,7 @@ index_path = PROJECT_ROOT / "frontend" / "templates" / "index.html"
 @app.get("/", response_class=HTMLResponse)
 async def read_root(runtime: Runtime = Depends(get_runtime)):
     if not index_path.exists():
-        return HTMLResponse("<h1>JARVIS-H</h1><p>No se encontró la interfaz.</p>", status_code=500)
+        return HTMLResponse("<h1>JARVIS-H</h1><p>No se encontró la interfaz.</p>", status_code=500, headers={"Cache-Control": "no-cache"})
     page = index_path.read_text(encoding="utf-8")
     page = page.replace("__JARVIS_CSRF_TOKEN__", html.escape(runtime.csrf_token, quote=True))
     # Token de API (solo si el operador lo configuró; vacío en el modo
@@ -1820,7 +1820,7 @@ async def read_root(runtime: Runtime = Depends(get_runtime)):
     # solo se sirve a hosts confiables (loopback/proxy del operador).
     page = page.replace("__JARVIS_API_TOKEN__",
                         html.escape(configured_api_token(), quote=True))
-    return HTMLResponse(page)
+    return HTMLResponse(page, headers={"Cache-Control": "no-cache"})
 
 
 async def _build_health_payload(runtime: Runtime) -> tuple[dict[str, Any], bool]:

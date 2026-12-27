@@ -490,6 +490,17 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   `JARVIS-H-10.7.0/tests/test_136_v30_interface.py` (incl. auditoría
   de referencias DOM y ejecución real de habilidad). Detalle en
   [`JARVIS-H-10.7.0/docs/V30_INTERFACE.md`](JARVIS-H-10.7.0/docs/V30_INTERFACE.md).
+- **v31 Fix «los labs no responden» (caché de assets)**: diagnóstico
+  reproduciendo los clics en un DOM real (jsdom): los 11 labs, el
+  ejecutor, las pestañas y el héroe funcionan sin errores JS. La causa
+  en el navegador era la caché: el HTML nuevo traía las tarjetas
+  `data-lab`, pero el `app.js` cacheado era anterior a v29 y nunca las
+  cableaba (las URLs iban sin versión). Arreglo: assets versionados
+  `?v=31` (CSS + emotion_voice/face_expressions/app) para que ningún
+  navegador reutilice código viejo tras una actualización, y
+  `Cache-Control: no-cache` en la página raíz. Suite 756 passed +
+  7/7 `.cjs`; pruebas en
+  `JARVIS-H-10.7.0/tests/test_137_v31_asset_versioning.py`.
 
 
 
