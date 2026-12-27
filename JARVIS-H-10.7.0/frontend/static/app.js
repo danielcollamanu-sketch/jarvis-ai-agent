@@ -367,6 +367,7 @@ function setBusy(value) {
 
 let activeStreamController = null;
 
+let lastUserMessage = '';
 async function sendMessage(fromVoice = false) {
   if (busy) return;
   const visibleMessage = $('user-input').value.trim();
@@ -391,13 +392,17 @@ async function sendMessage(fromVoice = false) {
   pendingAttachment = null;
   const attachmentStatus = $('attachment-status');
   if (attachmentStatus) attachmentStatus.textContent = 'Documento indexado en la biblioteca local.';
+  lastUserMessage = message;
   $('user-input').value = '';
   $('user-input').style.height = 'auto';
   setBusy(true);
   resetCognitivePanel();
   const objective = $('active-objective'); if (objective) objective.textContent = message.length > 92 ? `${message.slice(0, 89)}…` : message;
   addDecisionSignal('SOLICITUD RECIBIDA', `${new Date().toLocaleTimeString()} · ${message.trim().split(/\s+/).length} palabras`);
-  if (window.JHFace) window.JHFace.set('thinking', 'RECIBIENDO OBJETIVO · PREPARANDO EL TABLERO');
+  if (window.JHFace) {
+    if (typeof window.JHFace.onRequest === 'function') window.JHFace.onRequest(message);
+    else window.JHFace.set('thinking', 'RECIBIENDO OBJETIVO · PREPARANDO EL TABLERO');
+  }
   logActivity(`Consulta enviada · ${thinkingMode} · ${responseStyle} · iniciativa ${initiativeLevel}.`);
   let assistantContent = null;
   let bubble = null;
@@ -446,7 +451,7 @@ async function sendMessage(fromVoice = false) {
           const stamp = typeof performance !== 'undefined' ? performance.now() : Date.now();
           if (!streamFaceAt || stamp - streamFaceAt > 700) {
             streamFaceAt = stamp;
-            window.JHFace.speakingText(accumulated);
+            window.JHFace.speakingText(accumulated, message);
           }
         }
         $('chat-container').scrollTop = $('chat-container').scrollHeight;
@@ -643,8 +648,8 @@ function populateSpeechVoices() {
   }
 }
 
-function getVoiceProsody(text) {
-  const emotion = adaptiveVoice ? JHVoice.detect(text) : 'neutral';
+function getVoiceProsody(text, requestText = '') {
+  const emotion = adaptiveVoice ? JHVoice.detect(text, requestText) : 'neutral';
   if (window.JHFace) window.JHFace.fromVoiceEmotion(emotion);
   return { emotion, ...(JHVoice.prosody[emotion] || JHVoice.prosody.neutral) };
 }
@@ -656,7 +661,7 @@ async function speakText(text) {
       const data = await api('/api/voice/synthesize', {
         method: 'POST', body: JSON.stringify({ text: String(text).slice(0, 5000) }),
       });
-      const prosody = getVoiceProsody(text);
+      const prosody = getVoiceProsody(text, lastUserMessage);
       const audio = new Audio(`data:${data.mime_type};base64,${data.audio_base64}`);
       // Playback-rate changes subtly affect timbre/pitch on local Piper output.
       audio.playbackRate = prosody.playback; audio.volume = prosody.volume;
@@ -666,7 +671,7 @@ async function speakText(text) {
       window.jarvisCurrentAudio?.pause();
       window.jarvisCurrentAudio = audio;
       if (window.JHFace && window.JHFace.setSpeaking) window.JHFace.setSpeaking(true);
-      if (window.JHFace && window.JHFace.expressSweep) window.JHFace.expressSweep(text);
+      if (window.JHFace && window.JHFace.expressSweep) window.JHFace.expressSweep(text, { requestText: lastUserMessage });
       $('voice-state').textContent = 'VOZ: JARVIS-H HABLANDO (LOCAL)';
       await audio.play();
       return;
@@ -682,13 +687,13 @@ async function speakText(text) {
   }
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(String(text).slice(0, 5000));
-  const prosody = getVoiceProsody(text);
+  const prosody = getVoiceProsody(text, lastUserMessage);
   utterance.lang = 'es-PE';
   utterance.rate = prosody.rate; utterance.pitch = prosody.pitch; utterance.volume = prosody.volume;
   const indicator = $('voice-emotion-indicator'); if (indicator) indicator.textContent = `EMOCIÓN: ${prosody.label}`;
   const voice = window.speechSynthesis.getVoices().find((item) => item.voiceURI === selectedVoiceURI);
   if (voice) { utterance.voice = voice; utterance.lang = voice.lang || 'es-PE'; }
-  utterance.onstart = () => { $('voice-state').textContent = 'VOZ: JARVIS-H HABLANDO'; if (window.JHFace && window.JHFace.setSpeaking) window.JHFace.setSpeaking(true); if (window.JHFace && window.JHFace.expressSweep) window.JHFace.expressSweep(text); };
+  utterance.onstart = () => { $('voice-state').textContent = 'VOZ: JARVIS-H HABLANDO'; if (window.JHFace && window.JHFace.setSpeaking) window.JHFace.setSpeaking(true); if (window.JHFace && window.JHFace.expressSweep) window.JHFace.expressSweep(text, { requestText: lastUserMessage }); };
   utterance.onend = () => { $('voice-state').textContent = 'VOZ: EN ESPERA'; if (window.JHFace && window.JHFace.setSpeaking) window.JHFace.setSpeaking(false); };
   utterance.onerror = () => { $('voice-state').textContent = 'VOZ: ERROR DE AUDIO'; if (window.JHFace && window.JHFace.setSpeaking) window.JHFace.setSpeaking(false); };
   window.speechSynthesis.speak(utterance);

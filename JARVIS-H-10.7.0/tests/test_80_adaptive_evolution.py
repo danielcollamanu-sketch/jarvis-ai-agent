@@ -148,7 +148,7 @@ def test_adaptation_summary_is_transparent_about_limits(tmp_path, monkeypatch):
     registry = make_registry(tmp_path, monkeypatch)
     registry.run("calculator", {"expression": "1+1"})
     summary = registry.evolution_summary()
-    assert summary["registered_skills"] == 181
+    assert summary["registered_skills"] == 184
     assert summary["uses"] == 1
     assert summary["code_mutation"] is False
     assert summary["permissions_mutation"] is False
@@ -177,7 +177,7 @@ def test_interface_keeps_original_three_rail_order_and_shows_tool_evolution():
     # The right rail remains visible after the main stage at tablet/mobile widths.
     assert "@media(max-width:760px)" in css
     assert ".right-rail{order:2!important;display:grid!important" in css
-    assert "grid-template-columns:205px minmax(0,1fr) 198px!important" in css
+    assert "grid-template-columns:244px minmax(0,1fr) 232px!important" in css
 
 
 def test_failed_executions_reduce_reliability_score(tmp_path, monkeypatch):

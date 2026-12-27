@@ -51,8 +51,9 @@ def test_face_autonomy_hooks_in_frontend():
     css = (ROOT / "frontend/static/style.css").read_text(encoding="utf-8")
     for symbol in ("speakingText", "setSpeaking", "idleTick", "MODO AUTÓNOMO"):
         assert symbol in js
-    # el streaming alimenta la cara sin botones y el fin de turno apaga el "hablando"
-    assert "speakingText(accumulated)" in app
+    # el streaming alimenta la cara sin botones (desde v22 también siembra
+    # la emoción del pedido del usuario) y el fin de turno apaga el "hablando"
+    assert "speakingText(accumulated, message)" in app
     assert app.count("setSpeaking(false)") >= 3
     assert app.count("setSpeaking(true)") >= 2
     assert 'id="face-auto-badge"' in html

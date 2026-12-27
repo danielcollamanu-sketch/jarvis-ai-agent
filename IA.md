@@ -370,3 +370,18 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   superior con HERRAMIENTAS y SEGUNDO PLANO en la esquina, buscador con
   pista de Ctrl+K. Tests: **646 passed** + 6 `.cjs`; LOC 41.464. Detalle en
   [`JARVIS-H-10.7.0/docs/V21_PREVIEW_AND_INTERFACE.md`](JARVIS-H-10.7.0/docs/V21_PREVIEW_AND_INTERFACE.md).
+- **v22 Barra centrada + herramientas anchas + emoción por tu pedido y tu tono**:
+  el puerto del prompt y la ventana de chat quedan centrados a 880 px; las
+  rejillas laterales pasan de 205/320/270 a 252/336/288 (y 244/232 en
+  pantallas ≤1180 px, el tamaño de la captura). La cara y la voz ahora leen
+  la **entrega** de tu mensaje (`deliveryCues`: mayúsculas, `¡!`, `??`, emoji,
+  urgencia) además de su contenido (`requestEmotion`), con `onRequest` al
+  enviar, siembra del primer frame en `speakingText`/`expressSweep`,
+  cierre empático ante tono negativo fuerte y prosodia que escucha tu tono
+  (`JHVoice.detect(texto, pedido)`). Tres herramientas nuevas espejo en el
+  servidor —`emotion_analyze`, `tone_rewrite` (7 tonos con registro de
+  cambios) y `speech_script`— para **184/182**, con el secuestro de ranking
+  `noticia→search` diagnosticado y corregido en las pistas. Tests:
+  **661 passed** + 7 `.cjs`; fuzz 5.562 llamadas, 0 crashes. Detalle en
+  [`JARVIS-H-10.7.0/docs/V22_CENTERED_EMOTION.md`](JARVIS-H-10.7.0/docs/V22_CENTERED_EMOTION.md).
+

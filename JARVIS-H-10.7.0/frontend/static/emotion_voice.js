@@ -18,9 +18,39 @@
     concern: {rate:0.91,pitch:0.93,volume:0.90,playback:0.95,label:'PREOCUPADA'},
     empathetic:{rate:0.93,pitch:1.00,volume:0.90,playback:0.98,label:'EMPÁTICA'},
   });
-  function detect(text) {
-    const safeText = String(text ?? '');
-    for (const [emotion, pattern] of rules) if (pattern.test(safeText)) return emotion;
+  function deliveryExcited(t) {
+    const exclamations = (t.match(/!/g) || []).length + (t.match(/¡/g) || []).length;
+    if (exclamations >= 3) return true;
+    if (/[😊🙂😄😃🎉🚀✨]/.test(t)) return true;
+    const letters = (t.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g) || []).length;
+    const uppers = (t.match(/[A-ZÁÉÍÓÚÜÑ]/g) || []).length;
+    return letters >= 8 && (uppers / letters) >= 0.6
+      && /\b(genial|excelente|fantástico|increíble|felicidades|gracias|logramos|ganamos|vamos)\b/i.test(t);
+  }
+  // v22: the user's own tone steers the prosody too — how they asked sets
+  // the voice (excited request, warm voice; distressed request, empathetic
+  // voice), while a concerned answer always wins.
+  function requestTone(requestText) {
+    const safe = String(requestText ?? '').slice(0, 6000);
+    if (!safe.trim()) return 'neutral';
+    for (const [emotion, pattern] of rules) if (pattern.test(safe)) return emotion;
+    if (/\b(me siento mal|estoy triste|triste|frustrad[oa]|me preocupa|preocupad[oa]|agotad[oa]|abrumad[oa]|llorando|ansioso|ansiosa)\b/i.test(safe)
+      || /[😢😭😞😔]/.test(safe)) return 'empathetic';
+    if (deliveryExcited(safe)) return 'excited';
+    if (/\b(juego|juguemos|reto|chiste|diviert|ríete|sonríe|gracioso)\b/i.test(safe)) return 'playful';
+    return 'neutral';
+  }
+  function detect(text, requestText) {
+    const safeText = String(text ?? '').slice(0, 6000);
+    let answer = 'neutral';
+    for (const [emotion, pattern] of rules) { if (pattern.test(safeText)) { answer = emotion; break; } }
+    if (answer === 'concern') return 'concern';
+    const tone = requestTone(requestText);
+    if (tone === 'empathetic') return 'empathetic';
+    if (answer !== 'neutral') return answer;
+    if (deliveryExcited(safeText)) return 'excited';
+    if (tone === 'excited') return 'excited';
+    if (tone === 'playful') return 'playful';
     return 'neutral';
   }
   global.JHVoice = Object.freeze({detect,prosody});

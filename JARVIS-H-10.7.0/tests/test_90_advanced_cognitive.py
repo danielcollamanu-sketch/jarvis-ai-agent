@@ -324,7 +324,7 @@ def test_interface_preserves_original_left_center_right_order_and_composer():
     assert '.left-rail{order:0!important}' in css
     assert '.main-stage{order:1!important}' in css
     assert '.right-rail{order:2!important;display:grid!important' in css
-    assert 'grid-template-columns:205px minmax(0,1fr) 198px' in css
+    assert 'grid-template-columns:244px minmax(0,1fr) 232px' in css
 
 
 def test_special_feature_routes_and_frontend_controls_are_registered():

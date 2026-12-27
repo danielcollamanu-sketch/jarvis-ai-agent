@@ -37,7 +37,7 @@ def test_goto_buttons_reuse_nav():
 
 def test_wireframe_css_layout():
     assert ".learn-rail" in CSS
-    assert "grid-template-columns:205px minmax(0,1fr) 320px 270px" in CSS
+    assert "grid-template-columns:252px minmax(0,1fr) 336px 288px" in CSS
     assert "#chat-view .composer-wrap{order:4}" in CSS
 
 

@@ -261,6 +261,93 @@
     const found = detect(text, { source: 'assistant' });
     return set(found === 'neutral' ? fallback : found);
   }
+  // ---- v22: the face also reacts to HOW the user asked (delivery) ----
+  // deliveryCues measures the delivery itself: shouting caps, exclamation
+  // storms, repeated question marks, emoji, urgency words, trailing dots.
+  function deliveryCues(text) {
+    const raw = String(text || '');
+    const letters = (raw.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g) || []).length;
+    const uppers = (raw.match(/[A-ZÁÉÍÓÚÜÑ]/g) || []).length;
+    const capsRatio = letters ? uppers / letters : 0;
+    return {
+      letters,
+      capsRatio: Math.round(capsRatio * 100) / 100,
+      shouting: letters >= 8 && capsRatio >= 0.55,
+      exclamations: (raw.match(/!/g) || []).length + (raw.match(/¡/g) || []).length,
+      questions: (raw.match(/\?/g) || []).length + (raw.match(/¿/g) || []).length,
+      urgent: /\b(urgente|urgencia|deprisa|rápido|rapido|ahora mismo|inmediatamente|emergencia|asap|ya mismo)\b/i.test(raw),
+      ellipsis: /(\.\.\.|…)/.test(raw),
+      emoji: {
+        happy: /[😊🙂😄😃😀🎉🚀✨]/.test(raw),
+        laughing: /[😂🤣😆]/.test(raw),
+        love: /[😍🥰❤️💛💖]/.test(raw),
+        sad: /[😢😭😞😔🙁]/.test(raw),
+        angry: /[😡😠🤬]/.test(raw),
+        surprised: /[😮😲🤯]/.test(raw)
+      }
+    };
+  }
+  // requestEmotion reads the user's own message: what they ask (lexicon via
+  // detect with source 'user') weighted by how they say it (deliveryCues).
+  function requestEmotion(text) {
+    const raw = String(text || '').slice(0, 6000);
+    const cues = deliveryCues(raw);
+    const scores = new Map();
+    const add = (name, weight) => scores.set(name, (scores.get(name) || 0) + weight);
+    const base = detect(raw, { source: 'user' });
+    if (base !== 'neutral') add(base, 10);
+    if (cues.shouting) {
+      add('concerned', 6);
+      if (/\b(enfadad[oa]|enojad[oa]|harto|odio|frustrad[oa]|no funciona|esto no funciona)\b/i.test(raw)) add('clenched', 12);
+      else if (/\b(genial|excelente|fantástico|increíble|felicidades|gracias|logramos|ganamos|enhorabuena)\b/i.test(raw)) { add('triumphant', 9); add('concerned', -4); }
+    }
+    if (cues.exclamations >= 3) add('surprised', 4);
+    else if (cues.exclamations === 2) add('happy', 4);
+    else if (cues.exclamations === 1) add('happy', 2);
+    if (/\?{2,}/.test(raw)) add('surprised', 5);
+    if (cues.emoji.laughing) add('laughing', 10);
+    if (cues.emoji.happy) add('happy', 8);
+    if (cues.emoji.love) add('blushing', 8);
+    if (cues.emoji.sad) add('concerned', 10);
+    if (cues.emoji.angry) add('clenched', 10);
+    if (cues.emoji.surprised) add('surprised', 8);
+    if (cues.urgent) add('concerned', cues.shouting ? 8 : 5);
+    if (cues.ellipsis && base === 'neutral') add('thinking', 4);
+    const parts = [];
+    if (cues.shouting) parts.push('EN MAYÚSCULAS');
+    if (cues.exclamations >= 2) parts.push('EXCLAMACIONES');
+    if (cues.questions >= 2) parts.push('PREGUNTAS INSISTENTES');
+    if (cues.urgent) parts.push('URGENCIA');
+    if (cues.emoji.happy || cues.emoji.laughing) parts.push('EMOJI ALEGRE');
+    if (cues.emoji.sad) parts.push('EMOJI TRISTE');
+    if (cues.emoji.angry) parts.push('EMOJI DE ENOJO');
+    if (cues.ellipsis) parts.push('PUNTOS SUSPENSIVOS');
+    const label = parts.length ? `SEGÚN TU TONO · ${parts.join(' · ')}` : 'SEGÚN TU PEDIDO';
+    if (!scores.size) return { emotion: 'neutral', intensity: 0, cues, label: 'TONO NEUTRO' };
+    const tieOrder = ['concerned','clenched','skeptical','thinking','curious','happy','playful','laughing','blushing','confident','triumphant','surprised','disappointed','irritated','proud','shocked','smug','scheming','wink','insane','maniacal','narcissistic','sadistic'];
+    const sorted = [...scores.entries()].sort((a, b) => b[1] - a[1] || tieOrder.indexOf(a[0]) - tieOrder.indexOf(b[0]));
+    if (sorted[0][1] <= 0) return { emotion: 'neutral', intensity: 0, cues, label: 'TONO NEUTRO' };
+    return { emotion: sorted[0][0], intensity: Math.max(5, Math.min(100, Math.round(sorted[0][1] * 6))), cues, label };
+  }
+  // onRequest sets the opening expression from the user's own message the
+  // moment they hit send: what they ask + how they ask it.
+  function onRequest(userText) {
+    const req = requestEmotion(userText);
+    if (req.emotion === 'neutral') return set('thinking', 'RECIBIENDO OBJETIVO · PREPARANDO EL TABLERO');
+    const context = req.cues.urgent ? 'SOLICITUD URGENTE · MANOS A LA OBRA'
+      : req.cues.shouting ? 'TE ESCUCHO · TONO MARCADO, VAMOS A ELLO'
+      : req.label;
+    set(req.emotion, context, { autonomous: true });
+    return req;
+  }
+  // seedRequest plants the request emotion as the first frame of a spoken
+  // answer, before the sentence-by-sentence sweep takes over.
+  function seedRequest(requestText) {
+    requestSeeded = true;
+    const req = requestEmotion(requestText);
+    if (req.emotion !== 'neutral') set(req.emotion, 'EXPRESIÓN SEGÚN TU PEDIDO Y TU TONO', { autonomous: true });
+    return req;
+  }
   function fromConversation(userText, assistantText, qualityGate = {}) {
     const userSignals = String(userText || '').slice(0, 6000);
     const answer = String(assistantText || '').slice(0, 12000);
@@ -275,8 +362,18 @@
     if (/\b(te felicito|buen trabajo|excelente trabajo|eres genial|gracias por ayudarme)\b/i.test(userSignals)) {
       return set('blushing', 'UN CUMPLIDO BIEN RECIBIDO');
     }
+    const req = requestEmotion(userSignals);
     const found = detect(answer, { source: 'assistant' });
-    return set(found === 'neutral' ? 'confident' : found);
+    if (found !== 'neutral') {
+      // The answer leads, but a strongly negative user tone keeps the
+      // closing face empathetic instead of celebratory.
+      if (req.emotion === 'concerned' && req.intensity >= 55 && found !== 'concerned') {
+        return set('concerned', 'RESPUESTA EMPÁTICA · SEGÚN TU TONO');
+      }
+      return set(found, (req.cues.shouting || req.cues.urgent) ? 'SEGÚN TU PEDIDO, TU TONO Y LA RESPUESTA' : undefined);
+    }
+    return set(req.emotion === 'neutral' ? 'confident' : req.emotion,
+      req.emotion === 'neutral' ? undefined : 'EXPRESIÓN SEGÚN TU PEDIDO Y TU TONO');
   }
   function fromVoiceEmotion(emotion) {
     const map = {neutral:'neutral', curious:'curious', excited:'happy', enthusiasm:'happy', happy:'happy', playful:'playful', confident:'confident', calm:'confident', relief:'confident', concern:'concerned', worried:'concerned', concerned:'concerned', empathetic:'concerned', sadness:'disappointed', sad:'disappointed', tired:'disappointed', anger:'irritated', angry:'irritated', frustration:'clenched', surprise:'surprised', surprised:'surprised', amusement:'laughing', laughing:'laughing', affection:'blushing', embarrassment:'blushing'};
@@ -313,8 +410,11 @@
   // lexicon used at the end of a turn) picks the expression from what is
   // actually being said. On idle it softly drifts expressions, but never
   // while the user is interacting (20s grace) or while speaking.
+  let requestSeeded = false;
   function setSpeaking(on) {
-    speaking = Boolean(on);
+    const next = Boolean(on);
+    if (next && !speaking) requestSeeded = false;
+    speaking = next;
     if (!speaking) stopExpressSweep();
     const refs = elements();
     if (refs.face && refs.face.dataset) {
@@ -328,11 +428,12 @@
     if (speaking) lastChunkAt = nowMs();
     return speaking;
   }
-  function speakingText(text) {
+  function speakingText(text, requestText) {
     const value = String(text || '');
     if (!value) return current;
     lastChunkAt = nowMs();
     if (!speaking) setSpeaking(true);
+    if (requestText && !requestSeeded) seedRequest(requestText);
     const found = detect(value.slice(-2500), { source: 'assistant' });
     if (found !== 'neutral') set(found, undefined, { autonomous: true });
     return current;
@@ -359,9 +460,15 @@
     const maxDelayMs = options && options.maxDelayMs ? options.maxDelayMs : 8000;
     const limit = Math.min(sentences.length, 40);
     let index = 0;
+    let seeded = false;
     const step = () => {
       sweepTimer = null;
       if (token !== sweepToken || index >= limit) return;
+      if (options && options.requestText && !seeded) {
+        seeded = true;
+        const req = requestEmotion(options.requestText);
+        if (req.emotion !== 'neutral') set(req.emotion, 'EXPRESIÓN SEGÚN TU PEDIDO Y TU TONO', { autonomous: true });
+      }
       const sentence = sentences[index].trim();
       index += 1;
       if (sentence) {
@@ -409,6 +516,7 @@
   startIdleAutonomy();
   global.JHFace = Object.freeze({ expressions, detect, set, fromText, fromConversation, fromVoiceEmotion, phase, reset, loadOriginalAssets,
     speakingText, setSpeaking, idleTick, expressSweep, stopExpressSweep,
+    deliveryCues, requestEmotion, onRequest,
     get assetCounts() { return { imported: Object.keys(originalAssets).length, bundled: Object.keys(bundledAssets).length, sheet_imported: Object.keys(sheetAssets).length }; },
     get current() { return current; }, get blinkTimerActive() { return blinkTimer !== null; },
     get speaking() { return speaking; }, get idleTimerActive() { return idleTimer !== null; } });

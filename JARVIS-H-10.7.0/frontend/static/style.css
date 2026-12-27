@@ -93,7 +93,7 @@ button{font-family:inherit}
 /* ---------- 3. Rejilla del escenario (boceto) ---------- */
 .workspace{
   display:grid;
-  grid-template-columns:205px minmax(0,1fr) 320px 270px;
+  grid-template-columns:252px minmax(0,1fr) 336px 288px;
   gap:16px;padding:18px 18px 16px;flex:1;min-height:0;align-items:start;
 }
 .left-rail,.right-rail,.learn-rail{display:flex;flex-direction:column;gap:13px;min-width:0}
@@ -193,7 +193,7 @@ input,select,textarea{font-family:var(--sans)}
 #chat-view .view-heading{order:0}
 #chat-view .tool-launcher{order:1;border-radius:28px}
 #chat-view .cognition-console{order:2}
-#chat-view .chat-window{order:3;flex:1 1 auto;min-height:300px}
+#chat-view .chat-window{order:3;flex:1 1 auto;min-height:300px;width:min(880px,100%);margin-inline:auto;align-self:center}
 #chat-view .composer-wrap{order:4}
 #chat-view .arrival-stage{order:5}
 #chat-view .executive-deck{order:6}
@@ -390,6 +390,7 @@ input,select,textarea{font-family:var(--sans)}
 
 /* ---------- 9. Puerto del prompt: SUGERENCIAS + audio ---------- */
 .composer-wrap{
+  width:min(880px,100%);margin-inline:auto;
   position:sticky;bottom:12px;z-index:9;padding:13px 14px 10px;border:1px solid var(--line-bright);border-radius:17px;
   background:linear-gradient(145deg,#171228,#0d0a18);box-shadow:0 16px 38px rgba(0,0,0,.55);backdrop-filter:blur(14px);
 }
@@ -647,7 +648,7 @@ input,select,textarea{font-family:var(--sans)}
 .form-panel input,.form-panel textarea,.form-panel select,.task-form input,.task-form select,.plan-form input,.correction-form input,.region-form input,.evolution-form textarea{
   min-width:0;padding:10px;border:1px solid var(--line-bright);border-radius:9px;background:#0d0a18;color:var(--text);font:11px var(--sans);
 }
-.form-panel input,.form-panel select{width:calc(100% - 26px);margin:0 13px}
+.form-panel input,.form-panel select{width:calc(100% - 26px);min-width:0;margin:0 13px}
 .form-panel textarea{display:block;width:calc(100% - 26px);margin:0 13px 10px;resize:vertical}
 .form-panel>.button{width:calc(100% - 26px);margin-left:13px}
 .json-editor{height:150px;font:10px/1.6 var(--mono)!important;color:#cdb9f5!important}
@@ -796,7 +797,7 @@ input,select,textarea{font-family:var(--sans)}
 .left-rail{order:0!important}
 .main-stage{order:1!important}
 @media(max-width:1180px){
-  .workspace{grid-template-columns:205px minmax(0,1fr) 198px!important;gap:12px;padding:14px 12px}
+  .workspace{grid-template-columns:244px minmax(0,1fr) 232px!important;gap:12px;padding:14px 12px}
   .right-rail{display:flex!important;gap:11px}
   .learn-rail{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;overflow:visible;position:static;max-height:none}
   .learn-rail:before{flex:1 1 100%}
