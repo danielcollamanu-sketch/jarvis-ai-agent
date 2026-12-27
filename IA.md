@@ -424,6 +424,18 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   y endurecimiento, nginx TLS de ejemplo, CI en GitHub (doctor + pytest
   + frontend .cjs). Detalle en
   [`JARVIS-H-10.7.0/docs/PRODUCTION.md`](JARVIS-H-10.7.0/docs/PRODUCTION.md).
+- **v26 Degradación elegante sin modelo**: sin Ollama ya no hay
+  `APIConnectionError` al saludar. `core/brain/offline_fallback.py`
+  responde en local lo básico (saludos «hola» incluido el caso de la
+  captura, hora/fecha, aritmética AST acotada, identidad, capacidades y
+  estado) y para el resto guía la reconexión (`ollama pull`,
+  `main.py --doctor --llm`) conservando el prefijo histórico que
+  planificación/revisión detectan. Tras agotar intentos la salud queda
+  `offline` y lo simple responde al instante; la habilidad `calculator`
+  acepta `× ÷ −` y coma decimal. Tests: **705 passed** + 7 `.cjs`.
+  Detalle en
+  [`JARVIS-H-10.7.0/docs/V26_OFFLINE_FALLBACK.md`](JARVIS-H-10.7.0/docs/V26_OFFLINE_FALLBACK.md).
+
 
 
 

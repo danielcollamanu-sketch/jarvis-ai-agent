@@ -17,6 +17,7 @@ except ImportError:  # Permite que la interfaz local arranque aunque falte la de
 from core.personality.jarvis_homelander import JarvisHomelanderPersonality
 from core.settings import get_config, PROJECT_ROOT
 from core.brain.task_graph import TaskGraph, TaskGraphError
+from core.brain.offline_fallback import offline_response, unavailable_message
 
 logger = logging.getLogger(__name__)
 
@@ -187,8 +188,15 @@ class LLMManager:
         memory_context = memory_context if isinstance(memory_context, str) else ""
         system_addendum = system_addendum if isinstance(system_addendum, str) else ""
         if self.client is None:
-            return "No está instalada la biblioteca del motor lingüístico. Ejecuta: pip install -r requirements.txt."
+            local = offline_response(message, model_name=self.select_model(task_type))
+            return local or "No está instalada la biblioteca del motor lingüístico. Ejecuta: pip install -r requirements.txt."
         chosen = model or self.select_model(task_type)
+        # Degradación elegante: si el proveedor ya demostró estar caído,
+        # lo simple se responde en local al instante (sin esperar timeouts).
+        if getattr(self, "last_health_status", "unknown") == "offline":
+            local = offline_response(message, model_name=chosen)
+            if local is not None:
+                return local
         started = time.perf_counter()
         fallback = self.models.get("fallback")
         attempts = [chosen]
@@ -221,7 +229,6 @@ class LLMManager:
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": message},
         ]
-        last_error: BaseException | None = None
         for index, model_name in enumerate(attempts):
             retry_limit = self._bounded_int(getattr(self, "max_retries", 0), 0, 0, 2)
             retry_backoff = self._bounded_float(getattr(self, "retry_backoff_seconds", 0.0), 0.0, 0.0, 2.0)
@@ -257,7 +264,6 @@ class LLMManager:
                                        int((time.perf_counter() - started) * 1000))
                     return content.strip()
                 except Exception as exc:
-                    last_error = exc
                     retryable = self._retryable_provider_error(exc)
                     logger.warning("Fallo del modelo %s (%s); retryable=%s", model_name, type(exc).__name__, retryable)
                     self.last_health_error = f"{type(exc).__name__}: consulta el registro local para más detalle."
@@ -267,13 +273,15 @@ class LLMManager:
                     delay = min(2.0, retry_backoff * (2 ** retry_index))
                     if delay > 0:
                         time.sleep(delay)
-        error_name = type(last_error).__name__ if last_error is not None else "UnknownError"
-        return (
-            "No pude conectar con el motor lingüístico. Comprueba que Ollama esté iniciado, "
-            "que el modelo esté descargado y que la URL de config/config.yaml sea correcta. "
-            f"Detalle técnico: {error_name}."
-        )
-        return "No se obtuvo respuesta del motor lingüístico."
+        # Sin modelo: lo simple se responde en local; lo demás recibe la
+        # guía de reconexión (sin mostrar el nombre técnico de la excepción).
+        # Agotados todos los intentos, el proveedor queda «offline» para
+        # que lo simple se responda al instante en las siguientes llamadas.
+        self.last_health_status = "offline"
+        local = offline_response(message, model_name=chosen)
+        if local is not None:
+            return local
+        return unavailable_message(chosen)
 
     def _record_usage(self, model: str, task_type: str, session_id: str, profile_id: str,
                       prompt_tokens: int, completion_tokens: int, estimated: bool,
@@ -306,9 +314,15 @@ class LLMManager:
         memory_context = memory_context if isinstance(memory_context, str) else ""
         system_addendum = system_addendum if isinstance(system_addendum, str) else ""
         if self.client is None:
-            yield "No está instalada la biblioteca del motor lingüístico. Ejecuta: pip install -r requirements.txt."
+            local = offline_response(message, model_name=self.select_model(task_type))
+            yield local or "No está instalada la biblioteca del motor lingüístico. Ejecuta: pip install -r requirements.txt."
             return
         chosen = model or self.select_model(task_type)
+        if getattr(self, "last_health_status", "unknown") == "offline":
+            local = offline_response(message, model_name=chosen)
+            if local is not None:
+                yield local
+                return
         system_prompt = self.personality.get_system_prompt() + (
             "\n\nPROTOCOLO DE RESPUESTA: responde en el idioma del usuario; "
             "resuelve primero la petición concreta; estructura tareas complejas en pasos; "

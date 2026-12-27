@@ -125,7 +125,11 @@ class _SafeCalculator:
         if not isinstance(expression, str) or not expression.strip() or len(expression) > 300:
             raise SkillError("Escribe una expresión de hasta 300 caracteres.")
         try:
-            tree = ast.parse(expression.replace("^", "**"), mode="eval")
+            # Escritura natural en español: × ÷ − y coma decimal entre dígitos.
+            normalized = (expression.replace("×", "*").replace("÷", "/")
+                          .replace("−", "-").replace("^", "**"))
+            normalized = re.sub(r"(?<=\d),(?=\d)", ".", normalized)
+            tree = ast.parse(normalized, mode="eval")
             result = cls._node(tree.body, 0)
         except (SyntaxError, TypeError, ValueError, ZeroDivisionError, OverflowError) as exc:
             raise SkillError("No pude evaluar esa expresión. Revisa la sintaxis y los valores.") from exc

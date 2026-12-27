@@ -120,7 +120,11 @@ def test_llm_retry_policy_does_not_retry_auth_or_bad_request(monkeypatch):
     sleeps = []
     monkeypatch.setattr("core.brain.llm_manager.time.sleep", lambda value: sleeps.append(value))
     result = manager.chat("Hola")
-    assert "AuthenticationError" in result
+    # v26: sin proveedor, ni siquiera el saludo muestra la excepción
+    # cruda; se responde en local y en amable. La política de reintentos
+    # (aquí fijada) no cambia: auth nunca se reintenta.
+    assert "AuthenticationError" not in result
+    assert "Soy JARVIS-H" in result
     assert manager.client.calls == 1
     assert sleeps == []
     assert "do not expose" not in result
