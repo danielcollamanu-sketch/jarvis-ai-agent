@@ -174,6 +174,7 @@ def test_app_wires_last_user_message_everywhere():
 def test_html_v22_cards_and_counts():
     assert "186 SKILLS" in HTML
     assert "EMOCIÓN Y VOZ · V22" in HTML
-    assert "skill.emotion_analyze" in HTML
-    assert "skill.tone_rewrite" in HTML
-    assert "skill.speech_script" in HTML
+    # v30: las tarjetas abren la herramienta (data-tool), no un prompt.
+    assert 'data-tool="emotion_analyze"' in HTML
+    assert 'data-tool="tone_rewrite"' in HTML
+    assert 'data-tool="speech_script"' in HTML

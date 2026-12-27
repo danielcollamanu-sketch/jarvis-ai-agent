@@ -73,7 +73,7 @@
             <div class="arrival-orbit" aria-hidden="true"><span class="orbit-ring ring-one"></span><span class="orbit-ring ring-two"></span><span class="orbit-core">JH</span><span class="orbit-spark spark-one"></span><span class="orbit-spark spark-two"></span></div>
             <div class="arrival-copy"><div class="arrival-overline"><span class="arrival-live"></span> PUZZLE SHOWRUNNER · STRATEGIC INTELLIGENCE</div>
               <h2>Bienvenido al <em>tablero.</em></h2><p>Ya tengo las piezas sobre la mesa. Dame el objetivo; yo diseñaré la jugada, pondré a prueba el plan y vigilaré cada movimiento.</p>
-              <div class="arrival-actions"><button class="arrival-action" data-prompt="Analiza este objetivo estratégicamente, identifica restricciones y riesgos, diseña un plan por fases y comienza por el primer paso verificable.">♟ Diseñar una estrategia</button><button class="arrival-action secondary" data-prompt="Revisa este proyecto, detecta sus puntos débiles y propón mejoras concretas priorizadas por impacto y esfuerzo.">⌁ Auditar un proyecto</button></div>
+              <div class="arrival-actions"><button class="arrival-action" data-objective="Analiza este objetivo estratégicamente, identifica restricciones y riesgos, diseña un plan por fases y comienza por el primer paso verificable.">♟ Diseñar una estrategia</button><button class="arrival-action secondary" data-objective="Revisa este proyecto, detecta sus puntos débiles y propón mejoras concretas priorizadas por impacto y esfuerzo.">⌁ Auditar un proyecto</button></div>
               <div class="arrival-foot"><span>ESTRATEGIA</span><b>ANTICIPAR · EJECUTAR · VERIFICAR</b><i>La siguiente jugada es tuya.</i></div>
             </div>
             <div class="arrival-side"><span class="arrival-side-label">ESTADO DEL SHOWRUNNER</span><b>EN ESCENA</b><small>Memoria · Herramientas · Autoevaluación</small><div class="arrival-side-line"></div><span class="arrival-side-label">PROTOCOLO</span><b>ALIADO / MODO ESTRATÉGICO</b><small>Audaz con los problemas. Leal contigo.</small></div>
@@ -312,7 +312,7 @@
           </div>
           <div class="composer-wrap">
             <div class="composer-tools"><span>ENTRADA NATURAL / CANAL PRIVADO</span><span id="connectivity-badge" title="Modo de conexión">MODO: …</span><span id="voice-state">VOZ: EN ESPERA</span></div>
-            <div class="command-chips" aria-label="Atajos de pensamiento"><button type="button" data-prompt="Examina críticamente esta idea: identifica premisas, puntos ciegos, riesgos y la alternativa más sólida. ">DESAFÍA MI IDEA</button><button type="button" data-prompt="Convierte este objetivo en un plan ejecutable: hitos, dependencias, prioridades, riesgos y criterios de éxito. ">DISEÑA LA ESTRATEGIA</button><button type="button" data-prompt="Analiza esto con profundidad. Distingue hechos, inferencias, supuestos y aspectos pendientes de verificar. ">ANÁLISIS PROFUNDO</button><button type="button" data-prompt="Busca la solución más elegante y eficiente. Compara alternativas y recomienda una con argumentos. ">ENCUENTRA LA MEJOR RUTA</button></div>
+            <div class="command-chips" aria-label="Atajos de pensamiento"><button type="button" data-objective="Examina críticamente esta idea: identifica premisas, puntos ciegos, riesgos y la alternativa más sólida. ">DESAFÍA MI IDEA</button><button type="button" data-objective="Convierte este objetivo en un plan ejecutable: hitos, dependencias, prioridades, riesgos y criterios de éxito. ">DISEÑA LA ESTRATEGIA</button><button type="button" data-objective="Analiza esto con profundidad. Distingue hechos, inferencias, supuestos y aspectos pendientes de verificar. ">ANÁLISIS PROFUNDO</button><button type="button" data-objective="Busca la solución más elegante y eficiente. Compara alternativas y recomienda una con argumentos. ">ENCUENTRA LA MEJOR RUTA</button></div>
             <div class="attachment-row"><button id="btn-attach" class="attach-button" type="button" title="Adjuntar documento">＋ Adjuntar</button><input id="attachment-input" type="file" accept=".txt,.md,.markdown,.csv,.pdf,.docx" hidden><span id="attachment-status" aria-live="polite">PDF, DOCX, CSV, Markdown o TXT · máximo 10 MB</span></div>
             <div class="composer"><textarea id="user-input" rows="1" placeholder="Escribe, pregunta, analiza o crea algo…" maxlength="12000"></textarea><button id="btn-stop-generation" class="text-button" title="Detener la generación en curso" aria-label="Detener la generación" hidden>DETENER ■</button><button id="btn-voice" class="icon-button" title="Dictar mensaje" aria-label="Dictar mensaje">◉</button><button id="btn-send" class="send-button">Enviar <span>↗</span></button></div>
             <div class="composer-foot voice-controls">
@@ -441,122 +441,132 @@
           <div class="view-heading"><div><div class="eyebrow">CAPACIDADES / 003</div><h1>Centro de habilidades</h1><p>Herramientas locales que producen resultados verificables, sin ejecutar código arbitrario.</p></div><div class="session-chip">REGISTRO <span id="skill-count">CARGANDO</span></div></div>
           <section class="panel skill-workflow-help" aria-label="Flujos de herramientas">
             <div><div class="eyebrow">TOOL FLOW / ORQUESTACIÓN</div><strong>Combina herramientas en una sola operación</strong><p>JARVIS puede encadenar hasta 8 habilidades seguras, pasar resultados entre ellas, revisar dependencias y detenerse cuando una etapa falla. Ideal para auditar un juego, revisar una app o preparar una entrega creativa.</p></div>
-            <button type="button" class="button primary-button" data-prompt="Usa skill.workflow_compose para preparar un flujo de herramientas de solo lectura para mi proyecto. Primero descubre las habilidades necesarias, organiza entre 2 y 8 pasos con dependencias, pasa resultados con referencias $ref, ejecuta el flujo permitido y resume resultados y límites. No uses acciones mutables.">PREPARAR UN FLUJO</button>
+            <button type="button" class="button primary-button" data-tool="workflow_compose">PREPARAR UN FLUJO</button>
           </section>
           <section class="panel tool-universe" aria-label="Universo de herramientas">
-            <div class="panel-heading"><span>UNIVERSO DE HERRAMIENTAS / ACCESO DIRECTO</span><span class="tiny-mark">186 DESTINOS · PULSA Y SE PREPARA TU MENSAJE</span></div>
+            <div class="panel-heading"><span>UNIVERSO DE HERRAMIENTAS / ACCESO DIRECTO</span><span class="tiny-mark">82 ACCESOS · CADA TARJETA ABRE SU HERRAMIENTA</span></div>
             <div class="tool-universe-group"><h3>TEXTO E IDIOMA</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Transforma este texto con skill.text_transform: ">✎ Transformar texto</button>
-              <button type="button" class="tool-universe-card" data-prompt="Codifica esto en Morse con skill.morse_codec: ">·− Morse</button>
-              <button type="button" class="tool-universe-card" data-prompt="Convierte a numerales romanos con skill.roman_numerals: ">XIV Romanos</button>
-              <button type="button" class="tool-universe-card" data-prompt="Escribe este número en palabras con skill.number_to_words: ">123 Número en palabras</button>
-              <button type="button" class="tool-universe-card" data-prompt="Deletrea esto con el alfabeto fonético OTAN (skill.nato_phonetic): ">A Alfa · OTAN</button>
-              <button type="button" class="tool-universe-card" data-prompt="Detecta el idioma de este texto con skill.text_language_detect: ">⌕ Detectar idioma</button>
-              <button type="button" class="tool-universe-card" data-prompt="Analiza las frases de este texto con skill.sentence_stats: ">¶ Frases</button>
-              <button type="button" class="tool-universe-card" data-prompt="Crea el acrónimo de esta frase con skill.acronym_generator: ">ABC Acrónimo</button>
-              <button type="button" class="tool-universe-card" data-prompt="Comprueba si es palíndromo o pangrama con skill.palindrome_anagram_check: ">⇄ Palíndromos</button>
-              <button type="button" class="tool-universe-card" data-prompt="Genera un texto Lorem ipsum con skill.lorem_generator (2 párrafos, semilla 7).">▤ Lorem ipsum</button>
+              <button type="button" class="tool-universe-card" data-tool="text_transform">✎ Transformar texto</button>
+              <button type="button" class="tool-universe-card" data-tool="morse_codec">·− Morse</button>
+              <button type="button" class="tool-universe-card" data-tool="roman_numerals">XIV Romanos</button>
+              <button type="button" class="tool-universe-card" data-tool="number_to_words">123 Número en palabras</button>
+              <button type="button" class="tool-universe-card" data-tool="nato_phonetic">A Alfa · OTAN</button>
+              <button type="button" class="tool-universe-card" data-tool="text_language_detect">⌕ Detectar idioma</button>
+              <button type="button" class="tool-universe-card" data-tool="sentence_stats">¶ Frases</button>
+              <button type="button" class="tool-universe-card" data-tool="acronym_generator">ABC Acrónimo</button>
+              <button type="button" class="tool-universe-card" data-tool="palindrome_anagram_check">⇄ Palíndromos</button>
+              <button type="button" class="tool-universe-card" data-tool="lorem_generator">▤ Lorem ipsum</button>
             </div></div>
             <div class="tool-universe-group"><h3>CODIFICACIÓN</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Codifica en hexadecimal con skill.hex_codec: ">0x Hexadecimal</button>
-              <button type="button" class="tool-universe-card" data-prompt="Codifica para URL con skill.url_codec: ">%20 URL</button>
-              <button type="button" class="tool-universe-card" data-prompt="Escapa las entidades HTML con skill.html_entity_codec: ">&lt;&gt; HTML</button>
-              <button type="button" class="tool-universe-card" data-prompt="Codifica en Base32 con skill.base32_codec: ">32 Base32</button>
-              <button type="button" class="tool-universe-card" data-prompt="Calcula el CRC32 y Adler32 de este texto con skill.crc32_text: "># Checksum</button>
+              <button type="button" class="tool-universe-card" data-tool="hex_codec">0x Hexadecimal</button>
+              <button type="button" class="tool-universe-card" data-tool="url_codec">%20 URL</button>
+              <button type="button" class="tool-universe-card" data-tool="html_entity_codec">&lt;&gt; HTML</button>
+              <button type="button" class="tool-universe-card" data-tool="base32_codec">32 Base32</button>
+              <button type="button" class="tool-universe-card" data-tool="crc32_text"># Checksum</button>
             </div></div>
             <div class="tool-universe-group"><h3>DATOS Y DEV · V14</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Resume este texto con skill.summarize_text (3 frases): ">≡ Resumir texto</button>
-              <button type="button" class="tool-universe-card" data-prompt="Compara estos dos textos con skill.levenshtein_distance: ">Δ Distancia de edición</button>
-              <button type="button" class="tool-universe-card" data-prompt="Convierte la capitalización con skill.case_convert (snake_case): ">ab_ Snake case</button>
-              <button type="button" class="tool-universe-card" data-prompt="Parsea esta configuración con skill.config_parse y enmascara los secretos: ">⚙ Config INI/TOML</button>
-              <button type="button" class="tool-universe-card" data-prompt="Convierte esta hora de zona horaria con skill.timezone_convert: ">◷ Zona horaria</button>
-              <button type="button" class="tool-universe-card" data-prompt="Explícame esta expresión cron con skill.cron_describe: 0 9 * * MON-FRI">⏰ Cron</button>
-              <button type="button" class="tool-universe-card" data-prompt="Formatea este XML con skill.xml_pretty: ">&lt;/&gt; XML bonito</button>
-              <button type="button" class="tool-universe-card" data-prompt="Filtra este log con skill.log_filter (nivel mínimo WARN): ">▤ Filtro de logs</button>
-              <button type="button" class="tool-universe-card" data-prompt="Factoriza este número con skill.integer_tools (factors): ">∑ Enteros</button>
-              <button type="button" class="tool-universe-card" data-prompt="Calcula días laborables con skill.business_days: ">▦ Días laborables</button>
-              <button type="button" class="tool-universe-card" data-prompt="Crea una tabla Markdown con skill.markdown_table: ">|⋯ Tabla Markdown</button>
-              <button type="button" class="tool-universe-card" data-prompt="Convierte este JSON a CSV con skill.json_to_csv: ">⤓ JSON→CSV</button>
+              <button type="button" class="tool-universe-card" data-tool="summarize_text">≡ Resumir texto</button>
+              <button type="button" class="tool-universe-card" data-tool="levenshtein_distance">Δ Distancia de edición</button>
+              <button type="button" class="tool-universe-card" data-tool="case_convert">ab_ Snake case</button>
+              <button type="button" class="tool-universe-card" data-tool="config_parse">⚙ Config INI/TOML</button>
+              <button type="button" class="tool-universe-card" data-tool="timezone_convert">◷ Zona horaria</button>
+              <button type="button" class="tool-universe-card" data-tool="cron_describe">⏰ Cron</button>
+              <button type="button" class="tool-universe-card" data-tool="xml_pretty">&lt;/&gt; XML bonito</button>
+              <button type="button" class="tool-universe-card" data-tool="log_filter">▤ Filtro de logs</button>
+              <button type="button" class="tool-universe-card" data-tool="integer_tools">∑ Enteros</button>
+              <button type="button" class="tool-universe-card" data-tool="business_days">▦ Días laborables</button>
+              <button type="button" class="tool-universe-card" data-tool="markdown_table">|⋯ Tabla Markdown</button>
+              <button type="button" class="tool-universe-card" data-tool="json_to_csv">⤓ JSON→CSV</button>
             </div></div>
             <div class="tool-universe-group"><h3>PERFECCIÓN · V15</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Parsea este git log con skill.git_log_parse: ">⎇ Git log</button>
-              <button type="button" class="tool-universe-card" data-prompt="Formatea este YAML con skill.yaml_pretty (secretos enmascarados): ">YML YAML bonito</button>
-              <button type="button" class="tool-universe-card" data-prompt="Compara estos dos textos palabra a palabra con skill.word_diff: ">≠ Diff por palabras</button>
-              <button type="button" class="tool-universe-card" data-prompt="Dibuja un sparkline de estos números con skill.sparkline: 3, 5, 2, 8, 6, 9, 4, 7">▁▅ Sparklines</button>
-              <button type="button" class="tool-universe-card" data-prompt="Valida este IBAN con skill.iban_tools: ES91 2100 0418 4502 0005 1332">IBAN</button>
-              <button type="button" class="tool-universe-card" data-prompt="Normaliza este teléfono con skill.phone_normalize: ">☎ Teléfono E.164</button>
-              <button type="button" class="tool-universe-card" data-prompt="Codifica esto en binario con skill.binary_codec: ">0101 Binario</button>
-              <button type="button" class="tool-universe-card" data-prompt="Ajusta este texto a 40 columnas con skill.text_wrap: ">↵ Ajustar líneas</button>
-              <button type="button" class="tool-universe-card" data-prompt="¿Qué fase lunar hay el 2026-12-26 según skill.moon_phase?">☾ Luna</button>
+              <button type="button" class="tool-universe-card" data-tool="git_log_parse">⎇ Git log</button>
+              <button type="button" class="tool-universe-card" data-tool="yaml_pretty">YML YAML bonito</button>
+              <button type="button" class="tool-universe-card" data-tool="word_diff">≠ Diff por palabras</button>
+              <button type="button" class="tool-universe-card" data-tool="sparkline">▁▅ Sparklines</button>
+              <button type="button" class="tool-universe-card" data-tool="iban_tools">IBAN</button>
+              <button type="button" class="tool-universe-card" data-tool="phone_normalize">☎ Teléfono E.164</button>
+              <button type="button" class="tool-universe-card" data-tool="binary_codec">0101 Binario</button>
+              <button type="button" class="tool-universe-card" data-tool="text_wrap">↵ Ajustar líneas</button>
+              <button type="button" class="tool-universe-card" data-tool="moon_phase">☾ Luna</button>
             </div></div>
             <div class="tool-universe-group"><h3>COMPLEJAS · V17</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Infiere el esquema JSON de estas muestras con skill.json_schema_generate: ">⧉ Esquema JSON</button>
-              <button type="button" class="tool-universe-card" data-prompt="Pivota esta tabla con skill.table_pivot (agrupa por region, suma amount): ">▦ Pivot</button>
-              <button type="button" class="tool-universe-card" data-prompt="Redacta los datos personales de este texto con skill.text_redact: ">✂ Redactar datos</button>
-              <button type="button" class="tool-universe-card" data-prompt="Analiza este log con skill.log_analyze y agrupa sus firmas: ">▤ Analizar logs</button>
-              <button type="button" class="tool-universe-card" data-prompt="Ensambla un informe Markdown con skill.markdown_report_builder: ">▤ Informe MD</button>
-              <button type="button" class="tool-universe-card" data-prompt="Explícame esta regex con skill.regex_explain: ^\+?\d{9,15}$">⌕ Explicar regex</button>
+              <button type="button" class="tool-universe-card" data-tool="json_schema_generate">⧉ Esquema JSON</button>
+              <button type="button" class="tool-universe-card" data-tool="table_pivot">▦ Pivot</button>
+              <button type="button" class="tool-universe-card" data-tool="text_redact">✂ Redactar datos</button>
+              <button type="button" class="tool-universe-card" data-tool="log_analyze">▤ Analizar logs</button>
+              <button type="button" class="tool-universe-card" data-tool="markdown_report_builder">▤ Informe MD</button>
+              <button type="button" class="tool-universe-card" data-tool="regex_explain">⌕ Explicar regex</button>
             </div></div>
             <div class="tool-universe-group"><h3>NUEVAS · V18</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Sustituye con skill.regex_replace (patrón \b(\w+)@ejemplo\.com, reemplazo \1@correo.local) en este texto: ">⇄ Sustituir regex</button>
-              <button type="button" class="tool-universe-card" data-prompt="Interpreta esta fecha o epoch con skill.timestamp_parse: 2026-12-26">🗓 Fechas y epochs</button>
-              <button type="button" class="tool-universe-card" data-prompt="Convierte este YAML a JSON con skill.json_yaml_convert: ">⇪ JSON ↔ YAML</button>
+              <button type="button" class="tool-universe-card" data-tool="regex_replace">⇄ Sustituir regex</button>
+              <button type="button" class="tool-universe-card" data-tool="timestamp_parse">🗓 Fechas y epochs</button>
+              <button type="button" class="tool-universe-card" data-tool="json_yaml_convert">⇪ JSON ↔ YAML</button>
             </div></div>
             <div class="tool-universe-group"><h3>MEJORAS · V19</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Verifica este código con skill.code_verify_loop (sin ejecutarlo): ">✔ Verificar código</button>
-              <button type="button" class="tool-universe-card" data-prompt="Organiza estas facturas con skill.invoice_organizer y dime cuáles pagar primero: ">🧾 Facturas</button>
-              <button type="button" class="tool-universe-card" data-prompt="Crea un quiz jugable con skill.quiz_builder a partir de estas preguntas: ">❓ Quiz</button>
+              <button type="button" class="tool-universe-card" data-tool="code_verify_loop">✔ Verificar código</button>
+              <button type="button" class="tool-universe-card" data-tool="invoice_organizer">🧾 Facturas</button>
+              <button type="button" class="tool-universe-card" data-tool="quiz_builder">❓ Quiz</button>
             </div></div>
             <div class="tool-universe-group"><h3>COMPLEJAS · V20</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Reconcilia estos dos CSV con skill.csv_reconcile por la columna id. Izquierda: ">⇄ Reconciliar CSV</button>
-              <button type="button" class="tool-universe-card" data-prompt="Revisa mi agenda con skill.schedule_conflicts y dime los solapes por persona: ">🗓 Solapes de agenda</button>
-              <button type="button" class="tool-universe-card" data-prompt="Une estas tablas con skill.table_join por la clave id: ">⨝ Unir tablas</button>
+              <button type="button" class="tool-universe-card" data-tool="csv_reconcile">⇄ Reconciliar CSV</button>
+              <button type="button" class="tool-universe-card" data-tool="schedule_conflicts">🗓 Solapes de agenda</button>
+              <button type="button" class="tool-universe-card" data-tool="table_join">⨝ Unir tablas</button>
             </div></div>
             <div class="tool-universe-group"><h3>EMOCIÓN Y VOZ · V22</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Analiza la emoción y el tono de este mensaje con skill.emotion_analyze: ">🎭 Emoción del texto</button>
-              <button type="button" class="tool-universe-card" data-prompt="Reescribe este texto en tono empático con skill.tone_rewrite (tone: empathetic): ">✍️ Reescribir tono</button>
-              <button type="button" class="tool-universe-card" data-prompt="Haz un guion de voz con skill.speech_script para este texto: ">🎙 Guion de voz</button>
+              <button type="button" class="tool-universe-card" data-tool="emotion_analyze">🎭 Emoción del texto</button>
+              <button type="button" class="tool-universe-card" data-tool="tone_rewrite">✍️ Reescribir tono</button>
+              <button type="button" class="tool-universe-card" data-tool="speech_script">🎙 Guion de voz</button>
             </div></div>
             <div class="tool-universe-group"><h3>LABORATORIO · V24</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Prepara el plan profundo con skill.deep_task_scaffold para este objetivo: ">🧭 Plan profundo</button>
-              <button type="button" class="tool-universe-card" data-prompt="Ordena mis notas confirmadas con skill.memory_recall_rank para este objetivo: ">🧠 Memoria relevante</button>
+              <button type="button" class="tool-universe-card" data-tool="deep_task_scaffold">🧭 Plan profundo</button>
+              <button type="button" class="tool-universe-card" data-tool="memory_recall_rank">🧠 Memoria relevante</button>
             </div></div>
             <div class="tool-universe-group"><h3>DATOS Y NÚMEROS</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Resume esta lista de números con skill.list_stats: ">∑ Estadísticas</button>
-              <button type="button" class="tool-universe-card" data-prompt="Calcula el cambio porcentual de 80 a 100 con skill.percentage_calc.">% Porcentajes</button>
-              <button type="button" class="tool-universe-card" data-prompt="Formatea este número en es-ES con skill.number_format: 1234567.891">1.234 Formato</button>
-              <button type="button" class="tool-universe-card" data-prompt="Simula un préstamo de 10000 al 5.5% a 36 meses con skill.loan_schedule (saldo al mes 12).">€ Préstamo</button>
-              <button type="button" class="tool-universe-card" data-prompt="Calcula mi IMC con skill.bmi_calculator: peso 72 kg, altura 1.78 m.">⚖ IMC</button>
-              <button type="button" class="tool-universe-card" data-prompt="Mide la distancia entre Madrid y Barcelona con skill.haversine_distance.">◎ Distancia</button>
-              <button type="button" class="tool-universe-card" data-prompt="Tira los dados con skill.dice_roll: 2d6+3 (semilla 11).">⚀ Dados</button>
+              <button type="button" class="tool-universe-card" data-tool="list_stats">∑ Estadísticas</button>
+              <button type="button" class="tool-universe-card" data-tool="percentage_calc">% Porcentajes</button>
+              <button type="button" class="tool-universe-card" data-tool="number_format">1.234 Formato</button>
+              <button type="button" class="tool-universe-card" data-tool="loan_schedule">€ Préstamo</button>
+              <button type="button" class="tool-universe-card" data-tool="bmi_calculator">⚖ IMC</button>
+              <button type="button" class="tool-universe-card" data-tool="haversine_distance">◎ Distancia</button>
+              <button type="button" class="tool-universe-card" data-tool="dice_roll">⚀ Dados</button>
             </div></div>
             <div class="tool-universe-group"><h3>DESARROLLO</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Busca los TODO/FIXME de este código con skill.todo_scanner: ">☑ TODOs</button>
-              <button type="button" class="tool-universe-card" data-prompt="Analiza los imports de este código con skill.import_analyzer: ">⇪ Imports</button>
-              <button type="button" class="tool-universe-card" data-prompt="Audita los docstrings de este Python con skill.python_docstring_audit: ">§ Docstrings</button>
-              <button type="button" class="tool-universe-card" data-prompt="Valida estos datos contra mi esquema JSON con skill.json_schema_validate. Te paso ambos ahora: ">✓ Esquema JSON</button>
-              <button type="button" class="tool-universe-card" data-prompt="Compara 1.2.3 y 1.2.10 con skill.semver_tools y dime cuál es mayor y por qué.">v1.2 SemVer</button>
-              <button type="button" class="tool-universe-card" data-prompt="Aplana este JSON con skill.json_flatten: ">⌄ Aplanar JSON</button>
-              <button type="button" class="tool-universe-card" data-prompt="Prueba esta regex con skill.regex_tester: patrón ([A-Za-z]+)@([A-Za-z]+) sobre «ana@correo y luis@web».">⌕ Regex</button>
+              <button type="button" class="tool-universe-card" data-tool="todo_scanner">☑ TODOs</button>
+              <button type="button" class="tool-universe-card" data-tool="import_analyzer">⇪ Imports</button>
+              <button type="button" class="tool-universe-card" data-tool="python_docstring_audit">§ Docstrings</button>
+              <button type="button" class="tool-universe-card" data-tool="json_schema_validate">✓ Esquema JSON</button>
+              <button type="button" class="tool-universe-card" data-tool="semver_tools">v1.2 SemVer</button>
+              <button type="button" class="tool-universe-card" data-tool="json_flatten">⌄ Aplanar JSON</button>
+              <button type="button" class="tool-universe-card" data-tool="regex_tester">⌕ Regex</button>
             </div></div>
             <div class="tool-universe-group"><h3>RED Y FECHAS</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Analiza esta IP con skill.ip_info: 192.168.1.10">◉ IP</button>
-              <button type="button" class="tool-universe-card" data-prompt="Calcula la red de este CIDR con skill.cidr_info: 192.168.1.0/24">▦ CIDR</button>
-              <button type="button" class="tool-universe-card" data-prompt="Extrae los enlaces de este texto con skill.markdown_links: ">↗ Enlaces</button>
-              <button type="button" class="tool-universe-card" data-prompt="Mide el rango del primer trimestre de 2026 con skill.date_range_info (2026-01-01 a 2026-03-31).">▤ Rango de fechas</button>
-              <button type="button" class="tool-universe-card" data-prompt="Convierte 3661 segundos a formato humano con skill.duration_format.">◷ Duración</button>
-              <button type="button" class="tool-universe-card" data-prompt="Calcula la edad exacta con skill.age_calculator: nacimiento 1990-05-20, hoy 2026-12-26.">🎂 Edad</button>
+              <button type="button" class="tool-universe-card" data-tool="ip_info">◉ IP</button>
+              <button type="button" class="tool-universe-card" data-tool="cidr_info">▦ CIDR</button>
+              <button type="button" class="tool-universe-card" data-tool="markdown_links">↗ Enlaces</button>
+              <button type="button" class="tool-universe-card" data-tool="date_range_info">▤ Rango de fechas</button>
+              <button type="button" class="tool-universe-card" data-tool="duration_format">◷ Duración</button>
+              <button type="button" class="tool-universe-card" data-tool="age_calculator">🎂 Edad</button>
             </div></div>
             <div class="tool-universe-group"><h3>UTILIDADES</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Elige al azar con skill.random_picker (semilla 3): Ana, Luis, María, Jorge">🎲 Elección</button>
-              <button type="button" class="tool-universe-card" data-prompt="Evalúa la fortaleza de esta contraseña con skill.password_strength: ">🔒 Contraseña</button>
-              <button type="button" class="tool-universe-card" data-prompt="Convierte este color con skill.color_tools (HEX a RGB/HSL): #8e69d8">🎨 Color</button>
-              <button type="button" class="tool-universe-card" data-prompt="Valida con Luhn este número usando skill.luhn_check: 4539 1488 0343 6467">💳 Luhn</button>
-              <button type="button" class="tool-universe-card" data-prompt="Valida este ISBN con skill.isbn_tools: 978-3-16-148410-0">▤ ISBN</button>
-              <button type="button" class="tool-universe-card" data-prompt="¿Cuándo se ejecuta «0 9 * * 1-5» las próximas 3 veces? Usa skill.cron_next desde 2026-12-26T10:00.">◷ Cron</button>
+              <button type="button" class="tool-universe-card" data-tool="random_picker">🎲 Elección</button>
+              <button type="button" class="tool-universe-card" data-tool="password_strength">🔒 Contraseña</button>
+              <button type="button" class="tool-universe-card" data-tool="color_tools">🎨 Color</button>
+              <button type="button" class="tool-universe-card" data-tool="luhn_check">💳 Luhn</button>
+              <button type="button" class="tool-universe-card" data-tool="isbn_tools">▤ ISBN</button>
+              <button type="button" class="tool-universe-card" data-tool="cron_next">◷ Cron</button>
             </div></div>
           </section>
-          <section class="panel skill-directory" aria-label="Biblioteca de herramientas">
+          <section class="panel skill-runner-panel" id="skill-runner-panel">
+              <div class="panel-heading"><span>EJECUTOR DE HERRAMIENTAS</span><span class="tiny-mark">EN VIVO · LOCAL</span></div>
+              <div class="skill-runner-body">
+                <label>HERRAMIENTA<select id="skill-runner-select"><option value="">Cargando catálogo…</option></select></label>
+                <p id="skill-runner-info" class="field-hint">Elige una herramienta para ver su descripción y un ejemplo de argumentos listo para editar.</p>
+                <label>ARGUMENTOS (JSON)<textarea id="skill-runner-args" rows="4" spellcheck="false" placeholder='{"query": "ejemplo"}'></textarea></label>
+                <div class="lab-actions"><button id="btn-skill-runner" class="button primary-button" type="button">EJECUTAR HERRAMIENTA</button><span id="skill-runner-status" class="tiny-status" aria-live="polite"></span></div>
+                <pre id="skill-runner-output" class="lab-output">El resultado de la ejecución aparecerá aquí. Las herramientas corren en local, con tus permisos; si algo falla, se explicará sin jerga técnica.</pre>
+              </div>
+            </section>
+            <section class="panel skill-directory" aria-label="Biblioteca de herramientas">
             <div class="panel-heading"><span>BUSCADOR DE HERRAMIENTAS</span><span class="tiny-mark">186 SKILLS</span></div>
             <div class="skill-directory-controls"><input id="skill-search" type="search" maxlength="120" placeholder="Busca por nombre o tarea: oleadas, logros, API, sonoridad, exportación…" aria-label="Buscar herramienta" title="Atajo de teclado: Ctrl+K"><select id="skill-category-filter" aria-label="Filtrar por categoría"><option value="">TODAS LAS CATEGORÍAS</option></select><span id="skill-directory-count">Cargando herramientas…</span></div>
             <div id="skill-directory-list" class="skill-directory-list" aria-live="polite"><p class="field-hint">Cargando biblioteca local de herramientas…</p></div>

@@ -166,5 +166,6 @@ def test_reconstructor_check_mode_writes_nothing(tmp_path):
 def test_html_v24_cards_and_counts():
     assert "186 SKILLS" in HTML
     assert "LABORATORIO · V24" in HTML
-    assert "skill.deep_task_scaffold" in HTML
-    assert "skill.memory_recall_rank" in HTML
+    # v30: las tarjetas abren la herramienta (data-tool), no un prompt.
+    assert 'data-tool="deep_task_scaffold"' in HTML
+    assert 'data-tool="memory_recall_rank"' in HTML

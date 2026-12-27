@@ -13,7 +13,8 @@ def test_workspace_tool_launcher_cards_are_present_and_prompt_connected():
         assert label in html
     # v29: las tarjetas abren laboratorios funcionales (data-lab), no prompts.
     assert 'document.querySelectorAll(\'[data-lab]\')' in js
-    assert 'document.querySelectorAll(\'[data-prompt]\')' in js  # el universo de herramientas lo sigue usando
+    assert "[data-prompt]" not in js  # v30: ningún acceso rellena el chat con prompts
+    assert "data-prompt=" not in html
     assert "tool-launch-card" in html
     assert 'tool-launch-card" data-prompt' not in html
     assert 'signature-studio" data-prompt' not in html

@@ -750,13 +750,7 @@ if ($('initiative-level')) {
   });
 }
 updateExecutiveControls();
-document.querySelectorAll('[data-prompt]').forEach((button) => {
-  button.addEventListener('click', () => {
-    const input = $('user-input');
-    input.value = `${button.dataset.prompt || ''}${input.value}`;
-    input.focus(); input.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-});
+// (v30: los accesos directos ya no rellenan el chat; abren su herramienta.)
 
 // ------------------------------------------------------------------- labs (v29)
 // Cada tarjeta del launcher abre su laboratorio con controles reales
@@ -1149,6 +1143,129 @@ $('lab-proj-add-btn')?.addEventListener('click', async () => {
   } catch (error) { labSet('lab-proj-status', `No se pudo añadir la tarea: ${error.message}`); }
 });
 
+
+// --- Universo de herramientas: cada tarjeta abre su interfaz (v30) ---
+// Con panel dedicado: se abre y enfoca ese panel. Sin panel: se abre el
+// EJECUTOR con la herramienta precargada y su ejemplo de argumentos.
+const SKILL_PANEL_FOCUS = {
+  calculator: 'skill-calc-expression', unit_converter: 'skill-convert-value',
+  text_analyzer: 'skill-text-input', json_formatter: 'skill-json-input',
+  system_diagnostics: 'btn-skill-system', date_calculator: 'skill-date-value',
+  csv_analyzer: 'skill-csv-input', python_syntax_check: 'skill-python-input',
+  time_now: 'btn-skill-time', text_diff: 'skill-diff-original',
+  hash_text: 'skill-hash-input', base64_codec: 'skill-base64-input',
+  csv_to_json: 'skill-csv-json-input', json_diff: 'skill-json-diff-a',
+  url_inspector: 'skill-url-input', uuid_generator: 'skill-uuid-count',
+  secure_token: 'skill-token-bytes', web_search: 'skill-web-query',
+};
+let skillRunnerLoaded = false;
+function skillById(id) { return (window.JARVIS_SKILLS || []).find((item) => item.id === id) || null; }
+function runnerPrefill(skillId) {
+  const skill = skillById(skillId);
+  const select = $('skill-runner-select'); if (select) select.value = skillId;
+  const hint = skill?.input_hint || '';
+  let argsText = '{}';
+  try {
+    const parsed = JSON.parse(hint);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) argsText = JSON.stringify(parsed, null, 2);
+  } catch (error) { /* sin ejemplo JSON en el catálogo */ }
+  const argsEl = $('skill-runner-args'); if (argsEl) argsEl.value = argsText;
+  const info = $('skill-runner-info');
+  if (info) {
+    info.textContent = skill
+      ? `${skill.name} · ${skill.category || 'general'} — ${skill.description || ''}${hint && argsText === '{}' ? ` Entrada: ${hint}` : ''}`
+      : 'Herramienta no encontrada en el catálogo; elige una de la lista.';
+  }
+}
+async function loadSkillRunner() {
+  if (skillRunnerLoaded) return;
+  skillRunnerLoaded = true;
+  const select = $('skill-runner-select'); if (!select) return;
+  try {
+    if (!Array.isArray(window.JARVIS_SKILLS) || !window.JARVIS_SKILLS.length) {
+      const data = await api('/api/skills');
+      window.JARVIS_SKILLS = data.skills || [];
+    }
+    select.replaceChildren();
+    const placeholder = document.createElement('option');
+    placeholder.value = ''; placeholder.textContent = 'Elige una herramienta…';
+    select.appendChild(placeholder);
+    [...window.JARVIS_SKILLS]
+      .sort((a, b) => String(a.name).localeCompare(String(b.name), 'es'))
+      .forEach((skill) => {
+        const option = document.createElement('option');
+        option.value = skill.id;
+        option.textContent = `${skill.name} (${skill.category || 'general'})`;
+        select.appendChild(option);
+      });
+  } catch (error) {
+    const info = $('skill-runner-info');
+    if (info) info.textContent = `No se pudo cargar el catálogo: ${error.message}`;
+  }
+}
+function flashPanel(panel) {
+  if (!panel) return;
+  panel.classList.remove('panel-flash');
+  void panel.offsetWidth;
+  panel.classList.add('panel-flash');
+}
+function openSkillRunner(skillId) {
+  loadSkillRunner().finally(() => {
+    if (skillId) runnerPrefill(skillId);
+    const panel = $('skill-runner-panel');
+    panel?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    flashPanel(panel);
+    setTimeout(() => $('skill-runner-args')?.focus({ preventScroll: true }), 420);
+  });
+  logActivity(`Ejecutor de herramientas abierto${skillId ? ` con ${skillId}` : ''}.`);
+}
+function openTool(skillId) {
+  const focusId = SKILL_PANEL_FOCUS[skillId];
+  if (focusId) {
+    const el = $(focusId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      flashPanel(el.closest('.panel'));
+      setTimeout(() => el.focus({ preventScroll: true }), 420);
+      logActivity(`Herramienta abierta en su panel: ${skillId}.`);
+      return;
+    }
+  }
+  openSkillRunner(skillId);
+}
+document.querySelectorAll('[data-tool]').forEach((button) => {
+  button.addEventListener('click', () => openTool(button.dataset.tool));
+});
+$('skill-runner-select')?.addEventListener('change', (event) => runnerPrefill(event.target.value));
+$('btn-skill-runner')?.addEventListener('click', async () => {
+  const skillId = $('skill-runner-select')?.value || '';
+  if (!skillId) { labSet('skill-runner-status', 'Elige primero una herramienta.'); return; }
+  let argsValue;
+  try { argsValue = JSON.parse($('skill-runner-args')?.value || '{}'); }
+  catch (error) { labSet('skill-runner-status', 'Los argumentos no son JSON válido; corrígelos y reintenta.'); return; }
+  if (!argsValue || typeof argsValue !== 'object' || Array.isArray(argsValue)) {
+    labSet('skill-runner-status', 'Los argumentos deben ser un objeto JSON, por ejemplo {"query": "..."}.');
+    return;
+  }
+  labSet('skill-runner-status', `Ejecutando ${skillId}…`);
+  await runSkill(skillId, argsValue, 'skill-runner-output');
+  labSet('skill-runner-status', 'Ejecución terminada (revisa la salida).');
+});
+// Hero: los atajos preparan el objetivo en el panel de especialistas (v30)
+document.querySelectorAll('[data-objective]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const text = button.dataset.objective || '';
+    document.querySelector('[data-view="workspace-view"]')?.click();
+    const objective = $('specialist-objective');
+    if (objective) objective.value = text;
+    setTimeout(() => {
+      objective?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      objective?.focus({ preventScroll: true });
+    }, 90);
+    logActivity('Objetivo preparado en el panel de especialistas: ajústalo y pulsa DISEÑAR EQUIPO.');
+  });
+});
+
 if ($('toggle-auto-speak')) $('toggle-auto-speak').checked = autoSpeak;
 if ($('toggle-notifications')) $('toggle-notifications').checked = notificationsEnabled;
 populateSpeechVoices();
@@ -1298,7 +1415,9 @@ document.querySelectorAll('.nav-tab').forEach((button) => {
     document.querySelectorAll('.nav-tab').forEach((item) => item.classList.remove('active'));
     document.querySelectorAll('.view').forEach((view) => view.classList.remove('active-view'));
     button.classList.add('active');
-    $(button.dataset.view).classList.add('active-view');
+    const targetView = document.getElementById(button.dataset.view || '');
+    if (targetView) targetView.classList.add('active-view');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     if (button.dataset.view === 'workspace-view') loadWorkspace();
     if (button.dataset.view === 'skills-view') loadSkills();
     if (button.dataset.view === 'tasks-view') loadTasks();

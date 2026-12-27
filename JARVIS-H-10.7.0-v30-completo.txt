@@ -1,5 +1,5 @@
 ================================================================================
-  JARVIS-H 10.7.0 (VERSION v29) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
+  JARVIS-H 10.7.0 (VERSION v30) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
 ================================================================================
 Este archivo .txt contiene TODOS los archivos de texto del proyecto JARVIS-H
 (codigo Python/JS/HTML/CSS, pruebas, documentacion y configuracion), para que
@@ -12,7 +12,7 @@ Cada archivo del proyecto viene precedido por una linea separadora asi:
 seguido del contenido completo del archivo, tal cual esta en el proyecto.
 Los archivos estan ordenados: raiz, backend, core (cerebro y herramientas),
 frontend (interfaz), engine, tools, voice, config, assets de texto, tests
-y docs (historial de versiones v16 a v29).
+y docs (historial de versiones v16 a v30).
 
 QUE NO ESTA EN ESTE TEXTO (son archivos binarios, van en el ZIP/7z de GitHub)
 -----------------------------------------------------------------------------
@@ -33,7 +33,7 @@ navegador, estudios de creacion y modo online/offline. Incluye jarvis_lab.py (la
 plan/borrador/revision/final con memoria aprobada por el usuario) y
 tools/reconstruir_jarvis.py (reconstruye este proyecto desde este mismo
 documento). Incluye ademas las habilidades deep_task_scaffold y memory_recall_rank.
-742 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). Edicion Produccion: python main.py --doctor (preflight),
+752 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. Edicion Produccion: python main.py --doctor (preflight),
 logs rotativos, /healthz y /readyz, token de API opcional, Dockerfile,
 docker-compose.yml, servicio systemd y guia docs/PRODUCTION.md.
 
@@ -27452,13 +27452,7 @@ if ($('initiative-level')) {
   });
 }
 updateExecutiveControls();
-document.querySelectorAll('[data-prompt]').forEach((button) => {
-  button.addEventListener('click', () => {
-    const input = $('user-input');
-    input.value = `${button.dataset.prompt || ''}${input.value}`;
-    input.focus(); input.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-});
+// (v30: los accesos directos ya no rellenan el chat; abren su herramienta.)
 
 // ------------------------------------------------------------------- labs (v29)
 // Cada tarjeta del launcher abre su laboratorio con controles reales
@@ -27851,6 +27845,129 @@ $('lab-proj-add-btn')?.addEventListener('click', async () => {
   } catch (error) { labSet('lab-proj-status', `No se pudo añadir la tarea: ${error.message}`); }
 });
 
+
+// --- Universo de herramientas: cada tarjeta abre su interfaz (v30) ---
+// Con panel dedicado: se abre y enfoca ese panel. Sin panel: se abre el
+// EJECUTOR con la herramienta precargada y su ejemplo de argumentos.
+const SKILL_PANEL_FOCUS = {
+  calculator: 'skill-calc-expression', unit_converter: 'skill-convert-value',
+  text_analyzer: 'skill-text-input', json_formatter: 'skill-json-input',
+  system_diagnostics: 'btn-skill-system', date_calculator: 'skill-date-value',
+  csv_analyzer: 'skill-csv-input', python_syntax_check: 'skill-python-input',
+  time_now: 'btn-skill-time', text_diff: 'skill-diff-original',
+  hash_text: 'skill-hash-input', base64_codec: 'skill-base64-input',
+  csv_to_json: 'skill-csv-json-input', json_diff: 'skill-json-diff-a',
+  url_inspector: 'skill-url-input', uuid_generator: 'skill-uuid-count',
+  secure_token: 'skill-token-bytes', web_search: 'skill-web-query',
+};
+let skillRunnerLoaded = false;
+function skillById(id) { return (window.JARVIS_SKILLS || []).find((item) => item.id === id) || null; }
+function runnerPrefill(skillId) {
+  const skill = skillById(skillId);
+  const select = $('skill-runner-select'); if (select) select.value = skillId;
+  const hint = skill?.input_hint || '';
+  let argsText = '{}';
+  try {
+    const parsed = JSON.parse(hint);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) argsText = JSON.stringify(parsed, null, 2);
+  } catch (error) { /* sin ejemplo JSON en el catálogo */ }
+  const argsEl = $('skill-runner-args'); if (argsEl) argsEl.value = argsText;
+  const info = $('skill-runner-info');
+  if (info) {
+    info.textContent = skill
+      ? `${skill.name} · ${skill.category || 'general'} — ${skill.description || ''}${hint && argsText === '{}' ? ` Entrada: ${hint}` : ''}`
+      : 'Herramienta no encontrada en el catálogo; elige una de la lista.';
+  }
+}
+async function loadSkillRunner() {
+  if (skillRunnerLoaded) return;
+  skillRunnerLoaded = true;
+  const select = $('skill-runner-select'); if (!select) return;
+  try {
+    if (!Array.isArray(window.JARVIS_SKILLS) || !window.JARVIS_SKILLS.length) {
+      const data = await api('/api/skills');
+      window.JARVIS_SKILLS = data.skills || [];
+    }
+    select.replaceChildren();
+    const placeholder = document.createElement('option');
+    placeholder.value = ''; placeholder.textContent = 'Elige una herramienta…';
+    select.appendChild(placeholder);
+    [...window.JARVIS_SKILLS]
+      .sort((a, b) => String(a.name).localeCompare(String(b.name), 'es'))
+      .forEach((skill) => {
+        const option = document.createElement('option');
+        option.value = skill.id;
+        option.textContent = `${skill.name} (${skill.category || 'general'})`;
+        select.appendChild(option);
+      });
+  } catch (error) {
+    const info = $('skill-runner-info');
+    if (info) info.textContent = `No se pudo cargar el catálogo: ${error.message}`;
+  }
+}
+function flashPanel(panel) {
+  if (!panel) return;
+  panel.classList.remove('panel-flash');
+  void panel.offsetWidth;
+  panel.classList.add('panel-flash');
+}
+function openSkillRunner(skillId) {
+  loadSkillRunner().finally(() => {
+    if (skillId) runnerPrefill(skillId);
+    const panel = $('skill-runner-panel');
+    panel?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    flashPanel(panel);
+    setTimeout(() => $('skill-runner-args')?.focus({ preventScroll: true }), 420);
+  });
+  logActivity(`Ejecutor de herramientas abierto${skillId ? ` con ${skillId}` : ''}.`);
+}
+function openTool(skillId) {
+  const focusId = SKILL_PANEL_FOCUS[skillId];
+  if (focusId) {
+    const el = $(focusId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      flashPanel(el.closest('.panel'));
+      setTimeout(() => el.focus({ preventScroll: true }), 420);
+      logActivity(`Herramienta abierta en su panel: ${skillId}.`);
+      return;
+    }
+  }
+  openSkillRunner(skillId);
+}
+document.querySelectorAll('[data-tool]').forEach((button) => {
+  button.addEventListener('click', () => openTool(button.dataset.tool));
+});
+$('skill-runner-select')?.addEventListener('change', (event) => runnerPrefill(event.target.value));
+$('btn-skill-runner')?.addEventListener('click', async () => {
+  const skillId = $('skill-runner-select')?.value || '';
+  if (!skillId) { labSet('skill-runner-status', 'Elige primero una herramienta.'); return; }
+  let argsValue;
+  try { argsValue = JSON.parse($('skill-runner-args')?.value || '{}'); }
+  catch (error) { labSet('skill-runner-status', 'Los argumentos no son JSON válido; corrígelos y reintenta.'); return; }
+  if (!argsValue || typeof argsValue !== 'object' || Array.isArray(argsValue)) {
+    labSet('skill-runner-status', 'Los argumentos deben ser un objeto JSON, por ejemplo {"query": "..."}.');
+    return;
+  }
+  labSet('skill-runner-status', `Ejecutando ${skillId}…`);
+  await runSkill(skillId, argsValue, 'skill-runner-output');
+  labSet('skill-runner-status', 'Ejecución terminada (revisa la salida).');
+});
+// Hero: los atajos preparan el objetivo en el panel de especialistas (v30)
+document.querySelectorAll('[data-objective]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const text = button.dataset.objective || '';
+    document.querySelector('[data-view="workspace-view"]')?.click();
+    const objective = $('specialist-objective');
+    if (objective) objective.value = text;
+    setTimeout(() => {
+      objective?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      objective?.focus({ preventScroll: true });
+    }, 90);
+    logActivity('Objetivo preparado en el panel de especialistas: ajústalo y pulsa DISEÑAR EQUIPO.');
+  });
+});
+
 if ($('toggle-auto-speak')) $('toggle-auto-speak').checked = autoSpeak;
 if ($('toggle-notifications')) $('toggle-notifications').checked = notificationsEnabled;
 populateSpeechVoices();
@@ -28000,7 +28117,9 @@ document.querySelectorAll('.nav-tab').forEach((button) => {
     document.querySelectorAll('.nav-tab').forEach((item) => item.classList.remove('active'));
     document.querySelectorAll('.view').forEach((view) => view.classList.remove('active-view'));
     button.classList.add('active');
-    $(button.dataset.view).classList.add('active-view');
+    const targetView = document.getElementById(button.dataset.view || '');
+    if (targetView) targetView.classList.add('active-view');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     if (button.dataset.view === 'workspace-view') loadWorkspace();
     if (button.dataset.view === 'skills-view') loadSkills();
     if (button.dataset.view === 'tasks-view') loadTasks();
@@ -30924,7 +31043,7 @@ input,select,textarea{font-family:var(--sans)}
 /* ---------- 6. Escenario principal: vistas y encabezados ---------- */
 .view{display:none;min-height:560px}
 .view.active-view{display:block}
-#chat-view{display:flex;flex-direction:column;gap:14px}
+#chat-view.active-view{display:flex;flex-direction:column;gap:14px}
 #chat-view .view-heading{order:0}
 #chat-view .tool-launcher{order:1;border-radius:28px}
 #chat-view .cognition-console{order:2}
@@ -31646,6 +31765,39 @@ input,select,textarea{font-family:var(--sans)}
 .tiny-status{font:9px var(--mono);color:var(--muted)}
 @media(max-width:760px){.lab-grid{grid-template-columns:1fr}}
 
+
+/* ---------- Renovación de interfaz (v30: navegación real y jerarquía) ---------- */
+/* Pestañas: píldoras con punto de estado; la activa brilla en dorado */
+.left-rail .nav-tabs{border-radius:16px;padding:11px;background:linear-gradient(160deg,#1d1633,#0e0b1a);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),var(--shadow-soft)}
+.left-rail .nav-tab{position:relative;display:flex;align-items:center;gap:9px;min-height:38px;border-radius:11px;font-size:10px;letter-spacing:.9px;transition:background .18s,color .18s,transform .18s}
+.left-rail .nav-tab::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#5c4f7d;transition:background .18s,box-shadow .18s}
+.left-rail .nav-tab:hover{transform:translateX(2px)}
+.left-rail .nav-tab:hover::before{background:#b49ae0}
+.left-rail .nav-tab.active::before{background:var(--gold);box-shadow:0 0 10px rgba(238,197,109,.8)}
+/* Vistas: entrada suave al cambiar de pestaña */
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.view.active-view{animation:viewIn .34s ease both}
+/* Paneles: superficie consistente; destello al abrir su herramienta */
+.panel{border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+@keyframes panelFlash{0%{box-shadow:0 0 0 2px var(--gold),0 0 26px rgba(238,197,109,.45)}100%{box-shadow:0 14px 34px rgba(0,0,0,.28)}}
+.panel-flash{animation:panelFlash .9s ease-out 2}
+.panel input:focus,.panel textarea:focus,.panel select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(238,197,109,.16);outline:none}
+/* Universo de herramientas: la tarjeta promete apertura, no un prompt */
+.tool-universe-card{position:relative}
+.tool-universe-card::after{content:"ABRIR \203A";position:absolute;right:10px;bottom:7px;font:800 8px var(--mono);letter-spacing:1px;color:var(--gold);opacity:0;transform:translateX(-3px);transition:opacity .18s,transform .18s}
+.tool-universe-card:hover::after{opacity:1;transform:none}
+/* Ejecutor de herramientas */
+.skill-runner-panel .skill-runner-body{padding:2px 14px 14px}
+.skill-runner-panel label{display:block;margin:0 0 10px}
+.skill-runner-panel label select,.skill-runner-panel label textarea{width:100%;margin-top:5px}
+.skill-runner-panel textarea{font:10px/1.5 var(--mono)}
+/* Barras de desplazamiento discretas */
+*{scrollbar-width:thin;scrollbar-color:#3b2d5e transparent}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#3b2d5e;border-radius:99px}
+::-webkit-scrollbar-track{background:transparent}
+@media(max-width:1180px){.left-rail .nav-tab:hover{transform:none}}
+
 ===== ARCHIVO: JARVIS-H-10.7.0/frontend/templates/index.html =====
 <!DOCTYPE html>
 <html lang="es">
@@ -31722,7 +31874,7 @@ input,select,textarea{font-family:var(--sans)}
             <div class="arrival-orbit" aria-hidden="true"><span class="orbit-ring ring-one"></span><span class="orbit-ring ring-two"></span><span class="orbit-core">JH</span><span class="orbit-spark spark-one"></span><span class="orbit-spark spark-two"></span></div>
             <div class="arrival-copy"><div class="arrival-overline"><span class="arrival-live"></span> PUZZLE SHOWRUNNER · STRATEGIC INTELLIGENCE</div>
               <h2>Bienvenido al <em>tablero.</em></h2><p>Ya tengo las piezas sobre la mesa. Dame el objetivo; yo diseñaré la jugada, pondré a prueba el plan y vigilaré cada movimiento.</p>
-              <div class="arrival-actions"><button class="arrival-action" data-prompt="Analiza este objetivo estratégicamente, identifica restricciones y riesgos, diseña un plan por fases y comienza por el primer paso verificable.">♟ Diseñar una estrategia</button><button class="arrival-action secondary" data-prompt="Revisa este proyecto, detecta sus puntos débiles y propón mejoras concretas priorizadas por impacto y esfuerzo.">⌁ Auditar un proyecto</button></div>
+              <div class="arrival-actions"><button class="arrival-action" data-objective="Analiza este objetivo estratégicamente, identifica restricciones y riesgos, diseña un plan por fases y comienza por el primer paso verificable.">♟ Diseñar una estrategia</button><button class="arrival-action secondary" data-objective="Revisa este proyecto, detecta sus puntos débiles y propón mejoras concretas priorizadas por impacto y esfuerzo.">⌁ Auditar un proyecto</button></div>
               <div class="arrival-foot"><span>ESTRATEGIA</span><b>ANTICIPAR · EJECUTAR · VERIFICAR</b><i>La siguiente jugada es tuya.</i></div>
             </div>
             <div class="arrival-side"><span class="arrival-side-label">ESTADO DEL SHOWRUNNER</span><b>EN ESCENA</b><small>Memoria · Herramientas · Autoevaluación</small><div class="arrival-side-line"></div><span class="arrival-side-label">PROTOCOLO</span><b>ALIADO / MODO ESTRATÉGICO</b><small>Audaz con los problemas. Leal contigo.</small></div>
@@ -31961,7 +32113,7 @@ input,select,textarea{font-family:var(--sans)}
           </div>
           <div class="composer-wrap">
             <div class="composer-tools"><span>ENTRADA NATURAL / CANAL PRIVADO</span><span id="connectivity-badge" title="Modo de conexión">MODO: …</span><span id="voice-state">VOZ: EN ESPERA</span></div>
-            <div class="command-chips" aria-label="Atajos de pensamiento"><button type="button" data-prompt="Examina críticamente esta idea: identifica premisas, puntos ciegos, riesgos y la alternativa más sólida. ">DESAFÍA MI IDEA</button><button type="button" data-prompt="Convierte este objetivo en un plan ejecutable: hitos, dependencias, prioridades, riesgos y criterios de éxito. ">DISEÑA LA ESTRATEGIA</button><button type="button" data-prompt="Analiza esto con profundidad. Distingue hechos, inferencias, supuestos y aspectos pendientes de verificar. ">ANÁLISIS PROFUNDO</button><button type="button" data-prompt="Busca la solución más elegante y eficiente. Compara alternativas y recomienda una con argumentos. ">ENCUENTRA LA MEJOR RUTA</button></div>
+            <div class="command-chips" aria-label="Atajos de pensamiento"><button type="button" data-objective="Examina críticamente esta idea: identifica premisas, puntos ciegos, riesgos y la alternativa más sólida. ">DESAFÍA MI IDEA</button><button type="button" data-objective="Convierte este objetivo en un plan ejecutable: hitos, dependencias, prioridades, riesgos y criterios de éxito. ">DISEÑA LA ESTRATEGIA</button><button type="button" data-objective="Analiza esto con profundidad. Distingue hechos, inferencias, supuestos y aspectos pendientes de verificar. ">ANÁLISIS PROFUNDO</button><button type="button" data-objective="Busca la solución más elegante y eficiente. Compara alternativas y recomienda una con argumentos. ">ENCUENTRA LA MEJOR RUTA</button></div>
             <div class="attachment-row"><button id="btn-attach" class="attach-button" type="button" title="Adjuntar documento">＋ Adjuntar</button><input id="attachment-input" type="file" accept=".txt,.md,.markdown,.csv,.pdf,.docx" hidden><span id="attachment-status" aria-live="polite">PDF, DOCX, CSV, Markdown o TXT · máximo 10 MB</span></div>
             <div class="composer"><textarea id="user-input" rows="1" placeholder="Escribe, pregunta, analiza o crea algo…" maxlength="12000"></textarea><button id="btn-stop-generation" class="text-button" title="Detener la generación en curso" aria-label="Detener la generación" hidden>DETENER ■</button><button id="btn-voice" class="icon-button" title="Dictar mensaje" aria-label="Dictar mensaje">◉</button><button id="btn-send" class="send-button">Enviar <span>↗</span></button></div>
             <div class="composer-foot voice-controls">
@@ -32090,122 +32242,132 @@ input,select,textarea{font-family:var(--sans)}
           <div class="view-heading"><div><div class="eyebrow">CAPACIDADES / 003</div><h1>Centro de habilidades</h1><p>Herramientas locales que producen resultados verificables, sin ejecutar código arbitrario.</p></div><div class="session-chip">REGISTRO <span id="skill-count">CARGANDO</span></div></div>
           <section class="panel skill-workflow-help" aria-label="Flujos de herramientas">
             <div><div class="eyebrow">TOOL FLOW / ORQUESTACIÓN</div><strong>Combina herramientas en una sola operación</strong><p>JARVIS puede encadenar hasta 8 habilidades seguras, pasar resultados entre ellas, revisar dependencias y detenerse cuando una etapa falla. Ideal para auditar un juego, revisar una app o preparar una entrega creativa.</p></div>
-            <button type="button" class="button primary-button" data-prompt="Usa skill.workflow_compose para preparar un flujo de herramientas de solo lectura para mi proyecto. Primero descubre las habilidades necesarias, organiza entre 2 y 8 pasos con dependencias, pasa resultados con referencias $ref, ejecuta el flujo permitido y resume resultados y límites. No uses acciones mutables.">PREPARAR UN FLUJO</button>
+            <button type="button" class="button primary-button" data-tool="workflow_compose">PREPARAR UN FLUJO</button>
           </section>
           <section class="panel tool-universe" aria-label="Universo de herramientas">
-            <div class="panel-heading"><span>UNIVERSO DE HERRAMIENTAS / ACCESO DIRECTO</span><span class="tiny-mark">186 DESTINOS · PULSA Y SE PREPARA TU MENSAJE</span></div>
+            <div class="panel-heading"><span>UNIVERSO DE HERRAMIENTAS / ACCESO DIRECTO</span><span class="tiny-mark">82 ACCESOS · CADA TARJETA ABRE SU HERRAMIENTA</span></div>
             <div class="tool-universe-group"><h3>TEXTO E IDIOMA</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Transforma este texto con skill.text_transform: ">✎ Transformar texto</button>
-              <button type="button" class="tool-universe-card" data-prompt="Codifica esto en Morse con skill.morse_codec: ">·− Morse</button>
-              <button type="button" class="tool-universe-card" data-prompt="Convierte a numerales romanos con skill.roman_numerals: ">XIV Romanos</button>
-              <button type="button" class="tool-universe-card" data-prompt="Escribe este número en palabras con skill.number_to_words: ">123 Número en palabras</button>
-              <button type="button" class="tool-universe-card" data-prompt="Deletrea esto con el alfabeto fonético OTAN (skill.nato_phonetic): ">A Alfa · OTAN</button>
-              <button type="button" class="tool-universe-card" data-prompt="Detecta el idioma de este texto con skill.text_language_detect: ">⌕ Detectar idioma</button>
-              <button type="button" class="tool-universe-card" data-prompt="Analiza las frases de este texto con skill.sentence_stats: ">¶ Frases</button>
-              <button type="button" class="tool-universe-card" data-prompt="Crea el acrónimo de esta frase con skill.acronym_generator: ">ABC Acrónimo</button>
-              <button type="button" class="tool-universe-card" data-prompt="Comprueba si es palíndromo o pangrama con skill.palindrome_anagram_check: ">⇄ Palíndromos</button>
-              <button type="button" class="tool-universe-card" data-prompt="Genera un texto Lorem ipsum con skill.lorem_generator (2 párrafos, semilla 7).">▤ Lorem ipsum</button>
+              <button type="button" class="tool-universe-card" data-tool="text_transform">✎ Transformar texto</button>
+              <button type="button" class="tool-universe-card" data-tool="morse_codec">·− Morse</button>
+              <button type="button" class="tool-universe-card" data-tool="roman_numerals">XIV Romanos</button>
+              <button type="button" class="tool-universe-card" data-tool="number_to_words">123 Número en palabras</button>
+              <button type="button" class="tool-universe-card" data-tool="nato_phonetic">A Alfa · OTAN</button>
+              <button type="button" class="tool-universe-card" data-tool="text_language_detect">⌕ Detectar idioma</button>
+              <button type="button" class="tool-universe-card" data-tool="sentence_stats">¶ Frases</button>
+              <button type="button" class="tool-universe-card" data-tool="acronym_generator">ABC Acrónimo</button>
+              <button type="button" class="tool-universe-card" data-tool="palindrome_anagram_check">⇄ Palíndromos</button>
+              <button type="button" class="tool-universe-card" data-tool="lorem_generator">▤ Lorem ipsum</button>
             </div></div>
             <div class="tool-universe-group"><h3>CODIFICACIÓN</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Codifica en hexadecimal con skill.hex_codec: ">0x Hexadecimal</button>
-              <button type="button" class="tool-universe-card" data-prompt="Codifica para URL con skill.url_codec: ">%20 URL</button>
-              <button type="button" class="tool-universe-card" data-prompt="Escapa las entidades HTML con skill.html_entity_codec: ">&lt;&gt; HTML</button>
-              <button type="button" class="tool-universe-card" data-prompt="Codifica en Base32 con skill.base32_codec: ">32 Base32</button>
-              <button type="button" class="tool-universe-card" data-prompt="Calcula el CRC32 y Adler32 de este texto con skill.crc32_text: "># Checksum</button>
+              <button type="button" class="tool-universe-card" data-tool="hex_codec">0x Hexadecimal</button>
+              <button type="button" class="tool-universe-card" data-tool="url_codec">%20 URL</button>
+              <button type="button" class="tool-universe-card" data-tool="html_entity_codec">&lt;&gt; HTML</button>
+              <button type="button" class="tool-universe-card" data-tool="base32_codec">32 Base32</button>
+              <button type="button" class="tool-universe-card" data-tool="crc32_text"># Checksum</button>
             </div></div>
             <div class="tool-universe-group"><h3>DATOS Y DEV · V14</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Resume este texto con skill.summarize_text (3 frases): ">≡ Resumir texto</button>
-              <button type="button" class="tool-universe-card" data-prompt="Compara estos dos textos con skill.levenshtein_distance: ">Δ Distancia de edición</button>
-              <button type="button" class="tool-universe-card" data-prompt="Convierte la capitalización con skill.case_convert (snake_case): ">ab_ Snake case</button>
-              <button type="button" class="tool-universe-card" data-prompt="Parsea esta configuración con skill.config_parse y enmascara los secretos: ">⚙ Config INI/TOML</button>
-              <button type="button" class="tool-universe-card" data-prompt="Convierte esta hora de zona horaria con skill.timezone_convert: ">◷ Zona horaria</button>
-              <button type="button" class="tool-universe-card" data-prompt="Explícame esta expresión cron con skill.cron_describe: 0 9 * * MON-FRI">⏰ Cron</button>
-              <button type="button" class="tool-universe-card" data-prompt="Formatea este XML con skill.xml_pretty: ">&lt;/&gt; XML bonito</button>
-              <button type="button" class="tool-universe-card" data-prompt="Filtra este log con skill.log_filter (nivel mínimo WARN): ">▤ Filtro de logs</button>
-              <button type="button" class="tool-universe-card" data-prompt="Factoriza este número con skill.integer_tools (factors): ">∑ Enteros</button>
-              <button type="button" class="tool-universe-card" data-prompt="Calcula días laborables con skill.business_days: ">▦ Días laborables</button>
-              <button type="button" class="tool-universe-card" data-prompt="Crea una tabla Markdown con skill.markdown_table: ">|⋯ Tabla Markdown</button>
-              <button type="button" class="tool-universe-card" data-prompt="Convierte este JSON a CSV con skill.json_to_csv: ">⤓ JSON→CSV</button>
+              <button type="button" class="tool-universe-card" data-tool="summarize_text">≡ Resumir texto</button>
+              <button type="button" class="tool-universe-card" data-tool="levenshtein_distance">Δ Distancia de edición</button>
+              <button type="button" class="tool-universe-card" data-tool="case_convert">ab_ Snake case</button>
+              <button type="button" class="tool-universe-card" data-tool="config_parse">⚙ Config INI/TOML</button>
+              <button type="button" class="tool-universe-card" data-tool="timezone_convert">◷ Zona horaria</button>
+              <button type="button" class="tool-universe-card" data-tool="cron_describe">⏰ Cron</button>
+              <button type="button" class="tool-universe-card" data-tool="xml_pretty">&lt;/&gt; XML bonito</button>
+              <button type="button" class="tool-universe-card" data-tool="log_filter">▤ Filtro de logs</button>
+              <button type="button" class="tool-universe-card" data-tool="integer_tools">∑ Enteros</button>
+              <button type="button" class="tool-universe-card" data-tool="business_days">▦ Días laborables</button>
+              <button type="button" class="tool-universe-card" data-tool="markdown_table">|⋯ Tabla Markdown</button>
+              <button type="button" class="tool-universe-card" data-tool="json_to_csv">⤓ JSON→CSV</button>
             </div></div>
             <div class="tool-universe-group"><h3>PERFECCIÓN · V15</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Parsea este git log con skill.git_log_parse: ">⎇ Git log</button>
-              <button type="button" class="tool-universe-card" data-prompt="Formatea este YAML con skill.yaml_pretty (secretos enmascarados): ">YML YAML bonito</button>
-              <button type="button" class="tool-universe-card" data-prompt="Compara estos dos textos palabra a palabra con skill.word_diff: ">≠ Diff por palabras</button>
-              <button type="button" class="tool-universe-card" data-prompt="Dibuja un sparkline de estos números con skill.sparkline: 3, 5, 2, 8, 6, 9, 4, 7">▁▅ Sparklines</button>
-              <button type="button" class="tool-universe-card" data-prompt="Valida este IBAN con skill.iban_tools: ES91 2100 0418 4502 0005 1332">IBAN</button>
-              <button type="button" class="tool-universe-card" data-prompt="Normaliza este teléfono con skill.phone_normalize: ">☎ Teléfono E.164</button>
-              <button type="button" class="tool-universe-card" data-prompt="Codifica esto en binario con skill.binary_codec: ">0101 Binario</button>
-              <button type="button" class="tool-universe-card" data-prompt="Ajusta este texto a 40 columnas con skill.text_wrap: ">↵ Ajustar líneas</button>
-              <button type="button" class="tool-universe-card" data-prompt="¿Qué fase lunar hay el 2026-12-26 según skill.moon_phase?">☾ Luna</button>
+              <button type="button" class="tool-universe-card" data-tool="git_log_parse">⎇ Git log</button>
+              <button type="button" class="tool-universe-card" data-tool="yaml_pretty">YML YAML bonito</button>
+              <button type="button" class="tool-universe-card" data-tool="word_diff">≠ Diff por palabras</button>
+              <button type="button" class="tool-universe-card" data-tool="sparkline">▁▅ Sparklines</button>
+              <button type="button" class="tool-universe-card" data-tool="iban_tools">IBAN</button>
+              <button type="button" class="tool-universe-card" data-tool="phone_normalize">☎ Teléfono E.164</button>
+              <button type="button" class="tool-universe-card" data-tool="binary_codec">0101 Binario</button>
+              <button type="button" class="tool-universe-card" data-tool="text_wrap">↵ Ajustar líneas</button>
+              <button type="button" class="tool-universe-card" data-tool="moon_phase">☾ Luna</button>
             </div></div>
             <div class="tool-universe-group"><h3>COMPLEJAS · V17</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Infiere el esquema JSON de estas muestras con skill.json_schema_generate: ">⧉ Esquema JSON</button>
-              <button type="button" class="tool-universe-card" data-prompt="Pivota esta tabla con skill.table_pivot (agrupa por region, suma amount): ">▦ Pivot</button>
-              <button type="button" class="tool-universe-card" data-prompt="Redacta los datos personales de este texto con skill.text_redact: ">✂ Redactar datos</button>
-              <button type="button" class="tool-universe-card" data-prompt="Analiza este log con skill.log_analyze y agrupa sus firmas: ">▤ Analizar logs</button>
-              <button type="button" class="tool-universe-card" data-prompt="Ensambla un informe Markdown con skill.markdown_report_builder: ">▤ Informe MD</button>
-              <button type="button" class="tool-universe-card" data-prompt="Explícame esta regex con skill.regex_explain: ^\+?\d{9,15}$">⌕ Explicar regex</button>
+              <button type="button" class="tool-universe-card" data-tool="json_schema_generate">⧉ Esquema JSON</button>
+              <button type="button" class="tool-universe-card" data-tool="table_pivot">▦ Pivot</button>
+              <button type="button" class="tool-universe-card" data-tool="text_redact">✂ Redactar datos</button>
+              <button type="button" class="tool-universe-card" data-tool="log_analyze">▤ Analizar logs</button>
+              <button type="button" class="tool-universe-card" data-tool="markdown_report_builder">▤ Informe MD</button>
+              <button type="button" class="tool-universe-card" data-tool="regex_explain">⌕ Explicar regex</button>
             </div></div>
             <div class="tool-universe-group"><h3>NUEVAS · V18</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Sustituye con skill.regex_replace (patrón \b(\w+)@ejemplo\.com, reemplazo \1@correo.local) en este texto: ">⇄ Sustituir regex</button>
-              <button type="button" class="tool-universe-card" data-prompt="Interpreta esta fecha o epoch con skill.timestamp_parse: 2026-12-26">🗓 Fechas y epochs</button>
-              <button type="button" class="tool-universe-card" data-prompt="Convierte este YAML a JSON con skill.json_yaml_convert: ">⇪ JSON ↔ YAML</button>
+              <button type="button" class="tool-universe-card" data-tool="regex_replace">⇄ Sustituir regex</button>
+              <button type="button" class="tool-universe-card" data-tool="timestamp_parse">🗓 Fechas y epochs</button>
+              <button type="button" class="tool-universe-card" data-tool="json_yaml_convert">⇪ JSON ↔ YAML</button>
             </div></div>
             <div class="tool-universe-group"><h3>MEJORAS · V19</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Verifica este código con skill.code_verify_loop (sin ejecutarlo): ">✔ Verificar código</button>
-              <button type="button" class="tool-universe-card" data-prompt="Organiza estas facturas con skill.invoice_organizer y dime cuáles pagar primero: ">🧾 Facturas</button>
-              <button type="button" class="tool-universe-card" data-prompt="Crea un quiz jugable con skill.quiz_builder a partir de estas preguntas: ">❓ Quiz</button>
+              <button type="button" class="tool-universe-card" data-tool="code_verify_loop">✔ Verificar código</button>
+              <button type="button" class="tool-universe-card" data-tool="invoice_organizer">🧾 Facturas</button>
+              <button type="button" class="tool-universe-card" data-tool="quiz_builder">❓ Quiz</button>
             </div></div>
             <div class="tool-universe-group"><h3>COMPLEJAS · V20</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Reconcilia estos dos CSV con skill.csv_reconcile por la columna id. Izquierda: ">⇄ Reconciliar CSV</button>
-              <button type="button" class="tool-universe-card" data-prompt="Revisa mi agenda con skill.schedule_conflicts y dime los solapes por persona: ">🗓 Solapes de agenda</button>
-              <button type="button" class="tool-universe-card" data-prompt="Une estas tablas con skill.table_join por la clave id: ">⨝ Unir tablas</button>
+              <button type="button" class="tool-universe-card" data-tool="csv_reconcile">⇄ Reconciliar CSV</button>
+              <button type="button" class="tool-universe-card" data-tool="schedule_conflicts">🗓 Solapes de agenda</button>
+              <button type="button" class="tool-universe-card" data-tool="table_join">⨝ Unir tablas</button>
             </div></div>
             <div class="tool-universe-group"><h3>EMOCIÓN Y VOZ · V22</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Analiza la emoción y el tono de este mensaje con skill.emotion_analyze: ">🎭 Emoción del texto</button>
-              <button type="button" class="tool-universe-card" data-prompt="Reescribe este texto en tono empático con skill.tone_rewrite (tone: empathetic): ">✍️ Reescribir tono</button>
-              <button type="button" class="tool-universe-card" data-prompt="Haz un guion de voz con skill.speech_script para este texto: ">🎙 Guion de voz</button>
+              <button type="button" class="tool-universe-card" data-tool="emotion_analyze">🎭 Emoción del texto</button>
+              <button type="button" class="tool-universe-card" data-tool="tone_rewrite">✍️ Reescribir tono</button>
+              <button type="button" class="tool-universe-card" data-tool="speech_script">🎙 Guion de voz</button>
             </div></div>
             <div class="tool-universe-group"><h3>LABORATORIO · V24</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Prepara el plan profundo con skill.deep_task_scaffold para este objetivo: ">🧭 Plan profundo</button>
-              <button type="button" class="tool-universe-card" data-prompt="Ordena mis notas confirmadas con skill.memory_recall_rank para este objetivo: ">🧠 Memoria relevante</button>
+              <button type="button" class="tool-universe-card" data-tool="deep_task_scaffold">🧭 Plan profundo</button>
+              <button type="button" class="tool-universe-card" data-tool="memory_recall_rank">🧠 Memoria relevante</button>
             </div></div>
             <div class="tool-universe-group"><h3>DATOS Y NÚMEROS</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Resume esta lista de números con skill.list_stats: ">∑ Estadísticas</button>
-              <button type="button" class="tool-universe-card" data-prompt="Calcula el cambio porcentual de 80 a 100 con skill.percentage_calc.">% Porcentajes</button>
-              <button type="button" class="tool-universe-card" data-prompt="Formatea este número en es-ES con skill.number_format: 1234567.891">1.234 Formato</button>
-              <button type="button" class="tool-universe-card" data-prompt="Simula un préstamo de 10000 al 5.5% a 36 meses con skill.loan_schedule (saldo al mes 12).">€ Préstamo</button>
-              <button type="button" class="tool-universe-card" data-prompt="Calcula mi IMC con skill.bmi_calculator: peso 72 kg, altura 1.78 m.">⚖ IMC</button>
-              <button type="button" class="tool-universe-card" data-prompt="Mide la distancia entre Madrid y Barcelona con skill.haversine_distance.">◎ Distancia</button>
-              <button type="button" class="tool-universe-card" data-prompt="Tira los dados con skill.dice_roll: 2d6+3 (semilla 11).">⚀ Dados</button>
+              <button type="button" class="tool-universe-card" data-tool="list_stats">∑ Estadísticas</button>
+              <button type="button" class="tool-universe-card" data-tool="percentage_calc">% Porcentajes</button>
+              <button type="button" class="tool-universe-card" data-tool="number_format">1.234 Formato</button>
+              <button type="button" class="tool-universe-card" data-tool="loan_schedule">€ Préstamo</button>
+              <button type="button" class="tool-universe-card" data-tool="bmi_calculator">⚖ IMC</button>
+              <button type="button" class="tool-universe-card" data-tool="haversine_distance">◎ Distancia</button>
+              <button type="button" class="tool-universe-card" data-tool="dice_roll">⚀ Dados</button>
             </div></div>
             <div class="tool-universe-group"><h3>DESARROLLO</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Busca los TODO/FIXME de este código con skill.todo_scanner: ">☑ TODOs</button>
-              <button type="button" class="tool-universe-card" data-prompt="Analiza los imports de este código con skill.import_analyzer: ">⇪ Imports</button>
-              <button type="button" class="tool-universe-card" data-prompt="Audita los docstrings de este Python con skill.python_docstring_audit: ">§ Docstrings</button>
-              <button type="button" class="tool-universe-card" data-prompt="Valida estos datos contra mi esquema JSON con skill.json_schema_validate. Te paso ambos ahora: ">✓ Esquema JSON</button>
-              <button type="button" class="tool-universe-card" data-prompt="Compara 1.2.3 y 1.2.10 con skill.semver_tools y dime cuál es mayor y por qué.">v1.2 SemVer</button>
-              <button type="button" class="tool-universe-card" data-prompt="Aplana este JSON con skill.json_flatten: ">⌄ Aplanar JSON</button>
-              <button type="button" class="tool-universe-card" data-prompt="Prueba esta regex con skill.regex_tester: patrón ([A-Za-z]+)@([A-Za-z]+) sobre «ana@correo y luis@web».">⌕ Regex</button>
+              <button type="button" class="tool-universe-card" data-tool="todo_scanner">☑ TODOs</button>
+              <button type="button" class="tool-universe-card" data-tool="import_analyzer">⇪ Imports</button>
+              <button type="button" class="tool-universe-card" data-tool="python_docstring_audit">§ Docstrings</button>
+              <button type="button" class="tool-universe-card" data-tool="json_schema_validate">✓ Esquema JSON</button>
+              <button type="button" class="tool-universe-card" data-tool="semver_tools">v1.2 SemVer</button>
+              <button type="button" class="tool-universe-card" data-tool="json_flatten">⌄ Aplanar JSON</button>
+              <button type="button" class="tool-universe-card" data-tool="regex_tester">⌕ Regex</button>
             </div></div>
             <div class="tool-universe-group"><h3>RED Y FECHAS</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Analiza esta IP con skill.ip_info: 192.168.1.10">◉ IP</button>
-              <button type="button" class="tool-universe-card" data-prompt="Calcula la red de este CIDR con skill.cidr_info: 192.168.1.0/24">▦ CIDR</button>
-              <button type="button" class="tool-universe-card" data-prompt="Extrae los enlaces de este texto con skill.markdown_links: ">↗ Enlaces</button>
-              <button type="button" class="tool-universe-card" data-prompt="Mide el rango del primer trimestre de 2026 con skill.date_range_info (2026-01-01 a 2026-03-31).">▤ Rango de fechas</button>
-              <button type="button" class="tool-universe-card" data-prompt="Convierte 3661 segundos a formato humano con skill.duration_format.">◷ Duración</button>
-              <button type="button" class="tool-universe-card" data-prompt="Calcula la edad exacta con skill.age_calculator: nacimiento 1990-05-20, hoy 2026-12-26.">🎂 Edad</button>
+              <button type="button" class="tool-universe-card" data-tool="ip_info">◉ IP</button>
+              <button type="button" class="tool-universe-card" data-tool="cidr_info">▦ CIDR</button>
+              <button type="button" class="tool-universe-card" data-tool="markdown_links">↗ Enlaces</button>
+              <button type="button" class="tool-universe-card" data-tool="date_range_info">▤ Rango de fechas</button>
+              <button type="button" class="tool-universe-card" data-tool="duration_format">◷ Duración</button>
+              <button type="button" class="tool-universe-card" data-tool="age_calculator">🎂 Edad</button>
             </div></div>
             <div class="tool-universe-group"><h3>UTILIDADES</h3><div class="tool-universe-grid">
-              <button type="button" class="tool-universe-card" data-prompt="Elige al azar con skill.random_picker (semilla 3): Ana, Luis, María, Jorge">🎲 Elección</button>
-              <button type="button" class="tool-universe-card" data-prompt="Evalúa la fortaleza de esta contraseña con skill.password_strength: ">🔒 Contraseña</button>
-              <button type="button" class="tool-universe-card" data-prompt="Convierte este color con skill.color_tools (HEX a RGB/HSL): #8e69d8">🎨 Color</button>
-              <button type="button" class="tool-universe-card" data-prompt="Valida con Luhn este número usando skill.luhn_check: 4539 1488 0343 6467">💳 Luhn</button>
-              <button type="button" class="tool-universe-card" data-prompt="Valida este ISBN con skill.isbn_tools: 978-3-16-148410-0">▤ ISBN</button>
-              <button type="button" class="tool-universe-card" data-prompt="¿Cuándo se ejecuta «0 9 * * 1-5» las próximas 3 veces? Usa skill.cron_next desde 2026-12-26T10:00.">◷ Cron</button>
+              <button type="button" class="tool-universe-card" data-tool="random_picker">🎲 Elección</button>
+              <button type="button" class="tool-universe-card" data-tool="password_strength">🔒 Contraseña</button>
+              <button type="button" class="tool-universe-card" data-tool="color_tools">🎨 Color</button>
+              <button type="button" class="tool-universe-card" data-tool="luhn_check">💳 Luhn</button>
+              <button type="button" class="tool-universe-card" data-tool="isbn_tools">▤ ISBN</button>
+              <button type="button" class="tool-universe-card" data-tool="cron_next">◷ Cron</button>
             </div></div>
           </section>
-          <section class="panel skill-directory" aria-label="Biblioteca de herramientas">
+          <section class="panel skill-runner-panel" id="skill-runner-panel">
+              <div class="panel-heading"><span>EJECUTOR DE HERRAMIENTAS</span><span class="tiny-mark">EN VIVO · LOCAL</span></div>
+              <div class="skill-runner-body">
+                <label>HERRAMIENTA<select id="skill-runner-select"><option value="">Cargando catálogo…</option></select></label>
+                <p id="skill-runner-info" class="field-hint">Elige una herramienta para ver su descripción y un ejemplo de argumentos listo para editar.</p>
+                <label>ARGUMENTOS (JSON)<textarea id="skill-runner-args" rows="4" spellcheck="false" placeholder='{"query": "ejemplo"}'></textarea></label>
+                <div class="lab-actions"><button id="btn-skill-runner" class="button primary-button" type="button">EJECUTAR HERRAMIENTA</button><span id="skill-runner-status" class="tiny-status" aria-live="polite"></span></div>
+                <pre id="skill-runner-output" class="lab-output">El resultado de la ejecución aparecerá aquí. Las herramientas corren en local, con tus permisos; si algo falla, se explicará sin jerga técnica.</pre>
+              </div>
+            </section>
+            <section class="panel skill-directory" aria-label="Biblioteca de herramientas">
             <div class="panel-heading"><span>BUSCADOR DE HERRAMIENTAS</span><span class="tiny-mark">186 SKILLS</span></div>
             <div class="skill-directory-controls"><input id="skill-search" type="search" maxlength="120" placeholder="Busca por nombre o tarea: oleadas, logros, API, sonoridad, exportación…" aria-label="Buscar herramienta" title="Atajo de teclado: Ctrl+K"><select id="skill-category-filter" aria-label="Filtrar por categoría"><option value="">TODAS LAS CATEGORÍAS</option></select><span id="skill-directory-count">Cargando herramientas…</span></div>
             <div id="skill-directory-list" class="skill-directory-list" aria-live="polite"><p class="field-hint">Cargando biblioteca local de herramientas…</p></div>
@@ -40684,9 +40846,10 @@ def test_app_wires_last_user_message_everywhere():
 def test_html_v22_cards_and_counts():
     assert "186 SKILLS" in HTML
     assert "EMOCIÓN Y VOZ · V22" in HTML
-    assert "skill.emotion_analyze" in HTML
-    assert "skill.tone_rewrite" in HTML
-    assert "skill.speech_script" in HTML
+    # v30: las tarjetas abren la herramienta (data-tool), no un prompt.
+    assert 'data-tool="emotion_analyze"' in HTML
+    assert 'data-tool="tone_rewrite"' in HTML
+    assert 'data-tool="speech_script"' in HTML
 
 ===== ARCHIVO: JARVIS-H-10.7.0/tests/test_129_v23_lab_rebuilder.py =====
 """v23: piezas aportadas por el usuario e integradas tras revision —
@@ -41063,8 +41226,9 @@ def test_reconstructor_check_mode_writes_nothing(tmp_path):
 def test_html_v24_cards_and_counts():
     assert "186 SKILLS" in HTML
     assert "LABORATORIO · V24" in HTML
-    assert "skill.deep_task_scaffold" in HTML
-    assert "skill.memory_recall_rank" in HTML
+    # v30: las tarjetas abren la herramienta (data-tool), no un prompt.
+    assert 'data-tool="deep_task_scaffold"' in HTML
+    assert 'data-tool="memory_recall_rank"' in HTML
 
 ===== ARCHIVO: JARVIS-H-10.7.0/tests/test_131_v25_production.py =====
 """v25 Edición Producción: validación de arranque, logging rotativo/JSON,
@@ -42108,9 +42272,11 @@ def test_launcher_cards_open_labs_not_prompts():
         assert f'data-lab="{lab}"' in HTML
 
 
-def test_other_page_prompts_remain_for_tool_universe():
-    # El universo de herramientas conserva sus accesos directos de prompt.
-    assert "data-prompt=" in HTML
+def test_no_prompt_buttons_anywhere_on_page():
+    # v30: ni el launcher ni el universo rellenan el chat con prompts;
+    # las herramientas se abren en su interfaz (data-tool / data-lab).
+    assert "data-prompt=" not in HTML
+    assert "data-tool=" in HTML
 
 
 def test_lab_panel_and_views_exist():
@@ -42181,6 +42347,118 @@ def test_research_returns_web_and_local_shapes():
         else:
             assert web["results"] == []
             assert isinstance(web["error"], str) and web["error"]
+
+===== ARCHIVO: JARVIS-H-10.7.0/tests/test_136_v30_interface.py =====
+"""v30: navegación real, cero prompts y renovación de interfaz.
+
+Arreglos que fija esta suite:
+- El bug que hacía parecer decorativas las pestañas: la regla de id
+  `#chat-view{display:flex}` ganaba a `.view{display:none}`, así que
+  la vista de chat nunca se ocultaba y las demás se apilaban debajo.
+  Ahora solo `.active-view` muestra cada vista, el cambio de pestaña
+  sube al inicio y no rompe si falta un destino.
+- El universo de herramientas ya no rellena el chat: cada tarjeta
+  abre su panel dedicado (18 herramientas) o el EJECUTOR con la
+  herramienta precargada (`POST /api/skills/run` vía `runSkill`).
+- Los atajos del hero preparan el objetivo en el panel de
+  especialistas en vez de pegar texto en el chat.
+- Auditoría estática: todo `$(...)` del JS existe en el HTML.
+"""
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML = (ROOT / "frontend" / "templates" / "index.html").read_text(encoding="utf-8")
+JS = (ROOT / "frontend" / "static" / "app.js").read_text(encoding="utf-8")
+CSS = (ROOT / "frontend" / "static" / "style.css").read_text(encoding="utf-8")
+
+
+def test_chat_view_css_bug_fixed():
+    assert "#chat-view.active-view{display:flex" in CSS
+    assert "#chat-view{display:flex" not in CSS
+    assert ".view{display:none" in CSS
+
+
+def test_every_tab_points_to_a_real_view():
+    buttons = set(re.findall(r'data-view="([^"]+)"', HTML))
+    views = set(re.findall(r'<section id="([^"]+)" class="view[ "]', HTML))
+    assert buttons, "sin pestañas"
+    assert buttons <= views, f"pestañas sin vista: {sorted(buttons - views)}"
+
+
+def test_tab_switching_is_guarded_and_scrolls_top():
+    assert "document.getElementById(button.dataset.view" in JS
+    assert "if (targetView) targetView.classList.add('active-view')" in JS
+    assert "window.scrollTo({ top: 0" in JS
+    # Los cargadores perezosos por vista se conservan.
+    for loader in ("loadWorkspace()", "loadSkills()", "loadTasks()"):
+        assert loader in JS
+
+
+def test_no_prompt_buttons_remain_anywhere():
+    assert "data-prompt=" not in HTML
+    assert "[data-prompt]" not in JS
+    assert HTML.count("data-tool=") >= 82
+    assert 'data-tool="workflow_compose"' in HTML
+
+
+def test_tool_cards_open_dedicated_panels_or_runner():
+    assert "SKILL_PANEL_FOCUS" in JS
+    assert "openTool" in JS and "openSkillRunner" in JS
+    assert "document.querySelectorAll('[data-tool]')" in JS
+    for skill in ("calculator", "unit_converter", "text_analyzer", "web_search"):
+        assert f"{skill}:" in JS
+
+
+def test_skill_runner_panel_exists_and_runs():
+    for element_id in ("skill-runner-panel", "skill-runner-select", "skill-runner-args",
+                       "skill-runner-output", "skill-runner-info", "btn-skill-runner"):
+        assert f'id="{element_id}"' in HTML
+    assert "btn-skill-runner" in JS
+    assert "/api/skills/run" in JS  # vía el helper runSkill existente
+
+
+def test_hero_shortcuts_prepare_specialist_objective():
+    assert HTML.count("data-objective=") == 6
+    assert "specialist-objective" in JS
+    assert "DISEÑAR EQUIPO" in JS
+
+
+def test_interface_renewal_markers():
+    assert "@keyframes viewIn" in CSS
+    assert ".view.active-view{animation:viewIn" in CSS
+    assert ".left-rail .nav-tab::before" in CSS
+    assert ".panel-flash" in CSS
+    assert ".tool-universe-card::after" in CSS
+
+
+def test_no_dead_dom_references():
+    html_ids = set(re.findall(r'id="([^"]+)"', HTML))
+    refs = set(re.findall(r"\$\('([A-Za-z0-9_-]+)'\)", JS))
+    assert refs, "sin referencias DOM analizadas"
+    assert refs <= html_ids, f"refs JS sin elemento: {sorted(refs - html_ids)}"
+
+
+def _headers(client) -> dict[str, str]:
+    page = client.get("/")
+    token = re.search(r'<meta name="jarvis-token" content="([^"]+)"', page.text).group(1)
+    return {"X-Jarvis-Token": token}
+
+
+def test_skill_runner_backend_executes_safe_skill():
+    from fastapi.testclient import TestClient
+    from backend.main import app
+    with TestClient(app, base_url="http://127.0.0.1") as client:
+        headers = _headers(client)
+        denied = client.post("/api/skills/run", json={"skill_id": "calculator",
+                                                      "arguments": {"expression": "2+2"}})
+        assert denied.status_code == 403
+        response = client.post("/api/skills/run", headers=headers,
+                               json={"skill_id": "calculator", "arguments": {"expression": "2+2"}})
+        assert response.status_code == 200
+        body = response.json()
+        assert "result" in body
+        assert "4" in str(body["result"])
 
 ===== ARCHIVO: JARVIS-H-10.7.0/tests/test_67_toolbox_and_attachments.py =====
 import os
@@ -42358,7 +42636,8 @@ def test_workspace_tool_launcher_cards_are_present_and_prompt_connected():
         assert label in html
     # v29: las tarjetas abren laboratorios funcionales (data-lab), no prompts.
     assert 'document.querySelectorAll(\'[data-lab]\')' in js
-    assert 'document.querySelectorAll(\'[data-prompt]\')' in js  # el universo de herramientas lo sigue usando
+    assert "[data-prompt]" not in js  # v30: ningún acceso rellena el chat con prompts
+    assert "data-prompt=" not in html
     assert "tool-launch-card" in html
     assert 'tool-launch-card" data-prompt' not in html
     assert 'signature-studio" data-prompt' not in html
@@ -45576,7 +45855,7 @@ def test_hud_exposes_intelligence_controls_and_decision_signals():
         assert page.status_code == 200
         for marker in (
             'id="executive-deck"', 'id="response-style"', 'id="initiative-level"',
-            'id="active-objective"', 'id="decision-stream"', 'data-prompt=',
+            'id="active-objective"', 'id="decision-stream"', 'data-tool=',
         ):
             assert marker in page.text
 
@@ -49272,6 +49551,72 @@ con el token CSRF (`X-Jarvis-Token`), como el resto de la API.
 El universo de herramientas de la parte inferior conserva sus
 accesos directos `data-prompt` (rellenan el chat con la orden de la
 habilidad); solo el launcher principal cambió a laboratorios.
+
+===== ARCHIVO: JARVIS-H-10.7.0/docs/V30_INTERFACE.md =====
+# v30 — Navegación real, cero prompts y renovación de interfaz
+
+## El bug de las «pestañas de decoración»
+
+Las pestañas (Conversación, Workspace, Acciones, Herramientas, …)
+cambiaban la clase activa, pero la vista de chat **nunca se ocultaba**:
+la regla `#chat-view{display:flex}` (especificidad de id) ganaba a
+`.view{display:none}`, así que al pulsar otra pestaña su vista se
+apilaba debajo del chat en lugar de sustituirlo. Por eso parecían
+decoración.
+
+Arreglo en `style.css`: la regla pasa a
+`#chat-view.active-view{display:flex;…}`. Además, el cambio de
+pestaña ahora está protegido (si faltara una vista, no rompe), sube
+la página al inicio y conserva los cargadores perezosos por vista
+(`loadWorkspace`, `loadSkills`, `loadTasks`, memoria, automatización).
+
+## Universo de herramientas sin prompts
+
+Las 82 tarjetas del universo ya no rellenan el chat (`data-prompt`
+desaparece de toda la página, incluido su handler). Cada tarjeta
+lleva `data-tool="<skill_id>"` (extraído del antiguo texto del
+prompt, que nombraba la habilidad) y al pulsarla:
+
+- **18 herramientas con panel propio** (calculadora, conversor,
+  analizador de texto, JSON, CSV, fechas, diffs, hash, base64, URL,
+  UUID, tokens, búsqueda web, diagnóstico…): se abre su panel, se
+  enfoca su primer control y el panel destella en dorado.
+- **El resto**: se abre el nuevo **Ejecutor de herramientas**
+  (`#skill-runner-panel`) con la herramienta precargada: selector con
+  el catálogo completo (186 skills), descripción y ejemplo de
+  argumentos del catálogo (`input_hint`) editables en JSON, botón
+  EJECUTAR (vía el helper `runSkill` → `POST /api/skills/run`) y
+  salida legible. El botón «PREPARAR UN FLUJO» abre el ejecutor con
+  `workflow_compose` precargado.
+
+Los 6 atajos del héroe (estrategia, auditoría, desafíos…) ya no
+pegan texto en el chat: cambian a la vista Workspace, rellenan el
+objetivo del panel **Equipo de especialistas** y lo enfocan para
+pulsar DISEÑAR EQUIPO (ruta real `/api/agents/route`).
+
+## Renovación visual
+
+- Pestañas laterales como píldoras con punto de estado: la activa
+  brilla en dorado con barra lateral; hover con desplazamiento.
+- Entrada animada de cada vista (`viewIn`) al cambiar de pestaña.
+- Paneles con superficie y sombra consistentes (radio 14px); foco
+  dorado visible en inputs/selects/textarea.
+- Tarjetas del universo con affordance «ABRIR ›» al pasar el cursor.
+- Barras de desplazamiento finas y discretas.
+
+## Verificación
+
+- `tests/test_136_v30_interface.py`: bug CSS fijado, toda pestaña
+  apunta a una vista real, cero `data-prompt`, mapa de paneles,
+  ejecutor cableado, renovación presente, auditoría de referencias
+  DOM (todo `$(...)` del JS existe en el HTML) y ejecución real de
+  una habilidad segura por `POST /api/skills/run`.
+- Suite completa y `.cjs` de frontend en verde; pins de
+  `test_68`, `test_135` y perfiles actualizados a la nueva realidad
+  (`data-lab`/`data-tool`, sin prompts).
+
+Los IDs funcionales existentes se conservan; los cambios son de
+comportamiento (aperturas reales) y de CSS, sin tocar endpoints.
 
 ===== ARCHIVO: JARVIS-H-10.7.0/docs/WORKFLOW_COMPOSE.md =====
 # Flujos compuestos de herramientas

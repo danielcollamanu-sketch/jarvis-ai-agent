@@ -27,9 +27,11 @@ def test_launcher_cards_open_labs_not_prompts():
         assert f'data-lab="{lab}"' in HTML
 
 
-def test_other_page_prompts_remain_for_tool_universe():
-    # El universo de herramientas conserva sus accesos directos de prompt.
-    assert "data-prompt=" in HTML
+def test_no_prompt_buttons_anywhere_on_page():
+    # v30: ni el launcher ni el universo rellenan el chat con prompts;
+    # las herramientas se abren en su interfaz (data-tool / data-lab).
+    assert "data-prompt=" not in HTML
+    assert "data-tool=" in HTML
 
 
 def test_lab_panel_and_views_exist():

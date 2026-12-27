@@ -472,6 +472,24 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   `JARVIS-H-10.7.0/tests/test_135_v29_labs.py` y launcher actualizado
   en `test_68_tool_launcher.py`. Detalle en
   [`JARVIS-H-10.7.0/docs/V29_LABS.md`](JARVIS-H-10.7.0/docs/V29_LABS.md).
+- **v30 Navegación real + cero prompts + interfaz renovada**: corregido
+  el bug que hacía parecer decorativas las pestañas — la regla
+  `#chat-view{display:flex}` (id) ganaba a `.view{display:none}` y el
+  chat nunca se ocultaba; ahora cada pestaña sustituye de verdad (con
+  guarda ante destinos ausentes, subida al inicio y cargadores
+  perezosos intactos). El universo de herramientas ya no rellena el
+  chat: 82 tarjetas con `data-tool` abren su panel dedicado (18) o el
+  nuevo **Ejecutor de herramientas** precargado con la skill
+  (`POST /api/skills/run`, catálogo completo, ejemplo `input_hint`);
+  el chip de flujo abre `workflow_compose` en el ejecutor y los 6
+  atajos del héroe preparan el objetivo en el panel de especialistas.
+  `data-prompt` desaparece de toda la página. Renovación CSS:
+  pestañas píldora con punto de estado, entrada animada de vistas,
+  paneles consistentes, foco dorado, destello al abrir herramienta y
+  scrollbars discretas. Suite 752 passed + 7/7 `.cjs`; pruebas en
+  `JARVIS-H-10.7.0/tests/test_136_v30_interface.py` (incl. auditoría
+  de referencias DOM y ejecución real de habilidad). Detalle en
+  [`JARVIS-H-10.7.0/docs/V30_INTERFACE.md`](JARVIS-H-10.7.0/docs/V30_INTERFACE.md).
 
 
 

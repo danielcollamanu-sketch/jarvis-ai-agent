@@ -189,7 +189,7 @@ input,select,textarea{font-family:var(--sans)}
 /* ---------- 6. Escenario principal: vistas y encabezados ---------- */
 .view{display:none;min-height:560px}
 .view.active-view{display:block}
-#chat-view{display:flex;flex-direction:column;gap:14px}
+#chat-view.active-view{display:flex;flex-direction:column;gap:14px}
 #chat-view .view-heading{order:0}
 #chat-view .tool-launcher{order:1;border-radius:28px}
 #chat-view .cognition-console{order:2}
@@ -910,3 +910,36 @@ input,select,textarea{font-family:var(--sans)}
 .lab-row-meta{font:9px var(--mono);color:var(--muted);overflow-wrap:anywhere}
 .tiny-status{font:9px var(--mono);color:var(--muted)}
 @media(max-width:760px){.lab-grid{grid-template-columns:1fr}}
+
+
+/* ---------- Renovación de interfaz (v30: navegación real y jerarquía) ---------- */
+/* Pestañas: píldoras con punto de estado; la activa brilla en dorado */
+.left-rail .nav-tabs{border-radius:16px;padding:11px;background:linear-gradient(160deg,#1d1633,#0e0b1a);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),var(--shadow-soft)}
+.left-rail .nav-tab{position:relative;display:flex;align-items:center;gap:9px;min-height:38px;border-radius:11px;font-size:10px;letter-spacing:.9px;transition:background .18s,color .18s,transform .18s}
+.left-rail .nav-tab::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#5c4f7d;transition:background .18s,box-shadow .18s}
+.left-rail .nav-tab:hover{transform:translateX(2px)}
+.left-rail .nav-tab:hover::before{background:#b49ae0}
+.left-rail .nav-tab.active::before{background:var(--gold);box-shadow:0 0 10px rgba(238,197,109,.8)}
+/* Vistas: entrada suave al cambiar de pestaña */
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.view.active-view{animation:viewIn .34s ease both}
+/* Paneles: superficie consistente; destello al abrir su herramienta */
+.panel{border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+@keyframes panelFlash{0%{box-shadow:0 0 0 2px var(--gold),0 0 26px rgba(238,197,109,.45)}100%{box-shadow:0 14px 34px rgba(0,0,0,.28)}}
+.panel-flash{animation:panelFlash .9s ease-out 2}
+.panel input:focus,.panel textarea:focus,.panel select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(238,197,109,.16);outline:none}
+/* Universo de herramientas: la tarjeta promete apertura, no un prompt */
+.tool-universe-card{position:relative}
+.tool-universe-card::after{content:"ABRIR \203A";position:absolute;right:10px;bottom:7px;font:800 8px var(--mono);letter-spacing:1px;color:var(--gold);opacity:0;transform:translateX(-3px);transition:opacity .18s,transform .18s}
+.tool-universe-card:hover::after{opacity:1;transform:none}
+/* Ejecutor de herramientas */
+.skill-runner-panel .skill-runner-body{padding:2px 14px 14px}
+.skill-runner-panel label{display:block;margin:0 0 10px}
+.skill-runner-panel label select,.skill-runner-panel label textarea{width:100%;margin-top:5px}
+.skill-runner-panel textarea{font:10px/1.5 var(--mono)}
+/* Barras de desplazamiento discretas */
+*{scrollbar-width:thin;scrollbar-color:#3b2d5e transparent}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#3b2d5e;border-radius:99px}
+::-webkit-scrollbar-track{background:transparent}
+@media(max-width:1180px){.left-rail .nav-tab:hover{transform:none}}
