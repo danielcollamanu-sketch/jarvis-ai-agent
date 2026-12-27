@@ -121,6 +121,8 @@ def _score(message: str, data: dict[str, Any]) -> tuple[float, list[str]]:
     words = len(text.split())
     if words >= 120:
         add(0.08, "peticion extensa")
+    if text.count("?") >= 3:
+        add(0.06, "varias preguntas: descomponer")
     elif 0 < words <= 5:
         score = max(0.0, score - 0.10)
     return max(0.0, min(1.0, score)), reasons[:4]
@@ -161,7 +163,8 @@ def _domain(cognitive_data: dict[str, Any], best_of_id: str) -> str:
 
 
 def craft_prompt_profile(message: str, cognitive_data: dict[str, Any] | None = None,
-                         best_of_id: str = "", thinking_mode: str = "auto") -> dict[str, Any]:
+                         best_of_id: str = "", thinking_mode: str = "auto",
+                         connectivity: dict[str, Any] | None = None) -> dict[str, Any]:
     """Effort tier + compact brief (golden rules + tier/domain directives)."""
     data = cognitive_data if isinstance(cognitive_data, dict) else {}
     effort = assess_effort(message, data, thinking_mode)
@@ -173,7 +176,12 @@ def craft_prompt_profile(message: str, cognitive_data: dict[str, Any] | None = N
         directives.append(
             "Cierra con 2-3 preguntas sugeridas para profundizar la búsqueda, "
             "solo si la investigación lo amerita (estilo Perplexity).")
-    if _LIVE_INFO.search(str(message or "")):
+    _conn_mode = str((connectivity or {}).get("mode") or "").strip().lower()
+    if _conn_mode == "offline":
+        directives.append(
+            "MODO OFFLINE (sin búsqueda web): responde solo con herramientas locales y "
+            "conocimiento general; declara explícitamente que no tienes datos actuales en vivo.")
+    elif _LIVE_INFO.search(str(message or "")):
         directives.append(
             "Si la respuesta depende de datos actuales o en vivo: busca primero con la "
             "herramienta de búsqueda disponible, cita las fuentes con su fecha y di "
@@ -197,6 +205,6 @@ def craft_prompt_profile(message: str, cognitive_data: dict[str, Any] | None = N
         "REGLAS DE ORO DEL AGENTE:",
         *[f"- {rule}" for rule in GOLDEN_RULES],
     ]
-    return {**effort, "domain": domain, "live_info": bool(_LIVE_INFO.search(str(message or ""))), "directives": directives,
+    return {**effort, "domain": domain, "live_info": bool(_LIVE_INFO.search(str(message or ""))), "connectivity_mode": _conn_mode, "directives": directives,
             "estimated_tokens": estimated_tokens,
             "golden_rules": list(GOLDEN_RULES), "brief": "\n".join(lines)}

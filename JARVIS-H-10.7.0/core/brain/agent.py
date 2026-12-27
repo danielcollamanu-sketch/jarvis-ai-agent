@@ -15,6 +15,7 @@ from core.brain.grounding import grounding_audit
 from core.brain.model_profile import generation_params, load_model_profile, profile_brief, profile_summary
 from core.brain.prompt_craft import craft_prompt_profile
 from core.brain.deep_reasoning import apply_deep_reasoning, verification_pass
+from core.brain.connectivity import connectivity_status
 from core.brain.autonomy import autonomy_brief, detect_autonomy_intent
 from core.brain.orchestrator import TaskOrchestrator
 from core.brain.processing import pack_context_pieces
@@ -483,7 +484,8 @@ class PersonalAgent:
         # Effort tier + golden rules (Claude-guide method): pure computation
         # over the cognitive profile; shapes the brief, calls no model.
         craft = craft_prompt_profile(message, cognitive_data, best_of_id=best_of.id,
-                                     thinking_mode=thinking_mode)
+                                     thinking_mode=thinking_mode,
+                                     connectivity=connectivity_status(self.config))
         cognitive_data["prompt_craft"] = craft
         # Reference-model profile (Qwen2.5-Coder-7B-Instruct, from the user's
         # attached configs): sampling traits + capability brief. top_p is

@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-DEEP_REASONING_VERSION = "1.3.0"
+DEEP_REASONING_VERSION = "1.4.0"
 
 # Domain-specific verification checklists (v12): each entry is a concrete
 # extra check the model/self-critique pass should run for that domain.
@@ -88,6 +88,8 @@ def deep_reasoning_brief(craft: dict[str, Any], domain: str | None = None) -> di
         "plan": plan,
         "token_budget_hint": "asigna la mayor parte al paso más incierto; no repitas texto ya verificado",
         "stop_rule": "si un paso no puede verificarse, dilo y detente en él en lugar de inventar el resto",
+        "assumption_policy": "Declara cada suposición con la marca «Supuesto:» y qué la invalidaría; nunca la disfraces de hecho.",
+        "cross_check": "Toda cifra clave se verifica por dos vías (herramienta determinista y estimación o fuente independiente); si discrepan, reporta la discrepancia.",
     }
 
 
@@ -114,7 +116,11 @@ def verification_pass(draft: str, sources: list[str] | None = None) -> dict[str,
                       + len(re.findall(r"\b\d{1,2} de (?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b", text.lower())))
     if numeric_claims and not sources and len(text) > 280:
         flags.append(f"{numeric_claims} cifra(s)/fecha(s) sin fuente listada: verifícalas con una herramienta determinista o márcalas como estimación")
-    return {"version": DEEP_REASONING_VERSION, "checked_chars": len(text), "numeric_claims": numeric_claims,
+    _markers = ("supongo que", "asumo que", "asumiendo", "doy por hecho", "en el supuesto de que", "dando por hecho")
+    assumptions = [s.strip()[:160] for s in re.split(r"(?<=[.!?])\s+", text) if any(m in s.lower() for m in _markers)][:5]
+    if assumptions:
+        flags.append(f"{len(assumptions)} supuesto(s) explícito(s) detectado(s): decláralos o verifícalos antes de concluir")
+    return {"version": DEEP_REASONING_VERSION, "checked_chars": len(text), "numeric_claims": numeric_claims, "assumptions": assumptions,
             "hedge_count": hedges, "verified_ratio": round(verified_ratio, 2),
             "links": links, "flags": flags, "needs_revision": bool(flags)}
 

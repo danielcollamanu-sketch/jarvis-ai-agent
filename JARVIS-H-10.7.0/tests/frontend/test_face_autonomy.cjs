@@ -104,6 +104,12 @@ async function main() {
   assert.equal(face.detect('lamentablemente hubo un problema serio'), 'concerned');
   assert.equal(face.detect('déjame pensar, por un lado sí'), 'thinking');
 
+  // v17: escribiendo por chunks, la expresión sigue al texto sin botones
+  face.speakingText('Estamos analizando la situación con calma y paso a paso.');
+  assert.equal(face.current, 'thinking');
+  face.speakingText('Estamos analizando la situación con calma. ¡Excelente, quedó perfecto!');
+  assert.equal(face.current, 'happy');
+
   console.log('face autonomy (speaking + idle): assertions passed');
 }
 

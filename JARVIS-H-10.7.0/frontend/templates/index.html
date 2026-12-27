@@ -54,7 +54,7 @@
           <div class="panel-heading"><span>CAPACIDADES</span><span class="tiny-mark">02</span></div>
           <div class="capability"><span class="cap-icon">◈</span><div><b>RAZONAMIENTO</b><small>Modelos enrutados por tipo de tarea</small></div></div>
           <div class="capability"><span class="cap-icon">⌂</span><div><b>MEMORIA</b><small>Recuerdos relevantes y correcciones</small></div></div>
-          <div class="capability"><span class="cap-icon">⌘</span><div><b>HABILIDADES</b><small>166 herramientas adaptativas y verificables</small></div></div>
+          <div class="capability"><span class="cap-icon">⌘</span><div><b>HABILIDADES</b><small>172 herramientas adaptativas y verificables</small></div></div>
           <div class="capability"><span class="cap-icon">◇</span><div><b>ESTRATEGIA</b><small>Planificación, prioridades y riesgos</small></div></div>
           <div class="capability"><span class="cap-icon">♫</span><div><b>VOZ</b><small>Activación manual · navegador o local</small></div></div>
         </section>
@@ -153,7 +153,7 @@
             <div class="message assistant"><div class="message-avatar">JH</div><div class="message-content"><div class="message-label">JARVIS-H <span>INICIALIZACIÓN</span></div><div class="message-bubble">Estoy en línea. Tráeme un problema, una idea ambiciosa o una decisión difícil. Voy a buscar la estructura detrás del ruido, cuestionar las premisas débiles y proponerte una ruta defendible. No confundas seguridad con certeza: distinguiré lo que sabemos, lo que inferimos y lo que todavía debe comprobarse. Tú marcas el objetivo; yo preparo la estrategia. Las acciones sobre tu equipo seguirán bajo tu autorización.</div></div></div>
           </div>
           <div class="composer-wrap">
-            <div class="composer-tools"><span>ENTRADA NATURAL / CANAL PRIVADO</span><span id="voice-state">VOZ: EN ESPERA</span></div>
+            <div class="composer-tools"><span>ENTRADA NATURAL / CANAL PRIVADO</span><span id="connectivity-badge" title="Modo de conexión">MODO: …</span><span id="voice-state">VOZ: EN ESPERA</span></div>
             <div class="command-chips" aria-label="Atajos de pensamiento"><button type="button" data-prompt="Examina críticamente esta idea: identifica premisas, puntos ciegos, riesgos y la alternativa más sólida. ">DESAFÍA MI IDEA</button><button type="button" data-prompt="Convierte este objetivo en un plan ejecutable: hitos, dependencias, prioridades, riesgos y criterios de éxito. ">DISEÑA LA ESTRATEGIA</button><button type="button" data-prompt="Analiza esto con profundidad. Distingue hechos, inferencias, supuestos y aspectos pendientes de verificar. ">ANÁLISIS PROFUNDO</button><button type="button" data-prompt="Busca la solución más elegante y eficiente. Compara alternativas y recomienda una con argumentos. ">ENCUENTRA LA MEJOR RUTA</button></div>
             <div class="attachment-row"><button id="btn-attach" class="attach-button" type="button" title="Adjuntar documento">＋ Adjuntar</button><input id="attachment-input" type="file" accept=".txt,.md,.markdown,.csv,.pdf,.docx" hidden><span id="attachment-status" aria-live="polite">PDF, DOCX, CSV, Markdown o TXT · máximo 10 MB</span></div>
             <div class="composer"><textarea id="user-input" rows="1" placeholder="Escribe, pregunta, analiza o crea algo…" maxlength="12000"></textarea><button id="btn-voice" class="icon-button" title="Dictar mensaje" aria-label="Dictar mensaje">◉</button><button id="btn-send" class="send-button">Enviar <span>↗</span></button></div>
@@ -278,7 +278,7 @@
             <button type="button" class="button primary-button" data-prompt="Usa skill.workflow_compose para preparar un flujo de herramientas de solo lectura para mi proyecto. Primero descubre las habilidades necesarias, organiza entre 2 y 8 pasos con dependencias, pasa resultados con referencias $ref, ejecuta el flujo permitido y resume resultados y límites. No uses acciones mutables.">PREPARAR UN FLUJO</button>
           </section>
           <section class="panel tool-universe" aria-label="Universo de herramientas">
-            <div class="panel-heading"><span>UNIVERSO DE HERRAMIENTAS / ACCESO DIRECTO</span><span class="tiny-mark">166 DESTINOS · PULSA Y SE PREPARA TU MENSAJE</span></div>
+            <div class="panel-heading"><span>UNIVERSO DE HERRAMIENTAS / ACCESO DIRECTO</span><span class="tiny-mark">172 DESTINOS · PULSA Y SE PREPARA TU MENSAJE</span></div>
             <div class="tool-universe-group"><h3>TEXTO E IDIOMA</h3><div class="tool-universe-grid">
               <button type="button" class="tool-universe-card" data-prompt="Transforma este texto con skill.text_transform: ">✎ Transformar texto</button>
               <button type="button" class="tool-universe-card" data-prompt="Codifica esto en Morse con skill.morse_codec: ">·− Morse</button>
@@ -323,6 +323,14 @@
               <button type="button" class="tool-universe-card" data-prompt="Ajusta este texto a 40 columnas con skill.text_wrap: ">↵ Ajustar líneas</button>
               <button type="button" class="tool-universe-card" data-prompt="¿Qué fase lunar hay el 2026-12-26 según skill.moon_phase?">☾ Luna</button>
             </div></div>
+            <div class="tool-universe-group"><h3>COMPLEJAS · V17</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-prompt="Infiere el esquema JSON de estas muestras con skill.json_schema_generate: ">⧉ Esquema JSON</button>
+              <button type="button" class="tool-universe-card" data-prompt="Pivota esta tabla con skill.table_pivot (agrupa por region, suma amount): ">▦ Pivot</button>
+              <button type="button" class="tool-universe-card" data-prompt="Redacta los datos personales de este texto con skill.text_redact: ">✂ Redactar datos</button>
+              <button type="button" class="tool-universe-card" data-prompt="Analiza este log con skill.log_analyze y agrupa sus firmas: ">▤ Analizar logs</button>
+              <button type="button" class="tool-universe-card" data-prompt="Ensambla un informe Markdown con skill.markdown_report_builder: ">▤ Informe MD</button>
+              <button type="button" class="tool-universe-card" data-prompt="Explícame esta regex con skill.regex_explain: ^\+?\d{9,15}$">⌕ Explicar regex</button>
+            </div></div>
             <div class="tool-universe-group"><h3>DATOS Y NÚMEROS</h3><div class="tool-universe-grid">
               <button type="button" class="tool-universe-card" data-prompt="Resume esta lista de números con skill.list_stats: ">∑ Estadísticas</button>
               <button type="button" class="tool-universe-card" data-prompt="Calcula el cambio porcentual de 80 a 100 con skill.percentage_calc.">% Porcentajes</button>
@@ -359,7 +367,7 @@
             </div></div>
           </section>
           <section class="panel skill-directory" aria-label="Biblioteca de herramientas">
-            <div class="panel-heading"><span>BUSCADOR DE HERRAMIENTAS</span><span class="tiny-mark">166 SKILLS</span></div>
+            <div class="panel-heading"><span>BUSCADOR DE HERRAMIENTAS</span><span class="tiny-mark">172 SKILLS</span></div>
             <div class="skill-directory-controls"><input id="skill-search" type="search" maxlength="120" placeholder="Busca por nombre o tarea: oleadas, logros, API, sonoridad, exportación…" aria-label="Buscar herramienta"><select id="skill-category-filter" aria-label="Filtrar por categoría"><option value="">TODAS LAS CATEGORÍAS</option></select><span id="skill-directory-count">Cargando herramientas…</span></div>
             <div id="skill-directory-list" class="skill-directory-list" aria-live="polite"><p class="field-hint">Cargando biblioteca local de herramientas…</p></div>
             <pre id="skill-directory-output" class="skill-output">Selecciona «Probar ejemplo» o prepara una herramienta en el chat.</pre>

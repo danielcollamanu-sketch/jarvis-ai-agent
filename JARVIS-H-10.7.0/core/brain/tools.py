@@ -52,6 +52,9 @@ SAFE_AGENT_SKILLS = frozenset({
     # v15 tools (reviewed: pure deterministic transforms/parsers, secrets masked):
     "git_log_parse", "yaml_pretty", "word_diff", "sparkline", "iban_tools",
     "phone_normalize", "binary_codec", "text_wrap", "moon_phase",
+    # v17 complex tools (reviewed: pure deterministic composites, no network):
+    "json_schema_generate", "table_pivot", "text_redact", "log_analyze",
+    "markdown_report_builder", "regex_explain",
 })
 
 
@@ -205,6 +208,7 @@ PROTOCOLO DE HERRAMIENTAS JARVIS-H:
 - El catálogo incluye utilidades deterministas de texto, datos, codificación, fechas, red y desarrollo (regex, semver, esquemas JSON, cron, colores, préstamos, distancias): preférelas frente a respuestas aproximadas cuando la petición encaje.
 - Incluye además (v14): resúmenes extractivos (summarize_text), distancia de edición (levenshtein_distance), capitalización (case_convert), parseo de configuración con secretos enmascarados (config_parse), zonas horarias (timezone_convert), descripción cron (cron_describe), XML (xml_pretty), filtros de logs (log_filter), enteros primos/factores (integer_tools), días laborables (business_days), tablas Markdown (markdown_table) y JSON→CSV (json_to_csv).
 - Y en v15: parseo de git log (git_log_parse), formato YAML con secretos enmascarados (yaml_pretty), diff por palabras (word_diff), sparklines (sparkline), IBAN (iban_tools), teléfonos E.164 (phone_normalize), códec binario (binary_codec), ajuste de líneas (text_wrap) y fase lunar aproximada (moon_phase).
+- Y en v17 (herramientas complejas): infiere esquemas JSON desde muestras (json_schema_generate), pivota tablas por grupo (table_pivot), redacta datos personales con validación (text_redact), analiza logs por firmas (log_analyze), ensambla informes Markdown completos (markdown_report_builder) y explica regex token a token (regex_explain).
 HERRAMIENTAS:
 {catalog}
 """

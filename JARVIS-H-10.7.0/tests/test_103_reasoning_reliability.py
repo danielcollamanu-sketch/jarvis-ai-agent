@@ -239,8 +239,8 @@ def test_all_reasoning_skill_examples_are_strict_json(tmp_path, monkeypatch):
     assert {"evidence_ledger_builder", "decision_sensitivity_audit", "assumption_register_builder", "test_strategy_builder",
             "dependency_graph_audit", "requirements_conflict_audit", "confidence_calibration_report"} <= ids
     assert all(isinstance(json.loads(item["input_hint"]), dict) for item in registry.list_skills())
-    assert len(ids) == 166
-    assert len(SAFE_AGENT_SKILLS) == 164
+    assert len(ids) == 172
+    assert len(SAFE_AGENT_SKILLS) == 170
 
 
 def test_context_configuration_allows_more_retrieved_evidence_than_legacy_cap():

@@ -297,3 +297,18 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   `sentiment_analysis` (lexicón y negación). Tests: **572 passed** + 6 `.cjs`;
   LOC 37.820. Detalle en
   [`JARVIS-H-10.7.0/docs/V16_PROCESSING_FACE_AND_TOOLS.md`](JARVIS-H-10.7.0/docs/V16_PROCESSING_FACE_AND_TOOLS.md).
+- **v17 Online/Offline + profundidad + herramientas complejas**: modo
+  ONLINE/OFFLINE verdadero (`core/brain/connectivity.py` espejo de
+  `BRAVE_SEARCH_API_KEY` + override `JARVIS_MODE`), endpoint
+  `GET /api/connectivity`, directiva OFFLINE en el procesamiento y distintivo
+  ●/○ en la interfaz con sondeo. Razonamiento más profundo: señal
+  «varias preguntas» en el esfuerzo, `deep_reasoning` 1.4.0 (política de
+  supuestos, doble verificación de cifras, extracción de supuestos en
+  `verification_pass`). Herramientas: 6 complejas nuevas
+  (`json_schema_generate`, `table_pivot`, `text_redact` con checksums,
+  `log_analyze` por firmas, `markdown_report_builder`, `regex_explain`) →
+  **172 skills** (170 seguras); `calculator` +5 funciones, `hash_text`
+  +sha3_256. Cara autónoma re-verificada escribiendo por chunks. Tests:
+  **591 passed** + 6 `.cjs`; re-auditoría de mutación: 0 crashes; LOC 38.808.
+  Detalle en
+  [`JARVIS-H-10.7.0/docs/V17_ONLINE_OFFLINE_DEPTH.md`](JARVIS-H-10.7.0/docs/V17_ONLINE_OFFLINE_DEPTH.md).

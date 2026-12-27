@@ -22,7 +22,7 @@ def _run(registry, skill_id, args):
 def test_v15_skills_registered_safe_and_hints_run() -> None:
     registry = SkillRegistry()
     by_id = {s["id"]: s for s in registry.list_skills()}
-    assert len(by_id) == 166
+    assert len(by_id) == 172
     for skill_id in V15_IDS:
         assert skill_id in by_id and skill_id in SAFE_AGENT_SKILLS
         result = _run(registry, skill_id, json.loads(by_id[skill_id]["input_hint"]))
@@ -155,7 +155,7 @@ def test_moon_phase_known_dates() -> None:
 
 
 def test_deep_reasoning_domain_aliases_and_v12_items() -> None:
-    assert DEEP_REASONING_VERSION == "1.3.0"
+    assert DEEP_REASONING_VERSION == "1.4.0"
     assert _domain_checklist("code") == _domain_checklist("coding") != []
     assert _domain_checklist("business") == _domain_checklist("planning") != []
     assert any("config_parse" in item for item in _domain_checklist("coding"))

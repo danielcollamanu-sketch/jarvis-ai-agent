@@ -26,7 +26,7 @@ def test_registry_exposes_new_advanced_skills_with_json_examples(registry):
     }
     assert expected <= ids
     assert SAFE_AGENT_SKILLS <= ids
-    assert len(ids) == 166
+    assert len(ids) == 172
     for item in items:
         assert isinstance(json.loads(item["input_hint"]), dict), item["id"]
 

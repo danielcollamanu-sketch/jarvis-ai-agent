@@ -1472,6 +1472,21 @@ $('btn-export-training')?.addEventListener('click', async () => {
   } catch (error) { logActivity(`No se pudo exportar el entrenamiento: ${error.message}`, true); }
 });
 
+async function refreshConnectivityBadge() {
+  const badge = $('connectivity-badge');
+  if (!badge) return;
+  try {
+    const data = await api('/api/connectivity');
+    const online = Boolean(data && data.mode === 'online');
+    badge.textContent = online ? '● ONLINE' : '○ OFFLINE';
+    badge.classList.toggle('online', online);
+    badge.title = data && data.reason ? String(data.reason) : '';
+  } catch {
+    badge.textContent = '○ OFFLINE';
+    badge.classList.remove('online');
+  }
+}
+
 async function loadSessions() {
   const target = $('session-list'); if (!target) return;
   try {
@@ -2557,6 +2572,7 @@ $('btn-create-backup')?.addEventListener('click', createFullBackup);
 function updateClock() { $('clock').textContent = new Date().toLocaleTimeString('es-PE', { hour12: false }); }
 updateClock(); setInterval(updateClock, 1000);
 loadStatus(); setInterval(loadStatus, 12000);
+refreshConnectivityBadge(); setInterval(refreshConnectivityBadge, 30000);
 loadSkills();
 loadDesktopRegions();
 loadProfiles();

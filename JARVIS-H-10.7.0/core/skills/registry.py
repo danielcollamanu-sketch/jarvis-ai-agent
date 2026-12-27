@@ -23,6 +23,7 @@ from core.skills import coder_tools
 from core.skills import expansion_tools
 from core.skills import v14_tools
 from core.skills import v15_tools
+from core.skills import v17_tools
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlencode, urlsplit
 from urllib.request import Request, urlopen
@@ -112,6 +113,7 @@ class _SafeCalculator:
         "log": math.log, "log10": math.log10, "exp": math.exp,
         "floor": math.floor, "ceil": math.ceil, "fabs": math.fabs,
         "factorial": math.factorial, "degrees": math.degrees, "radians": math.radians,
+        "log2": math.log2, "sinh": math.sinh, "cosh": math.cosh, "tanh": math.tanh, "abs": abs,
     }
 
     @classmethod
@@ -335,6 +337,12 @@ class SkillRegistry:
             ))
         # v15 toolset: 9 deterministic skills (see v15_tools).
         for skill_id, name, category, description, hint, executor in v15_tools.V15_SKILL_SPECS:
+            self._register(Skill(
+                skill_id, name, category, description,
+                json.dumps(hint, ensure_ascii=False), executor,
+            ))
+        # v17 complex toolset: 6 composite skills (see v17_tools).
+        for skill_id, name, category, description, hint, executor in v17_tools.V17_SKILL_SPECS:
             self._register(Skill(
                 skill_id, name, category, description,
                 json.dumps(hint, ensure_ascii=False), executor,
@@ -1152,8 +1160,8 @@ class SkillRegistry:
         algorithm = str(args.get("algorithm", "sha256")).lower()
         if not isinstance(raw, str) or len(raw.encode("utf-8")) > 100_000:
             raise SkillError("El texto debe tener hasta 100 KB en UTF-8.")
-        if algorithm not in {"sha256", "sha512"}:
-            raise SkillError("Algoritmo no permitido. Usa sha256 o sha512.")
+        if algorithm not in {"sha256", "sha512", "sha3_256"}:
+            raise SkillError("Algoritmo no permitido. Usa sha256, sha512 o sha3_256.")
         digest = hashlib.new(algorithm, raw.encode("utf-8")).hexdigest()
         return {"algorithm": algorithm, "digest": digest, "input_bytes": len(raw.encode("utf-8")),
                 "note": "El hash no cifra el texto y no permite recuperar el contenido original."}

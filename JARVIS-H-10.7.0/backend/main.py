@@ -35,6 +35,7 @@ from core.brain.llm_manager import LLMManager
 from core.brain.agent import PersonalAgent
 from core.brain import agent_method
 from core.brain.awareness import OperationalAwareness
+from core.brain.connectivity import connectivity_status
 from core.skills.registry import SkillRegistry, SkillError
 from core.memory.memory_engine import MemoryEngine
 from core.task_manager.task_manager import TaskManager
@@ -1740,6 +1741,12 @@ async def health_check(runtime: Runtime = Depends(get_runtime)):
         logger.warning("Healthcheck degradado: %s", type(exc).__name__)
         return JSONResponse({"status": "degraded", "version": APP_VERSION,
                              "reason": "diagnostics_unavailable"}, status_code=503)
+
+
+@app.get("/api/connectivity")
+async def connectivity(runtime: Runtime = Depends(get_runtime)):
+    """Online/offline mode mirroring web_search availability. No secrets returned."""
+    return connectivity_status(runtime.config)
 
 
 @app.get("/api/status")
