@@ -17,10 +17,12 @@ import math
 import re
 import statistics
 import sys
+import threading
+from collections import Counter
 import unicodedata
 import urllib.parse
 import zlib
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 _MAX_TEXT = 20_000
@@ -58,6 +60,61 @@ def _integer(args: dict[str, Any], key: str, default: int | None = None) -> int:
 
 def _round(value: float, digits: int = 4) -> float:
     return round(float(value), digits)
+
+# --------------------------------------------------------------- regex safety
+# Shared ReDoS guard (lifted from registry._regex_extract, which pioneered
+# it): nested/repeated quantified groups, ambiguous repeats, quantified
+# alternations and backreferences can trigger catastrophic backtracking.
+_NESTED_REPEAT_RE = re.compile(r"\([^)]*(?:[+*]|\{\d+(?:,\d*)?\})[^)]*\)(?:[+*]|\{\d+(?:,\d*)?\})")
+_AMBIGUOUS_REPEAT_RE = re.compile(r"(?:\.\*|\.\+|\[[^\]]+\][+*]){2,}")
+_QUANTIFIED_ALTERNATION_RE = re.compile(r"\((?:\?:)?[^()]*\|[^()]*\)(?:[+*]|\{\d+(?:,\d*)?\})")
+_BACKREFERENCE_RE = re.compile(r"\\[1-9]")
+
+_RISKY_PATTERN_MSG = (
+    "El patrón usa una construcción potencialmente costosa "
+    "(cuantificadores anidados, alternancia cuantificada o backreferences); simplifícalo."
+)
+
+
+def pattern_is_risky(pattern: str) -> bool:
+    """True when a user pattern could backtrack catastrophically."""
+    return bool(
+        _NESTED_REPEAT_RE.search(pattern)
+        or _AMBIGUOUS_REPEAT_RE.search(pattern)
+        or _QUANTIFIED_ALTERNATION_RE.search(pattern)
+        or _BACKREFERENCE_RE.search(pattern)
+    )
+
+
+def assert_pattern_safe(pattern: str) -> None:
+    if pattern_is_risky(pattern):
+        raise ValueError(_RISKY_PATTERN_MSG)
+
+
+def run_bounded(fn: Any, timeout: float = 3.0) -> Any:
+    """Run fn() in a daemon thread; raise ValueError if it overruns timeout.
+
+    The stdlib regex engine has no native timeout; a hung worker keeps
+    burning CPU in the background (daemon) but the calling request returns
+    promptly. The heuristic guard above rejects the classic catastrophic
+    shapes before execution ever starts.
+    """
+    box: dict[str, Any] = {}
+
+    def _target() -> None:
+        try:
+            box["value"] = fn()
+        except BaseException as exc:  # re-raised in the calling thread below
+            box["error"] = exc
+
+    worker = threading.Thread(target=_target, daemon=True, name="jarvis-bounded-regex")
+    worker.start()
+    worker.join(timeout)
+    if worker.is_alive():
+        raise ValueError("La evaluación superó el tiempo límite; simplifica el patrón.")
+    if "error" in box:
+        raise box["error"]
+    return box.get("value")
 
 
 def _strip_accents(text: str) -> str:
@@ -505,7 +562,6 @@ def list_stats(args: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("No se recibieron valores numéricos.")
     if len(values) > 10000:
         raise ValueError("Máximo 10000 valores.")
-    ordered = sorted(values)
     mean = statistics.mean(values)
     median = statistics.median(values)
     quantiles = statistics.quantiles(values, n=4, method="inclusive") if len(values) >= 2 else [values[0]] * 3
@@ -514,7 +570,9 @@ def list_stats(args: dict[str, Any]) -> dict[str, Any]:
     low_bound, high_bound = q1 - 1.5 * iqr, q3 + 1.5 * iqr
     outliers = [v for v in values if v < low_bound or v > high_bound]
     counts = statistics.mode(values) if values else None
-    modes = sorted({v for v in values if values.count(v) == max(values.count(x) for x in set(values))}) if values else []
+    _freq = Counter(values)
+    _max_freq = max(_freq.values()) if _freq else 0
+    modes = sorted(v for v, c in _freq.items() if c == _max_freq) if values else []
     return {
         "count": len(values), "min": _round(min(values)), "max": _round(max(values)),
         "range": _round(max(values) - min(values)), "sum": _round(sum(values)),
@@ -587,17 +645,24 @@ def loan_schedule(args: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("El capital debe ser positivo y el plazo entre 1 y 600 meses.")
     if annual_rate < 0:
         raise ValueError("La tasa anual no puede ser negativa.")
+    if annual_rate > 1000:
+        raise ValueError("La tasa anual no puede superar el 1000 %.")
     monthly_rate = annual_rate / 1200
     if monthly_rate == 0:
         payment = principal / months
     else:
         payment = principal * monthly_rate / (1 - (1 + monthly_rate) ** -months)
+    if not math.isfinite(payment):
+        raise ValueError("La combinación de capital, tasa y plazo produce valores fuera de rango.")
     total_paid = payment * months
     balance_after_param = args.get("balance_after_month")
     balance_after = None
     if balance_after_param is not None:
         k = max(0, min(_integer(args, "balance_after_month"), months))
-        balance_after = _round(principal * (1 + monthly_rate) ** k - payment * (((1 + monthly_rate) ** k - 1) / monthly_rate)) if monthly_rate else _round(principal - payment * k)
+        try:
+            balance_after = _round(principal * (1 + monthly_rate) ** k - payment * (((1 + monthly_rate) ** k - 1) / monthly_rate)) if monthly_rate else _round(principal - payment * k)
+        except OverflowError:
+            raise ValueError("La combinación de capital, tasa y plazo produce valores fuera de rango; reduce la tasa o el plazo.") from None
     return {"principal": _round(principal), "annual_rate_percent": annual_rate, "months": months,
             "monthly_payment": _round(payment), "total_paid": _round(total_paid),
             "total_interest": _round(total_paid - principal), "balance_after_month": balance_after_param,
@@ -808,11 +873,19 @@ def _schema_errors(instance: Any, schema: Any, path: str, errors: list[dict[str,
         if isinstance(schema.get("maxLength"), int) and len(instance) > schema["maxLength"]:
             fail("Texto más largo que maxLength.")
         if isinstance(schema.get("pattern"), str):
-            try:
-                if not re.search(schema["pattern"], instance):
-                    fail("No coincide con el patrón requerido.")
-            except re.error:
-                fail("El patrón del esquema no es una regex válida.")
+            schema_pattern = schema["pattern"]
+            if pattern_is_risky(schema_pattern):
+                fail("El patrón del esquema es potencialmente costoso; no se evaluó.")
+            else:
+                try:
+                    matched = run_bounded(lambda: re.search(schema_pattern, instance) is not None, timeout=2.0)
+                except re.error:
+                    fail("El patrón del esquema no es una regex válida.")
+                except ValueError:
+                    fail("El patrón del esquema es potencialmente costoso; no se evaluó.")
+                else:
+                    if not matched:
+                        fail("No coincide con el patrón requerido.")
     if isinstance(instance, (int, float)) and not isinstance(instance, bool):
         if isinstance(schema.get("minimum"), (int, float)) and instance < schema["minimum"]:
             fail(f"Menor que el mínimo {schema['minimum']}.")
@@ -994,17 +1067,23 @@ def regex_tester(args: dict[str, Any]) -> dict[str, Any]:
         if char not in flag_map:
             raise ValueError(f"Flag no soportada: {char!r} (usa i, m, s, x).")
         flags |= flag_map[char]
+    assert_pattern_safe(pattern)
     try:
         compiled = re.compile(pattern, flags)
     except re.error as exc:
         raise ValueError(f"Expresión regular inválida: {exc.msg}.") from None
-    matches: list[dict[str, Any]] = []
-    total = 0
-    for match in compiled.finditer(text):
-        total += 1
-        if len(matches) < 50:
-            matches.append({"match": match.group(0)[:200], "start": match.start(), "end": match.end(),
-                            "groups": [g[:100] if isinstance(g, str) else g for g in match.groups()]})
+
+    def _collect() -> tuple[int, list[dict[str, Any]]]:
+        found: list[dict[str, Any]] = []
+        total_found = 0
+        for match in compiled.finditer(text):
+            total_found += 1
+            if len(found) < 50:
+                found.append({"match": match.group(0)[:200], "start": match.start(), "end": match.end(),
+                              "groups": [g[:100] if isinstance(g, str) else g for g in match.groups()]})
+        return total_found, found
+
+    total, matches = run_bounded(_collect, timeout=3.0)
     return {"pattern": pattern, "flags": flags_str, "total_matches": total,
             "matches": matches, "truncated": total > len(matches)}
 

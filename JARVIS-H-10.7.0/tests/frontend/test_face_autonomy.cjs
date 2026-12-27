@@ -18,7 +18,8 @@ async function main() {
     'face-assets-status': { textContent: '' },
     'face-auto-badge': badgeNode,
   };
-  const document = { getElementById(id) { return lookup[id] || null; }, addEventListener() {} };
+  const handlers = {};
+  const document = { hidden: false, getElementById(id) { return lookup[id] || null; }, addEventListener(type, fn) { handlers[type] = fn; } };
   let intervalCallback = null;
   const window = {
     document,
@@ -109,6 +110,21 @@ async function main() {
   assert.equal(face.current, 'thinking');
   face.speakingText('Estamos analizando la situación con calma. ¡Excelente, quedó perfecto!');
   assert.equal(face.current, 'happy');
+
+  // v18: pestaña oculta pausa el barrido de voz; al volver se retoma solo
+  face.set('neutral', 'BASE');
+  face.setSpeaking(true);
+  face.expressSweep('Texto neutro y tranquilo, sin emociones. Ja ja ja, qué gracioso.', { perWordMs: 1, minDelayMs: 30, maxDelayMs: 40 });
+  assert.equal(typeof handlers.visibilitychange, 'function');
+  document.hidden = true;
+  handlers.visibilitychange();
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.equal(face.current, 'neutral'); // pausado: nunca llegó a la frase risueña
+  document.hidden = false;
+  handlers.visibilitychange();
+  await new Promise((resolve) => setTimeout(resolve, 140));
+  assert.equal(face.current, 'laughing'); // retomado al volver a la pestaña
+  face.setSpeaking(false);
 
   console.log('face autonomy (speaking + idle): assertions passed');
 }

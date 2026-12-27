@@ -6,10 +6,9 @@ import math
 import struct
 import time
 from contextlib import contextmanager
-from pathlib import Path
 from typing import Iterator, Optional
 
-from core.settings import PROJECT_ROOT, resolve_project_path
+from core.settings import resolve_project_path
 
 _SECRET_ASSIGNMENT = re.compile(
     r"(?i)\b(password|passwd|pwd|passphrase|contraseña|clave de acceso|api[_ -]?key|"

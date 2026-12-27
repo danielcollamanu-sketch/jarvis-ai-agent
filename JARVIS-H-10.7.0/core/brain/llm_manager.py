@@ -328,7 +328,6 @@ class LLMManager:
         prompt_tokens = max(1, (len(system_prompt) + len(message)) // 4)
         pieces: list[str] = []
         started = time.perf_counter()
-        completed = False
         record_here = True
         stream = None
         try:
@@ -351,7 +350,6 @@ class LLMManager:
                 if isinstance(delta, str) and delta:
                     pieces.append(delta)
                     yield delta
-            completed = True
             self.last_health_error = None
             self.last_health_status = "online"
         except Exception as exc:

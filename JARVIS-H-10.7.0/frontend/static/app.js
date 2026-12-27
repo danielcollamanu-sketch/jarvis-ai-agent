@@ -1480,7 +1480,8 @@ async function refreshConnectivityBadge() {
     const online = Boolean(data && data.mode === 'online');
     badge.textContent = online ? '● ONLINE' : '○ OFFLINE';
     badge.classList.toggle('online', online);
-    badge.title = data && data.reason ? String(data.reason) : '';
+    const reason = data && data.reason ? String(data.reason) : '';
+    badge.title = reason + (data && data.llm_configured ? ' · LLM configurado' : ' · sin LLM configurado');
   } catch {
     badge.textContent = '○ OFFLINE';
     badge.classList.remove('online');

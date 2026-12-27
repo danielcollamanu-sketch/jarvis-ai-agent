@@ -16,7 +16,6 @@ import secrets
 import statistics
 import uuid
 import threading
-from pathlib import Path
 from core.settings import PROJECT_ROOT
 from core.workspace.game_quality import GameCodeAuditor, GameAuditError
 from core.skills import coder_tools
@@ -24,6 +23,7 @@ from core.skills import expansion_tools
 from core.skills import v14_tools
 from core.skills import v15_tools
 from core.skills import v17_tools
+from core.skills import v18_tools
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlencode, urlsplit
 from urllib.request import Request, urlopen
@@ -343,6 +343,12 @@ class SkillRegistry:
             ))
         # v17 complex toolset: 6 composite skills (see v17_tools).
         for skill_id, name, category, description, hint, executor in v17_tools.V17_SKILL_SPECS:
+            self._register(Skill(
+                skill_id, name, category, description,
+                json.dumps(hint, ensure_ascii=False), executor,
+            ))
+        # v18 toolset: 3 skills (see v18_tools).
+        for skill_id, name, category, description, hint, executor in v18_tools.V18_SKILL_SPECS:
             self._register(Skill(
                 skill_id, name, category, description,
                 json.dumps(hint, ensure_ascii=False), executor,
@@ -1526,16 +1532,20 @@ class SkillRegistry:
             raise SkillError("El límite debe estar entre 1 y 200.")
         # Nested/repeated quantified groups and backreferences can trigger catastrophic
         # backtracking in Python's backtracking regex engine; refuse them conservatively.
-        nested_repeat = re.search(r"\([^)]*(?:[+*]|\{\d+(?:,\d*)?\})[^)]*\)(?:[+*]|\{\d+(?:,\d*)?\})", pattern)
-        ambiguous_repeat = re.search(r"(?:\.\*|\.\+|\[[^]]+\][+*]){2,}", pattern)
-        quantified_alternation = re.search(r"\((?:\?:)?[^()]*\|[^()]*\)(?:[+*]|\{\d+(?:,\d*)?\})", pattern)
-        if nested_repeat or ambiguous_repeat or quantified_alternation or re.search(r"\\[1-9]", pattern):
+        # v18: guard centralizado en expansion_tools + ejecución acotada en el tiempo.
+        if expansion_tools.pattern_is_risky(pattern):
             raise SkillError("El patrón usa una construcción potencialmente costosa; simplifícalo.")
         try:
             compiled = re.compile(pattern)
-            matches = [item.group(0) for item in compiled.finditer(text) if item.group(0)][:limit]
         except re.error as exc:
             raise SkillError("El patrón regex no es válido.") from exc
+        try:
+            matches = expansion_tools.run_bounded(
+                lambda: [item.group(0) for item in compiled.finditer(text) if item.group(0)][:limit],
+                timeout=3.0,
+            )
+        except ValueError as exc:
+            raise SkillError(str(exc)) from exc
         return {"matches": matches, "count": len(matches), "truncated": len(matches) == limit,
                 "note": "Coincidencias textuales; no se ejecutó el patrón como código."}
 

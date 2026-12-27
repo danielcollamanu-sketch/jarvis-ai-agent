@@ -48,6 +48,10 @@ _LIVE_INFO = re.compile(
     r"\b(hoy|ahora mismo|actualmente|noticias? de hoy|últimas noticias|ultimas noticias|"
     r"precio actual|clima hoy|tiempo hoy|esta semana|recién|en vivo|actualidad|"
     r"qué está pasando|que esta pasando)\b", re.I)
+# User correcting/adjusting a previous answer: revise in place, don't restart.
+_CORRECTION = re.compile(
+    r"\b(corrige|correcci[oó]n|en realidad no|mejor hazlo|hazlo mejor|"
+    r"está mal|esta mal|equivocado|rectifica|eso no es así|eso no es asi)\b", re.I)
 
 _DOMAIN_BY_BESTOF = {
     "investigacion": "research", "codigo": "code", "apps_web": "code",
@@ -125,6 +129,8 @@ def _score(message: str, data: dict[str, Any]) -> tuple[float, list[str]]:
         add(0.06, "varias preguntas: descomponer")
     elif 0 < words <= 5:
         score = max(0.0, score - 0.10)
+    if _CORRECTION.search(text):
+        add(0.05, "corrección del usuario: revisar lo anterior")
     return max(0.0, min(1.0, score)), reasons[:4]
 
 
@@ -186,6 +192,10 @@ def craft_prompt_profile(message: str, cognitive_data: dict[str, Any] | None = N
             "Si la respuesta depende de datos actuales o en vivo: busca primero con la "
             "herramienta de búsqueda disponible, cita las fuentes con su fecha y di "
             "explícitamente si no hay datos actuales en vez de responder de memoria.")
+    if _CORRECTION.search(str(message or "")):
+        directives.append(
+            "El usuario corrige o ajusta algo anterior: reconoce la corrección, corrige solo lo afectado "
+            "y confirma qué cambió; no reinicies desde cero ni repitas lo que ya estaba bien.")
     if _DELIVERABLE.search(str(message or "")):
         directives.append(
             "Esto es un entregable listo para usar: estructura el contenido como documento "
@@ -205,6 +215,6 @@ def craft_prompt_profile(message: str, cognitive_data: dict[str, Any] | None = N
         "REGLAS DE ORO DEL AGENTE:",
         *[f"- {rule}" for rule in GOLDEN_RULES],
     ]
-    return {**effort, "domain": domain, "live_info": bool(_LIVE_INFO.search(str(message or ""))), "connectivity_mode": _conn_mode, "directives": directives,
+    return {**effort, "domain": domain, "live_info": bool(_LIVE_INFO.search(str(message or ""))), "correction": bool(_CORRECTION.search(str(message or ""))), "connectivity_mode": _conn_mode, "directives": directives,
             "estimated_tokens": estimated_tokens,
             "golden_rules": list(GOLDEN_RULES), "brief": "\n".join(lines)}

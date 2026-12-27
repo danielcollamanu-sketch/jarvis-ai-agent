@@ -306,17 +306,22 @@ def test_desktop_intent_json_and_sse_share_experience_logging(monkeypatch):
                 "request": {"status": "approval_required", "approval_id": "test"},
                 "text": "Solicitud preparada para confirmación."}
     monkeypatch.setattr(backend_main, "_prepare_desktop_intent", prepared)
+    import uuid
+    # Unique task text per run: list_experiences returns only the newest 100
+    # rows of a persistent DB, so counting a reused string flakes once old
+    # rows (including matches) get evicted from the window.
+    task_text = f"TEST desktop intent parity {uuid.uuid4().hex[:8]}"
     with TestClient(app, base_url="http://127.0.0.1") as client:
         token = _csrf(client)
         headers = {"X-Jarvis-Token": token}
         before = sum(1 for item in client.app.state.runtime.memory.list_experiences(100)
-                     if item["task"] == "TEST desktop intent parity")
+                     if item["task"] == task_text)
         chat = client.post("/api/chat", headers=headers, json={
-            "message": "TEST desktop intent parity", "session_id": "parity-json"})
+            "message": task_text, "session_id": "parity-json"})
         assert chat.status_code == 200, chat.text
         assert chat.json()["tool_trace"] == chat.json()["agent"]["tool_trace"]
         stream = client.post("/api/agent/stream", headers=headers, json={
-            "message": "TEST desktop intent parity", "session_id": "parity-sse"})
+            "message": task_text, "session_id": "parity-sse"})
         assert stream.status_code == 200, stream.text
         import json
         end_event = None
@@ -328,7 +333,7 @@ def test_desktop_intent_json_and_sse_share_experience_logging(monkeypatch):
         assert end_event is not None
         assert end_event["tool_trace"][0]["tool"] == "move_cursor"
         after = sum(1 for item in client.app.state.runtime.memory.list_experiences(100)
-                    if item["task"] == "TEST desktop intent parity")
+                    if item["task"] == task_text)
         assert after == before + 2
 
 

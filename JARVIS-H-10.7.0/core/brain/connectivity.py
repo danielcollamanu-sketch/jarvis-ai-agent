@@ -34,23 +34,39 @@ def _config_search_key(config: Any) -> str:
     return ""
 
 
+def _llm_configured(config: Any, env: Any) -> bool:
+    """True when an LLM provider looks configured (presence only; no secret is returned)."""
+    if str(env.get("OPENAI_API_KEY") or "").strip():
+        return True
+    if str(env.get("OLLAMA_HOST") or env.get("OPENAI_API_BASE") or "").strip():
+        return True
+    if not isinstance(config, dict):
+        return False
+    if str(config.get("openai_api_key") or "").strip():
+        return True
+    llm = config.get("llm") if isinstance(config.get("llm"), dict) else {}
+    return any(str(llm.get(key) or "").strip() for key in
+               ("api_key", "openai_api_key", "llm_api_key", "base_url", "ollama_url"))
+
+
 def connectivity_status(config: Any = None, environ: Any = None) -> dict[str, Any]:
-    """Return {mode, online, web_search_available, forced, provider, reason}."""
+    """Return {mode, online, web_search_available, forced, llm_configured, provider, reason}."""
     env = os.environ if environ is None else environ
     forced = str(env.get("JARVIS_CONNECTIVITY_MODE") or env.get("JARVIS_MODE") or "").strip().lower()
     configured = bool(str(env.get("BRAVE_SEARCH_API_KEY") or "").strip() or _config_search_key(config))
+    llm_ok = _llm_configured(config, env)
     if forced in _OFFLINE_VALUES:
         return {"mode": "offline", "online": False, "web_search_available": False,
-                "forced": True, "provider": _PROVIDER,
+                "forced": True, "llm_configured": llm_ok, "provider": _PROVIDER,
                 "reason": "Modo offline forzado por configuración del entorno."}
     if forced in _ONLINE_VALUES:
         return {"mode": "online", "online": True, "web_search_available": True,
-                "forced": True, "provider": _PROVIDER,
+                "forced": True, "llm_configured": llm_ok, "provider": _PROVIDER,
                 "reason": "Modo online forzado por configuración del entorno."}
     if configured:
         return {"mode": "online", "online": True, "web_search_available": True,
-                "forced": False, "provider": _PROVIDER,
+                "forced": False, "llm_configured": llm_ok, "provider": _PROVIDER,
                 "reason": "Clave de búsqueda web configurada (BRAVE_SEARCH_API_KEY)."}
     return {"mode": "offline", "online": False, "web_search_available": False,
-            "forced": False, "provider": _PROVIDER,
+            "forced": False, "llm_configured": llm_ok, "provider": _PROVIDER,
             "reason": "Sin BRAVE_SEARCH_API_KEY: la búsqueda web no está disponible (modo offline)."}

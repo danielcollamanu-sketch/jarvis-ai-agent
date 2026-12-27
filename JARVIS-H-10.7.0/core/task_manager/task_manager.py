@@ -3,7 +3,6 @@ from __future__ import annotations
 import sqlite3
 import uuid
 from contextlib import contextmanager
-from pathlib import Path
 from typing import Iterator
 from core.settings import resolve_project_path
 

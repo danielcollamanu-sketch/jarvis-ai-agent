@@ -120,7 +120,16 @@ def verification_pass(draft: str, sources: list[str] | None = None) -> dict[str,
     assumptions = [s.strip()[:160] for s in re.split(r"(?<=[.!?])\s+", text) if any(m in s.lower() for m in _markers)][:5]
     if assumptions:
         flags.append(f"{len(assumptions)} supuesto(s) explícito(s) detectado(s): decláralos o verifícalos antes de concluir")
+    _over_markers = ("sin duda", "ciertamente", "seguramente", "obviamente", "evidentemente",
+                     "definitivamente", "totalmente seguro", "100% seguro", "100 % seguro",
+                     "certainly", "definitely", "obviously", "without a doubt")
+    _lowered = text.lower()
+    over_terms = [w for w in _over_markers if w in _lowered]
+    over_count = sum(_lowered.count(w) for w in over_terms)
+    if over_count >= 2:
+        flags.append(f"{over_count} marca(s) de certeza absoluta ({', '.join(over_terms[:3])}): verifica esas afirmaciones o matiza")
     return {"version": DEEP_REASONING_VERSION, "checked_chars": len(text), "numeric_claims": numeric_claims, "assumptions": assumptions,
+            "overconfidence_terms": over_terms, "overconfidence_count": over_count,
             "hedge_count": hedges, "verified_ratio": round(verified_ratio, 2),
             "links": links, "flags": flags, "needs_revision": bool(flags)}
 

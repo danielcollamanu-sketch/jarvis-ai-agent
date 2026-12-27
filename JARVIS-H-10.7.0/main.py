@@ -1,5 +1,4 @@
 from __future__ import annotations
-import logging
 import os
 import uvicorn
 from core.settings import get_config

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import math
 import re
-from collections import Counter, defaultdict, deque
+from collections import Counter, deque
 from typing import Any
 
 from core.brain.task_graph import TaskGraph, TaskGraphError

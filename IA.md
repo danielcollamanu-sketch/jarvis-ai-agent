@@ -312,3 +312,19 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   **591 passed** + 6 `.cjs`; re-auditoría de mutación: 0 crashes; LOC 38.808.
   Detalle en
   [`JARVIS-H-10.7.0/docs/V17_ONLINE_OFFLINE_DEPTH.md`](JARVIS-H-10.7.0/docs/V17_ONLINE_OFFLINE_DEPTH.md).
+- **v18 Perfeccionamiento (auditoría profunda)**: guardia ReDoS única
+  (`pattern_is_risky`/`run_bounded` en `expansion_tools`) aplicada a
+  `regex_tester`, `regex_extract`, `regex_explain`, `pattern` de JSON Schema
+  y la nueva `regex_replace` (antes `regex_tester` se colgaba >20 s con
+  `(a+)+$`). `loan_schedule`: tope de tasa 1000 % y overflow → error claro
+  (fallo real de fuzz). Frontera del agente documentada
+  (`AGENT_EXCLUDED_SKILLS = {secure_token, task_create}` + pin). Auditoría
+  CSRF: 0 rutas sin protección. Pyflakes limpio (~25 muertos fuera),
+  `list_stats` O(n²)→Counter, test flaky de experiencias estabilizado
+  (ventana de 100 filas). Procesamiento: señal de corrección del usuario en
+  `prompt_craft`, marcas de sobreconfianza en `verification_pass`,
+  `llm_configured` en conectividad/badge, pausa de la cara al ocultar la
+  pestaña. Herramientas: `regex_replace`, `timestamp_parse`,
+  `json_yaml_convert` → **175 skills** (173 seguras). Tests: **615 passed**
+  + 6 `.cjs`; fuzz 0 crashes; LOC 39.610. Detalle en
+  [`JARVIS-H-10.7.0/docs/V18_PERFECTION_PASS.md`](JARVIS-H-10.7.0/docs/V18_PERFECTION_PASS.md).

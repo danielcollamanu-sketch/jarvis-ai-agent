@@ -546,7 +546,6 @@ class PersonalAgent:
                                                 "cognitive_profile": cognitive_data, "review_performed": False}}
             return
 
-        structured_plan: dict[str, Any] | None = None
         if task_assessment.get("orchestration_required"):
             yield {"event": "phase", "data": {"stage": "orchestration", "label": "DESCOMPOSICIÓN Y COORDINACIÓN"}}
         # The structured plan is a validated proposal, never an execution grant.
@@ -565,7 +564,6 @@ class PersonalAgent:
                     max_tasks=min(16, max(5, int(task_assessment.get("estimated_steps", 5)) + 3)),
                 )
                 if isinstance(candidate_plan, dict) and candidate_plan.get("status") == "validated":
-                    structured_plan = candidate_plan
                     graph_meta = {key: candidate_plan.get(key) for key in
                                   ("task_count", "layers", "parallel_groups", "critical_path_minutes_estimate")}
                     cognitive_data["structured_plan"] = {

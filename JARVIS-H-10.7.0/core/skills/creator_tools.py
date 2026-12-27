@@ -1,17 +1,14 @@
 from __future__ import annotations
 
 import ast
-import csv
-import io
 import json
 import math
 import re
 import unicodedata
 from collections import deque
-from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 
 def _string(args: dict[str, Any], key: str, *, required: bool = True, limit: int = 12000) -> str:
@@ -270,7 +267,7 @@ def api_contract_audit(args: dict[str, Any]) -> dict[str, Any]:
 
 def dependency_health_audit(args: dict[str, Any]) -> dict[str, Any]:
     raw=_string(args,"requirements",limit=60000)
-    rows=[]; seen={}; findings=[]
+    seen={}; findings=[]
     for number,line in enumerate(raw.splitlines(),1):
         value=line.strip()
         if not value or value.startswith(("#","-r ","--index-url","--extra-index-url")): continue

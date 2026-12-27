@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 import sqlite3
 from pathlib import Path
 from typing import Any, Literal
-from datetime import datetime, timezone
+from datetime import datetime
 import html
 import hashlib
 import base64
@@ -833,7 +833,6 @@ app.add_middleware(SecurityHeadersMiddleware)
 @app.get("/api/system/capabilities")
 async def system_capabilities(runtime: Runtime = Depends(get_runtime)):
     import importlib.util
-    import shutil
     return {
         "version": APP_VERSION,
         "projects": True,

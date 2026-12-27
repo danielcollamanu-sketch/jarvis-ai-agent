@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from core.workspace.game_quality import GameCodeAuditor, GameAuditError
+from core.workspace.game_quality import GameCodeAuditor
 
 
 class StudioError(ValueError):
@@ -238,7 +238,7 @@ class CreatorStudioService:
                 if suffix in {".srt"} and not re.search(r"\d{2}:\d{2}:\d{2},\d{3}\s+-->\s+\d{2}:\d{2}:\d{2},\d{3}",body):
                     findings.append({"file":relative,"severity":"medium","code":"subtitle_timestamps_missing","message":"No se detectan marcas de tiempo SRT válidas."})
                 if suffix in {".json"}:
-                    try: parsed=__import__("json").loads(body)
+                    try: __import__("json").loads(body)
                     except ValueError: findings.append({"file":relative,"severity":"high","code":"invalid_json","message":"JSON no válido."})
                     else:
                         if "license" not in body.lower() and "licencia" not in body.lower(): findings.append({"file":relative,"severity":"low","code":"asset_license_untracked","message":"Revisa si este manifiesto registra las licencias de recursos."})

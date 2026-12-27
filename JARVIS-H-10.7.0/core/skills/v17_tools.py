@@ -18,6 +18,7 @@ import urllib.parse  # noqa: F401  (kept for parity with sibling modules)
 from collections import Counter
 from typing import Any
 
+from core.skills.expansion_tools import pattern_is_risky, run_bounded
 from core.skills.v15_tools import _iban_remainder
 
 _MAX_TEXT = 20_000
@@ -479,7 +480,12 @@ def regex_explain(args: dict[str, Any]) -> dict[str, Any]:
     if sample is not None:
         if not isinstance(sample, str) or len(sample) > 5000:
             raise ValueError("«sample» debe ser texto de hasta 5000 caracteres.")
-        matches = compiled.findall(sample)
+        if pattern_is_risky(pattern):
+            result["sample_matches"] = []
+            result["sample_match_count"] = 0
+            result["sample_skipped"] = "Patrón potencialmente costoso: no se ejecutó contra la muestra."
+            return result
+        matches = run_bounded(lambda: compiled.findall(sample), timeout=3.0)
         flat = [m if isinstance(m, str) else " | ".join(str(x) for x in m) for m in matches]
         result["sample_matches"] = flat[:20]
         result["sample_match_count"] = len(flat)

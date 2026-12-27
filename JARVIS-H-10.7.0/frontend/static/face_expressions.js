@@ -337,6 +337,8 @@
     if (found !== 'neutral') set(found, undefined, { autonomous: true });
     return current;
   }
+  let lastSweepText = '';
+  let lastSweepOptions = null;
   function stopExpressSweep() {
     sweepToken += 1;
     if (sweepTimer !== null) { global.clearTimeout(sweepTimer); sweepTimer = null; }
@@ -349,6 +351,7 @@
     stopExpressSweep();
     const token = sweepToken;
     const value = String(text || '');
+    if (value.trim()) { lastSweepText = value; lastSweepOptions = options || null; }
     if (!value.trim()) return current;
     const sentences = value.match(/[^.!?…]+(?:[.!?…]+["')\]]*)?/g) || [value];
     const perWordMs = options && options.perWordMs ? options.perWordMs : 400;
@@ -390,7 +393,17 @@
     try { if (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (_) { /* no-op */ }
     idleTimer = global.setInterval(() => idleTick(), 4000);
   }
+  function bindVisibilityPause() {
+    // Hidden tab: pause the voice sweep (timers get throttled anyway, and
+    // replaying on return keeps the face in sync with what is being said).
+    if (!global.document || typeof global.document.addEventListener !== 'function') return;
+    global.document.addEventListener('visibilitychange', () => {
+      if (global.document.hidden) { stopExpressSweep(); return; }
+      if (speaking && lastSweepText) expressSweep(lastSweepText, lastSweepOptions || undefined);
+    });
+  }
   bindPreviewButtons();
+  bindVisibilityPause();
   loadOriginalAssets();
   startIdleBlink();
   startIdleAutonomy();

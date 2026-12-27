@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import csv
 import multiprocessing
-import io
 import re
 import zipfile
 from pathlib import Path
