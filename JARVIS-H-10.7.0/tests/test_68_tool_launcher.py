@@ -11,8 +11,17 @@ def test_workspace_tool_launcher_cards_are_present_and_prompt_connected():
                 "VOICE LAB", "PROJECT COMMAND"]
     for label in expected:
         assert label in html
-    assert 'document.querySelectorAll(\'[data-prompt]\')' in js
+    # v29: las tarjetas abren laboratorios funcionales (data-lab), no prompts.
+    assert 'document.querySelectorAll(\'[data-lab]\')' in js
+    assert 'document.querySelectorAll(\'[data-prompt]\')' in js  # el universo de herramientas lo sigue usando
     assert "tool-launch-card" in html
+    assert 'tool-launch-card" data-prompt' not in html
+    assert 'signature-studio" data-prompt' not in html
+    assert 'id="lab-panel"' in html
+    for lab in ("game", "app_web", "creative", "office", "audio", "video",
+                "learning", "research", "pc_control", "voice", "projects"):
+        assert f'id="lab-view-{lab}"' in html
+        assert f'data-lab="{lab}"' in html
 
 
 def test_tool_launcher_styles_are_responsive():
@@ -24,6 +33,6 @@ def test_tool_launcher_styles_are_responsive():
 
 def test_docs_disclose_tool_launcher_capability_boundaries():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "prompts de inicio" in readme
+    assert "no son prompts de chat" in readme
     assert "captura de micrófono continua" in readme.lower()
     assert "consentimiento" in readme.lower()

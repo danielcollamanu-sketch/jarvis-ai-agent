@@ -1357,6 +1357,42 @@ async def search_knowledge(q: str = Query(min_length=1, max_length=1000),
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+class ResearchRequest(BaseModel):
+    query: str = Field(min_length=2, max_length=300)
+    count: int = Field(default=5, ge=1, le=8)
+
+
+@app.post("/api/research")
+async def research_query(req: ResearchRequest, runtime: Runtime = Depends(require_csrf)):
+    """Laboratorio de investigación: web configurada + conocimiento/memoria locales.
+
+    La búsqueda web reutiliza el ejecutor de la habilidad `web_search`
+    (Brave, requiere BRAVE_SEARCH_API_KEY). Sin clave no se inventan
+    resultados: `web.available` queda en false con el motivo, y siempre
+    se acompaña de lo que haya en la base de conocimiento y la memoria.
+    """
+    web: dict[str, Any] = {"available": False, "provider": "Brave Search",
+                           "results": [], "note": "", "error": ""}
+    try:
+        found = await run_in_threadpool(runtime.skills._web_search,
+                                        {"query": req.query, "count": req.count})
+        web = {"available": True, "provider": found.get("provider", "Brave Search"),
+               "results": found.get("results", []), "note": found.get("note", ""), "error": ""}
+    except SkillError as exc:
+        web["error"] = str(exc)
+    except Exception:
+        web["error"] = "La búsqueda web no está disponible ahora mismo."
+    try:
+        knowledge = runtime.knowledge.search(req.query, limit=10)
+    except KnowledgeError:
+        knowledge = []
+    try:
+        memory = await run_in_threadpool(runtime.memory.search_relevant_memories, req.query, 8)
+    except Exception:
+        memory = []
+    return {"query": req.query, "web": web, "knowledge": knowledge, "memory": memory}
+
+
 @app.post("/api/knowledge", status_code=201)
 async def create_knowledge(req: KnowledgeNoteRequest, runtime: Runtime = Depends(require_csrf)):
     try:

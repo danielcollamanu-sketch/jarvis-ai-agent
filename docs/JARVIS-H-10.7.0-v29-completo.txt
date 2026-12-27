@@ -1,5 +1,5 @@
 ================================================================================
-  JARVIS-H 10.7.0 (VERSION v28) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
+  JARVIS-H 10.7.0 (VERSION v29) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
 ================================================================================
 Este archivo .txt contiene TODOS los archivos de texto del proyecto JARVIS-H
 (codigo Python/JS/HTML/CSS, pruebas, documentacion y configuracion), para que
@@ -12,7 +12,7 @@ Cada archivo del proyecto viene precedido por una linea separadora asi:
 seguido del contenido completo del archivo, tal cual esta en el proyecto.
 Los archivos estan ordenados: raiz, backend, core (cerebro y herramientas),
 frontend (interfaz), engine, tools, voice, config, assets de texto, tests
-y docs (historial de versiones v16 a v28).
+y docs (historial de versiones v16 a v29).
 
 QUE NO ESTA EN ESTE TEXTO (son archivos binarios, van en el ZIP/7z de GitHub)
 -----------------------------------------------------------------------------
@@ -33,7 +33,7 @@ navegador, estudios de creacion y modo online/offline. Incluye jarvis_lab.py (la
 plan/borrador/revision/final con memoria aprobada por el usuario) y
 tools/reconstruir_jarvis.py (reconstruye este proyecto desde este mismo
 documento). Incluye ademas las habilidades deep_task_scaffold y memory_recall_rank.
-735 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. Edicion Produccion: python main.py --doctor (preflight),
+742 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). Edicion Produccion: python main.py --doctor (preflight),
 logs rotativos, /healthz y /readyz, token de API opcional, Dockerfile,
 docker-compose.yml, servicio systemd y guia docs/PRODUCTION.md.
 
@@ -717,7 +717,7 @@ FFmpeg/FFprobe se instalan por separado en el sistema y deben estar en `PATH`. P
 
 ## 6.8.0 — Workspace Tool Launcher
 
-La interfaz agrega accesos de flujo de trabajo a Game Studio, Office, Code Lab, Audio Lab, Video Lab, Learning Lab, Research Lab, PC Control, Voice Lab y Project Command. Son prompts de inicio conectados al compositor, no afirmaciones de que todas las conversiones o aplicaciones externas estén integradas.
+La interfaz agrega accesos de flujo de trabajo a Game Studio, Office, Code Lab, Audio Lab, Video Lab, Learning Lab, Research Lab, PC Control, Voice Lab y Project Command. Cada tarjeta abre su propio laboratorio con controles reales conectados al servidor (no son prompts de chat): las conversiones, los documentos y las aplicaciones dependen de las herramientas instaladas y de los permisos configurados, y la búsqueda web de Research Lab requiere `BRAVE_SEARCH_API_KEY`.
 
 **Segundo plano:** el servicio puede seguir funcionando como backend. Captura de micrófono continua, wake-word y audio bidireccional persistente requieren configuración/implementación adicional y no se garantizan en navegador minimizado.
 
@@ -4014,6 +4014,42 @@ async def search_knowledge(q: str = Query(min_length=1, max_length=1000),
         return {"results": runtime.knowledge.search(q, limit=limit), "fts5": runtime.knowledge.fts_available}
     except KnowledgeError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+class ResearchRequest(BaseModel):
+    query: str = Field(min_length=2, max_length=300)
+    count: int = Field(default=5, ge=1, le=8)
+
+
+@app.post("/api/research")
+async def research_query(req: ResearchRequest, runtime: Runtime = Depends(require_csrf)):
+    """Laboratorio de investigación: web configurada + conocimiento/memoria locales.
+
+    La búsqueda web reutiliza el ejecutor de la habilidad `web_search`
+    (Brave, requiere BRAVE_SEARCH_API_KEY). Sin clave no se inventan
+    resultados: `web.available` queda en false con el motivo, y siempre
+    se acompaña de lo que haya en la base de conocimiento y la memoria.
+    """
+    web: dict[str, Any] = {"available": False, "provider": "Brave Search",
+                           "results": [], "note": "", "error": ""}
+    try:
+        found = await run_in_threadpool(runtime.skills._web_search,
+                                        {"query": req.query, "count": req.count})
+        web = {"available": True, "provider": found.get("provider", "Brave Search"),
+               "results": found.get("results", []), "note": found.get("note", ""), "error": ""}
+    except SkillError as exc:
+        web["error"] = str(exc)
+    except Exception:
+        web["error"] = "La búsqueda web no está disponible ahora mismo."
+    try:
+        knowledge = runtime.knowledge.search(req.query, limit=10)
+    except KnowledgeError:
+        knowledge = []
+    try:
+        memory = await run_in_threadpool(runtime.memory.search_relevant_memories, req.query, 8)
+    except Exception:
+        memory = []
+    return {"query": req.query, "web": web, "knowledge": knowledge, "memory": memory}
 
 
 @app.post("/api/knowledge", status_code=201)
@@ -27424,6 +27460,397 @@ document.querySelectorAll('[data-prompt]').forEach((button) => {
   });
 });
 
+// ------------------------------------------------------------------- labs (v29)
+// Cada tarjeta del launcher abre su laboratorio con controles reales
+// (ya no son prompts): las vistas se muestran en #lab-panel y llaman a
+// los endpoints existentes; el de investigación es /api/research (v29).
+const LAB_INFO = {
+  game: { title: 'GAME LAB · VIDEOJUEGOS', desc: 'Planifica tu juego, crea el proyecto desde una plantilla y abre el taller guiado completo cuando lo necesites.', studio: 'game', prefix: 'game' },
+  app_web: { title: 'APP & WEB LAB', desc: 'Diseña la arquitectura, crea el proyecto desde una plantilla y abre el taller guiado completo.', studio: 'app_web', prefix: 'appweb' },
+  creative: { title: 'CREATIVE LAB · MULTIMEDIA', desc: 'Planifica tu pieza visual o audiovisual y abre el taller guiado multimedia completo.', studio: 'creative', prefix: 'creative' },
+  office: { title: 'OFFICE LAB · DOCUMENTOS', desc: 'Genera documentos reales (TXT, MD, JSON, DOCX, PDF) dentro de un proyecto y descárgalos al momento.' },
+  audio: { title: 'AUDIO LAB', desc: 'Analiza, convierte y extrae el audio de los archivos del espacio de trabajo con FFmpeg, si está instalado.' },
+  video: { title: 'VIDEO LAB', desc: 'Analiza videos, extrae su pista de audio y conviértelos a otros formatos.' },
+  learning: { title: 'LEARNING LAB', desc: 'Estadísticas, ejemplos supervisados y valoración de respuestas para enseñar al agente con tu criterio.' },
+  research: { title: 'RESEARCH LAB', desc: 'Investiga un tema: en la web si BRAVE_SEARCH_API_KEY está configurada y siempre en tu base de conocimiento y tu memoria locales.' },
+  pc_control: { title: 'PC CONTROL', desc: 'Aplicaciones de la lista permitida y apertura de direcciones en el navegador, siempre con tu confirmación.' },
+  voice: { title: 'VOICE LAB', desc: 'Perfiles de voz autorizados y voz Mr. Puzzles (RVC local): estado aquí, síntesis en los paneles completos.' },
+  projects: { title: 'PROJECT COMMAND', desc: 'Tus proyectos y sus tareas: selecciona uno, crea hitos y sigue su estado.' },
+};
+let activeLab = null;
+let labTemplatesLoaded = false;
+let labActiveProjectId = null;
+
+function labSet(id, text) { const el = $(id); if (el) el.textContent = text; }
+function labRow(title, meta) {
+  const row = document.createElement('div'); row.className = 'lab-row';
+  const name = document.createElement('span'); name.className = 'lab-row-name'; name.textContent = title;
+  const detail = document.createElement('span'); detail.className = 'lab-row-meta'; detail.textContent = meta || '';
+  row.append(name, detail); return row;
+}
+function labEmpty(target, text) { const p = document.createElement('p'); p.className = 'lab-line'; p.textContent = text; target.replaceChildren(p); }
+function labDownload(container, href, label) {
+  const link = document.createElement('a'); link.className = 'mini-button'; link.href = href; link.textContent = label; link.download = '';
+  container.replaceChildren(link); return link;
+}
+function labMediaResult(prefix, media) {
+  const out = $(`lab-${prefix}-out`);
+  if (out) out.textContent = JSON.stringify(media || {}, null, 2);
+  const holder = $(`lab-${prefix}-download`);
+  if (holder) holder.replaceChildren();
+  if (holder && media) {
+    const candidate = media.output_file || media.output || media.filename || media.file || media.path || media.result;
+    if (typeof candidate === 'string' && candidate.trim()) {
+      const name = candidate.split(/[\\/]/).pop();
+      if (name) labDownload(holder, `/api/media/exports/${encodeURIComponent(name)}`, 'DESCARGAR RESULTADO');
+    }
+  }
+}
+
+function openLab(id) {
+  const info = LAB_INFO[id]; if (!info) return;
+  activeLab = id;
+  document.querySelectorAll('.lab-view').forEach((view) => { view.hidden = view.id !== `lab-view-${id}`; });
+  labSet('lab-panel-title', info.title);
+  labSet('lab-panel-desc', info.desc);
+  const panel = $('lab-panel'); if (!panel) return;
+  panel.hidden = false;
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (info.studio) loadLabStudio(info.prefix);
+  else if (id === 'office') loadLabOfficeProjects();
+  else if (id === 'audio' || id === 'video') loadLabMedia(id);
+  else if (id === 'learning') loadLabLearning();
+  else if (id === 'pc_control') loadLabPc();
+  else if (id === 'voice') loadLabVoice();
+  else if (id === 'projects') loadLabProjects();
+  logActivity(`Laboratorio abierto: ${info.title}.`);
+}
+document.querySelectorAll('[data-lab]').forEach((button) => {
+  button.addEventListener('click', () => openLab(button.dataset.lab));
+});
+$('btn-lab-close')?.addEventListener('click', () => { const p = $('lab-panel'); if (p) p.hidden = true; activeLab = null; });
+
+// --- Labs de estudio: game / app_web / creative --------------------------
+async function loadLabStudio(prefix) {
+  if (labTemplatesLoaded) return;
+  labTemplatesLoaded = true;
+  try {
+    const data = await api('/api/project-templates');
+    ['game', 'appweb', 'creative'].forEach((p) => {
+      const select = $(`lab-${p}-template`); if (!select) return;
+      select.replaceChildren();
+      const none = document.createElement('option'); none.value = ''; none.textContent = 'Sin plantilla'; select.appendChild(none);
+      (data.templates || []).forEach((item) => {
+        const option = document.createElement('option'); option.value = item.id;
+        option.textContent = `${item.name} — ${item.description}`; select.appendChild(option);
+      });
+    });
+  } catch (error) { logActivity(`No se pudieron cargar las plantillas: ${error.message}`, true); }
+}
+[['game', 'game'], ['appweb', 'app_web'], ['creative', 'creative']].forEach(([prefix, studio]) => {
+  $(`lab-${prefix}-plan-btn`)?.addEventListener('click', async () => {
+    const goal = $(`lab-${prefix}-goal`)?.value.trim() || '';
+    const out = $(`lab-${prefix}-plan-out`);
+    if (!goal) { if (out) out.textContent = 'Describe primero qué quieres crear.'; $(`lab-${prefix}-goal`)?.focus(); return; }
+    if (out) out.textContent = 'Diseñando plan de producción…';
+    try {
+      const response = await api('/api/studios/plan', { method: 'POST', body: JSON.stringify({
+        studio, goal, platform: $(`lab-${prefix}-platform`)?.value.trim() || '',
+        engine: $(`lab-${prefix}-engine`)?.value.trim() || '', scope: $(`lab-${prefix}-scope`)?.value || 'standard',
+      } ) });
+      if (out) out.textContent = formatCreatorPlan(response.plan);
+      const templateSelect = $(`lab-${prefix}-template`);
+      if (templateSelect && response.plan?.recommended_template
+          && [...templateSelect.options].some((o) => o.value === response.plan.recommended_template)) {
+        templateSelect.value = response.plan.recommended_template;
+      }
+      logActivity(`Plan de ${studio} preparado (${response.plan?.workflow?.length || 0} etapas). No se han creado archivos.`);
+    } catch (error) { if (out) out.textContent = `No se pudo diseñar el plan: ${error.message}`; }
+  });
+  $(`lab-${prefix}-wizard-btn`)?.addEventListener('click', () => {
+    const select = $('studio-select'); if (select) select.value = studio;
+    $('studio-wizard-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    logActivity('Taller guiado completo abierto en tu pantalla.');
+  });
+  $(`lab-${prefix}-create-btn`)?.addEventListener('click', async () => {
+    const status = $(`lab-${prefix}-create-status`);
+    const name = $(`lab-${prefix}-proj-name`)?.value.trim() || '';
+    if (!name) { labSet(`lab-${prefix}-create-status`, 'Escribe un nombre para el proyecto.'); return; }
+    labSet(`lab-${prefix}-create-status`, 'Creando proyecto…');
+    try {
+      const created = await api('/api/projects', { method: 'POST', body: JSON.stringify({
+        name, goal: $(`lab-${prefix}-goal`)?.value.trim() || '', tags: [],
+      } ) });
+      const projectId = created.project?.id;
+      const templateId = $(`lab-${prefix}-template`)?.value || '';
+      let note = `Proyecto «${created.project?.name || name}» creado.`;
+      if (projectId && templateId) {
+        await api(`/api/projects/${encodeURIComponent(projectId)}/templates`, { method: 'POST', body: JSON.stringify({ template_id: templateId }) });
+        note += ' Plantilla aplicada.';
+      }
+      labSet(`lab-${prefix}-create-status`, note);
+      loadLabOfficeProjects(); loadLabProjects();
+    } catch (error) { labSet(`lab-${prefix}-create-status`, `Error: ${error.message}`); }
+  });
+});
+
+// --- Office: documentos reales como artefactos -----------------------------
+async function loadLabOfficeProjects() {
+  const select = $('lab-office-project'); if (!select) return;
+  try {
+    const data = await api('/api/projects');
+    select.replaceChildren();
+    const projects = data.projects || [];
+    if (!projects.length) { const o = document.createElement('option'); o.value = ''; o.textContent = 'Sin proyectos (crea uno en APP & WEB o PROJECT COMMAND)'; select.appendChild(o); return; }
+    projects.forEach((project) => { const o = document.createElement('option'); o.value = project.id; o.textContent = project.name; select.appendChild(o); });
+  } catch (error) { labSet('lab-office-status', `No se pudieron cargar proyectos: ${error.message}`); }
+}
+$('lab-office-create-btn')?.addEventListener('click', async () => {
+  const projectId = $('lab-office-project')?.value || '';
+  const title = $('lab-office-title')?.value.trim() || '';
+  const holder = $('lab-office-download'); if (holder) holder.replaceChildren();
+  if (!projectId) { labSet('lab-office-status', 'Selecciona primero un proyecto.'); return; }
+  if (!title) { labSet('lab-office-status', 'Escribe un título para el documento.'); return; }
+  labSet('lab-office-status', 'Generando documento…');
+  try {
+    const result = await api(`/api/projects/${encodeURIComponent(projectId)}/artifacts`, { method: 'POST', body: JSON.stringify({
+      format: $('lab-office-format')?.value || 'txt', title,
+      content: $('lab-office-content')?.value || '', rows: null,
+    } ) });
+    const filename = result.artifact?.filename || '';
+    labSet('lab-office-status', filename ? `Documento creado: ${filename}` : 'Documento creado.');
+    if (filename) labDownload(holder, `/api/projects/${encodeURIComponent(projectId)}/artifacts/${encodeURIComponent(filename)}/download`, 'DESCARGAR DOCUMENTO');
+  } catch (error) { labSet('lab-office-status', `No se pudo generar: ${error.message}`); }
+});
+
+// --- Audio / Video: media real con FFmpeg ----------------------------------
+async function loadLabMedia(kind) {
+  try {
+    const data = await api('/api/media/status');
+    labSet(`lab-${kind}-status`, `FFmpeg: ${data.ffmpeg ? 'DISPONIBLE' : 'NO INSTALADO'} · ffprobe: ${data.ffprobe ? 'DISPONIBLE' : 'NO INSTALADO'} · Formatos de salida: ${(data.output_formats || []).join(', ') || '—'}`);
+  } catch (error) { labSet(`lab-${kind}-status`, `No se pudo comprobar media: ${error.message}`); }
+}
+['audio', 'video'].forEach((kind) => {
+  const run = async (path, payload) => {
+    const out = $(`lab-${kind}-out`); if (out) out.textContent = 'Trabajando…';
+    try { const result = await api(path, { method: 'POST', body: JSON.stringify(payload) }); labMediaResult(kind, result.media); }
+    catch (error) { if (out) out.textContent = `Error: ${error.message}`; }
+  };
+  $(`lab-${kind}-inspect-btn`)?.addEventListener('click', () => {
+    const filename = $(`lab-${kind}-filename`)?.value.trim() || '';
+    if (filename) run('/api/media/inspect', { filename });
+  });
+  $(`lab-${kind}-convert-btn`)?.addEventListener('click', () => {
+    const filename = $(`lab-${kind}-filename`)?.value.trim() || '';
+    if (filename) run('/api/media/convert', { filename, output_format: $(`lab-${kind}-format`)?.value || 'mp3' });
+  });
+  $(`lab-${kind}-extract-btn`)?.addEventListener('click', () => {
+    const filename = $(`lab-${kind}-filename`)?.value.trim() || '';
+    if (filename) run('/api/media/extract-audio', { filename });
+  });
+});
+
+// --- Learning ---------------------------------------------------------------
+async function loadLabLearning() {
+  try {
+    const stats = await api('/api/learning/stats');
+    labSet('lab-learn-stats', JSON.stringify(stats, null, 2));
+  } catch (error) { labSet('lab-learn-stats', `No se pudieron cargar las estadísticas: ${error.message}`); }
+  const target = $('lab-learn-examples'); if (!target) return;
+  try {
+    const data = await api('/api/learning/examples?limit=30');
+    const examples = data.examples || [];
+    target.replaceChildren();
+    if (!examples.length) { labEmpty(target, 'Todavía no hay ejemplos supervisados. Añade el primero abajo.'); return; }
+    examples.forEach((example) => {
+      const meta = `${example.task_type || 'general'}${example.rating ? ` · valoración ${example.rating}/5` : ''}${example.active === false ? ' · inactivo' : ''}`;
+      target.appendChild(labRow(String(example.user_input || '(sin entrada)').slice(0, 90), meta));
+    });
+  } catch (error) { labSet('lab-learn-status', `No se pudieron cargar los ejemplos: ${error.message}`); }
+}
+$('lab-learn-refresh-btn')?.addEventListener('click', loadLabLearning);
+$('lab-learn-add-btn')?.addEventListener('click', async () => {
+  const userInput = $('lab-learn-new-user')?.value.trim() || '';
+  const ideal = $('lab-learn-new-ideal')?.value.trim() || '';
+  if (!userInput || !ideal) { labSet('lab-learn-status', 'Escribe la entrada y la respuesta ideal.'); return; }
+  try {
+    await api('/api/learning/examples', { method: 'POST', body: JSON.stringify({ user_input: userInput, ideal_output: ideal, task_type: 'conversation', notes: 'Creado desde LEARNING LAB' }) });
+    labSet('lab-learn-status', 'Ejemplo guardado. La recuperación supervisada lo usará como referencia.');
+    if ($('lab-learn-new-user')) $('lab-learn-new-user').value = '';
+    if ($('lab-learn-new-ideal')) $('lab-learn-new-ideal').value = '';
+    loadLabLearning();
+  } catch (error) { labSet('lab-learn-status', `No se pudo guardar: ${error.message}`); }
+});
+$('lab-learn-fb-btn')?.addEventListener('click', async () => {
+  const userInput = $('lab-learn-fb-user')?.value.trim() || '';
+  const assistant = $('lab-learn-fb-assistant')?.value.trim() || '';
+  if (!userInput || !assistant) { labSet('lab-learn-status', 'Necesito tu mensaje y la respuesta de JARVIS para valorarla.'); return; }
+  try {
+    const result = await api('/api/learning/feedback', { method: 'POST', body: JSON.stringify({
+      session_id: 'lab-learning', user_input: userInput, assistant_output: assistant,
+      rating: Number($('lab-learn-fb-rating')?.value || 3), task_type: 'conversation', notes: 'Valorado desde LEARNING LAB',
+    } ) });
+    labSet('lab-learn-status', result.status === 'saved' ? 'Valoración guardada.' : 'Valoración procesada.');
+  } catch (error) { labSet('lab-learn-status', `No se pudo guardar la valoración: ${error.message}`); }
+});
+$('lab-learn-export-btn')?.addEventListener('click', async () => {
+  try {
+    const data = await api('/api/learning/export');
+    const blob = new Blob([data.jsonl || ''], { type: 'application/jsonl' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a'); link.href = url; link.download = 'jarvis-ejemplos.jsonl';
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    labSet('lab-learn-status', `Exportados ${data.examples || 0} ejemplos (.jsonl).`);
+  } catch (error) { labSet('lab-learn-status', `No se pudo exportar: ${error.message}`); }
+});
+
+// --- Research ----------------------------------------------------------------
+function labHitRow(item) {
+  const title = item.title || item.name || item.heading || 'Sin título';
+  const body = item.body || item.content || item.text || item.snippet || item.description || '';
+  const row = labRow(String(title), String(body).slice(0, 220));
+  if (typeof item.url === 'string' && /^https?:\/\//i.test(item.url)) {
+    const link = document.createElement('a'); link.className = 'mini-button'; link.href = item.url;
+    link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'ABRIR';
+    row.appendChild(link);
+  }
+  return row;
+}
+$('lab-research-btn')?.addEventListener('click', async () => {
+  const query = $('lab-research-query')?.value.trim() || '';
+  if (query.length < 2) { labSet('lab-research-status', 'Escribe al menos 2 caracteres para investigar.'); return; }
+  labSet('lab-research-status', 'Investigando…');
+  try {
+    const data = await api('/api/research', { method: 'POST', body: JSON.stringify({
+      query, count: Number($('lab-research-count')?.value || 5),
+    } ) });
+    const webBox = $('lab-research-web'); const knowBox = $('lab-research-knowledge'); const memBox = $('lab-research-memory');
+    [webBox, knowBox, memBox].forEach((box) => { if (box) box.replaceChildren(); });
+    if (webBox) {
+      if (data.web?.available && (data.web.results || []).length) {
+        data.web.results.forEach((item) => {
+          const row = labHitRow(item);
+          const pub = document.createElement('span'); pub.className = 'lab-row-meta'; pub.textContent = item.published || ''; row.appendChild(pub);
+          webBox.appendChild(row);
+        });
+      } else if (data.web?.available) labEmpty(webBox, 'La web respondió sin resultados para este tema.');
+      else labEmpty(webBox, `Búsqueda web no disponible: ${data.web?.error || 'sin configurar'}. Se muestra lo local.`);
+    }
+    if (knowBox) {
+      const hits = data.knowledge || [];
+      if (!hits.length) labEmpty(knowBox, 'Sin coincidencias en tu base de conocimiento.');
+      hits.forEach((item) => knowBox.appendChild(labHitRow(item)));
+    }
+    if (memBox) {
+      const hits = data.memory || [];
+      if (!hits.length) labEmpty(memBox, 'Sin coincidencias en tu memoria.');
+      hits.forEach((item) => memBox.appendChild(labHitRow(typeof item === 'string' ? { content: item } : item)));
+    }
+    labSet('lab-research-status', `Investigado: «${query}». Contrasta las fuentes antes de concluir.`);
+  } catch (error) { labSet('lab-research-status', `La investigación falló: ${error.message}`); }
+});
+
+// --- PC Control ---------------------------------------------------------------
+async function loadLabPc() {
+  const target = $('lab-pc-apps'); if (!target) return;
+  try {
+    const data = await api('/api/system/apps');
+    labSet('lab-pc-state', data.enabled ? 'PC CONTROL HABILITADO en configuración. Cada apertura pide tu confirmación.' : 'PC CONTROL DESHABILITADO en configuración: las apps no se abrirán hasta habilitarlo.');
+    target.replaceChildren();
+    const apps = data.applications || [];
+    if (!apps.length) labEmpty(target, 'No hay aplicaciones en la lista permitida.');
+    apps.forEach((app) => {
+      const row = labRow(app.label, `${app.id} · ${app.available ? 'DISPONIBLE' : 'NO ENCONTRADA'}`);
+      const button = document.createElement('button'); button.className = 'mini-button'; button.textContent = 'ABRIR';
+      button.disabled = !data.enabled || !app.available;
+      button.addEventListener('click', async () => {
+        if (!confirm(`¿Abrir ${app.label}?`)) return;
+        try {
+          const result = await api(`/api/system/apps/${encodeURIComponent(app.id)}/launch`, { method: 'POST', body: '{}' });
+          labSet('lab-pc-out', JSON.stringify(result, null, 2));
+        } catch (error) { labSet('lab-pc-out', `Error: ${error.message}`); }
+      });
+      row.appendChild(button); target.appendChild(row);
+    });
+  } catch (error) { labSet('lab-pc-state', `No se pudo comprobar PC Control: ${error.message}`); }
+}
+$('lab-pc-open-btn')?.addEventListener('click', async () => {
+  const url = $('lab-pc-url')?.value.trim() || '';
+  if (!url) return;
+  if (!confirm('¿Abrir esta dirección en el navegador predeterminado?')) return;
+  try {
+    const result = await api('/api/system/open-url', { method: 'POST', body: JSON.stringify({ url }) });
+    labSet('lab-pc-out', JSON.stringify(result, null, 2));
+  } catch (error) { labSet('lab-pc-out', `Error: ${error.message}`); }
+});
+
+// --- Voice ----------------------------------------------------------------------
+async function loadLabVoice() {
+  try {
+    const data = await api('/api/voice/profiles');
+    const profiles = Array.isArray(data.profiles) ? data.profiles : (Array.isArray(data) ? data : []);
+    const names = profiles.map((p) => p.label || p.name || p.id).filter(Boolean);
+    labSet('lab-voice-profiles', profiles.length
+      ? `Perfiles de voz autorizados: ${profiles.length}${names.length ? ` (${names.join(', ')})` : ''}.`
+      : 'Todavía no hay perfiles de voz: créalos en VOICE PROFILE LAB.');
+  } catch (error) { labSet('lab-voice-profiles', `Perfiles no disponibles: ${error.message}`); }
+  try {
+    const data = await api('/api/voice/mr-puzzles/status');
+    if (!data.enabled) labSet('lab-voice-mrp', 'Voz Mr. Puzzles: apagada en configuración (voice.mr_puzzles.enabled). Los paneles completos explican cómo activarla en tu GPU.');
+    else if (data.ready) labSet('lab-voice-mrp', 'Voz Mr. Puzzles: lista (motor RVC, modelo y TTS local detectados).');
+    else labSet('lab-voice-mrp', `Voz Mr. Puzzles: activada pero faltan piezas: ${(data.missing || []).join(' · ') || 'revisa el panel completo'}.`);
+  } catch (error) { labSet('lab-voice-mrp', `Estado de Mr. Puzzles no disponible: ${error.message}`); }
+}
+$('lab-voice-goto-profiles')?.addEventListener('click', () => $('voice-profile-lab-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+$('lab-voice-goto-mrp')?.addEventListener('click', () => $('mr-puzzles-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+
+// --- Project Command --------------------------------------------------------------
+async function loadLabProjects() {
+  const target = $('lab-proj-list'); if (!target) return;
+  try {
+    const data = await api('/api/projects');
+    const projects = data.projects || [];
+    target.replaceChildren();
+    if (!projects.length) { labEmpty(target, 'Todavía no hay proyectos. Crea el primero desde APP & WEB LAB.'); return; }
+    projects.forEach((project) => {
+      const row = labRow(project.name, `${project.status || 'active'} · ${project.id}`);
+      const button = document.createElement('button'); button.className = 'mini-button'; button.textContent = 'SELECCIONAR';
+      button.addEventListener('click', () => selectLabProject(project.id));
+      row.appendChild(button); target.appendChild(row);
+    });
+  } catch (error) { labSet('lab-proj-status', `No se pudieron cargar proyectos: ${error.message}`); }
+}
+async function selectLabProject(projectId) {
+  labActiveProjectId = projectId;
+  const target = $('lab-proj-tasks'); if (!target) return;
+  try {
+    const data = await api(`/api/projects/${encodeURIComponent(projectId)}`);
+    const project = data.project || {};
+    const tasks = project.tasks || [];
+    target.replaceChildren();
+    if (!tasks.length) { labEmpty(target, `«${project.name || projectId}» no tiene tareas todavía. Añade el primer hito.`); return; }
+    tasks.forEach((task) => {
+      target.appendChild(labRow(task.title, `${String(task.priority || '').toUpperCase()} · ${String(task.status || '').toUpperCase()}${task.description ? ` · ${task.description}` : ''}`));
+    });
+    labSet('lab-proj-status', `Proyecto activo en el lab: ${project.name || projectId}.`);
+  } catch (error) { labSet('lab-proj-status', `No se pudo abrir el proyecto: ${error.message}`); }
+}
+$('lab-proj-refresh-btn')?.addEventListener('click', loadLabProjects);
+$('lab-proj-add-btn')?.addEventListener('click', async () => {
+  const title = $('lab-proj-task-title')?.value.trim() || '';
+  if (!labActiveProjectId) { labSet('lab-proj-status', 'Selecciona primero un proyecto de la lista.'); return; }
+  if (!title) { labSet('lab-proj-status', 'Escribe un título para la tarea.'); return; }
+  try {
+    await api(`/api/projects/${encodeURIComponent(labActiveProjectId)}/tasks`, { method: 'POST', body: JSON.stringify({
+      title, priority: $('lab-proj-task-priority')?.value || 'normal',
+    } ) });
+    if ($('lab-proj-task-title')) $('lab-proj-task-title').value = '';
+    labSet('lab-proj-status', 'Tarea añadida.');
+    selectLabProject(labActiveProjectId);
+  } catch (error) { labSet('lab-proj-status', `No se pudo añadir la tarea: ${error.message}`); }
+});
+
 if ($('toggle-auto-speak')) $('toggle-auto-speak').checked = autoSpeak;
 if ($('toggle-notifications')) $('toggle-notifications').checked = notificationsEnabled;
 populateSpeechVoices();
@@ -31201,6 +31628,24 @@ input,select,textarea{font-family:var(--sans)}
 @media(max-width:760px){.tool-universe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.tool-universe-grid{grid-template-columns:1fr}}
 
+/* ---------- Labs funcionales (v29: tarjetas → laboratorios reales) ---------- */
+.lab-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 14px 12px}
+.lab-desc{color:var(--muted);font:10px/1.5 var(--mono)}
+.lab-view{padding:2px 14px 14px}
+.lab-view label{display:block;margin:0 0 10px}
+.lab-view label input,.lab-view label select,.lab-view label textarea{width:100%;margin-top:5px}
+.lab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.lab-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:10px 0}
+.lab-line{color:var(--muted);font:10px/1.55 var(--mono);margin:0 0 10px}
+.lab-h{font:700 10px var(--mono);letter-spacing:1px;color:var(--gold);margin:16px 0 8px}
+.lab-output{margin:12px 0;padding:12px;border:1px solid var(--line-soft);border-radius:10px;background:#0a0814;color:#cdbfe6;font:10px/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.lab-list{display:grid;gap:6px;margin:8px 0}
+.lab-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 10px;border:1px solid var(--line-soft);border-radius:8px;background:#0d0a18}
+.lab-row-name{font:700 10px var(--mono);color:#e9e2ff;overflow-wrap:anywhere}
+.lab-row-meta{font:9px var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.tiny-status{font:9px var(--mono);color:var(--muted)}
+@media(max-width:760px){.lab-grid{grid-template-columns:1fr}}
+
 ===== ARCHIVO: JARVIS-H-10.7.0/frontend/templates/index.html =====
 <!DOCTYPE html>
 <html lang="es">
@@ -31315,7 +31760,7 @@ input,select,textarea{font-family:var(--sans)}
             <div class="panel-heading"><span>GUÍA RÁPIDA / CÓMO TRABAJAR</span><span class="tiny-mark">00</span></div>
             <div class="quick-guide-grid">
               <article><b>01 · EXPLICA TU OBJETIVO</b><p>Escribe qué quieres conseguir, qué tienes disponible y qué límites debemos respetar. Puedes adjuntar documentos.</p></article>
-              <article><b>02 · ELIGE UNA HERRAMIENTA</b><p>Abre un estudio o módulo. Cada acceso prepara el contexto; las operaciones reales dependen de las herramientas instaladas.</p></article>
+              <article><b>02 · ELIGE UNA HERRAMIENTA</b><p>Abre un laboratorio. Cada uno muestra sus controles reales; las operaciones dependen de las herramientas instaladas y de tus permisos.</p></article>
               <article><b>03 · REVISA EL PLAN</b><p>Comprueba entregables, riesgos y permisos. JARVIS debe pedir autorización antes de acciones sensibles en tu PC.</p></article>
               <article><b>04 · VERIFICA EL RESULTADO</b><p>Pide pruebas, fuentes o archivos. Se distinguirá lo terminado de lo pendiente y de lo que no se pudo comprobar.</p></article>
             </div>
@@ -31323,23 +31768,180 @@ input,select,textarea{font-family:var(--sans)}
           <section class="tool-launcher" aria-label="Estudios y herramientas rápidas">
             <div class="tool-launcher-heading"><div><div class="eyebrow">QUICK STUDIO / HERRAMIENTAS</div><strong>¿Qué vamos a construir?</strong></div><span class="tool-launcher-note">ELIGE UN ESPACIO · CADA ESTUDIO TE GUÍA POR ETAPAS</span></div>
             <div class="signature-studios" aria-label="Tres estudios creativos principales">
-              <button type="button" class="signature-studio game-studio" data-prompt="Activa GAME STUDIO. Diseña y desarrolla este videojuego de principio a fin: concepto, género, mecánicas, controles, niveles, personajes, arte, sonido, arquitectura, prototipo jugable, depuración, pruebas de rendimiento, accesibilidad y exportación. Elige HTML Canvas, Pygame o Godot según el objetivo; crea archivos reales en el proyecto cuando el flujo disponible lo permita y no afirmes que se ejecutó sin probarlo."><span>01 / GAME STUDIO</span><b>VIDEOJUEGOS</b><small>Diseñar · programar · probar · exportar</small></button>
-              <button type="button" class="signature-studio code-studio" data-prompt="Activa APP & WEB STUDIO. Construye esta aplicación o sitio web con arquitectura, diseño responsive, frontend, backend, persistencia, seguridad, pruebas, documentación y guía de despliegue. Primero define el alcance y luego entrega módulos funcionales y verificables."><span>02 / CODE LAB · APP &amp; WEB STUDIO</span><b>APPS Y WEB</b><small>Diseño · código · integración · tests</small></button>
-              <button type="button" class="signature-studio media-studio" data-prompt="Activa CREATIVE STUDIO. Desarrolla este proyecto visual o multimedia: concepto, storyboard, diseño de recursos, imágenes, audio, video, edición, formatos, control de calidad y exportación. Usa los generadores y procesadores configurados; distingue lo que puedes producir realmente de lo que requiere una aplicación externa."><span>03 / CREATIVE STUDIO</span><b>CREACIÓN MULTIMEDIA</b><small>Visual · audio · video · exportación</small></button>
+              <button type="button" class="signature-studio game-studio" data-lab="game"><span>01 / GAME STUDIO</span><b>VIDEOJUEGOS</b><small>Diseñar · programar · probar · exportar</small></button>
+              <button type="button" class="signature-studio code-studio" data-lab="app_web"><span>02 / CODE LAB · APP &amp; WEB STUDIO</span><b>APPS Y WEB</b><small>Diseño · código · integración · tests</small></button>
+              <button type="button" class="signature-studio media-studio" data-lab="creative"><span>03 / CREATIVE STUDIO</span><b>CREACIÓN MULTIMEDIA</b><small>Visual · audio · video · exportación</small></button>
             </div>
             <div class="tool-launcher-grid">
-              <button class="tool-launch-card" data-prompt="Quiero desarrollar un videojuego. Actúa como director técnico y diseñador: primero define el concepto, mecánicas, plataforma, alcance, arquitectura y plan de prototipo. Después ayúdame a construirlo por etapas, entregando código y pruebas. "><span class="tool-launch-icon">▣</span><b>GAME STUDIO</b><small>Diseñar y desarrollar juegos</small></button>
-              <button class="tool-launch-card" data-prompt="Ayúdame a crear un documento profesional. Pregunta o infiere el formato necesario (Word, PDF, Excel, PowerPoint, Canva), define estructura y contenido, y entrega un resultado editable o instrucciones/código para generarlo. "><span class="tool-launch-icon">▤</span><b>OFFICE / DOCUMENTOS</b><small>Word · Excel · PPT · PDF</small></button>
-              <button class="tool-launch-card" data-prompt="Quiero crear, corregir o aprender programación. Analiza mi objetivo, recomienda stack y arquitectura, explica los pasos, produce código modular, tests y guía de ejecución. "><span class="tool-launch-icon">⌘</span><b>APP &amp; WEB</b><small>Crear software o aprender</small></button>
-              <button class="tool-launch-card" data-prompt="Ayúdame con un proyecto de audio: importar/organizar archivos que yo aporte, analizar formato y duración, diseñar edición, mezcla, exportación y un flujo de trabajo. Aclara qué operación puede hacer la aplicación instalada y qué requiere software externo. "><span class="tool-launch-icon">♫</span><b>AUDIO LAB</b><small>Audio · voz · edición</small></button>
-              <button class="tool-launch-card" data-prompt="Ayúdame a planificar o producir un video a partir de material que yo aporte: storyboard, escenas, montaje, subtítulos, audio, formatos y exportación. Indica las herramientas externas que se necesitan. "><span class="tool-launch-icon">▻</span><b>VIDEO LAB</b><small>Guion · montaje · exportación</small></button>
-              <button class="tool-launch-card" data-prompt="Enséñame esto como tutor personalizado. Diagnostica mi nivel, prepara una ruta progresiva, ejemplos, ejercicios, mini evaluaciones y registra qué debo practicar después. "><span class="tool-launch-icon">✦</span><b>LEARNING LAB</b><small>Aprender y practicar</small></button>
-              <button class="tool-launch-card" data-prompt="Investiga este tema: busca fuentes actuales si la búsqueda web está configurada, compara fuentes, separa evidencia y opinión, identifica incertidumbres y entrega un informe con enlaces. "><span class="tool-launch-icon">⌕</span><b>RESEARCH LAB</b><small>Investigar con fuentes</small></button>
-              <button class="tool-launch-card" data-prompt="Ayúdame a configurar el control supervisado de mi PC. Primero enumera capacidades y permisos actuales, proponme un alcance mínimo (aplicaciones, carpetas, páginas y acciones), explica riesgos y prepara una configuración que requiera confirmación para acciones sensibles. No ejecutes cambios todavía. "><span class="tool-launch-icon">⌖</span><b>PC CONTROL</b><small>Aplicaciones · web · cursor</small></button>
-              <button class="tool-launch-card" data-prompt="Quiero trabajar con síntesis o clonación de voz usando material que yo haya obtenido legítimamente y con permiso de la persona. Explica el flujo, la verificación de consentimiento, alternativas de voz y exportación; no hagas suplantación engañosa. "><span class="tool-launch-icon">◉</span><b>VOICE LAB</b><small>Voces autorizadas · audio</small></button>
-              <button class="tool-launch-card" data-prompt="Organiza este proyecto como un plan de producción completo: objetivo, entregables, etapas, dependencias, presupuesto de tiempo, riesgos, pruebas, archivos y siguiente acción. "><span class="tool-launch-icon">☷</span><b>PROJECT COMMAND</b><small>Planificación y seguimiento</small></button>
+              <button class="tool-launch-card" data-lab="game"><span class="tool-launch-icon">▣</span><b>GAME STUDIO</b><small>Diseñar y desarrollar juegos</small></button>
+              <button class="tool-launch-card" data-lab="office"><span class="tool-launch-icon">▤</span><b>OFFICE / DOCUMENTOS</b><small>Word · Excel · PPT · PDF</small></button>
+              <button class="tool-launch-card" data-lab="app_web"><span class="tool-launch-icon">⌘</span><b>APP &amp; WEB</b><small>Crear software o aprender</small></button>
+              <button class="tool-launch-card" data-lab="audio"><span class="tool-launch-icon">♫</span><b>AUDIO LAB</b><small>Audio · voz · edición</small></button>
+              <button class="tool-launch-card" data-lab="video"><span class="tool-launch-icon">▻</span><b>VIDEO LAB</b><small>Guion · montaje · exportación</small></button>
+              <button class="tool-launch-card" data-lab="learning"><span class="tool-launch-icon">✦</span><b>LEARNING LAB</b><small>Aprender y practicar</small></button>
+              <button class="tool-launch-card" data-lab="research"><span class="tool-launch-icon">⌕</span><b>RESEARCH LAB</b><small>Investigar con fuentes</small></button>
+              <button class="tool-launch-card" data-lab="pc_control"><span class="tool-launch-icon">⌖</span><b>PC CONTROL</b><small>Aplicaciones · web · cursor</small></button>
+              <button class="tool-launch-card" data-lab="voice"><span class="tool-launch-icon">◉</span><b>VOICE LAB</b><small>Voces autorizadas · audio</small></button>
+              <button class="tool-launch-card" data-lab="projects"><span class="tool-launch-icon">☷</span><b>PROJECT COMMAND</b><small>Planificación y seguimiento</small></button>
             </div>
-            <p class="tool-launcher-foot">Estos módulos son accesos de flujo de trabajo; las acciones de PC, generación, conversión y exportación dependen de herramientas configuradas y permisos. No se simularán operaciones que no estén disponibles.</p>
+            <p class="tool-launcher-foot">Cada tarjeta abre su propio laboratorio con controles reales — ya no son prompts de chat. Las conversiones, los documentos, las aplicaciones y las búsquedas dependen de las herramientas instaladas y de los permisos; nada se simula: si falta una herramienta, el laboratorio lo indica.</p>
+            <section class="panel lab-panel" id="lab-panel" hidden aria-labelledby="lab-panel-title">
+              <div class="panel-heading"><span id="lab-panel-title">LABORATORIO</span><span class="tiny-mark">HERRAMIENTA REAL</span></div>
+              <div class="lab-toolbar"><span id="lab-panel-desc" class="lab-desc">Elige una tarjeta para abrir su laboratorio.</span><button id="btn-lab-close" class="mini-button" type="button">CERRAR LAB</button></div>
+
+              <div class="lab-view" id="lab-view-game" hidden>
+                <div class="lab-grid">
+                  <label>PLATAFORMA<input id="lab-game-platform" maxlength="100" placeholder="PC, navegador, Android, Windows…"></label>
+                  <label>MOTOR / TECNOLOGÍA<input id="lab-game-engine" maxlength="100" placeholder="Godot, HTML Canvas, Pygame…"></label>
+                  <label>ALCANCE<select id="lab-game-scope"><option value="prototype">PROTOTIPO RÁPIDO</option><option value="standard" selected>PROYECTO ESTÁNDAR</option><option value="advanced">AVANZADO</option><option value="production">PRODUCCIÓN COMPLETA</option></select></label>
+                </div>
+                <label>¿QUÉ VIDEOJUEGO QUIERES CREAR?<textarea id="lab-game-goal" rows="3" maxlength="5000" placeholder="Concepto, género, mecánicas, controles, niveles y estilo."></textarea></label>
+                <div class="lab-actions"><button id="lab-game-plan-btn" class="button primary-button" type="button">DISEÑAR PLAN DE PRODUCCIÓN</button><button id="lab-game-wizard-btn" class="button neutral-button" type="button">ABRIR TALLER GUIADO COMPLETO</button></div>
+                <div id="lab-game-plan-out" class="lab-output" aria-live="polite">El plan de producción aparecerá aquí: etapas, entregables, plantilla recomendada y controles de calidad.</div>
+                <div class="lab-grid">
+                  <label>NOMBRE DEL PROYECTO<input id="lab-game-proj-name" maxlength="100" placeholder="Mi videojuego"></label>
+                  <label>PLANTILLA INICIAL<select id="lab-game-template"><option value="">Sin plantilla</option></select></label>
+                </div>
+                <div class="lab-actions"><button id="lab-game-create-btn" class="button neutral-button" type="button">CREAR PROYECTO</button><span id="lab-game-create-status" class="tiny-status" aria-live="polite"></span></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-app_web" hidden>
+                <div class="lab-grid">
+                  <label>PLATAFORMA<input id="lab-appweb-platform" maxlength="100" placeholder="Web, escritorio, móvil…"></label>
+                  <label>TECNOLOGÍA<input id="lab-appweb-engine" maxlength="100" placeholder="Python, React, Node…"></label>
+                  <label>ALCANCE<select id="lab-appweb-scope"><option value="prototype">PROTOTIPO RÁPIDO</option><option value="standard" selected>PROYECTO ESTÁNDAR</option><option value="advanced">AVANZADO</option><option value="production">PRODUCCIÓN COMPLETA</option></select></label>
+                </div>
+                <label>¿QUÉ APLICACIÓN O WEB QUIERES CREAR?<textarea id="lab-appweb-goal" rows="3" maxlength="5000" placeholder="Funciones, usuarios, datos, diseño y pantallas."></textarea></label>
+                <div class="lab-actions"><button id="lab-appweb-plan-btn" class="button primary-button" type="button">DISEÑAR PLAN DE PRODUCCIÓN</button><button id="lab-appweb-wizard-btn" class="button neutral-button" type="button">ABRIR TALLER GUIADO COMPLETO</button></div>
+                <div id="lab-appweb-plan-out" class="lab-output" aria-live="polite">El plan de producción aparecerá aquí: arquitectura, módulos, persistencia, seguridad y pruebas.</div>
+                <div class="lab-grid">
+                  <label>NOMBRE DEL PROYECTO<input id="lab-appweb-proj-name" maxlength="100" placeholder="Mi aplicación"></label>
+                  <label>PLANTILLA INICIAL<select id="lab-appweb-template"><option value="">Sin plantilla</option></select></label>
+                </div>
+                <div class="lab-actions"><button id="lab-appweb-create-btn" class="button neutral-button" type="button">CREAR PROYECTO</button><span id="lab-appweb-create-status" class="tiny-status" aria-live="polite"></span></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-creative" hidden>
+                <div class="lab-grid">
+                  <label>PLATAFORMA<input id="lab-creative-platform" maxlength="100" placeholder="Redes, web, video…"></label>
+                  <label>FORMATO / HERRAMIENTAS<input id="lab-creative-engine" maxlength="100" placeholder="Canvas, video, diseño…"></label>
+                  <label>ALCANCE<select id="lab-creative-scope"><option value="prototype">PROTOTIPO RÁPIDO</option><option value="standard" selected>PROYECTO ESTÁNDAR</option><option value="advanced">AVANZADO</option><option value="production">PRODUCCIÓN COMPLETA</option></select></label>
+                </div>
+                <label>¿QUÉ QUIERES CREAR?<textarea id="lab-creative-goal" rows="3" maxlength="5000" placeholder="Concepto, storyboard, recursos, audio, video y exportación."></textarea></label>
+                <div class="lab-actions"><button id="lab-creative-plan-btn" class="button primary-button" type="button">DISEÑAR PLAN DE PRODUCCIÓN</button><button id="lab-creative-wizard-btn" class="button neutral-button" type="button">ABRIR TALLER GUIADO COMPLETO</button></div>
+                <div id="lab-creative-plan-out" class="lab-output" aria-live="polite">El plan creativo aparecerá aquí: concepto, recursos, edición, calidad y exportación.</div>
+                <div class="lab-grid">
+                  <label>NOMBRE DEL PROYECTO<input id="lab-creative-proj-name" maxlength="100" placeholder="Mi creación multimedia"></label>
+                  <label>PLANTILLA INICIAL<select id="lab-creative-template"><option value="">Sin plantilla</option></select></label>
+                </div>
+                <div class="lab-actions"><button id="lab-creative-create-btn" class="button neutral-button" type="button">CREAR PROYECTO</button><span id="lab-creative-create-status" class="tiny-status" aria-live="polite"></span></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-office" hidden>
+                <div class="lab-grid">
+                  <label>PROYECTO<select id="lab-office-project"><option value="">Cargando proyectos…</option></select></label>
+                  <label>FORMATO<select id="lab-office-format"><option value="txt">TXT</option><option value="md">MARKDOWN</option><option value="json">JSON</option><option value="docx">DOCX (Word)</option><option value="pdf">PDF</option></select></label>
+                  <label>TÍTULO<input id="lab-office-title" maxlength="140" placeholder="Informe mensual"></label>
+                </div>
+                <label>CONTENIDO<textarea id="lab-office-content" rows="6" maxlength="20000" placeholder="Escribe el contenido del documento…"></textarea></label>
+                <div class="lab-actions"><button id="lab-office-create-btn" class="button primary-button" type="button">GENERAR DOCUMENTO</button><span id="lab-office-status" class="tiny-status" aria-live="polite"></span><span id="lab-office-download"></span></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-audio" hidden>
+                <p id="lab-audio-status" class="lab-line">Comprobando herramientas multimedia…</p>
+                <div class="lab-grid">
+                  <label>ARCHIVO (espacio de trabajo)<input id="lab-audio-filename" maxlength="240" placeholder="mi-audio.wav"></label>
+                  <label>FORMATO DE SALIDA<select id="lab-audio-format"><option value="wav">WAV</option><option value="mp3">MP3</option><option value="ogg">OGG</option><option value="mp4">MP4</option><option value="webm">WEBM</option></select></label>
+                </div>
+                <div class="lab-actions">
+                  <button id="lab-audio-inspect-btn" class="button neutral-button" type="button">ANALIZAR</button>
+                  <button id="lab-audio-convert-btn" class="button neutral-button" type="button">CONVERTIR</button>
+                  <button id="lab-audio-extract-btn" class="button primary-button" type="button">EXTRAER AUDIO DEL VIDEO</button>
+                </div>
+                <pre id="lab-audio-out" class="lab-output">El resultado del análisis o de la conversión aparecerá aquí, con enlace de descarga si se genera un archivo.</pre>
+                <div class="lab-actions"><span id="lab-audio-download"></span></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-video" hidden>
+                <p id="lab-video-status" class="lab-line">Comprobando herramientas multimedia…</p>
+                <div class="lab-grid">
+                  <label>VIDEO (espacio de trabajo)<input id="lab-video-filename" maxlength="240" placeholder="mi-video.mp4"></label>
+                  <label>FORMATO DE SALIDA<select id="lab-video-format"><option value="mp4">MP4</option><option value="webm">WEBM</option><option value="wav">WAV (solo audio)</option><option value="mp3">MP3 (solo audio)</option><option value="ogg">OGG (solo audio)</option></select></label>
+                </div>
+                <div class="lab-actions">
+                  <button id="lab-video-inspect-btn" class="button neutral-button" type="button">ANALIZAR VIDEO</button>
+                  <button id="lab-video-extract-btn" class="button primary-button" type="button">EXTRAER AUDIO</button>
+                  <button id="lab-video-convert-btn" class="button neutral-button" type="button">CONVERTIR</button>
+                </div>
+                <pre id="lab-video-out" class="lab-output">El resultado del análisis, la extracción o la conversión aparecerá aquí, con enlace de descarga si se genera un archivo.</pre>
+                <div class="lab-actions"><span id="lab-video-download"></span></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-learning" hidden>
+                <div class="lab-actions"><button id="lab-learn-refresh-btn" class="button neutral-button" type="button">ACTUALIZAR DATOS</button><button id="lab-learn-export-btn" class="button neutral-button" type="button">EXPORTAR EJEMPLOS (.jsonl)</button></div>
+                <pre id="lab-learn-stats" class="lab-output">Cargando estadísticas de aprendizaje…</pre>
+                <h4 class="lab-h">EJEMPLOS SUPERVISADOS</h4>
+                <div id="lab-learn-examples" class="lab-list"><p class="lab-line">Sin cargar.</p></div>
+                <div class="lab-grid">
+                  <label>ENTRADA DEL USUARIO<textarea id="lab-learn-new-user" rows="2" maxlength="12000" placeholder="Ejemplo de petición…"></textarea></label>
+                  <label>RESPUESTA IDEAL<textarea id="lab-learn-new-ideal" rows="2" maxlength="12000" placeholder="La respuesta que debería dar JARVIS…"></textarea></label>
+                </div>
+                <div class="lab-actions"><button id="lab-learn-add-btn" class="button neutral-button" type="button">AÑADIR EJEMPLO</button></div>
+                <h4 class="lab-h">VALORAR UNA RESPUESTA</h4>
+                <div class="lab-grid">
+                  <label>LO QUE DIJO EL USUARIO<input id="lab-learn-fb-user" maxlength="2000" placeholder="Su mensaje"></label>
+                  <label>LO QUE RESPONDIÓ JARVIS<input id="lab-learn-fb-assistant" maxlength="2000" placeholder="Su respuesta"></label>
+                  <label>VALORACIÓN (1-5)<select id="lab-learn-fb-rating"><option>5</option><option>4</option><option selected>3</option><option>2</option><option>1</option></select></label>
+                </div>
+                <div class="lab-actions"><button id="lab-learn-fb-btn" class="button primary-button" type="button">GUARDAR VALORACIÓN</button><span id="lab-learn-status" class="tiny-status" aria-live="polite"></span></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-research" hidden>
+                <div class="lab-grid">
+                  <label>TEMA A INVESTIGAR<input id="lab-research-query" maxlength="300" placeholder="Ej.: novedades de FastAPI"></label>
+                  <label>RESULTADOS WEB<select id="lab-research-count"><option>3</option><option selected>5</option><option>8</option></select></label>
+                </div>
+                <div class="lab-actions"><button id="lab-research-btn" class="button primary-button" type="button">INVESTIGAR</button><span id="lab-research-status" class="tiny-status" aria-live="polite"></span></div>
+                <h4 class="lab-h">WEB</h4>
+                <div id="lab-research-web" class="lab-list"><p class="lab-line">Sin buscar todavía. La búsqueda web requiere BRAVE_SEARCH_API_KEY en el servidor; sin ella solo se consulta lo local.</p></div>
+                <h4 class="lab-h">TU BASE DE CONOCIMIENTO</h4>
+                <div id="lab-research-knowledge" class="lab-list"><p class="lab-line">Sin buscar todavía.</p></div>
+                <h4 class="lab-h">TU MEMORIA</h4>
+                <div id="lab-research-memory" class="lab-list"><p class="lab-line">Sin buscar todavía.</p></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-pc_control" hidden>
+                <p id="lab-pc-state" class="lab-line">Comprobando el control de PC…</p>
+                <div id="lab-pc-apps" class="lab-list"></div>
+                <div class="lab-grid">
+                  <label>ABRIR DIRECCIÓN WEB<input id="lab-pc-url" maxlength="2048" placeholder="https://…"></label>
+                </div>
+                <div class="lab-actions"><button id="lab-pc-open-btn" class="button neutral-button" type="button">ABRIR EN EL NAVEGADOR</button></div>
+                <pre id="lab-pc-out" class="lab-output">Las acciones confirmadas mostrarán aquí su resultado.</pre>
+              </div>
+
+              <div class="lab-view" id="lab-view-voice" hidden>
+                <p id="lab-voice-profiles" class="lab-line">Comprobando perfiles de voz…</p>
+                <p id="lab-voice-mrp" class="lab-line">Comprobando la voz Mr. Puzzles…</p>
+                <div class="lab-actions">
+                  <button id="lab-voice-goto-profiles" class="button primary-button" type="button">ABRIR VOICE PROFILE LAB</button>
+                  <button id="lab-voice-goto-mrp" class="button neutral-button" type="button">ABRIR VOZ MR. PUZZLES · RVC</button>
+                </div>
+                <p class="lab-line">La grabación de muestras, la síntesis con perfiles y la conversión RVC se hacen en esos paneles completos.</p>
+              </div>
+
+              <div class="lab-view" id="lab-view-projects" hidden>
+                <div class="lab-actions"><button id="lab-proj-refresh-btn" class="button neutral-button" type="button">ACTUALIZAR PROYECTOS</button><span id="lab-proj-status" class="tiny-status" aria-live="polite"></span></div>
+                <div id="lab-proj-list" class="lab-list"><p class="lab-line">Sin cargar.</p></div>
+                <h4 class="lab-h">TAREAS DEL PROYECTO SELECCIONADO</h4>
+                <div id="lab-proj-tasks" class="lab-list"><p class="lab-line">Selecciona un proyecto para ver y añadir tareas.</p></div>
+                <div class="lab-grid">
+                  <label>NUEVA TAREA<input id="lab-proj-task-title" maxlength="180" placeholder="Escribe el hito…"></label>
+                  <label>PRIORIDAD<select id="lab-proj-task-priority"><option value="low">BAJA</option><option value="normal" selected>NORMAL</option><option value="high">ALTA</option><option value="urgent">URGENTE</option></select></label>
+                </div>
+                <div class="lab-actions"><button id="lab-proj-add-btn" class="button primary-button" type="button">AÑADIR TAREA</button></div>
+              </div>
+            </section>
             <section class="panel studio-wizard" aria-labelledby="studio-wizard-title">
               <div class="panel-heading"><span id="studio-wizard-title">ASISTENTE DE CREACIÓN / TALLER GUIADO</span><span class="tiny-mark">3 STUDIOS</span></div>
               <div class="studio-wizard-grid">
@@ -31421,7 +32023,7 @@ input,select,textarea{font-family:var(--sans)}
               <div id="background-voice-status" class="skill-output">Micrófono apagado.</div><div class="approval-buttons"><button id="btn-background-voice-start" class="button primary-button">INICIAR ESCUCHA</button><button id="btn-background-voice-stop" class="button danger-button">DETENER</button></div>
               <p class="field-hint">La escucha solo comienza tras pulsar INICIAR. Está desactivada por defecto en config/config.yaml.</p>
             </section>
-            <section class="panel voice-profile-panel">
+            <section class="panel voice-profile-panel" id="voice-profile-lab-panel">
               <div class="panel-heading"><span>VOICE PROFILE LAB</span><span class="tiny-mark">XTTS</span></div>
               <p class="workspace-panel-copy">Crea un perfil solo de tu voz o de una persona que haya dado permiso expreso. Tener un vídeo o audio descargado no demuestra consentimiento. Requiere XTTS y sus archivos de modelo locales; no se descargan automáticamente.</p>
               <label for="voice-profile-id">ID DEL PERFIL</label><input id="voice-profile-id" maxlength="40" placeholder="mi_voz">
@@ -31436,7 +32038,7 @@ input,select,textarea{font-family:var(--sans)}
               <audio id="voice-profile-player" controls class="voice-profile-player"></audio>
               <div id="voice-profile-status" class="skill-output">Motor de perfiles desactivado hasta habilitarlo y configurar el modelo local.</div>
             </section>
-            <section class="panel mr-puzzles-panel">
+            <section class="panel mr-puzzles-panel" id="mr-puzzles-panel">
               <div class="panel-heading"><span>VOZ MR. PUZZLES · RVC</span><span class="tiny-mark">GPU</span></div>
               <p class="workspace-panel-copy">Tu JARVIS habla con la voz del modelo RVC local que configures: TTS local en español → conversión RVC → audio. Requiere motor RVC, tu archivo .pth y activación en config.yaml (voice.mr_puzzles). Este panel no descarga modelos por su cuenta.</p>
               <label for="mr-puzzles-text">TEXTO A HABLAR CON LA VOZ DEL MODELO</label><textarea id="mr-puzzles-text" rows="3" maxlength="1000" placeholder="Escribe lo que JARVIS dirá con la voz Mr. Puzzles…"></textarea>
@@ -41476,6 +42078,110 @@ def test_unused_import_cleanup_pinned():
     v17 = (root / "core" / "skills" / "v17_tools.py").read_text(encoding="utf-8")
     assert "import urllib.parse" not in v17
 
+===== ARCHIVO: JARVIS-H-10.7.0/tests/test_135_v29_labs.py =====
+"""v29: los labs son herramientas con interfaz propia, no prompts.
+
+Las tarjetas del launcher ya no rellenan el chat con texto: abren el
+panel #lab-panel con la vista funcional de cada laboratorio conectado
+a endpoints reales (estudios/proyectos, documentos, media FFmpeg,
+aprendizaje, PC, voz, tareas). Research suma POST /api/research, que
+reutiliza el buscador web configurado (Brave, requiere
+BRAVE_SEARCH_API_KEY) y siempre consulta conocimiento y memoria
+locales sin inventar resultados.
+"""
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML = (ROOT / "frontend" / "templates" / "index.html").read_text(encoding="utf-8")
+JS = (ROOT / "frontend" / "static" / "app.js").read_text(encoding="utf-8")
+
+LABS = ("game", "app_web", "creative", "office", "audio", "video",
+        "learning", "research", "pc_control", "voice", "projects")
+
+
+def test_launcher_cards_open_labs_not_prompts():
+    assert HTML.count("data-lab=") >= 13
+    assert 'tool-launch-card" data-prompt' not in HTML
+    assert 'signature-studio" data-prompt' not in HTML
+    for lab in LABS:
+        assert f'data-lab="{lab}"' in HTML
+
+
+def test_other_page_prompts_remain_for_tool_universe():
+    # El universo de herramientas conserva sus accesos directos de prompt.
+    assert "data-prompt=" in HTML
+
+
+def test_lab_panel_and_views_exist():
+    assert 'id="lab-panel"' in HTML
+    assert 'id="btn-lab-close"' in HTML
+    for lab in LABS:
+        assert f'id="lab-view-{lab}"' in HTML
+
+
+def test_lab_control_ids_are_unique():
+    ids = re.findall(r'id="(lab-[a-z0-9_-]+)"', HTML)
+    assert ids, "sin ids de lab"
+    assert len(ids) == len(set(ids)), "ids de laboratorio duplicados"
+    for required in ("lab-audio-filename", "lab-video-extract-btn", "lab-office-create-btn",
+                     "lab-learn-add-btn", "lab-research-btn", "lab-pc-open-btn",
+                     "lab-voice-goto-mrp", "lab-proj-add-btn", "lab-game-plan-btn",
+                     "lab-appweb-create-btn", "lab-creative-plan-btn"):
+        assert f'id="{required}"' in HTML
+
+
+def test_lab_js_wires_real_endpoints():
+    assert "function openLab" in JS
+    assert "document.querySelectorAll('[data-lab]')" in JS
+    for endpoint in ("/api/studios/plan", "/api/projects", "/api/project-templates",
+                     "/api/media/inspect", "/api/media/convert", "/api/media/extract-audio",
+                     "/api/learning/stats", "/api/learning/examples", "/api/learning/feedback",
+                     "/api/learning/export", "/api/research", "/api/system/apps",
+                     "/api/system/open-url", "/api/voice/profiles",
+                     "/api/voice/mr-puzzles/status"):
+        assert endpoint in JS
+
+
+def _headers(client) -> dict[str, str]:
+    page = client.get("/")
+    token = re.search(r'<meta name="jarvis-token" content="([^"]+)"', page.text).group(1)
+    return {"X-Jarvis-Token": token}
+
+
+def test_research_requires_csrf_and_validates_query():
+    from fastapi.testclient import TestClient
+    from backend.main import app
+    with TestClient(app, base_url="http://127.0.0.1") as client:
+        headers = _headers(client)
+        assert client.post("/api/research", json={"query": "documentación FastAPI"}).status_code == 403
+        assert client.post("/api/research", headers=headers, json={"query": "x"}).status_code == 422
+        assert client.post("/api/research", headers=headers,
+                           json={"query": "FastAPI", "count": 99}).status_code == 422
+
+
+def test_research_returns_web_and_local_shapes():
+    from fastapi.testclient import TestClient
+    from backend.main import app
+    with TestClient(app, base_url="http://127.0.0.1") as client:
+        headers = _headers(client)
+        response = client.post("/api/research", headers=headers,
+                               json={"query": "FastAPI", "count": 3})
+        assert response.status_code == 200
+        body = response.json()
+        assert body["query"] == "FastAPI"
+        assert isinstance(body["knowledge"], list)
+        assert isinstance(body["memory"], list)
+        web = body["web"]
+        assert isinstance(web["available"], bool)
+        assert isinstance(web["results"], list)
+        if web["available"]:
+            for item in web["results"]:
+                assert item["url"].startswith(("http://", "https://"))
+        else:
+            assert web["results"] == []
+            assert isinstance(web["error"], str) and web["error"]
+
 ===== ARCHIVO: JARVIS-H-10.7.0/tests/test_67_toolbox_and_attachments.py =====
 import os
 import re
@@ -41650,8 +42356,17 @@ def test_workspace_tool_launcher_cards_are_present_and_prompt_connected():
                 "VOICE LAB", "PROJECT COMMAND"]
     for label in expected:
         assert label in html
-    assert 'document.querySelectorAll(\'[data-prompt]\')' in js
+    # v29: las tarjetas abren laboratorios funcionales (data-lab), no prompts.
+    assert 'document.querySelectorAll(\'[data-lab]\')' in js
+    assert 'document.querySelectorAll(\'[data-prompt]\')' in js  # el universo de herramientas lo sigue usando
     assert "tool-launch-card" in html
+    assert 'tool-launch-card" data-prompt' not in html
+    assert 'signature-studio" data-prompt' not in html
+    assert 'id="lab-panel"' in html
+    for lab in ("game", "app_web", "creative", "office", "audio", "video",
+                "learning", "research", "pc_control", "voice", "projects"):
+        assert f'id="lab-view-{lab}"' in html
+        assert f'data-lab="{lab}"' in html
 
 
 def test_tool_launcher_styles_are_responsive():
@@ -41663,7 +42378,7 @@ def test_tool_launcher_styles_are_responsive():
 
 def test_docs_disclose_tool_launcher_capability_boundaries():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "prompts de inicio" in readme
+    assert "no son prompts de chat" in readme
     assert "captura de micrófono continua" in readme.lower()
     assert "consentimiento" in readme.lower()
 
@@ -48503,6 +49218,60 @@ gating HTTP 403/503, servir audio solo desde el directorio de trabajo,
 chequeo del doctor y pins del panel en la interfaz. La conversión real
 con GPU/modelo **no** se ejecutó en el sandbox de desarrollo (sin GPU ni
 `.pth`): se prueba en tu PC con el paso 7 anterior.
+
+===== ARCHIVO: JARVIS-H-10.7.0/docs/V29_LABS.md =====
+# v29 — Laboratorios como herramientas reales (no prompts)
+
+Hasta v28, las tarjetas del launcher («QUICK STUDIO / HERRAMIENTAS»)
+solo rellenaban la caja de chat con un texto guía (`data-prompt`).
+Desde v29 cada tarjeta abre **su propio laboratorio** en el panel
+`#lab-panel`, con controles que llaman a endpoints reales del
+servidor. Al cerrarlo vuelves al launcher; el chat no se contamina.
+
+## Qué hace cada laboratorio
+
+| Lab | Controles | Endpoints |
+|---|---|---|
+| **GAME / APP & WEB / CREATIVE** | Formulario de estudio (plataforma, motor, alcance, objetivo) → plan de producción; nombre + plantilla → crea el proyecto; botón al taller guiado completo. | `POST /api/studios/plan`, `GET /api/project-templates`, `POST /api/projects`, `POST /api/projects/{id}/templates` |
+| **OFFICE** | Proyecto, formato (TXT/MD/JSON/DOCX/PDF), título y contenido → genera el documento y lo descarga. | `GET /api/projects`, `POST /api/projects/{id}/artifacts` |
+| **AUDIO / VIDEO** | Nombre de archivo del espacio de trabajo: analizar, convertir (WAV/MP3/OGG/MP4/WEBM) y extraer audio; estado de FFmpeg/ffprobe. | `GET /api/media/status`, `POST /api/media/inspect|convert|extract-audio`, `GET /api/media/exports/{filename}` |
+| **LEARNING** | Estadísticas, lista de ejemplos supervisados, añadir ejemplo, valorar una respuesta (1–5) y exportar el dataset `.jsonl`. | `/api/learning/stats|examples|feedback|export` |
+| **RESEARCH** | Consulta + nº de resultados → web (si está configurada), base de conocimiento y memoria locales, con enlaces. | `POST /api/research` (nuevo en v29) |
+| **PC CONTROL** | Lista de aplicaciones permitidas (abrir, con confirmación) y apertura de URL en el navegador. | `GET /api/system/apps`, `POST /api/system/apps/{id}/launch`, `POST /api/system/open-url` |
+| **VOICE** | Estado y nº de perfiles autorizados + estado de Mr. Puzzles (RVC); botones a los paneles completos. | `GET /api/voice/profiles`, `GET /api/voice/mr-puzzles/status` |
+| **PROJECT COMMAND** | Lista de proyectos; al seleccionar, sus tareas; crear tareas con prioridad. | `GET /api/projects`, `GET /api/projects/{id}`, `POST /api/projects/{id}/tasks` |
+
+## Investigación web honesta
+
+`POST /api/research` reutiliza el ejecutor de la habilidad
+`web_search` (Brave Search). Requiere `BRAVE_SEARCH_API_KEY` en el
+entorno del servidor:
+
+- Con clave: devuelve resultados reales (`web.available=true`) con
+  título, URL, resumen y fecha, más el aviso de contrastar fuentes.
+- Sin clave o si el proveedor falla: `web.available=false` con el
+  motivo legible, **sin inventar resultados**. La base de
+  conocimiento y la memoria locales se consultan siempre.
+
+Consulta acotada (2–300 caracteres, 1–8 resultados web) y protegida
+con el token CSRF (`X-Jarvis-Token`), como el resto de la API.
+
+## Límites que se mantienen
+
+- AUDIO/VIDEO necesitan FFmpeg instalado; el lab muestra el estado
+  en vez de simular conversiones.
+- OFFICE genera TXT/MD/JSON/DOCX/PDF desde contenido de texto (las
+  hojas de cálculo complejas y las presentaciones se crean desde el
+  panel de proyectos con filas/diapositivas).
+- PC CONTROL solo abre aplicaciones de la lista permitida y siempre
+  pide confirmación; si está deshabilitado en configuración, los
+  botones quedan inactivos.
+- VOICE LAB no duplica la síntesis: enlaza a VOICE PROFILE LAB y a
+  VOZ MR. PUZZLES · RVC, donde están los controles completos.
+
+El universo de herramientas de la parte inferior conserva sus
+accesos directos `data-prompt` (rellenan el chat con la orden de la
+habilidad); solo el launcher principal cambió a laboratorios.
 
 ===== ARCHIVO: JARVIS-H-10.7.0/docs/WORKFLOW_COMPOSE.md =====
 # Flujos compuestos de herramientas

@@ -892,3 +892,21 @@ input,select,textarea{font-family:var(--sans)}
 .tool-universe-card:hover{transform:translateY(-2px);border-color:var(--gold);background:#241a3d;color:#ffe9bd;box-shadow:0 8px 20px rgba(0,0,0,.4)}
 @media(max-width:760px){.tool-universe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.tool-universe-grid{grid-template-columns:1fr}}
+
+/* ---------- Labs funcionales (v29: tarjetas → laboratorios reales) ---------- */
+.lab-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 14px 12px}
+.lab-desc{color:var(--muted);font:10px/1.5 var(--mono)}
+.lab-view{padding:2px 14px 14px}
+.lab-view label{display:block;margin:0 0 10px}
+.lab-view label input,.lab-view label select,.lab-view label textarea{width:100%;margin-top:5px}
+.lab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.lab-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:10px 0}
+.lab-line{color:var(--muted);font:10px/1.55 var(--mono);margin:0 0 10px}
+.lab-h{font:700 10px var(--mono);letter-spacing:1px;color:var(--gold);margin:16px 0 8px}
+.lab-output{margin:12px 0;padding:12px;border:1px solid var(--line-soft);border-radius:10px;background:#0a0814;color:#cdbfe6;font:10px/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.lab-list{display:grid;gap:6px;margin:8px 0}
+.lab-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 10px;border:1px solid var(--line-soft);border-radius:8px;background:#0d0a18}
+.lab-row-name{font:700 10px var(--mono);color:#e9e2ff;overflow-wrap:anywhere}
+.lab-row-meta{font:9px var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.tiny-status{font:9px var(--mono);color:var(--muted)}
+@media(max-width:760px){.lab-grid{grid-template-columns:1fr}}

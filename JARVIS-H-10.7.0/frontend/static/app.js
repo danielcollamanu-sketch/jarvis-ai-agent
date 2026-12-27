@@ -758,6 +758,397 @@ document.querySelectorAll('[data-prompt]').forEach((button) => {
   });
 });
 
+// ------------------------------------------------------------------- labs (v29)
+// Cada tarjeta del launcher abre su laboratorio con controles reales
+// (ya no son prompts): las vistas se muestran en #lab-panel y llaman a
+// los endpoints existentes; el de investigación es /api/research (v29).
+const LAB_INFO = {
+  game: { title: 'GAME LAB · VIDEOJUEGOS', desc: 'Planifica tu juego, crea el proyecto desde una plantilla y abre el taller guiado completo cuando lo necesites.', studio: 'game', prefix: 'game' },
+  app_web: { title: 'APP & WEB LAB', desc: 'Diseña la arquitectura, crea el proyecto desde una plantilla y abre el taller guiado completo.', studio: 'app_web', prefix: 'appweb' },
+  creative: { title: 'CREATIVE LAB · MULTIMEDIA', desc: 'Planifica tu pieza visual o audiovisual y abre el taller guiado multimedia completo.', studio: 'creative', prefix: 'creative' },
+  office: { title: 'OFFICE LAB · DOCUMENTOS', desc: 'Genera documentos reales (TXT, MD, JSON, DOCX, PDF) dentro de un proyecto y descárgalos al momento.' },
+  audio: { title: 'AUDIO LAB', desc: 'Analiza, convierte y extrae el audio de los archivos del espacio de trabajo con FFmpeg, si está instalado.' },
+  video: { title: 'VIDEO LAB', desc: 'Analiza videos, extrae su pista de audio y conviértelos a otros formatos.' },
+  learning: { title: 'LEARNING LAB', desc: 'Estadísticas, ejemplos supervisados y valoración de respuestas para enseñar al agente con tu criterio.' },
+  research: { title: 'RESEARCH LAB', desc: 'Investiga un tema: en la web si BRAVE_SEARCH_API_KEY está configurada y siempre en tu base de conocimiento y tu memoria locales.' },
+  pc_control: { title: 'PC CONTROL', desc: 'Aplicaciones de la lista permitida y apertura de direcciones en el navegador, siempre con tu confirmación.' },
+  voice: { title: 'VOICE LAB', desc: 'Perfiles de voz autorizados y voz Mr. Puzzles (RVC local): estado aquí, síntesis en los paneles completos.' },
+  projects: { title: 'PROJECT COMMAND', desc: 'Tus proyectos y sus tareas: selecciona uno, crea hitos y sigue su estado.' },
+};
+let activeLab = null;
+let labTemplatesLoaded = false;
+let labActiveProjectId = null;
+
+function labSet(id, text) { const el = $(id); if (el) el.textContent = text; }
+function labRow(title, meta) {
+  const row = document.createElement('div'); row.className = 'lab-row';
+  const name = document.createElement('span'); name.className = 'lab-row-name'; name.textContent = title;
+  const detail = document.createElement('span'); detail.className = 'lab-row-meta'; detail.textContent = meta || '';
+  row.append(name, detail); return row;
+}
+function labEmpty(target, text) { const p = document.createElement('p'); p.className = 'lab-line'; p.textContent = text; target.replaceChildren(p); }
+function labDownload(container, href, label) {
+  const link = document.createElement('a'); link.className = 'mini-button'; link.href = href; link.textContent = label; link.download = '';
+  container.replaceChildren(link); return link;
+}
+function labMediaResult(prefix, media) {
+  const out = $(`lab-${prefix}-out`);
+  if (out) out.textContent = JSON.stringify(media || {}, null, 2);
+  const holder = $(`lab-${prefix}-download`);
+  if (holder) holder.replaceChildren();
+  if (holder && media) {
+    const candidate = media.output_file || media.output || media.filename || media.file || media.path || media.result;
+    if (typeof candidate === 'string' && candidate.trim()) {
+      const name = candidate.split(/[\\/]/).pop();
+      if (name) labDownload(holder, `/api/media/exports/${encodeURIComponent(name)}`, 'DESCARGAR RESULTADO');
+    }
+  }
+}
+
+function openLab(id) {
+  const info = LAB_INFO[id]; if (!info) return;
+  activeLab = id;
+  document.querySelectorAll('.lab-view').forEach((view) => { view.hidden = view.id !== `lab-view-${id}`; });
+  labSet('lab-panel-title', info.title);
+  labSet('lab-panel-desc', info.desc);
+  const panel = $('lab-panel'); if (!panel) return;
+  panel.hidden = false;
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (info.studio) loadLabStudio(info.prefix);
+  else if (id === 'office') loadLabOfficeProjects();
+  else if (id === 'audio' || id === 'video') loadLabMedia(id);
+  else if (id === 'learning') loadLabLearning();
+  else if (id === 'pc_control') loadLabPc();
+  else if (id === 'voice') loadLabVoice();
+  else if (id === 'projects') loadLabProjects();
+  logActivity(`Laboratorio abierto: ${info.title}.`);
+}
+document.querySelectorAll('[data-lab]').forEach((button) => {
+  button.addEventListener('click', () => openLab(button.dataset.lab));
+});
+$('btn-lab-close')?.addEventListener('click', () => { const p = $('lab-panel'); if (p) p.hidden = true; activeLab = null; });
+
+// --- Labs de estudio: game / app_web / creative --------------------------
+async function loadLabStudio(prefix) {
+  if (labTemplatesLoaded) return;
+  labTemplatesLoaded = true;
+  try {
+    const data = await api('/api/project-templates');
+    ['game', 'appweb', 'creative'].forEach((p) => {
+      const select = $(`lab-${p}-template`); if (!select) return;
+      select.replaceChildren();
+      const none = document.createElement('option'); none.value = ''; none.textContent = 'Sin plantilla'; select.appendChild(none);
+      (data.templates || []).forEach((item) => {
+        const option = document.createElement('option'); option.value = item.id;
+        option.textContent = `${item.name} — ${item.description}`; select.appendChild(option);
+      });
+    });
+  } catch (error) { logActivity(`No se pudieron cargar las plantillas: ${error.message}`, true); }
+}
+[['game', 'game'], ['appweb', 'app_web'], ['creative', 'creative']].forEach(([prefix, studio]) => {
+  $(`lab-${prefix}-plan-btn`)?.addEventListener('click', async () => {
+    const goal = $(`lab-${prefix}-goal`)?.value.trim() || '';
+    const out = $(`lab-${prefix}-plan-out`);
+    if (!goal) { if (out) out.textContent = 'Describe primero qué quieres crear.'; $(`lab-${prefix}-goal`)?.focus(); return; }
+    if (out) out.textContent = 'Diseñando plan de producción…';
+    try {
+      const response = await api('/api/studios/plan', { method: 'POST', body: JSON.stringify({
+        studio, goal, platform: $(`lab-${prefix}-platform`)?.value.trim() || '',
+        engine: $(`lab-${prefix}-engine`)?.value.trim() || '', scope: $(`lab-${prefix}-scope`)?.value || 'standard',
+      } ) });
+      if (out) out.textContent = formatCreatorPlan(response.plan);
+      const templateSelect = $(`lab-${prefix}-template`);
+      if (templateSelect && response.plan?.recommended_template
+          && [...templateSelect.options].some((o) => o.value === response.plan.recommended_template)) {
+        templateSelect.value = response.plan.recommended_template;
+      }
+      logActivity(`Plan de ${studio} preparado (${response.plan?.workflow?.length || 0} etapas). No se han creado archivos.`);
+    } catch (error) { if (out) out.textContent = `No se pudo diseñar el plan: ${error.message}`; }
+  });
+  $(`lab-${prefix}-wizard-btn`)?.addEventListener('click', () => {
+    const select = $('studio-select'); if (select) select.value = studio;
+    $('studio-wizard-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    logActivity('Taller guiado completo abierto en tu pantalla.');
+  });
+  $(`lab-${prefix}-create-btn`)?.addEventListener('click', async () => {
+    const status = $(`lab-${prefix}-create-status`);
+    const name = $(`lab-${prefix}-proj-name`)?.value.trim() || '';
+    if (!name) { labSet(`lab-${prefix}-create-status`, 'Escribe un nombre para el proyecto.'); return; }
+    labSet(`lab-${prefix}-create-status`, 'Creando proyecto…');
+    try {
+      const created = await api('/api/projects', { method: 'POST', body: JSON.stringify({
+        name, goal: $(`lab-${prefix}-goal`)?.value.trim() || '', tags: [],
+      } ) });
+      const projectId = created.project?.id;
+      const templateId = $(`lab-${prefix}-template`)?.value || '';
+      let note = `Proyecto «${created.project?.name || name}» creado.`;
+      if (projectId && templateId) {
+        await api(`/api/projects/${encodeURIComponent(projectId)}/templates`, { method: 'POST', body: JSON.stringify({ template_id: templateId }) });
+        note += ' Plantilla aplicada.';
+      }
+      labSet(`lab-${prefix}-create-status`, note);
+      loadLabOfficeProjects(); loadLabProjects();
+    } catch (error) { labSet(`lab-${prefix}-create-status`, `Error: ${error.message}`); }
+  });
+});
+
+// --- Office: documentos reales como artefactos -----------------------------
+async function loadLabOfficeProjects() {
+  const select = $('lab-office-project'); if (!select) return;
+  try {
+    const data = await api('/api/projects');
+    select.replaceChildren();
+    const projects = data.projects || [];
+    if (!projects.length) { const o = document.createElement('option'); o.value = ''; o.textContent = 'Sin proyectos (crea uno en APP & WEB o PROJECT COMMAND)'; select.appendChild(o); return; }
+    projects.forEach((project) => { const o = document.createElement('option'); o.value = project.id; o.textContent = project.name; select.appendChild(o); });
+  } catch (error) { labSet('lab-office-status', `No se pudieron cargar proyectos: ${error.message}`); }
+}
+$('lab-office-create-btn')?.addEventListener('click', async () => {
+  const projectId = $('lab-office-project')?.value || '';
+  const title = $('lab-office-title')?.value.trim() || '';
+  const holder = $('lab-office-download'); if (holder) holder.replaceChildren();
+  if (!projectId) { labSet('lab-office-status', 'Selecciona primero un proyecto.'); return; }
+  if (!title) { labSet('lab-office-status', 'Escribe un título para el documento.'); return; }
+  labSet('lab-office-status', 'Generando documento…');
+  try {
+    const result = await api(`/api/projects/${encodeURIComponent(projectId)}/artifacts`, { method: 'POST', body: JSON.stringify({
+      format: $('lab-office-format')?.value || 'txt', title,
+      content: $('lab-office-content')?.value || '', rows: null,
+    } ) });
+    const filename = result.artifact?.filename || '';
+    labSet('lab-office-status', filename ? `Documento creado: ${filename}` : 'Documento creado.');
+    if (filename) labDownload(holder, `/api/projects/${encodeURIComponent(projectId)}/artifacts/${encodeURIComponent(filename)}/download`, 'DESCARGAR DOCUMENTO');
+  } catch (error) { labSet('lab-office-status', `No se pudo generar: ${error.message}`); }
+});
+
+// --- Audio / Video: media real con FFmpeg ----------------------------------
+async function loadLabMedia(kind) {
+  try {
+    const data = await api('/api/media/status');
+    labSet(`lab-${kind}-status`, `FFmpeg: ${data.ffmpeg ? 'DISPONIBLE' : 'NO INSTALADO'} · ffprobe: ${data.ffprobe ? 'DISPONIBLE' : 'NO INSTALADO'} · Formatos de salida: ${(data.output_formats || []).join(', ') || '—'}`);
+  } catch (error) { labSet(`lab-${kind}-status`, `No se pudo comprobar media: ${error.message}`); }
+}
+['audio', 'video'].forEach((kind) => {
+  const run = async (path, payload) => {
+    const out = $(`lab-${kind}-out`); if (out) out.textContent = 'Trabajando…';
+    try { const result = await api(path, { method: 'POST', body: JSON.stringify(payload) }); labMediaResult(kind, result.media); }
+    catch (error) { if (out) out.textContent = `Error: ${error.message}`; }
+  };
+  $(`lab-${kind}-inspect-btn`)?.addEventListener('click', () => {
+    const filename = $(`lab-${kind}-filename`)?.value.trim() || '';
+    if (filename) run('/api/media/inspect', { filename });
+  });
+  $(`lab-${kind}-convert-btn`)?.addEventListener('click', () => {
+    const filename = $(`lab-${kind}-filename`)?.value.trim() || '';
+    if (filename) run('/api/media/convert', { filename, output_format: $(`lab-${kind}-format`)?.value || 'mp3' });
+  });
+  $(`lab-${kind}-extract-btn`)?.addEventListener('click', () => {
+    const filename = $(`lab-${kind}-filename`)?.value.trim() || '';
+    if (filename) run('/api/media/extract-audio', { filename });
+  });
+});
+
+// --- Learning ---------------------------------------------------------------
+async function loadLabLearning() {
+  try {
+    const stats = await api('/api/learning/stats');
+    labSet('lab-learn-stats', JSON.stringify(stats, null, 2));
+  } catch (error) { labSet('lab-learn-stats', `No se pudieron cargar las estadísticas: ${error.message}`); }
+  const target = $('lab-learn-examples'); if (!target) return;
+  try {
+    const data = await api('/api/learning/examples?limit=30');
+    const examples = data.examples || [];
+    target.replaceChildren();
+    if (!examples.length) { labEmpty(target, 'Todavía no hay ejemplos supervisados. Añade el primero abajo.'); return; }
+    examples.forEach((example) => {
+      const meta = `${example.task_type || 'general'}${example.rating ? ` · valoración ${example.rating}/5` : ''}${example.active === false ? ' · inactivo' : ''}`;
+      target.appendChild(labRow(String(example.user_input || '(sin entrada)').slice(0, 90), meta));
+    });
+  } catch (error) { labSet('lab-learn-status', `No se pudieron cargar los ejemplos: ${error.message}`); }
+}
+$('lab-learn-refresh-btn')?.addEventListener('click', loadLabLearning);
+$('lab-learn-add-btn')?.addEventListener('click', async () => {
+  const userInput = $('lab-learn-new-user')?.value.trim() || '';
+  const ideal = $('lab-learn-new-ideal')?.value.trim() || '';
+  if (!userInput || !ideal) { labSet('lab-learn-status', 'Escribe la entrada y la respuesta ideal.'); return; }
+  try {
+    await api('/api/learning/examples', { method: 'POST', body: JSON.stringify({ user_input: userInput, ideal_output: ideal, task_type: 'conversation', notes: 'Creado desde LEARNING LAB' }) });
+    labSet('lab-learn-status', 'Ejemplo guardado. La recuperación supervisada lo usará como referencia.');
+    if ($('lab-learn-new-user')) $('lab-learn-new-user').value = '';
+    if ($('lab-learn-new-ideal')) $('lab-learn-new-ideal').value = '';
+    loadLabLearning();
+  } catch (error) { labSet('lab-learn-status', `No se pudo guardar: ${error.message}`); }
+});
+$('lab-learn-fb-btn')?.addEventListener('click', async () => {
+  const userInput = $('lab-learn-fb-user')?.value.trim() || '';
+  const assistant = $('lab-learn-fb-assistant')?.value.trim() || '';
+  if (!userInput || !assistant) { labSet('lab-learn-status', 'Necesito tu mensaje y la respuesta de JARVIS para valorarla.'); return; }
+  try {
+    const result = await api('/api/learning/feedback', { method: 'POST', body: JSON.stringify({
+      session_id: 'lab-learning', user_input: userInput, assistant_output: assistant,
+      rating: Number($('lab-learn-fb-rating')?.value || 3), task_type: 'conversation', notes: 'Valorado desde LEARNING LAB',
+    } ) });
+    labSet('lab-learn-status', result.status === 'saved' ? 'Valoración guardada.' : 'Valoración procesada.');
+  } catch (error) { labSet('lab-learn-status', `No se pudo guardar la valoración: ${error.message}`); }
+});
+$('lab-learn-export-btn')?.addEventListener('click', async () => {
+  try {
+    const data = await api('/api/learning/export');
+    const blob = new Blob([data.jsonl || ''], { type: 'application/jsonl' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a'); link.href = url; link.download = 'jarvis-ejemplos.jsonl';
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    labSet('lab-learn-status', `Exportados ${data.examples || 0} ejemplos (.jsonl).`);
+  } catch (error) { labSet('lab-learn-status', `No se pudo exportar: ${error.message}`); }
+});
+
+// --- Research ----------------------------------------------------------------
+function labHitRow(item) {
+  const title = item.title || item.name || item.heading || 'Sin título';
+  const body = item.body || item.content || item.text || item.snippet || item.description || '';
+  const row = labRow(String(title), String(body).slice(0, 220));
+  if (typeof item.url === 'string' && /^https?:\/\//i.test(item.url)) {
+    const link = document.createElement('a'); link.className = 'mini-button'; link.href = item.url;
+    link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'ABRIR';
+    row.appendChild(link);
+  }
+  return row;
+}
+$('lab-research-btn')?.addEventListener('click', async () => {
+  const query = $('lab-research-query')?.value.trim() || '';
+  if (query.length < 2) { labSet('lab-research-status', 'Escribe al menos 2 caracteres para investigar.'); return; }
+  labSet('lab-research-status', 'Investigando…');
+  try {
+    const data = await api('/api/research', { method: 'POST', body: JSON.stringify({
+      query, count: Number($('lab-research-count')?.value || 5),
+    } ) });
+    const webBox = $('lab-research-web'); const knowBox = $('lab-research-knowledge'); const memBox = $('lab-research-memory');
+    [webBox, knowBox, memBox].forEach((box) => { if (box) box.replaceChildren(); });
+    if (webBox) {
+      if (data.web?.available && (data.web.results || []).length) {
+        data.web.results.forEach((item) => {
+          const row = labHitRow(item);
+          const pub = document.createElement('span'); pub.className = 'lab-row-meta'; pub.textContent = item.published || ''; row.appendChild(pub);
+          webBox.appendChild(row);
+        });
+      } else if (data.web?.available) labEmpty(webBox, 'La web respondió sin resultados para este tema.');
+      else labEmpty(webBox, `Búsqueda web no disponible: ${data.web?.error || 'sin configurar'}. Se muestra lo local.`);
+    }
+    if (knowBox) {
+      const hits = data.knowledge || [];
+      if (!hits.length) labEmpty(knowBox, 'Sin coincidencias en tu base de conocimiento.');
+      hits.forEach((item) => knowBox.appendChild(labHitRow(item)));
+    }
+    if (memBox) {
+      const hits = data.memory || [];
+      if (!hits.length) labEmpty(memBox, 'Sin coincidencias en tu memoria.');
+      hits.forEach((item) => memBox.appendChild(labHitRow(typeof item === 'string' ? { content: item } : item)));
+    }
+    labSet('lab-research-status', `Investigado: «${query}». Contrasta las fuentes antes de concluir.`);
+  } catch (error) { labSet('lab-research-status', `La investigación falló: ${error.message}`); }
+});
+
+// --- PC Control ---------------------------------------------------------------
+async function loadLabPc() {
+  const target = $('lab-pc-apps'); if (!target) return;
+  try {
+    const data = await api('/api/system/apps');
+    labSet('lab-pc-state', data.enabled ? 'PC CONTROL HABILITADO en configuración. Cada apertura pide tu confirmación.' : 'PC CONTROL DESHABILITADO en configuración: las apps no se abrirán hasta habilitarlo.');
+    target.replaceChildren();
+    const apps = data.applications || [];
+    if (!apps.length) labEmpty(target, 'No hay aplicaciones en la lista permitida.');
+    apps.forEach((app) => {
+      const row = labRow(app.label, `${app.id} · ${app.available ? 'DISPONIBLE' : 'NO ENCONTRADA'}`);
+      const button = document.createElement('button'); button.className = 'mini-button'; button.textContent = 'ABRIR';
+      button.disabled = !data.enabled || !app.available;
+      button.addEventListener('click', async () => {
+        if (!confirm(`¿Abrir ${app.label}?`)) return;
+        try {
+          const result = await api(`/api/system/apps/${encodeURIComponent(app.id)}/launch`, { method: 'POST', body: '{}' });
+          labSet('lab-pc-out', JSON.stringify(result, null, 2));
+        } catch (error) { labSet('lab-pc-out', `Error: ${error.message}`); }
+      });
+      row.appendChild(button); target.appendChild(row);
+    });
+  } catch (error) { labSet('lab-pc-state', `No se pudo comprobar PC Control: ${error.message}`); }
+}
+$('lab-pc-open-btn')?.addEventListener('click', async () => {
+  const url = $('lab-pc-url')?.value.trim() || '';
+  if (!url) return;
+  if (!confirm('¿Abrir esta dirección en el navegador predeterminado?')) return;
+  try {
+    const result = await api('/api/system/open-url', { method: 'POST', body: JSON.stringify({ url }) });
+    labSet('lab-pc-out', JSON.stringify(result, null, 2));
+  } catch (error) { labSet('lab-pc-out', `Error: ${error.message}`); }
+});
+
+// --- Voice ----------------------------------------------------------------------
+async function loadLabVoice() {
+  try {
+    const data = await api('/api/voice/profiles');
+    const profiles = Array.isArray(data.profiles) ? data.profiles : (Array.isArray(data) ? data : []);
+    const names = profiles.map((p) => p.label || p.name || p.id).filter(Boolean);
+    labSet('lab-voice-profiles', profiles.length
+      ? `Perfiles de voz autorizados: ${profiles.length}${names.length ? ` (${names.join(', ')})` : ''}.`
+      : 'Todavía no hay perfiles de voz: créalos en VOICE PROFILE LAB.');
+  } catch (error) { labSet('lab-voice-profiles', `Perfiles no disponibles: ${error.message}`); }
+  try {
+    const data = await api('/api/voice/mr-puzzles/status');
+    if (!data.enabled) labSet('lab-voice-mrp', 'Voz Mr. Puzzles: apagada en configuración (voice.mr_puzzles.enabled). Los paneles completos explican cómo activarla en tu GPU.');
+    else if (data.ready) labSet('lab-voice-mrp', 'Voz Mr. Puzzles: lista (motor RVC, modelo y TTS local detectados).');
+    else labSet('lab-voice-mrp', `Voz Mr. Puzzles: activada pero faltan piezas: ${(data.missing || []).join(' · ') || 'revisa el panel completo'}.`);
+  } catch (error) { labSet('lab-voice-mrp', `Estado de Mr. Puzzles no disponible: ${error.message}`); }
+}
+$('lab-voice-goto-profiles')?.addEventListener('click', () => $('voice-profile-lab-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+$('lab-voice-goto-mrp')?.addEventListener('click', () => $('mr-puzzles-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+
+// --- Project Command --------------------------------------------------------------
+async function loadLabProjects() {
+  const target = $('lab-proj-list'); if (!target) return;
+  try {
+    const data = await api('/api/projects');
+    const projects = data.projects || [];
+    target.replaceChildren();
+    if (!projects.length) { labEmpty(target, 'Todavía no hay proyectos. Crea el primero desde APP & WEB LAB.'); return; }
+    projects.forEach((project) => {
+      const row = labRow(project.name, `${project.status || 'active'} · ${project.id}`);
+      const button = document.createElement('button'); button.className = 'mini-button'; button.textContent = 'SELECCIONAR';
+      button.addEventListener('click', () => selectLabProject(project.id));
+      row.appendChild(button); target.appendChild(row);
+    });
+  } catch (error) { labSet('lab-proj-status', `No se pudieron cargar proyectos: ${error.message}`); }
+}
+async function selectLabProject(projectId) {
+  labActiveProjectId = projectId;
+  const target = $('lab-proj-tasks'); if (!target) return;
+  try {
+    const data = await api(`/api/projects/${encodeURIComponent(projectId)}`);
+    const project = data.project || {};
+    const tasks = project.tasks || [];
+    target.replaceChildren();
+    if (!tasks.length) { labEmpty(target, `«${project.name || projectId}» no tiene tareas todavía. Añade el primer hito.`); return; }
+    tasks.forEach((task) => {
+      target.appendChild(labRow(task.title, `${String(task.priority || '').toUpperCase()} · ${String(task.status || '').toUpperCase()}${task.description ? ` · ${task.description}` : ''}`));
+    });
+    labSet('lab-proj-status', `Proyecto activo en el lab: ${project.name || projectId}.`);
+  } catch (error) { labSet('lab-proj-status', `No se pudo abrir el proyecto: ${error.message}`); }
+}
+$('lab-proj-refresh-btn')?.addEventListener('click', loadLabProjects);
+$('lab-proj-add-btn')?.addEventListener('click', async () => {
+  const title = $('lab-proj-task-title')?.value.trim() || '';
+  if (!labActiveProjectId) { labSet('lab-proj-status', 'Selecciona primero un proyecto de la lista.'); return; }
+  if (!title) { labSet('lab-proj-status', 'Escribe un título para la tarea.'); return; }
+  try {
+    await api(`/api/projects/${encodeURIComponent(labActiveProjectId)}/tasks`, { method: 'POST', body: JSON.stringify({
+      title, priority: $('lab-proj-task-priority')?.value || 'normal',
+    } ) });
+    if ($('lab-proj-task-title')) $('lab-proj-task-title').value = '';
+    labSet('lab-proj-status', 'Tarea añadida.');
+    selectLabProject(labActiveProjectId);
+  } catch (error) { labSet('lab-proj-status', `No se pudo añadir la tarea: ${error.message}`); }
+});
+
 if ($('toggle-auto-speak')) $('toggle-auto-speak').checked = autoSpeak;
 if ($('toggle-notifications')) $('toggle-notifications').checked = notificationsEnabled;
 populateSpeechVoices();

@@ -111,7 +111,7 @@
             <div class="panel-heading"><span>GUÍA RÁPIDA / CÓMO TRABAJAR</span><span class="tiny-mark">00</span></div>
             <div class="quick-guide-grid">
               <article><b>01 · EXPLICA TU OBJETIVO</b><p>Escribe qué quieres conseguir, qué tienes disponible y qué límites debemos respetar. Puedes adjuntar documentos.</p></article>
-              <article><b>02 · ELIGE UNA HERRAMIENTA</b><p>Abre un estudio o módulo. Cada acceso prepara el contexto; las operaciones reales dependen de las herramientas instaladas.</p></article>
+              <article><b>02 · ELIGE UNA HERRAMIENTA</b><p>Abre un laboratorio. Cada uno muestra sus controles reales; las operaciones dependen de las herramientas instaladas y de tus permisos.</p></article>
               <article><b>03 · REVISA EL PLAN</b><p>Comprueba entregables, riesgos y permisos. JARVIS debe pedir autorización antes de acciones sensibles en tu PC.</p></article>
               <article><b>04 · VERIFICA EL RESULTADO</b><p>Pide pruebas, fuentes o archivos. Se distinguirá lo terminado de lo pendiente y de lo que no se pudo comprobar.</p></article>
             </div>
@@ -119,23 +119,180 @@
           <section class="tool-launcher" aria-label="Estudios y herramientas rápidas">
             <div class="tool-launcher-heading"><div><div class="eyebrow">QUICK STUDIO / HERRAMIENTAS</div><strong>¿Qué vamos a construir?</strong></div><span class="tool-launcher-note">ELIGE UN ESPACIO · CADA ESTUDIO TE GUÍA POR ETAPAS</span></div>
             <div class="signature-studios" aria-label="Tres estudios creativos principales">
-              <button type="button" class="signature-studio game-studio" data-prompt="Activa GAME STUDIO. Diseña y desarrolla este videojuego de principio a fin: concepto, género, mecánicas, controles, niveles, personajes, arte, sonido, arquitectura, prototipo jugable, depuración, pruebas de rendimiento, accesibilidad y exportación. Elige HTML Canvas, Pygame o Godot según el objetivo; crea archivos reales en el proyecto cuando el flujo disponible lo permita y no afirmes que se ejecutó sin probarlo."><span>01 / GAME STUDIO</span><b>VIDEOJUEGOS</b><small>Diseñar · programar · probar · exportar</small></button>
-              <button type="button" class="signature-studio code-studio" data-prompt="Activa APP & WEB STUDIO. Construye esta aplicación o sitio web con arquitectura, diseño responsive, frontend, backend, persistencia, seguridad, pruebas, documentación y guía de despliegue. Primero define el alcance y luego entrega módulos funcionales y verificables."><span>02 / CODE LAB · APP &amp; WEB STUDIO</span><b>APPS Y WEB</b><small>Diseño · código · integración · tests</small></button>
-              <button type="button" class="signature-studio media-studio" data-prompt="Activa CREATIVE STUDIO. Desarrolla este proyecto visual o multimedia: concepto, storyboard, diseño de recursos, imágenes, audio, video, edición, formatos, control de calidad y exportación. Usa los generadores y procesadores configurados; distingue lo que puedes producir realmente de lo que requiere una aplicación externa."><span>03 / CREATIVE STUDIO</span><b>CREACIÓN MULTIMEDIA</b><small>Visual · audio · video · exportación</small></button>
+              <button type="button" class="signature-studio game-studio" data-lab="game"><span>01 / GAME STUDIO</span><b>VIDEOJUEGOS</b><small>Diseñar · programar · probar · exportar</small></button>
+              <button type="button" class="signature-studio code-studio" data-lab="app_web"><span>02 / CODE LAB · APP &amp; WEB STUDIO</span><b>APPS Y WEB</b><small>Diseño · código · integración · tests</small></button>
+              <button type="button" class="signature-studio media-studio" data-lab="creative"><span>03 / CREATIVE STUDIO</span><b>CREACIÓN MULTIMEDIA</b><small>Visual · audio · video · exportación</small></button>
             </div>
             <div class="tool-launcher-grid">
-              <button class="tool-launch-card" data-prompt="Quiero desarrollar un videojuego. Actúa como director técnico y diseñador: primero define el concepto, mecánicas, plataforma, alcance, arquitectura y plan de prototipo. Después ayúdame a construirlo por etapas, entregando código y pruebas. "><span class="tool-launch-icon">▣</span><b>GAME STUDIO</b><small>Diseñar y desarrollar juegos</small></button>
-              <button class="tool-launch-card" data-prompt="Ayúdame a crear un documento profesional. Pregunta o infiere el formato necesario (Word, PDF, Excel, PowerPoint, Canva), define estructura y contenido, y entrega un resultado editable o instrucciones/código para generarlo. "><span class="tool-launch-icon">▤</span><b>OFFICE / DOCUMENTOS</b><small>Word · Excel · PPT · PDF</small></button>
-              <button class="tool-launch-card" data-prompt="Quiero crear, corregir o aprender programación. Analiza mi objetivo, recomienda stack y arquitectura, explica los pasos, produce código modular, tests y guía de ejecución. "><span class="tool-launch-icon">⌘</span><b>APP &amp; WEB</b><small>Crear software o aprender</small></button>
-              <button class="tool-launch-card" data-prompt="Ayúdame con un proyecto de audio: importar/organizar archivos que yo aporte, analizar formato y duración, diseñar edición, mezcla, exportación y un flujo de trabajo. Aclara qué operación puede hacer la aplicación instalada y qué requiere software externo. "><span class="tool-launch-icon">♫</span><b>AUDIO LAB</b><small>Audio · voz · edición</small></button>
-              <button class="tool-launch-card" data-prompt="Ayúdame a planificar o producir un video a partir de material que yo aporte: storyboard, escenas, montaje, subtítulos, audio, formatos y exportación. Indica las herramientas externas que se necesitan. "><span class="tool-launch-icon">▻</span><b>VIDEO LAB</b><small>Guion · montaje · exportación</small></button>
-              <button class="tool-launch-card" data-prompt="Enséñame esto como tutor personalizado. Diagnostica mi nivel, prepara una ruta progresiva, ejemplos, ejercicios, mini evaluaciones y registra qué debo practicar después. "><span class="tool-launch-icon">✦</span><b>LEARNING LAB</b><small>Aprender y practicar</small></button>
-              <button class="tool-launch-card" data-prompt="Investiga este tema: busca fuentes actuales si la búsqueda web está configurada, compara fuentes, separa evidencia y opinión, identifica incertidumbres y entrega un informe con enlaces. "><span class="tool-launch-icon">⌕</span><b>RESEARCH LAB</b><small>Investigar con fuentes</small></button>
-              <button class="tool-launch-card" data-prompt="Ayúdame a configurar el control supervisado de mi PC. Primero enumera capacidades y permisos actuales, proponme un alcance mínimo (aplicaciones, carpetas, páginas y acciones), explica riesgos y prepara una configuración que requiera confirmación para acciones sensibles. No ejecutes cambios todavía. "><span class="tool-launch-icon">⌖</span><b>PC CONTROL</b><small>Aplicaciones · web · cursor</small></button>
-              <button class="tool-launch-card" data-prompt="Quiero trabajar con síntesis o clonación de voz usando material que yo haya obtenido legítimamente y con permiso de la persona. Explica el flujo, la verificación de consentimiento, alternativas de voz y exportación; no hagas suplantación engañosa. "><span class="tool-launch-icon">◉</span><b>VOICE LAB</b><small>Voces autorizadas · audio</small></button>
-              <button class="tool-launch-card" data-prompt="Organiza este proyecto como un plan de producción completo: objetivo, entregables, etapas, dependencias, presupuesto de tiempo, riesgos, pruebas, archivos y siguiente acción. "><span class="tool-launch-icon">☷</span><b>PROJECT COMMAND</b><small>Planificación y seguimiento</small></button>
+              <button class="tool-launch-card" data-lab="game"><span class="tool-launch-icon">▣</span><b>GAME STUDIO</b><small>Diseñar y desarrollar juegos</small></button>
+              <button class="tool-launch-card" data-lab="office"><span class="tool-launch-icon">▤</span><b>OFFICE / DOCUMENTOS</b><small>Word · Excel · PPT · PDF</small></button>
+              <button class="tool-launch-card" data-lab="app_web"><span class="tool-launch-icon">⌘</span><b>APP &amp; WEB</b><small>Crear software o aprender</small></button>
+              <button class="tool-launch-card" data-lab="audio"><span class="tool-launch-icon">♫</span><b>AUDIO LAB</b><small>Audio · voz · edición</small></button>
+              <button class="tool-launch-card" data-lab="video"><span class="tool-launch-icon">▻</span><b>VIDEO LAB</b><small>Guion · montaje · exportación</small></button>
+              <button class="tool-launch-card" data-lab="learning"><span class="tool-launch-icon">✦</span><b>LEARNING LAB</b><small>Aprender y practicar</small></button>
+              <button class="tool-launch-card" data-lab="research"><span class="tool-launch-icon">⌕</span><b>RESEARCH LAB</b><small>Investigar con fuentes</small></button>
+              <button class="tool-launch-card" data-lab="pc_control"><span class="tool-launch-icon">⌖</span><b>PC CONTROL</b><small>Aplicaciones · web · cursor</small></button>
+              <button class="tool-launch-card" data-lab="voice"><span class="tool-launch-icon">◉</span><b>VOICE LAB</b><small>Voces autorizadas · audio</small></button>
+              <button class="tool-launch-card" data-lab="projects"><span class="tool-launch-icon">☷</span><b>PROJECT COMMAND</b><small>Planificación y seguimiento</small></button>
             </div>
-            <p class="tool-launcher-foot">Estos módulos son accesos de flujo de trabajo; las acciones de PC, generación, conversión y exportación dependen de herramientas configuradas y permisos. No se simularán operaciones que no estén disponibles.</p>
+            <p class="tool-launcher-foot">Cada tarjeta abre su propio laboratorio con controles reales — ya no son prompts de chat. Las conversiones, los documentos, las aplicaciones y las búsquedas dependen de las herramientas instaladas y de los permisos; nada se simula: si falta una herramienta, el laboratorio lo indica.</p>
+            <section class="panel lab-panel" id="lab-panel" hidden aria-labelledby="lab-panel-title">
+              <div class="panel-heading"><span id="lab-panel-title">LABORATORIO</span><span class="tiny-mark">HERRAMIENTA REAL</span></div>
+              <div class="lab-toolbar"><span id="lab-panel-desc" class="lab-desc">Elige una tarjeta para abrir su laboratorio.</span><button id="btn-lab-close" class="mini-button" type="button">CERRAR LAB</button></div>
+
+              <div class="lab-view" id="lab-view-game" hidden>
+                <div class="lab-grid">
+                  <label>PLATAFORMA<input id="lab-game-platform" maxlength="100" placeholder="PC, navegador, Android, Windows…"></label>
+                  <label>MOTOR / TECNOLOGÍA<input id="lab-game-engine" maxlength="100" placeholder="Godot, HTML Canvas, Pygame…"></label>
+                  <label>ALCANCE<select id="lab-game-scope"><option value="prototype">PROTOTIPO RÁPIDO</option><option value="standard" selected>PROYECTO ESTÁNDAR</option><option value="advanced">AVANZADO</option><option value="production">PRODUCCIÓN COMPLETA</option></select></label>
+                </div>
+                <label>¿QUÉ VIDEOJUEGO QUIERES CREAR?<textarea id="lab-game-goal" rows="3" maxlength="5000" placeholder="Concepto, género, mecánicas, controles, niveles y estilo."></textarea></label>
+                <div class="lab-actions"><button id="lab-game-plan-btn" class="button primary-button" type="button">DISEÑAR PLAN DE PRODUCCIÓN</button><button id="lab-game-wizard-btn" class="button neutral-button" type="button">ABRIR TALLER GUIADO COMPLETO</button></div>
+                <div id="lab-game-plan-out" class="lab-output" aria-live="polite">El plan de producción aparecerá aquí: etapas, entregables, plantilla recomendada y controles de calidad.</div>
+                <div class="lab-grid">
+                  <label>NOMBRE DEL PROYECTO<input id="lab-game-proj-name" maxlength="100" placeholder="Mi videojuego"></label>
+                  <label>PLANTILLA INICIAL<select id="lab-game-template"><option value="">Sin plantilla</option></select></label>
+                </div>
+                <div class="lab-actions"><button id="lab-game-create-btn" class="button neutral-button" type="button">CREAR PROYECTO</button><span id="lab-game-create-status" class="tiny-status" aria-live="polite"></span></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-app_web" hidden>
+                <div class="lab-grid">
+                  <label>PLATAFORMA<input id="lab-appweb-platform" maxlength="100" placeholder="Web, escritorio, móvil…"></label>
+                  <label>TECNOLOGÍA<input id="lab-appweb-engine" maxlength="100" placeholder="Python, React, Node…"></label>
+                  <label>ALCANCE<select id="lab-appweb-scope"><option value="prototype">PROTOTIPO RÁPIDO</option><option value="standard" selected>PROYECTO ESTÁNDAR</option><option value="advanced">AVANZADO</option><option value="production">PRODUCCIÓN COMPLETA</option></select></label>
+                </div>
+                <label>¿QUÉ APLICACIÓN O WEB QUIERES CREAR?<textarea id="lab-appweb-goal" rows="3" maxlength="5000" placeholder="Funciones, usuarios, datos, diseño y pantallas."></textarea></label>
+                <div class="lab-actions"><button id="lab-appweb-plan-btn" class="button primary-button" type="button">DISEÑAR PLAN DE PRODUCCIÓN</button><button id="lab-appweb-wizard-btn" class="button neutral-button" type="button">ABRIR TALLER GUIADO COMPLETO</button></div>
+                <div id="lab-appweb-plan-out" class="lab-output" aria-live="polite">El plan de producción aparecerá aquí: arquitectura, módulos, persistencia, seguridad y pruebas.</div>
+                <div class="lab-grid">
+                  <label>NOMBRE DEL PROYECTO<input id="lab-appweb-proj-name" maxlength="100" placeholder="Mi aplicación"></label>
+                  <label>PLANTILLA INICIAL<select id="lab-appweb-template"><option value="">Sin plantilla</option></select></label>
+                </div>
+                <div class="lab-actions"><button id="lab-appweb-create-btn" class="button neutral-button" type="button">CREAR PROYECTO</button><span id="lab-appweb-create-status" class="tiny-status" aria-live="polite"></span></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-creative" hidden>
+                <div class="lab-grid">
+                  <label>PLATAFORMA<input id="lab-creative-platform" maxlength="100" placeholder="Redes, web, video…"></label>
+                  <label>FORMATO / HERRAMIENTAS<input id="lab-creative-engine" maxlength="100" placeholder="Canvas, video, diseño…"></label>
+                  <label>ALCANCE<select id="lab-creative-scope"><option value="prototype">PROTOTIPO RÁPIDO</option><option value="standard" selected>PROYECTO ESTÁNDAR</option><option value="advanced">AVANZADO</option><option value="production">PRODUCCIÓN COMPLETA</option></select></label>
+                </div>
+                <label>¿QUÉ QUIERES CREAR?<textarea id="lab-creative-goal" rows="3" maxlength="5000" placeholder="Concepto, storyboard, recursos, audio, video y exportación."></textarea></label>
+                <div class="lab-actions"><button id="lab-creative-plan-btn" class="button primary-button" type="button">DISEÑAR PLAN DE PRODUCCIÓN</button><button id="lab-creative-wizard-btn" class="button neutral-button" type="button">ABRIR TALLER GUIADO COMPLETO</button></div>
+                <div id="lab-creative-plan-out" class="lab-output" aria-live="polite">El plan creativo aparecerá aquí: concepto, recursos, edición, calidad y exportación.</div>
+                <div class="lab-grid">
+                  <label>NOMBRE DEL PROYECTO<input id="lab-creative-proj-name" maxlength="100" placeholder="Mi creación multimedia"></label>
+                  <label>PLANTILLA INICIAL<select id="lab-creative-template"><option value="">Sin plantilla</option></select></label>
+                </div>
+                <div class="lab-actions"><button id="lab-creative-create-btn" class="button neutral-button" type="button">CREAR PROYECTO</button><span id="lab-creative-create-status" class="tiny-status" aria-live="polite"></span></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-office" hidden>
+                <div class="lab-grid">
+                  <label>PROYECTO<select id="lab-office-project"><option value="">Cargando proyectos…</option></select></label>
+                  <label>FORMATO<select id="lab-office-format"><option value="txt">TXT</option><option value="md">MARKDOWN</option><option value="json">JSON</option><option value="docx">DOCX (Word)</option><option value="pdf">PDF</option></select></label>
+                  <label>TÍTULO<input id="lab-office-title" maxlength="140" placeholder="Informe mensual"></label>
+                </div>
+                <label>CONTENIDO<textarea id="lab-office-content" rows="6" maxlength="20000" placeholder="Escribe el contenido del documento…"></textarea></label>
+                <div class="lab-actions"><button id="lab-office-create-btn" class="button primary-button" type="button">GENERAR DOCUMENTO</button><span id="lab-office-status" class="tiny-status" aria-live="polite"></span><span id="lab-office-download"></span></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-audio" hidden>
+                <p id="lab-audio-status" class="lab-line">Comprobando herramientas multimedia…</p>
+                <div class="lab-grid">
+                  <label>ARCHIVO (espacio de trabajo)<input id="lab-audio-filename" maxlength="240" placeholder="mi-audio.wav"></label>
+                  <label>FORMATO DE SALIDA<select id="lab-audio-format"><option value="wav">WAV</option><option value="mp3">MP3</option><option value="ogg">OGG</option><option value="mp4">MP4</option><option value="webm">WEBM</option></select></label>
+                </div>
+                <div class="lab-actions">
+                  <button id="lab-audio-inspect-btn" class="button neutral-button" type="button">ANALIZAR</button>
+                  <button id="lab-audio-convert-btn" class="button neutral-button" type="button">CONVERTIR</button>
+                  <button id="lab-audio-extract-btn" class="button primary-button" type="button">EXTRAER AUDIO DEL VIDEO</button>
+                </div>
+                <pre id="lab-audio-out" class="lab-output">El resultado del análisis o de la conversión aparecerá aquí, con enlace de descarga si se genera un archivo.</pre>
+                <div class="lab-actions"><span id="lab-audio-download"></span></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-video" hidden>
+                <p id="lab-video-status" class="lab-line">Comprobando herramientas multimedia…</p>
+                <div class="lab-grid">
+                  <label>VIDEO (espacio de trabajo)<input id="lab-video-filename" maxlength="240" placeholder="mi-video.mp4"></label>
+                  <label>FORMATO DE SALIDA<select id="lab-video-format"><option value="mp4">MP4</option><option value="webm">WEBM</option><option value="wav">WAV (solo audio)</option><option value="mp3">MP3 (solo audio)</option><option value="ogg">OGG (solo audio)</option></select></label>
+                </div>
+                <div class="lab-actions">
+                  <button id="lab-video-inspect-btn" class="button neutral-button" type="button">ANALIZAR VIDEO</button>
+                  <button id="lab-video-extract-btn" class="button primary-button" type="button">EXTRAER AUDIO</button>
+                  <button id="lab-video-convert-btn" class="button neutral-button" type="button">CONVERTIR</button>
+                </div>
+                <pre id="lab-video-out" class="lab-output">El resultado del análisis, la extracción o la conversión aparecerá aquí, con enlace de descarga si se genera un archivo.</pre>
+                <div class="lab-actions"><span id="lab-video-download"></span></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-learning" hidden>
+                <div class="lab-actions"><button id="lab-learn-refresh-btn" class="button neutral-button" type="button">ACTUALIZAR DATOS</button><button id="lab-learn-export-btn" class="button neutral-button" type="button">EXPORTAR EJEMPLOS (.jsonl)</button></div>
+                <pre id="lab-learn-stats" class="lab-output">Cargando estadísticas de aprendizaje…</pre>
+                <h4 class="lab-h">EJEMPLOS SUPERVISADOS</h4>
+                <div id="lab-learn-examples" class="lab-list"><p class="lab-line">Sin cargar.</p></div>
+                <div class="lab-grid">
+                  <label>ENTRADA DEL USUARIO<textarea id="lab-learn-new-user" rows="2" maxlength="12000" placeholder="Ejemplo de petición…"></textarea></label>
+                  <label>RESPUESTA IDEAL<textarea id="lab-learn-new-ideal" rows="2" maxlength="12000" placeholder="La respuesta que debería dar JARVIS…"></textarea></label>
+                </div>
+                <div class="lab-actions"><button id="lab-learn-add-btn" class="button neutral-button" type="button">AÑADIR EJEMPLO</button></div>
+                <h4 class="lab-h">VALORAR UNA RESPUESTA</h4>
+                <div class="lab-grid">
+                  <label>LO QUE DIJO EL USUARIO<input id="lab-learn-fb-user" maxlength="2000" placeholder="Su mensaje"></label>
+                  <label>LO QUE RESPONDIÓ JARVIS<input id="lab-learn-fb-assistant" maxlength="2000" placeholder="Su respuesta"></label>
+                  <label>VALORACIÓN (1-5)<select id="lab-learn-fb-rating"><option>5</option><option>4</option><option selected>3</option><option>2</option><option>1</option></select></label>
+                </div>
+                <div class="lab-actions"><button id="lab-learn-fb-btn" class="button primary-button" type="button">GUARDAR VALORACIÓN</button><span id="lab-learn-status" class="tiny-status" aria-live="polite"></span></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-research" hidden>
+                <div class="lab-grid">
+                  <label>TEMA A INVESTIGAR<input id="lab-research-query" maxlength="300" placeholder="Ej.: novedades de FastAPI"></label>
+                  <label>RESULTADOS WEB<select id="lab-research-count"><option>3</option><option selected>5</option><option>8</option></select></label>
+                </div>
+                <div class="lab-actions"><button id="lab-research-btn" class="button primary-button" type="button">INVESTIGAR</button><span id="lab-research-status" class="tiny-status" aria-live="polite"></span></div>
+                <h4 class="lab-h">WEB</h4>
+                <div id="lab-research-web" class="lab-list"><p class="lab-line">Sin buscar todavía. La búsqueda web requiere BRAVE_SEARCH_API_KEY en el servidor; sin ella solo se consulta lo local.</p></div>
+                <h4 class="lab-h">TU BASE DE CONOCIMIENTO</h4>
+                <div id="lab-research-knowledge" class="lab-list"><p class="lab-line">Sin buscar todavía.</p></div>
+                <h4 class="lab-h">TU MEMORIA</h4>
+                <div id="lab-research-memory" class="lab-list"><p class="lab-line">Sin buscar todavía.</p></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-pc_control" hidden>
+                <p id="lab-pc-state" class="lab-line">Comprobando el control de PC…</p>
+                <div id="lab-pc-apps" class="lab-list"></div>
+                <div class="lab-grid">
+                  <label>ABRIR DIRECCIÓN WEB<input id="lab-pc-url" maxlength="2048" placeholder="https://…"></label>
+                </div>
+                <div class="lab-actions"><button id="lab-pc-open-btn" class="button neutral-button" type="button">ABRIR EN EL NAVEGADOR</button></div>
+                <pre id="lab-pc-out" class="lab-output">Las acciones confirmadas mostrarán aquí su resultado.</pre>
+              </div>
+
+              <div class="lab-view" id="lab-view-voice" hidden>
+                <p id="lab-voice-profiles" class="lab-line">Comprobando perfiles de voz…</p>
+                <p id="lab-voice-mrp" class="lab-line">Comprobando la voz Mr. Puzzles…</p>
+                <div class="lab-actions">
+                  <button id="lab-voice-goto-profiles" class="button primary-button" type="button">ABRIR VOICE PROFILE LAB</button>
+                  <button id="lab-voice-goto-mrp" class="button neutral-button" type="button">ABRIR VOZ MR. PUZZLES · RVC</button>
+                </div>
+                <p class="lab-line">La grabación de muestras, la síntesis con perfiles y la conversión RVC se hacen en esos paneles completos.</p>
+              </div>
+
+              <div class="lab-view" id="lab-view-projects" hidden>
+                <div class="lab-actions"><button id="lab-proj-refresh-btn" class="button neutral-button" type="button">ACTUALIZAR PROYECTOS</button><span id="lab-proj-status" class="tiny-status" aria-live="polite"></span></div>
+                <div id="lab-proj-list" class="lab-list"><p class="lab-line">Sin cargar.</p></div>
+                <h4 class="lab-h">TAREAS DEL PROYECTO SELECCIONADO</h4>
+                <div id="lab-proj-tasks" class="lab-list"><p class="lab-line">Selecciona un proyecto para ver y añadir tareas.</p></div>
+                <div class="lab-grid">
+                  <label>NUEVA TAREA<input id="lab-proj-task-title" maxlength="180" placeholder="Escribe el hito…"></label>
+                  <label>PRIORIDAD<select id="lab-proj-task-priority"><option value="low">BAJA</option><option value="normal" selected>NORMAL</option><option value="high">ALTA</option><option value="urgent">URGENTE</option></select></label>
+                </div>
+                <div class="lab-actions"><button id="lab-proj-add-btn" class="button primary-button" type="button">AÑADIR TAREA</button></div>
+              </div>
+            </section>
             <section class="panel studio-wizard" aria-labelledby="studio-wizard-title">
               <div class="panel-heading"><span id="studio-wizard-title">ASISTENTE DE CREACIÓN / TALLER GUIADO</span><span class="tiny-mark">3 STUDIOS</span></div>
               <div class="studio-wizard-grid">
@@ -217,7 +374,7 @@
               <div id="background-voice-status" class="skill-output">Micrófono apagado.</div><div class="approval-buttons"><button id="btn-background-voice-start" class="button primary-button">INICIAR ESCUCHA</button><button id="btn-background-voice-stop" class="button danger-button">DETENER</button></div>
               <p class="field-hint">La escucha solo comienza tras pulsar INICIAR. Está desactivada por defecto en config/config.yaml.</p>
             </section>
-            <section class="panel voice-profile-panel">
+            <section class="panel voice-profile-panel" id="voice-profile-lab-panel">
               <div class="panel-heading"><span>VOICE PROFILE LAB</span><span class="tiny-mark">XTTS</span></div>
               <p class="workspace-panel-copy">Crea un perfil solo de tu voz o de una persona que haya dado permiso expreso. Tener un vídeo o audio descargado no demuestra consentimiento. Requiere XTTS y sus archivos de modelo locales; no se descargan automáticamente.</p>
               <label for="voice-profile-id">ID DEL PERFIL</label><input id="voice-profile-id" maxlength="40" placeholder="mi_voz">
@@ -232,7 +389,7 @@
               <audio id="voice-profile-player" controls class="voice-profile-player"></audio>
               <div id="voice-profile-status" class="skill-output">Motor de perfiles desactivado hasta habilitarlo y configurar el modelo local.</div>
             </section>
-            <section class="panel mr-puzzles-panel">
+            <section class="panel mr-puzzles-panel" id="mr-puzzles-panel">
               <div class="panel-heading"><span>VOZ MR. PUZZLES · RVC</span><span class="tiny-mark">GPU</span></div>
               <p class="workspace-panel-copy">Tu JARVIS habla con la voz del modelo RVC local que configures: TTS local en español → conversión RVC → audio. Requiere motor RVC, tu archivo .pth y activación en config.yaml (voice.mr_puzzles). Este panel no descarga modelos por su cuenta.</p>
               <label for="mr-puzzles-text">TEXTO A HABLAR CON LA VOZ DEL MODELO</label><textarea id="mr-puzzles-text" rows="3" maxlength="1000" placeholder="Escribe lo que JARVIS dirá con la voz Mr. Puzzles…"></textarea>

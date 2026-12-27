@@ -193,7 +193,7 @@ FFmpeg/FFprobe se instalan por separado en el sistema y deben estar en `PATH`. P
 
 ## 6.8.0 — Workspace Tool Launcher
 
-La interfaz agrega accesos de flujo de trabajo a Game Studio, Office, Code Lab, Audio Lab, Video Lab, Learning Lab, Research Lab, PC Control, Voice Lab y Project Command. Son prompts de inicio conectados al compositor, no afirmaciones de que todas las conversiones o aplicaciones externas estén integradas.
+La interfaz agrega accesos de flujo de trabajo a Game Studio, Office, Code Lab, Audio Lab, Video Lab, Learning Lab, Research Lab, PC Control, Voice Lab y Project Command. Cada tarjeta abre su propio laboratorio con controles reales conectados al servidor (no son prompts de chat): las conversiones, los documentos y las aplicaciones dependen de las herramientas instaladas y de los permisos configurados, y la búsqueda web de Research Lab requiere `BRAVE_SEARCH_API_KEY`.
 
 **Segundo plano:** el servicio puede seguir funcionando como backend. Captura de micrófono continua, wake-word y audio bidireccional persistente requieren configuración/implementación adicional y no se garantizan en navegador minimizado.
 

@@ -458,6 +458,20 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   Limpieza total: pyflakes con 0 hallazgos en todo el árbol. Suite 735
   passed + 7/7 `.cjs`; pruebas nuevas en
   `JARVIS-H-10.7.0/tests/test_134_v28_llm_resilience.py` (17).
+- **v29 Labs como herramientas reales**: las tarjetas del launcher
+  (Game/App&Web/Creative studios, Office, Audio, Video, Learning,
+  Research, PC Control, Voice y Project Command) ya no rellenan el chat
+  con prompts: cada una abre su propio laboratorio en el panel
+  `#lab-panel` con controles funcionales conectados a endpoints reales
+  (plan de estudios, proyectos y plantillas, documentos DOCX/PDF,
+  media FFmpeg, aprendizaje supervisado, apps de PC permitidas,
+  perfiles/Mr. Puzzles y tareas). Research suma `POST /api/research`
+  (web Brave si hay `BRAVE_SEARCH_API_KEY` + conocimiento y memoria
+  locales, sin inventar resultados cuando no hay clave). Suite 742
+  passed + 7/7 `.cjs`; pruebas en
+  `JARVIS-H-10.7.0/tests/test_135_v29_labs.py` y launcher actualizado
+  en `test_68_tool_launcher.py`. Detalle en
+  [`JARVIS-H-10.7.0/docs/V29_LABS.md`](JARVIS-H-10.7.0/docs/V29_LABS.md).
 
 
 
