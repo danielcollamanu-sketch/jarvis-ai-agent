@@ -63,6 +63,8 @@
   let lastChunkAt = 0;
   let driftIndex = 0;
   let lastDriftAt = 0;
+  let sweepTimer = null;
+  let sweepToken = 0;
   function nowMs() {
     try { if (global.Date && typeof global.Date.now === 'function') return global.Date.now(); } catch (_) { /* no-op */ }
     return 0;
@@ -219,7 +221,14 @@
     ['curious', /\b(no entiendo|no lo entiendo|qué significa|que significa|cómo funciona|como funciona|por qué ocurre|por que ocurre)\b/i, 3],
     ['confident', /\b(al fin|por fin|menos mal|ya funciona|lo conseguimos|funcionó correctamente)\b/i, 4],
     ['playful', /\b(juguemos|te reto|vamos a jugar|buen chiste|qué travesura|que travesura)\b/i, 4],
-    ['irritated', /\b(me estás hartando|me estas hartando|esto me enfada|qué fastidio|que fastidio)\b/i, 5]
+    ['irritated', /\b(me estás hartando|me estas hartando|esto me enfada|qué fastidio|que fastidio)\b/i, 5],
+    ['happy', /\b(qué buena noticia|buenas noticias|me alegra|qué bien|felicidades|enhorabuena|great news|good news)\b/i, 5],
+    ['surprised', /\b(no lo sabía|no tenía idea|vaya|qué sorpresa|had no idea|no idea)\b/i, 4],
+    ['curious', /\b(cuéntame más|cuentame mas|profundiza|explícame mejor|tell me more|go on)\b/i, 4],
+    ['thinking', /\b(déjame pensar|pensándolo bien|por un lado|let me think|on the other hand)\b/i, 4],
+    ['concerned', /\b(ten cuidado|ojo con|lamentablemente|por desgracia|unfortunately|be careful)\b/i, 5],
+    ['confident', /\b(sin duda|por supuesto|claro que sí|of course|definitely)\b/i, 4],
+    ['disappointed', /\b(qué lástima|que lastima|una pena|qué mal|too bad)\b/i, 4]
   ];
   function detect(text, context = {}) {
     const raw = String(text || '').slice(0, 12000);
@@ -306,6 +315,7 @@
   // while the user is interacting (20s grace) or while speaking.
   function setSpeaking(on) {
     speaking = Boolean(on);
+    if (!speaking) stopExpressSweep();
     const refs = elements();
     if (refs.face && refs.face.dataset) {
       if (speaking) refs.face.dataset.speaking = 'true';
@@ -325,6 +335,42 @@
     if (!speaking) setSpeaking(true);
     const found = detect(value.slice(-2500), { source: 'assistant' });
     if (found !== 'neutral') set(found, undefined, { autonomous: true });
+    return current;
+  }
+  function stopExpressSweep() {
+    sweepToken += 1;
+    if (sweepTimer !== null) { global.clearTimeout(sweepTimer); sweepTimer = null; }
+  }
+  // Voice sweep: while audio plays, walk the spoken text sentence by
+  // sentence and let detect() re-act the face from the content itself.
+  // Timing follows reading pace (~400 ms/word, 1.2-8 s per sentence);
+  // setSpeaking(false) stops the sweep from app.js on ended/error.
+  function expressSweep(text, options) {
+    stopExpressSweep();
+    const token = sweepToken;
+    const value = String(text || '');
+    if (!value.trim()) return current;
+    const sentences = value.match(/[^.!?…]+(?:[.!?…]+["')\]]*)?/g) || [value];
+    const perWordMs = options && options.perWordMs ? options.perWordMs : 400;
+    const minDelayMs = options && options.minDelayMs ? options.minDelayMs : 1200;
+    const maxDelayMs = options && options.maxDelayMs ? options.maxDelayMs : 8000;
+    const limit = Math.min(sentences.length, 40);
+    let index = 0;
+    const step = () => {
+      sweepTimer = null;
+      if (token !== sweepToken || index >= limit) return;
+      const sentence = sentences[index].trim();
+      index += 1;
+      if (sentence) {
+        const found = detect(sentence, { source: 'assistant' });
+        if (found !== 'neutral') set(found, undefined, { autonomous: true });
+      }
+      if (index >= limit) return;
+      const words = Math.max(1, sentences[index - 1].split(/\s+/).filter(Boolean).length);
+      const delay = Math.max(minDelayMs, Math.min(maxDelayMs, words * perWordMs));
+      sweepTimer = global.setTimeout(step, delay);
+    };
+    step();
     return current;
   }
   function idleTick(nowValue) {
@@ -349,7 +395,7 @@
   startIdleBlink();
   startIdleAutonomy();
   global.JHFace = Object.freeze({ expressions, detect, set, fromText, fromConversation, fromVoiceEmotion, phase, reset, loadOriginalAssets,
-    speakingText, setSpeaking, idleTick,
+    speakingText, setSpeaking, idleTick, expressSweep, stopExpressSweep,
     get assetCounts() { return { imported: Object.keys(originalAssets).length, bundled: Object.keys(bundledAssets).length, sheet_imported: Object.keys(sheetAssets).length }; },
     get current() { return current; }, get blinkTimerActive() { return blinkTimer !== null; },
     get speaking() { return speaking; }, get idleTimerActive() { return idleTimer !== null; } });

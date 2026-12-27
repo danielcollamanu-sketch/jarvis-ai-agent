@@ -90,6 +90,20 @@ async function main() {
   assert.equal(face.current, 'happy');
 
   assert.equal(typeof intervalCallback, 'function'); // el scheduler quedó armado
+  // v16: expressSweep sigue el contenido frase a frase mientras suena la voz
+  face.setSpeaking(true);
+  face.expressSweep('Esto es un texto neutro y tranquilo. ¡Qué alegría, qué buena noticia! Ja ja ja, qué gracioso.', { perWordMs: 1, minDelayMs: 1, maxDelayMs: 5 });
+  await new Promise((resolve) => setTimeout(resolve, 80));
+  assert.equal(face.current, 'laughing');
+  face.setSpeaking(false); // al terminar la voz, el barrido se detiene solo
+  face.set('happy', 'BASE');
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  assert.equal(face.current, 'happy');
+  // léxico v16
+  assert.equal(face.detect('qué buena noticia, enhorabuena'), 'happy');
+  assert.equal(face.detect('lamentablemente hubo un problema serio'), 'concerned');
+  assert.equal(face.detect('déjame pensar, por un lado sí'), 'thinking');
+
   console.log('face autonomy (speaking + idle): assertions passed');
 }
 

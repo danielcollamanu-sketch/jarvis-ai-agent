@@ -155,7 +155,7 @@ def test_moon_phase_known_dates() -> None:
 
 
 def test_deep_reasoning_domain_aliases_and_v12_items() -> None:
-    assert DEEP_REASONING_VERSION == "1.2.0"
+    assert DEEP_REASONING_VERSION == "1.3.0"
     assert _domain_checklist("code") == _domain_checklist("coding") != []
     assert _domain_checklist("business") == _domain_checklist("planning") != []
     assert any("config_parse" in item for item in _domain_checklist("coding"))

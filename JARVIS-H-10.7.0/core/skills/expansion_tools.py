@@ -609,9 +609,19 @@ def bmi_calculator(args: dict[str, Any]) -> dict[str, Any]:
     height_m = args.get("height_m")
     height_cm = args.get("height_cm")
     if height_m is not None:
-        height = float(height_m)
+        if isinstance(height_m, bool):
+            raise ValueError("La altura debe ser un número.")
+        try:
+            height = float(height_m)
+        except (TypeError, ValueError):
+            raise ValueError("La altura debe ser un número.") from None
     elif height_cm is not None:
-        height = float(height_cm) / 100
+        if isinstance(height_cm, bool):
+            raise ValueError("La altura debe ser un número.")
+        try:
+            height = float(height_cm) / 100
+        except (TypeError, ValueError):
+            raise ValueError("La altura debe ser un número.") from None
     else:
         raise ValueError("Indica height_m o height_cm.")
     if weight <= 0 or not 0.5 <= height <= 2.8:

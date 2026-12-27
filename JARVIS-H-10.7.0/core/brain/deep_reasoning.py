@@ -9,9 +9,10 @@ code runs beyond the existing allowlisted tools.
 """
 from __future__ import annotations
 
+import re
 from typing import Any
 
-DEEP_REASONING_VERSION = "1.2.0"
+DEEP_REASONING_VERSION = "1.3.0"
 
 # Domain-specific verification checklists (v12): each entry is a concrete
 # extra check the model/self-critique pass should run for that domain.
@@ -38,6 +39,7 @@ DOMAIN_CHECKLISTS: dict[str, list[str]] = {
         "Señala atípicos y sesgos de muestreo; no extrapoles sin avisar.",
         "Redondea solo al presentar: calcula con precisión completa.",
         "Valida zonas horarias y conteos de días laborables con timezone_convert/business_days antes de agregar por período.",
+        "Datos sucios, conclusiones sucias: audita la calidad primero con data_quality_audit antes de analizar.",
     ],
     "writing": [
         "Relee buscando afirmaciones sin respaldo y atenuantes innecesarios.",
@@ -49,6 +51,7 @@ DOMAIN_CHECKLISTS: dict[str, list[str]] = {
         "Comprueba unidades y orden de magnitud del resultado.",
         "Si hay dinero o fechas, valida con loan_schedule/date_range_info según aplique.",
         "Grafica la serie con sparkline/list_stats para cazar valores fuera de rango antes de concluir.",
+        "Todo número o fecha citado debe venir de una herramienta o de una fuente; si no, márcalo como estimación.",
     ],
 }
 
@@ -105,7 +108,13 @@ def verification_pass(draft: str, sources: list[str] | None = None) -> dict[str,
     links = text.count("http://") + text.count("https://")
     if links and not sources:
         flags.append(f"{links} enlace(s) sin lista de fuentes que los respalde")
-    return {"version": DEEP_REASONING_VERSION, "checked_chars": len(text),
+    # Un modelo probabilístico "recuerda" cifras y fechas: sin fuente listada
+    # deben nacer de una herramienta determinista o marcarse como estimación.
+    numeric_claims = (len(re.findall(r"\d+(?:[.,]\d+)?", text))
+                      + len(re.findall(r"\b\d{1,2} de (?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b", text.lower())))
+    if numeric_claims and not sources and len(text) > 280:
+        flags.append(f"{numeric_claims} cifra(s)/fecha(s) sin fuente listada: verifícalas con una herramienta determinista o márcalas como estimación")
+    return {"version": DEEP_REASONING_VERSION, "checked_chars": len(text), "numeric_claims": numeric_claims,
             "hedge_count": hedges, "verified_ratio": round(verified_ratio, 2),
             "links": links, "flags": flags, "needs_revision": bool(flags)}
 

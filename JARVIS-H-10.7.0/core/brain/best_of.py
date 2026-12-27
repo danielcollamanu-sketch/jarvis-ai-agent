@@ -58,8 +58,9 @@ _PROFILES: dict[str, BestOfProfile] = {
             "construir fichas: título, fecha y qué afirma cada fuente",
             "sintetizar citando cada afirmación o marcándola como no verificada",
             "declarar huecos de información en vez de rellenarlos",
+            "cerrar con 2-3 preguntas sugeridas para profundizar la investigación",
         ),
-        quality_checks=("citations_present_or_declared_gap", "source_dates", "no_invented_urls", "uncertainty_declared"),
+        quality_checks=("citations_present_or_declared_gap", "source_dates", "no_invented_urls", "uncertainty_declared", "follow_up_questions"),
     ),
     "apps_web": BestOfProfile(
         id="apps_web",
@@ -163,6 +164,26 @@ _PROFILES: dict[str, BestOfProfile] = {
         ),
         quality_checks=("assumptions_explicit", "no_income_guarantees", "concrete_next_step"),
     ),
+    "documentos": BestOfProfile(
+        id="documentos",
+        label="Análisis de documentos largos",
+        inspired_by="Gemini (contexto amplio para devorar documentos sin atragantarse)",
+        grounding="document_sections",
+        verification="rigorous",
+        strengths=(
+            "recorrer documentos extensos por secciones sin perder el hilo",
+            "sintetizar cruzando secciones y detectando contradicciones entre partes",
+            "citar la sección exacta de cada afirmación importante",
+            "declarar los huecos que el documento no cubre",
+        ),
+        processing_steps=(
+            "dividir el documento en secciones con text_sections",
+            "resumir y anotar cada sección con summarize_text",
+            "sintetizar cruzando secciones y resolviendo contradicciones",
+            "entregar síntesis con citas por sección y huecos declarados",
+        ),
+        quality_checks=("section_coverage", "cross_section_consistency", "cited_sections", "declared_gaps"),
+    ),
     "general": BestOfProfile(
         id="general",
         label="General adaptativo",
@@ -191,6 +212,7 @@ _KEYWORD_PATTERNS: dict[str, tuple[str, int]] = {
     "estudio": (r"\b(estudia\w*|aprende\w*|examen|clase|tutor|ejercicio\w*|practica|enséñame|explícame|aprender|curso)\b|\b(mis documentos|mis archivos|mis notas|según mis|con mis documentos|en base a mis)\b", 2),
     "escritura": (r"\b(redacta\w*|reescrib\w*|escribe|escribir|mejora (este|el) texto|corrige (este|el) texto|correo formal|carta formal|discurso|ensayo)\b", 2),
     "negocios": (r"\b(negocio|dinero|ganar dinero|vender|ventas|ingresos|monetiz\w+|emprendimiento|emprende\w*|startup|clientes|oferta comercial|precios?|marketing|freelance)\b", 2),
+    "documentos": (r"\b(documento largo|documentos largos|informe extenso|memoria anual|contrato largo|analiza (este|el) (documento|pdf|informe)|resume (este|el) (documento|informe)|tesis)\b", 2),
 }
 
 _CATEGORY_BOOSTS: dict[str, tuple[str, int]] = {
@@ -207,7 +229,7 @@ _CATEGORY_BOOSTS: dict[str, tuple[str, int]] = {
 
 # Deterministic tie-breaking: build-a-web-app keeps the Replit loop even
 # though it is also code; research wins ties because grounding matters most.
-_PRIORITY = ("investigacion", "apps_web", "codigo", "estudio", "escritura", "negocios")
+_PRIORITY = ("investigacion", "documentos", "apps_web", "codigo", "estudio", "escritura", "negocios")
 _MIN_SCORE = 3
 
 
@@ -262,6 +284,12 @@ def best_of_profile(message: str, cognitive: dict[str, Any] | None = None,
     if re.search(r"\b(mis documentos|mis archivos|mis notas|según mis|con mis documentos|en base a mis)\b", text):
         scores["estudio"] = scores.get("estudio", 0) + 2
         signals.setdefault("estudio", []).append("grounding:documentos_propios")
+
+    # Long-document work is its own specialist (Gemini lesson): an explicit
+    # long-document request outranks generic study/writing wording.
+    if re.search(r"\b(documento largo|documentos largos|informe extenso|memoria anual|contrato largo|analiza (este|el) (documento|pdf|informe)|resume (este|el) (documento|informe))\b", text):
+        scores["documentos"] = scores.get("documentos", 0) + 4
+        signals.setdefault("documentos", []).append("grounding:documento_extenso")
 
     best_id = "general"
     best_score = _MIN_SCORE - 1

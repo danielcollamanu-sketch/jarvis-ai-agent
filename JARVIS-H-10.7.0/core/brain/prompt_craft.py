@@ -43,10 +43,16 @@ _CODE = re.compile(
 _DELIVERABLE = re.compile(
     r"\b(excel|powerpoint|presentaci[oó]n|pdf|informe|documento|plantilla|tabla|"
     r"propuesta|presupuesto|cotizaci[oó]n)\b", re.I)
+# Stack lesson (Paco Vida): live facts belong to the real-time specialists.
+_LIVE_INFO = re.compile(
+    r"\b(hoy|ahora mismo|actualmente|noticias? de hoy|últimas noticias|ultimas noticias|"
+    r"precio actual|clima hoy|tiempo hoy|esta semana|recién|en vivo|actualidad|"
+    r"qué está pasando|que esta pasando)\b", re.I)
 
 _DOMAIN_BY_BESTOF = {
     "investigacion": "research", "codigo": "code", "apps_web": "code",
     "estudio": "study", "escritura": "writing", "negocios": "business",
+    "documentos": "research",
 }
 _DOMAIN_BY_CATEGORY = {
     "research": "research", "coding": "code", "game_dev": "code",
@@ -163,6 +169,15 @@ def craft_prompt_profile(message: str, cognitive_data: dict[str, Any] | None = N
     directives: list[str] = [_TIER_DIRECTIVES[effort["tier"]]]
     if domain in _DOMAIN_DIRECTIVES:
         directives.append(_DOMAIN_DIRECTIVES[domain])
+    if domain == "research":
+        directives.append(
+            "Cierra con 2-3 preguntas sugeridas para profundizar la búsqueda, "
+            "solo si la investigación lo amerita (estilo Perplexity).")
+    if _LIVE_INFO.search(str(message or "")):
+        directives.append(
+            "Si la respuesta depende de datos actuales o en vivo: busca primero con la "
+            "herramienta de búsqueda disponible, cita las fuentes con su fecha y di "
+            "explícitamente si no hay datos actuales en vez de responder de memoria.")
     if _DELIVERABLE.search(str(message or "")):
         directives.append(
             "Esto es un entregable listo para usar: estructura el contenido como documento "
@@ -170,8 +185,9 @@ def craft_prompt_profile(message: str, cognitive_data: dict[str, Any] | None = N
     estimated_tokens = estimate_tokens(str(message or ""))
     if estimated_tokens >= 2000:
         directives.append(
-            f"Contexto extenso (~{estimated_tokens} tokens): trabaja por secciones, "
-            "resume con citas de la parte usada y no pierdas el hilo entre fragmentos.")
+            f"Contexto extenso (~{estimated_tokens} tokens): trabaja por secciones con text_sections, "
+            "resume cada parte con summarize_text, sintetiza al final cruzando secciones y cita la "
+            "sección de cada afirmación; no pierdas el hilo entre fragmentos.")
     lines = [
         f"ESFUERZO ASIGNADO — Nivel {effort['label']} (modelo de referencia tipo "
         f"{effort['model_hint']}; esta guia se aplica dentro del modelo ya seleccionado, "
@@ -181,6 +197,6 @@ def craft_prompt_profile(message: str, cognitive_data: dict[str, Any] | None = N
         "REGLAS DE ORO DEL AGENTE:",
         *[f"- {rule}" for rule in GOLDEN_RULES],
     ]
-    return {**effort, "domain": domain, "directives": directives,
+    return {**effort, "domain": domain, "live_info": bool(_LIVE_INFO.search(str(message or ""))), "directives": directives,
             "estimated_tokens": estimated_tokens,
             "golden_rules": list(GOLDEN_RULES), "brief": "\n".join(lines)}

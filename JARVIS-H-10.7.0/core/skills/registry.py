@@ -192,8 +192,8 @@ class SkillRegistry:
                              "Valida y ordena JSON sin ejecutar su contenido.",
                              '{"text":"{\\"ok\\":true}"}', self._json_formatter))
         self._register(Skill("time_now", "Fecha y hora", "Sistema",
-                             "Consulta la hora local del equipo y su zona horaria.",
-                             '{}', self._time_now))
+                             "Consulta la hora local del equipo y su zona horaria. Acepta timezone IANA opcional.",
+                             '{"timezone":"America/Lima"}', self._time_now))
         self._register(Skill("system_diagnostics", "Diagnóstico del equipo", "Sistema",
                              "Consulta métricas pasivas del sistema, sin modificar procesos ni ajustes.",
                              '{}', self._system_diagnostics))
@@ -739,14 +739,28 @@ class SkillRegistry:
         text = args.get("text", "")
         if not isinstance(text, str) or len(text) > 50000:
             raise SkillError("El texto debe tener hasta 50 000 caracteres.")
-        positive = {"bueno", "buena", "excelente", "genial", "feliz", "felicidad", "amor", "útil", "mejor", "éxito", "logrado", "gracias", "great", "good", "excellent", "happy", "love", "useful", "success", "wonderful", "best"}
-        negative = {"malo", "mala", "terrible", "horrible", "triste", "odio", "fallo", "error", "fracaso", "difícil", "peor", "problema", "inútil", "bad", "terrible", "awful", "sad", "hate", "failure", "worst", "useless", "broken"}
+        positive = {"bueno", "buena", "buenos", "buenas", "excelente", "excelentes", "genial", "geniales", "feliz", "felices", "felicidad", "amor", "útil", "útiles", "mejor", "mejores", "éxito", "logrado", "gracias", "maravilloso", "maravillosa", "fantástico", "fantástica", "increíble", "encanta", "encantado", "alegría", "alegre", "contento", "contenta", "perfecto", "perfecta", "brillante", "espectacular", "hermoso", "hermosa", "bonito", "bonita", "satisfecho", "recomiendo", "great", "good", "excellent", "happy", "happier", "love", "loved", "useful", "success", "wonderful", "best", "amazing", "awesome", "fantastic", "glad", "pleased", "enjoy", "enjoyed", "favorite", "brilliant", "perfect", "beautiful", "incredible"}
+        negative = {"malo", "mala", "malos", "malas", "terrible", "terribles", "horrible", "horribles", "triste", "tristes", "tristeza", "odio", "fallo", "fallos", "error", "errores", "fracaso", "difícil", "difíciles", "peor", "peores", "problema", "problemas", "inútil", "inútiles", "pésimo", "pésima", "espantoso", "decepcionante", "frustrante", "enfadado", "enojado", "ansioso", "preocupante", "molesto", "aburrido", "complicado", "débil", "bad", "awful", "sad", "hate", "failure", "worst", "useless", "broken", "dreadful", "angry", "annoying", "boring", "disappointing", "frustrating", "worried", "weak", "poor"}
         tokens = re.findall(r"[a-záéíóúüñ]+", text.casefold())
-        pos = [word for word in tokens if word in positive]
-        neg = [word for word in tokens if word in negative]
+        negations = {"no", "nunca", "jamás", "jamas", "ni", "tampoco", "not", "never", "none"}
+        pos: list[str] = []
+        neg: list[str] = []
+        flipped: list[str] = []
+        for index, word in enumerate(tokens):
+            if word in positive:
+                target = pos
+            elif word in negative:
+                target = neg
+            else:
+                continue
+            if any(prev in negations for prev in tokens[max(0, index - 2):index]):
+                flipped.append(word)
+                (neg if target is pos else pos).append(word)
+            else:
+                target.append(word)
         score = len(pos) - len(neg)
         sentiment = "positive" if score > 0 else "negative" if score < 0 else "neutral"
-        return {"sentiment": sentiment, "score": score, "positive_terms": pos[:30], "negative_terms": neg[:30],
+        return {"sentiment": sentiment, "score": score, "positive_terms": pos[:30], "negative_terms": neg[:30], "negated_terms": flipped[:30],
                 "method": "lexicon", "confidence": "low_to_moderate", "note": "Estimación léxica; puede fallar con ironía, negación y contexto."}
 
     @staticmethod
@@ -755,7 +769,7 @@ class SkillRegistry:
         language = args.get("language", "es")
         if not isinstance(text, str) or len(text) > 50000:
             raise SkillError("El texto debe tener hasta 50 000 caracteres.")
-        if language not in {"es", "en"}:
+        if not isinstance(language, str) or language not in {"es", "en"}:
             raise SkillError("language debe ser 'es' o 'en'.")
         words = re.findall(r"\b[\wáéíóúüñÁÉÍÓÚÜÑ]+\b", text, flags=re.UNICODE)
         sentences = max(1, len(re.findall(r"[.!?]+", text)))
@@ -964,11 +978,20 @@ class SkillRegistry:
         return {"valid": True, "formatted": formatted, "type": type(data).__name__}
 
     @staticmethod
-    def _time_now(_: dict[str, Any]) -> dict[str, str]:
-        now = datetime.now().astimezone()
+    def _time_now(args: dict[str, Any]) -> dict[str, Any]:
+        from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+        tz_name = str((args or {}).get("timezone") or "").strip()
+        zone = None
+        if tz_name:
+            try:
+                zone = ZoneInfo(tz_name)
+            except (ZoneInfoNotFoundError, ValueError):
+                raise SkillError(f"Zona horaria desconocida: {tz_name}. Usa nombres IANA (p. ej. America/Lima, Europe/Madrid, UTC).") from None
+        now = datetime.now(zone) if zone is not None else datetime.now().astimezone()
         weekdays = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
         return {"local": now.strftime("%Y-%m-%d %H:%M:%S %Z"), "iso": now.isoformat(),
-                "weekday": weekdays[now.weekday()], "timezone": str(now.tzinfo)}
+                "weekday": weekdays[now.weekday()], "timezone": tz_name or str(now.tzinfo),
+                "unix_seconds": int(now.timestamp())}
 
     def _system_diagnostics(self, _: dict[str, Any]) -> dict[str, Any]:
         if self.system_monitor is None:
@@ -1242,8 +1265,35 @@ class SkillRegistry:
         parts = [part for part in re.split(r"\.(?![^[]*\])", path.strip()) if part] if path.strip() else []
         if len(parts) > 20:
             raise SkillError("La ruta supera 20 niveles.")
+        if any("*" in part for part in parts):
+            def _apply(node: Any, depth: int) -> list[Any]:
+                if depth >= len(parts):
+                    return [node]
+                match = re.fullmatch(r"([^[]+)?(?:\[(-?\d{1,6}|\*)\])?", parts[depth])
+                if not match:
+                    raise SkillError("Formato de ruta no válido. Usa claves, índices o [*].")
+                key, index = match.groups()
+                values = [node]
+                if key:
+                    values = [v[key] for v in values if isinstance(v, dict) and key in v]
+                if index == "*":
+                    expanded: list[Any] = []
+                    for v in values:
+                        if isinstance(v, list):
+                            expanded.extend(v)
+                        elif isinstance(v, dict):
+                            expanded.extend(v.values())
+                    values = expanded
+                elif index is not None:
+                    position = int(index)
+                    values = [v[position] for v in values
+                              if isinstance(v, list) and -len(v) <= position < len(v)]
+                if not values:
+                    raise SkillError("La ruta comodín no encontró valores.")
+                return [leaf for v in values for leaf in _apply(v, depth + 1)]
+            return {"path": path, "value": _apply(value, 0), "type": "list", "wildcard": True}
         for part in parts:
-            match = re.fullmatch(r"([^[]+)?(?:\[(\d{1,6})\])?", part)
+            match = re.fullmatch(r"([^[]+)?(?:\[(-?\d{1,6})\])?", part)
             if not match:
                 raise SkillError("Formato de ruta no válido. Usa claves e índices, por ejemplo items[0].name.")
             key, index = match.groups()
@@ -1252,9 +1302,10 @@ class SkillRegistry:
                     raise SkillError(f"No se encontró la clave: {key}.")
                 current = current[key]
             if index is not None:
-                if not isinstance(current, list) or int(index) >= len(current):
+                position = int(index)
+                if not isinstance(current, list) or position >= len(current) or position < -len(current):
                     raise SkillError("Índice JSON fuera de rango.")
-                current = current[int(index)]
+                current = current[position]
         return {"path": path, "value": current, "type": type(current).__name__}
 
     @staticmethod
@@ -1272,6 +1323,25 @@ class SkillRegistry:
 
     @staticmethod
     def _uuid_generator(args: dict[str, Any]) -> dict[str, Any]:
+        version = args.get("version", 4)
+        if isinstance(version, bool) or version not in (4, 5):
+            raise SkillError("version debe ser 4 (aleatorio) o 5 (determinista por nombre).")
+        if version == 5:
+            name = str(args.get("name") or "").strip()
+            if not name:
+                raise SkillError("Para UUID v5 indica «name» (texto del que se deriva).")
+            ns_name = str(args.get("namespace") or "dns").strip().lower()
+            namespaces = {"dns": uuid.NAMESPACE_DNS, "url": uuid.NAMESPACE_URL,
+                          "oid": uuid.NAMESPACE_OID, "x500": uuid.NAMESPACE_X500}
+            if ns_name in namespaces:
+                namespace = namespaces[ns_name]
+            else:
+                try:
+                    namespace = uuid.UUID(ns_name)
+                except (ValueError, AttributeError, TypeError):
+                    raise SkillError("«namespace» debe ser dns, url, oid, x500 o un UUID válido.") from None
+            return {"version": 5, "namespace": ns_name, "name": name,
+                    "uuid": str(uuid.uuid5(namespace, name))}
         try:
             count = int(args.get("count", 1))
         except (TypeError, ValueError) as exc:
@@ -1279,7 +1349,7 @@ class SkillRegistry:
         if isinstance(args.get("count", 1), bool) or not 1 <= count <= 20:
             raise SkillError("count debe estar entre 1 y 20.")
         values = [str(uuid.uuid4()) for _ in range(count)]
-        return {"count": count, "uuids": values}
+        return {"version": 4, "count": count, "uuids": values}
 
     @staticmethod
     def _secure_token(args: dict[str, Any]) -> dict[str, Any]:

@@ -281,3 +281,19 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   sección «PERFECCIÓN · V15». Tests: **558 passed** + 6 `.cjs`; LOC 37.375.
   Detalle en
   [`JARVIS-H-10.7.0/docs/V15_PERFECTION.md`](JARVIS-H-10.7.0/docs/V15_PERFECTION.md).
+- **v16 Procesamiento + cara + herramientas a prueba de errores**: métodos de
+  las guías «stack de IAs» (Paco Vida), «así funciona la IA» (Luis René) y
+  «cómo aprende una IA» (Sinaptik). Procesamiento: detección de información en
+  vivo con búsqueda obligatoria, circuito de documentos largos
+  (`text_sections`→`summarize_text`→síntesis) con perfil `documentos` estilo
+  Gemini, preguntas de profundización estilo Perplexity, verificación de
+  cifras/fechas sin fuente, `deep_reasoning` 1.3.0. Cara: `expressSweep` hace
+  que la expresión siga el contenido frase a frase mientras la IA habla
+  (audio local y síntesis del navegador), parado automático al terminar;
+  léxico ES/EN ampliado. Herramientas: auditoría de mutación sobre las 166
+  skills (2 crashes reales corregidos en `readability_score` y
+  `bmi_calculator`; 0 crashes tras el arreglo) y potencia nueva en `time_now`
+  (IANA), `uuid_generator` (v5), `json_path_query` (negativos y `[*]`) y
+  `sentiment_analysis` (lexicón y negación). Tests: **572 passed** + 6 `.cjs`;
+  LOC 37.820. Detalle en
+  [`JARVIS-H-10.7.0/docs/V16_PROCESSING_FACE_AND_TOOLS.md`](JARVIS-H-10.7.0/docs/V16_PROCESSING_FACE_AND_TOOLS.md).

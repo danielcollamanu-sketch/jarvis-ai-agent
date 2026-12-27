@@ -648,6 +648,7 @@ async function speakText(text) {
       window.jarvisCurrentAudio?.pause();
       window.jarvisCurrentAudio = audio;
       if (window.JHFace && window.JHFace.setSpeaking) window.JHFace.setSpeaking(true);
+      if (window.JHFace && window.JHFace.expressSweep) window.JHFace.expressSweep(text);
       $('voice-state').textContent = 'VOZ: JARVIS-H HABLANDO (LOCAL)';
       await audio.play();
       return;
@@ -669,7 +670,7 @@ async function speakText(text) {
   const indicator = $('voice-emotion-indicator'); if (indicator) indicator.textContent = `EMOCIÓN: ${prosody.label}`;
   const voice = window.speechSynthesis.getVoices().find((item) => item.voiceURI === selectedVoiceURI);
   if (voice) { utterance.voice = voice; utterance.lang = voice.lang || 'es-PE'; }
-  utterance.onstart = () => { $('voice-state').textContent = 'VOZ: JARVIS-H HABLANDO'; if (window.JHFace && window.JHFace.setSpeaking) window.JHFace.setSpeaking(true); };
+  utterance.onstart = () => { $('voice-state').textContent = 'VOZ: JARVIS-H HABLANDO'; if (window.JHFace && window.JHFace.setSpeaking) window.JHFace.setSpeaking(true); if (window.JHFace && window.JHFace.expressSweep) window.JHFace.expressSweep(text); };
   utterance.onend = () => { $('voice-state').textContent = 'VOZ: EN ESPERA'; if (window.JHFace && window.JHFace.setSpeaking) window.JHFace.setSpeaking(false); };
   utterance.onerror = () => { $('voice-state').textContent = 'VOZ: ERROR DE AUDIO'; if (window.JHFace && window.JHFace.setSpeaking) window.JHFace.setSpeaking(false); };
   window.speechSynthesis.speak(utterance);
