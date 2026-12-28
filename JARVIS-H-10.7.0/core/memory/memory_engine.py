@@ -214,8 +214,11 @@ class MemoryEngine:
             # A stale vector must never outrank the current memory content.
             if service.hash_text(body) != expected_hash:
                 continue
+            adjusted = float(score)
+            if kind == "fact":  # v46: la similitud vectorial también envejece con el hecho
+                adjusted *= 1.0 - self._age_decay(row["timestamp"])
             merged.append({"kind": kind, "id": ref_id, "text": body[:1200],
-                           "score": round(float(score), 3), "timestamp": row["timestamp"]})
+                           "score": round(adjusted, 3), "timestamp": row["timestamp"]})
             seen.add(key)
             if len(merged) >= limit * 2:
                 break
@@ -404,11 +407,30 @@ class MemoryEngine:
             raise ValueError("confidence debe ser un número finito.")
         confidence = max(0.0, min(confidence, 1.0))
         with self._connection() as conn:
-            cursor = conn.execute(
-                "INSERT INTO long_term_facts(fact,source,confidence) VALUES(?,?,?)",
-                (fact, source, confidence),
-            )
-            fact_id = int(cursor.lastrowid)
+            # v46: deduplicación al guardar — la misma idea con otra capitalización
+            # o puntuación final refuerza el hecho existente (confianza máxima y
+            # recencia renovada) en vez de acumular filas repetidas.
+            def _key(value: str) -> str:
+                return re.sub(r"\s+", " ", value.strip().lower()).rstrip(".!?")
+            existing = conn.execute(
+                "SELECT id, fact, confidence FROM long_term_facts "
+                "WHERE LOWER(TRIM(fact)) = ? OR LOWER(RTRIM(TRIM(fact), '.!?')) = ?",
+                (fact.strip().lower(), _key(fact)),
+            ).fetchall()
+            match = next((row for row in existing if _key(str(row["fact"])) == _key(fact)), None)
+            if match is not None:
+                conn.execute(
+                    "UPDATE long_term_facts SET confidence=?, "
+                    "created_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?",
+                    (max(float(match["confidence"]), confidence), int(match["id"])),
+                )
+                fact_id = int(match["id"])
+            else:
+                cursor = conn.execute(
+                    "INSERT INTO long_term_facts(fact,source,confidence) VALUES(?,?,?)",
+                    (fact, source, confidence),
+                )
+                fact_id = int(cursor.lastrowid)
         self._store_embedding("fact", fact_id, fact)
 
 
@@ -540,6 +562,20 @@ class MemoryEngine:
         return [dict(row) for row in rows]
 
 
+    @staticmethod
+    def _age_decay(timestamp) -> float:
+        """Descuento 0..0.3 por antigüedad (misma fórmula que el orden de get_facts)."""
+        if not timestamp:
+            return 0.0
+        try:
+            from datetime import datetime
+            moment = datetime.fromisoformat(str(timestamp).replace("Z", "+00:00"))
+            now = datetime.now(moment.tzinfo) if moment.tzinfo else datetime.now()
+            days = max(0.0, (now - moment).total_seconds() / 86400.0)
+        except (ValueError, TypeError, OverflowError):
+            return 0.0
+        return min(0.3, days * 0.001)
+
     def search_relevant_memories(self, query: str, limit: int = 8, profile_id: str = "default") -> list[dict]:
         """Recuperación local híbrida ligera: coincidencia léxica + relevancia + recencia.
 
@@ -588,7 +624,10 @@ class MemoryEngine:
             kind_bonus = (0.12 if row["kind"] == "fact" else
                           0.08 if row["kind"] == "correction" else
                           0.03 if row["kind"] == "conversation" else 0.0)
-            score = min(1.0, density * 0.72 + float(row["weight"]) * 0.12 + phrase_bonus + kind_bonus)
+            weight = float(row["weight"])
+            if row["kind"] == "fact":  # v46: los hechos también decaen aquí, no solo en get_facts
+                weight = max(0.0, weight - self._age_decay(row["ts"]))
+            score = min(1.0, density * 0.72 + weight * 0.12 + phrase_bonus + kind_bonus)
             candidates.append({"kind": row["kind"], "id": int(row["id"]), "text": body[:1200],
                                "score": round(score, 3), "timestamp": row["ts"]})
         candidates.sort(key=lambda item: (item["score"], item["timestamp"] or ""), reverse=True)

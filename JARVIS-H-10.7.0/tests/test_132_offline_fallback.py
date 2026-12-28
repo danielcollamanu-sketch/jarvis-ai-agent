@@ -49,7 +49,7 @@ def test_offline_arithmetic_bounded_and_safe():
     assert offline_response("¿cuánto es 6 × 7?") == "6×7 = 42."
     assert offline_response("calcula sqrt(144) + 2") == "sqrt(144)+2 = 14."
     assert offline_response("cuanto es 3,5 * 2") == "3.5×2 = 7."
-    assert offline_response("10 / 0") is None
+    assert "entre cero" in offline_response("10 / 0")  # v46: explica en vez de callar
     assert offline_response("__import__('os').system('echo x')") is None
     assert offline_response("eval(1+1)") is None
 

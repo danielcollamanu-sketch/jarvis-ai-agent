@@ -2123,9 +2123,15 @@ async function loadObserverStatus() {
           texto: `Consumo del sistema — CPU media ${insights.system.avg_cpu_percent}% · RAM media ${insights.system.avg_mem_percent}% (${insights.system.samples} muestras)`,
         });
       }
-      sel.innerHTML = opciones.length
-        ? opciones.map(o => `<option value="${o.valor.replace(/"/g, '&quot;')}">${o.texto}</option>`).join('')
-        : '<option value="">Sin patrones todavía</option>';
+      // v46: opciones vía DOM (textContent) — ningún nombre de proceso entra como HTML.
+      sel.replaceChildren();
+      const lista = opciones.length ? opciones : [{ valor: '', texto: 'Sin patrones todavía' }];
+      for (const o of lista) {
+        const opt = document.createElement('option');
+        opt.value = o.valor;
+        opt.textContent = o.texto;
+        sel.append(opt);
+      }
     }
   } catch (error) { const el = $('observer-status'); if (el) el.textContent = error.message; }
 }

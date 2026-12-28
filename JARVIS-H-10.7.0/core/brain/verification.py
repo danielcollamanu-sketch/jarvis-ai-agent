@@ -98,6 +98,30 @@ class ResponseVerifier:
                 return True
         return False
 
+    @classmethod
+    def _json_fences_invalid(cls, answer: str) -> bool:
+        """Valida (sin ejecutar) los bloques ```json con las mismas reglas estrictas."""
+        for block in re.findall(r"```json\s*\n(.*?)```", answer, flags=re.I | re.S):
+            if not cls._is_valid_json(block):
+                return True
+        return False
+
+    @staticmethod
+    def _percentage_claims_mismatch(answer: str) -> bool:
+        """Recomputa «X % de Y es Z»; True si alguna afirmación no cuadra (v46)."""
+        pattern = re.compile(
+            r"(-?\d+(?:[.,]\d+)?)\s*%\s*(?:de|del)\s*(-?\d+(?:[.,]\d+)?)"
+            r"\s*(?:es|son|=)\s*(-?\d+(?:[.,]\d+)?)")
+        for pct, base, claimed in pattern.findall(answer):
+            try:
+                expected = float(pct.replace(",", ".")) / 100.0 * float(base.replace(",", "."))
+                claimed_value = float(claimed.replace(",", "."))
+            except ValueError:
+                continue
+            if abs(expected - claimed_value) > max(1e-9, abs(expected) * 0.005):
+                return True
+        return False
+
     def audit(self, request: str, answer: str, tool_trace: list[dict[str, Any]] | None = None,
               profile: dict[str, Any] | None = None) -> dict[str, Any]:
         answer = str(answer or "").strip()
@@ -163,6 +187,18 @@ class ResponseVerifier:
             independent_checks.append("python_syntax_parse")
             if self._python_fences_invalid(answer):
                 issues.append("generated_python_syntax_error")
+        if "```json" in answer.lower():
+            checks.append("independent_json_parse")
+            independent_checks.append("json_parse")
+            if self._json_fences_invalid(answer):
+                issues.append("generated_json_invalid")
+        if self._percentage_claims_mismatch(answer):
+            checks.append("independent_percentage_recompute")
+            independent_checks.append("percentage_recompute")
+            issues.append("percentage_claim_mismatch")
+        elif re.search(r"\d+(?:[.,]\d+)?\s*%\s*(?:de|del)\s*\d", answer):
+            checks.append("independent_percentage_recompute")
+            independent_checks.append("percentage_recompute")
 
         if answer.count("```") % 2:
             checks.append("code_fence_balance")

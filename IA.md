@@ -3,6 +3,19 @@
 La IA de tu carpeta **IA** de Google Drive ya está creada y ejecutándose en este
 repositorio, en la carpeta [`JARVIS-H-10.7.0/`](JARVIS-H-10.7.0/).
 
+## Instrucciones permanentes del usuario
+
+- **«Mejóralo» = mejora integral.** Cuando el usuario diga «mejoralo»
+  (o equivalente), perfeccionar y mejorar **absolutamente todo** el
+  proyecto: código, infraestructura, interfaz, voz, memoria, skills,
+  seguridad, documentación y empaque — en una pasada completa, con el
+  proceso habitual (implementar, probar, suite completa, docs, ZIP/TXT,
+  commit, tag, Release, comentario en el PR y preview). Sin recortar el
+  alcance a «lo más fácil»: todo lo verificable se mejora de verdad.
+  Lo único que sigue fuera es lo que exige el hardware real del usuario
+  (CUDA, Playwright/escritorio real, modelos de voz locales): eso se
+  declara como fase siguiente, jamás se simula ni se afirma sin pruebas.
+
 ## Procedencia y verificación
 
 - Origen: `JARVIS-H_10.7.0_Adaptive-Interaction-Showrunner-Tool-Workbench.zip`
@@ -777,3 +790,28 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   `JARVIS-H-10.7.0-v45-completo.zip` (369 entradas, 12,24 MB) con
   instalacion limpia verificada (191 herramientas, catalogo 191/189, cero
   archivos de datos).
+- **v46 — mejora integral («mejoralo»).** Primera pasada completa
+  activada por la instruccion permanente del usuario (registrada arriba
+  en este mismo archivo): auditoria de todo el proyecto — pyflakes 0 en
+  el arbol, 89/89 rutas mutantes con CSRF, FileResponse confinados,
+  embeddings cableados, node --check limpio en los 5 JS y .cjs 7/7 — y
+  mejoras verificadas en cada zona debil: el modo local ya no calla ante
+  la division entre cero (la explica) y entiende modulo/mod/resto,
+  elevado a / a la potencia, raiz cuadrada y cubica, la mitad/el doble/
+  el triple/un tercio/un cuarto y «dentro de / hace N dias» sin secuestrar
+  el calculo de dias entre fechas; el verificador parsea tambien los
+  bloques JSON sin ejecutarlos y recalcula los porcentajes afirmados; la
+  memoria deduplica al guardar (variantes con otra capitalizacion o
+  puntuacion refuerzan el hecho con confianza maxima y recencia renovada)
+  y aplica el decaimiento por antiguedad tambien en la busqueda hibrida y
+  vectorial; el selector de patrones del observador se construye por DOM
+  con textContent (sin innerHTML interpolado) y el foco visible cubre las
+  tarjetas; se crea el LEEME_INSTALACION.txt que la cabecera del TXT ya
+  citaba y no existia, MANIFEST.txt se regenera con los hashes reales del
+  arbol (222 entradas) y la cabecera del TXT combinado dice por fin las
+  191 herramientas reales. Suite **862 passed**; pruebas en
+  `tests/test_152_v46_integral_improvement.py`; guia en
+  `docs/MEJORA_INTEGRAL_V46.md`. ZIP completo
+  `JARVIS-H-10.7.0-v46-completo.zip` (372 entradas, 12,25 MB) con
+  instalacion limpia verificada y reconstruction `--check` del TXT en
+  verde.

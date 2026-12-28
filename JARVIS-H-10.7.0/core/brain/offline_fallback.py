@@ -103,14 +103,52 @@ def _try_arithmetic(normalized: str) -> str | None:
         if text.startswith(prefix):
             text = text[len(prefix):]
             break
+    cero_word = bool(re.search(r"\b(entre|por) cero\b", text))  # v46: «entre cero» con palabras
     text = (text.replace("×", "*").replace("÷", "/").replace("^", "**")
             .replace(" x ", " * ").replace(" por ", " * ")
-            .replace(" mas ", " + ").replace(" menos ", " - "))  # v41: lenguaje natural
+            .replace(" mas ", " + ").replace(" menos ", " - ")  # v41: lenguaje natural
+            .replace(" dividido entre ", " / ").replace(" dividido por ", " / ")
+            .replace(" modulo ", " % ").replace(" mod ", " % ")
+            .replace(" elevado a ", " ** ").replace(" a la potencia de ", " ** ")
+            .replace(" a la potencia ", " ** ")
+            .replace("resto de ", "").replace(" entre ", " % "))  # v46: operadores con palabras
+    # v46: fracciones y raíces expresadas con palabras.
+    word = re.fullmatch(
+        r"(la mitad|el doble|el triple|un tercio|la tercera parte|un cuarto|la cuarta parte)"
+        r" de (-?\d+(?:[.,]\d+)?)", text)
+    if word:
+        factors = {"la mitad": (0.5, "La mitad"), "el doble": (2.0, "El doble"),
+                   "el triple": (3.0, "El triple"), "un tercio": (1 / 3, "Un tercio"),
+                   "la tercera parte": (1 / 3, "La tercera parte"),
+                   "un cuarto": (0.25, "Un cuarto"), "la cuarta parte": (0.25, "La cuarta parte")}
+        factor, label = factors[word.group(1)]
+        base = float(word.group(2).replace(",", "."))
+        try:
+            return f"{label} de {_format_number(base)} es {_format_number(base * factor)}."
+        except (ValueError, OverflowError):
+            return None
+    root = re.fullmatch(r"(?:cual es )?(?:la )?raiz (cuadrada|cubica) de (-?\d+(?:[.,]\d+)?)", text)
+    if root:
+        base = float(root.group(2).replace(",", "."))
+        try:
+            if root.group(1) == "cuadrada":
+                if base < 0:
+                    return "La raíz cuadrada de un número negativo no es un número real."
+                return (f"La raíz cuadrada de {_format_number(base)} es "
+                        f"{_format_number(math.sqrt(base))}.")
+            value = math.copysign(abs(base) ** (1 / 3), base) if base else 0.0
+            return f"La raíz cúbica de {_format_number(base)} es {_format_number(value)}."
+        except (ValueError, OverflowError):
+            return None
     match = _MATH_CHARS_RE.fullmatch(text)
     if not match:
         return None
     candidate = re.sub(r"(?<=\d),(?=\d)", ".", text)
     candidate = candidate.replace(" ", "")
+    # v46: dividir (o el resto) entre cero merece respuesta honesta, no silencio.
+    if cero_word or re.search(r"[/%]-?0+(?:\.0+)?$", candidate):
+        return ("No se puede dividir entre cero (ni calcular el resto al dividir "
+                "entre cero): no existe un número que, multiplicado por 0, dé el dividendo.")
     if not re.search(r"\d", candidate) or not re.search(r"[+\-*/%]", candidate):
         return None
     if len(candidate) > 80 or candidate.count("(") != candidate.count(")"):
@@ -188,6 +226,19 @@ def _try_date_math(text: str, now: datetime) -> str | None:
         if days == 0:
             return "¡Hoy es Navidad! ¡Felices fiestas!"
         return f"Faltan {days} día(s) para Navidad ({_date_phrase(datetime(target.year, target.month, target.day))})."
+    # v46: «dentro de N días» (futuro) y «hace N días» (pasado).
+    ahead = re.fullmatch(
+        r"(?:que dia (?:es|sera) )?(?:dentro de |en )(\d+) dias?(?: que dia (?:es|sera))?", text)
+    if ahead:
+        n = int(ahead.group(1))
+        if n <= 36500:
+            return f"Dentro de {n} día(s) será {_date_phrase(now + timedelta(days=n))}."
+    behind = re.fullmatch(
+        r"(?:que dia (?:fue|era) )?hace (\d+) dias?(?: que dia (?:fue|era))?", text)
+    if behind:
+        n = int(behind.group(1))
+        if n <= 36500:
+            return f"Hace {n} día(s) fue {_date_phrase(now - timedelta(days=n))}."
     return None
 
 

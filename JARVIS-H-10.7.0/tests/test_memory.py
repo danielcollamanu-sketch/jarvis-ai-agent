@@ -80,7 +80,10 @@ def test_learning_insights_and_consolidation(tmp_path):
     assert insights["total_experiences"] == 2
     assert insights["by_tool"][0]["tool"] == "unit_test"
     memory.add_fact("Hecho repetido")
-    memory.add_fact("Hecho repetido")
+    # v46: add_fact ya no duplica; el duplicado legacy llega por SQL directo.
+    with memory._connection() as conn:
+        conn.execute(
+            "INSERT INTO long_term_facts(fact,source,confidence) VALUES('Hecho repetido','usuario',1.0)")
     assert memory.consolidate_memories()["duplicates_removed"] == 1
     memory.close()
 

@@ -1060,6 +1060,7 @@ input,select,textarea{font-family:var(--sans)}
 /* Foco visible claro para teclado (sin tocar los estados de foco existentes) */
 button:focus-visible,a:focus-visible,.tool-launch-card:focus-visible,.signature-studio:focus-visible,.tool-universe-card:focus-visible,.suggestion-chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+[tabindex]:focus-visible,[role="button"]:focus-visible,[data-view]:focus-visible,[data-tool]:focus-visible,[data-lab]:focus-visible,[data-objective]:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(max-width:760px){
   .tools-bar{top:60px}
   .right-rail:before{grid-column:1/-1}
