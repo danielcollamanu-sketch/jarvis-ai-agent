@@ -126,6 +126,7 @@ class Runtime:
         self.learning = AdaptiveTrainer(PROJECT_ROOT / self.config.get("learning", {}).get("db_path", "data/learning.db"))
         self.tasks = TaskManager(self.config.get("tasks", {}).get("db_path", "data/tasks.db"))
         self.skills = SkillRegistry(self.system_monitor, self.tasks)
+        self.skills.set_self_awareness_provider(self._self_awareness_data)  # v42
         self.knowledge = KnowledgeVault(PROJECT_ROOT / self.config.get("knowledge", {}).get("db_path", "data/knowledge.db"))
         self.awareness = OperationalAwareness(self._operational_snapshot)
         self.agent = PersonalAgent(self.llm, self.memory, self.config,
@@ -186,6 +187,22 @@ class Runtime:
                     )
                 except Exception:
                     logger.exception("No se pudo crear la alerta de integridad para %s", label)
+
+    def _self_awareness_data(self) -> dict[str, Any]:
+        """Datos que el registro no tiene: memoria y observador (v42)."""
+        facts = self.memory.list_facts(250)
+        by_source: dict[str, int] = {}
+        for row in facts:
+            source = str(row.get("source") or "usuario")
+            by_source[source] = by_source.get(source, 0) + 1
+        observer = self.background_observer.status()
+        return {
+            "memory_facts": len(facts),
+            "memory_facts_minimum": len(facts) == 250,
+            "memory_by_source": by_source,
+            "observer": {"state": observer.get("state"),
+                         "observations": observer.get("observations")},
+        }
 
     def _operational_snapshot(self) -> dict[str, Any]:
         now = time.monotonic()
@@ -2437,6 +2454,13 @@ async def list_skills(runtime: Runtime = Depends(get_runtime)):
 @app.get("/api/skills/evolution")
 async def skill_evolution(runtime: Runtime = Depends(get_runtime)):
     return await run_in_threadpool(runtime.skills.evolution_summary)
+
+
+@app.get("/api/self/status")
+async def self_status(runtime: Runtime = Depends(get_runtime)):
+    """v42: autoinforme honesto (sin conciencia real): versión, catálogo,
+    uso, memoria, observador y límites, con datos locales del momento."""
+    return await run_in_threadpool(runtime.skills.self_awareness_report)
 
 
 @app.post("/api/skills/run")

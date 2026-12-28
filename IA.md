@@ -689,3 +689,27 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   `JARVIS-H-10.7.0-v41-completo.zip` (357 archivos, 12,17 MB) con
   instalación limpia verificada (la API sirve las 190 y el panel
   v41 responde con CSRF).
+- **v42 — autoconciencia honesta, voz expresiva y errores corregidos.**
+  Pedido: que sea «medio consciente de sí misma», mejores
+  herramientas, más expresiva al hablar, mejor procesamiento y
+  arreglar errores. Sin fingir conciencia real (no siente ni sueña;
+  el autoinforme lo dice siempre), ahora sí se conoce: la skill
+  `self_awareness` y `GET /api/self/status` (tarjeta
+  AUTOCONOCIMIENTO en SISTEMA) describen versión, catálogo
+  (**191 herramientas, 189 seguras**), uso real de cada herramienta,
+  memoria (hechos y su fuente) y límites, medidos al momento. El
+  modo local responde «¿eres consciente?»/«¿cómo te sientes?»/
+  «¿qué sabes de ti?»/«¿cuáles son tus límites?»/«¿qué recuerdas de
+  mí?» con variantes por día y estado según la hora. Voz: emoción
+  ORGULLOSA nueva, triggers autorreflexivos y prosodia modulada
+  por la puntuación (¡ da energía, ¿ da curiosidad). Errores
+  corregidos: fechas sin año («¿qué día es el 25 de diciembre?» →
+  este año, dicho expresamente), «gracias por todo» sin respuesta,
+  el prompt compuesto del sistema disparando la rama de límites al
+  caer el LLM (guarda de longitud: solo preguntas cortas) y un
+  comentario JS que se comía el cierre del mapa de expresiones
+  (cazado con `node --check` en el acto). Suite **823 passed**;
+  pruebas en `tests/test_148_v42_self_awareness.py`; guía en
+  `docs/SELF_AWARENESS_V42.md`. ZIP completo
+  `JARVIS-H-10.7.0-v42-completo.zip` (360 archivos, 12,18 MB) con
+  instalación limpia verificada.

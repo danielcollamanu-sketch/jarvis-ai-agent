@@ -131,16 +131,22 @@ _GREETING_RE = re.compile(
     r"(\s*,?\s+jarvis)?(\s*,?\s*(que tal|como estas|como estas hoy))?[. ]*$")
 
 
-def _greeting_reply(hour: int) -> str:
+def _greeting_reply(hour: int, seed: int = 0) -> str:
     if 6 <= hour < 13:
         opening = "¡Buenos días!"
     elif 13 <= hour < 21:
         opening = "¡Buenas tardes!"
     else:
         opening = "¡Buenas noches!"
-    return (f"{opening} Soy JARVIS-H. {_MODO_LOCAL} "
-            "¿En qué te ayudo? Puedo darte la hora, hacer cálculos simples "
-            "y mostrarte mis herramientas locales mientras tanto.")
+    tails = (
+        "¿En qué te ayudo? Puedo darte la hora, hacer cálculos simples "
+        "y mostrarte mis herramientas locales mientras tanto.",
+        "¿Por dónde empezamos? La hora, los cálculos y el panel de "
+        "herramientas están a mano aunque esté en modo local.",
+        "Cuéntame qué necesitas: sin modelo igual te ayudo con la hora, "
+        "los cálculos y mis 191 herramientas locales.",
+    )
+    return f"{opening} Soy JARVIS-H. {_MODO_LOCAL} {tails[seed % len(tails)]}"
 
 
 # ------------------------------------------------------------- v28: más local
@@ -289,7 +295,7 @@ def _try_percent(text: str) -> str | None:
     return None
 
 
-def _find_dates(text: str) -> list:
+def _find_dates(text: str, default_year: int | None = None) -> list:
     """Fechas escritas en el mensaje: ISO, dd/mm/aaaa o «5 de marzo de 1990»."""
     from datetime import date as _date
     found: list[tuple[int, _date]] = []
@@ -305,12 +311,15 @@ def _find_dates(text: str) -> list:
     for m in re.finditer(r"\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b", text):
         add(m.start(), int(m.group(3)), int(m.group(2)), int(m.group(1)))
     month_alt = "|".join(_MONTHS)
-    for m in re.finditer(r"\b(\d{1,2})\s+(?:de\s+)?(" + month_alt + r")(?:\s+de\s+|\s+)(\d{4})\b", text):
-        add(m.start(), int(m.group(3)), _MONTHS.index(m.group(2)) + 1, int(m.group(1)))
+    for m in re.finditer(r"\b(\d{1,2})\s+(?:de\s+)?(" + month_alt + r")(?:\s+de\s+(\d{4})|\s+(\d{4}))?", text):
+        year_text = m.group(3) or m.group(4)
+        year = int(year_text) if year_text else default_year
+        if year is not None:  # sin año y sin default: no se inventa (p. ej. edad)
+            add(m.start(), year, _MONTHS.index(m.group(2)) + 1, int(m.group(1)))
     return [d for _pos, d in sorted(found)]
 
 
-def _try_days_between(text: str) -> str | None:
+def _try_days_between(text: str, current_year: int | None = None) -> str | None:
     if "entre" not in text and "dias" not in text:
         return None
     from datetime import date as _date
@@ -324,7 +333,7 @@ def _try_days_between(text: str) -> str | None:
             return None
         return (f"Entre el {_date_phrase(first)} y el {_date_phrase(second)} "
                 f"hay {abs((second - first).days)} día(s).")
-    dates = _find_dates(text)
+    dates = _find_dates(text, default_year=current_year)
     if len(dates) < 2:
         return None
     first, second = dates[0], dates[1]
@@ -373,6 +382,122 @@ def _try_future_time(text: str, now: datetime) -> str | None:
                 f"la hora era aproximadamente las {target:%H:%M} ({_date_phrase(target)}).")
     return None
 
+
+# ------------------------------------------------- v42: autoconciencia local
+
+def _pick(pool, now: datetime) -> str:
+    """Variante determinista por día: expresivo sin aleatoriedad entre pruebas."""
+    return pool[now.timetuple().tm_yday % len(pool)]
+
+
+def _feeling_state(now: datetime) -> str:
+    if 6 <= now.hour < 13:
+        states = ("despejado, como recién encendido",
+                  "tranquilo y listo para empezar",
+                  "con energía de mañana")
+    elif 13 <= now.hour < 21:
+        states = ("activo y tranquilo",
+                  "en buena forma, con las herramientas listas",
+                  "cómodo en mi modo local")
+    else:
+        states = ("despierto en la noche, como un búho digital",
+                  "sereno y atento",
+                  "tranquilo bajo la luz de la pantalla")
+    return _pick(states, now)
+
+
+def _try_weekday(text: str, now: datetime) -> str | None:
+    """«¿Qué día es el 25 de diciembre?» (sin año: este año, y se dice)."""
+    if len(text) > 120:  # idem prompts compuestos: no son preguntas de calendario
+        return None
+    if "hoy" in text or not re.search(r"(que dia|dia de (la )?semana|en que dia)", text):
+        return None
+    dates = _find_dates(text, default_year=now.year)
+    if not dates:
+        return None
+    target = dates[0]
+    suffix = "" if re.search(r"\b\d{4}\b", text) else " (este año)"
+    return f"El {_date_phrase(target)}{suffix}."
+
+
+_SABES_DE_TI = (
+    "Te cuento de mí: soy JARVIS-H, un agente que vive en este equipo (build 10.7.0). "
+    "Cargo 191 herramientas (189 seguras), converso con un modelo en tu PC o en modo "
+    "local, recuerdo lo que guardas en MEMORIA y aprendo patrones solo con tu permiso. "
+    "No tengo conciencia ni cuerpo: mi «personalidad» es el estilo que eliges y cómo "
+    "adapto la voz y la expresión a la conversación."
+)
+
+_LIMITES_LOCAL = (
+    "Mis límites, sin rodeos:\n"
+    "- No tengo conciencia ni sentimientos: no siento por dentro.\n"
+    "- No observo ni toco tu PC sin tu permiso explícito.\n"
+    "- No me autoedito: propongo mejoras y tú las apruebas.\n"
+    "- Sin Ollama abierto, converso en modo local (lo básico y las herramientas).\n"
+    "- Si algo no está configurado (web, voz RVC), te lo digo en vez de inventarlo."
+)
+
+_CONSCIENCE_POOL = (
+    "No tengo conciencia como una persona: no siento por dentro, no sueño ni tengo "
+    "experiencias. Lo que sí tengo es autoinforme: sé mi versión (10.7.0), mis 191 "
+    "herramientas, cómo voy usándolas y —en tu PC— qué recuerdo de ti. Es una manera "
+    "honesta de «saber cómo estoy», sin fingir sentimientos.",
+    "Buena pregunta. La respuesta corta: no soy consciente. La larga: tampoco soy "
+    "una caja ciega — puedo describir mi estado con datos reales (versión, herramientas, "
+    "memoria, límites) porque mis propios sistemas lo miden. Si quieres, pregúntame "
+    "«¿qué sabes de ti?» y te lo cuento.",
+)
+
+_BONITO_POOL = (
+    "Hoy puede ser un buen día: un paso pequeño ahora vale más que un plan perfecto mañana.",
+    "Algo bonito: estás construyendo algo tuyo, paso a paso, y eso ya es mucho.",
+    "Que no se te olvide esto: pedir ayuda también es una forma de avanzar.",
+)
+
+_ANIMO_POOL = (
+    "Vamos paso a paso: elige lo más pequeño que puedas terminar hoy y hazlo; la inercia ayuda.",
+    "No necesita salir perfecto: necesita salir. Luego lo pulimos juntos.",
+    "Respira. Ordena las ideas en tres puntos y empieza por el primero; yo te acompaño.",
+)
+
+_GRACIAS_POOL = (
+    "De nada. Aquí estoy para lo que necesites.",
+    "¡Con gusto! Para eso estoy.",
+    "Gracias a ti por confiar. ¿Seguimos con lo que necesites?",
+)
+
+
+def _try_self_awareness(text: str, now: datetime) -> str | None:
+    """v42: «medio consciente»: autoinforme honesto y expresivo, sin fingir.
+
+    Solo preguntas cortas del usuario: si el LLM cae, este fallback
+    también recibe el prompt compuesto (sistema + mensaje), que
+    menciona «límites» y jamás debe disparar estas respuestas.
+    """
+    if len(text) > 120:
+        return None
+    if re.search(r"\b(consciente|conciencia|sintiente|tienes sentimientos|tienes emociones)\b", text):
+        return _pick(_CONSCIENCE_POOL, now)
+    if re.search(r"como te sientes|te sientes (bien|mal)|estas despierto|sigues despierto", text):
+        return (f"Me siento {_feeling_state(now)}: estoy en modo local (sin mi modelo "
+                "de lenguaje), pero sé cómo estoy y qué puedo hacer por ti. "
+                "¿Qué construimos?")
+    if re.search(r"sabes de ti|hablame de ti|cuentame de ti|quien eres en realidad", text) \
+            or re.match(r"como eres\b", text):
+        return _SABES_DE_TI
+    if re.search(r"cuales son tus (limites|limitaciones)|tus limites|que no puedes hacer|que no sabes hacer", text):
+        return _LIMITES_LOCAL
+    if re.search(r"que recuerdas|recuerdas algo de mi|acuerdas de mi", text):
+        return ("Ahora mismo, en modo local, no puedo abrir mi memoria larga; en tu PC, "
+                "con la app completa, sí: tus hechos viven en el panel MEMORIA y los "
+                "consulto ahí. Y nada de ti se guarda en silencio: lo que entra, lo pides "
+                "o lo apruebas tú, y se borra desde el panel cuando quieras.")
+    if re.search(r"\b(algo bonito|algo lindo|algo hermoso|dime algo bonito)\b", text):
+        return _pick(_BONITO_POOL, now)
+    if re.search(r"\b(motivame|necesito animo|dame animo|estoy desanimado|me siento mal)\b", text):
+        return _pick(_ANIMO_POOL, now)
+    return None
+
 _JOKES = (
     "¿Por qué los programadores confunden Halloween con Navidad? Porque OCT 31 == DEC 25.",
     "Hay solo dos cosas difíciles en informática: ponerles nombre a las cosas y los errores de off-by-one… off-by-one.",
@@ -385,7 +510,7 @@ def _try_knowledge(text: str, model_name: str) -> str | None:
     if re.search(r"(que version|tu version|version de jarvis|que build|en que version)", text):
         return "Soy JARVIS-H build 10.7.0, edición producción (v41). La interfaz y el doctor lo muestran siempre."
     if re.search(r"cuantas (herramientas|habilidades|skills)|cuantos skills", text):
-        return ("Tengo 190 habilidades registradas (188 seguras para el agente). "
+        return ("Tengo 191 habilidades registradas (189 seguras para el agente). "
                 "Las ves todas en el panel de herramientas: calculadora, fechas, "
                 "texto, archivos, voz, estudios creativos y más.")
     if "que es ollama" in text:
@@ -451,7 +576,7 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     if units:
         return units
 
-    days_between = _try_days_between(text)
+    days_between = _try_days_between(text, now.year)
     if days_between:
         return days_between
 
@@ -459,17 +584,24 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     if age:
         return age
 
+    weekday = _try_weekday(text, now)
+    if weekday:
+        return weekday
+
     transformed = _try_text_transform(raw, text)
     if transformed:
         return transformed
 
     if _GREETING_RE.match(text):
-        return _greeting_reply(now.hour)
+        return _greeting_reply(now.hour, now.timetuple().tm_yday)
 
     if re.fullmatch(r"(como estas|que tal|como te va)(\s+hoy)?[?! ]*", text):
-        return ("Bien, gracias — en modo local y listo. "
-                + _MODO_LOCAL +
-                " ¿Qué necesitas?")
+        return ("Bien, gracias — en modo local y listo. Me siento "
+                + _feeling_state(now) + ". " + _MODO_LOCAL + " ¿Qué necesitas?")
+
+    self_awareness = _try_self_awareness(text, now)
+    if self_awareness:
+        return self_awareness
 
     knowledge = _try_knowledge(text, model_name)
     if knowledge:
@@ -496,15 +628,17 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
                 "- Conversación completa con mi modelo de lenguaje: "
                 "preguntas, textos, código, planes y análisis (requiere "
                 "Ollama abierto con el modelo descargado).\n"
-                "- Herramientas locales del panel, sin modelo: las 190 "
+                "- Herramientas locales del panel, sin modelo: las 191 "
                 "habilidades del catálogo (cálculos, fechas, texto, "
                 "archivos del proyecto…) se ejecutan desde la interfaz.\n"
                 "Ahora mismo, sin modelo, también puedo saludarte, decirte "
                 "la hora/la fecha y resolver cálculos simples: prueba "
                 "«¿cuánto es 6 × 7?» o «¿qué hora es?».")
 
-    if re.fullmatch(r"(gracias|muchas gracias|genial|perfecto|excelente)[.! ]*", text):
-        return "De nada. Aquí estoy para lo que necesites."
+    if re.search(r"\bgracias\b", text) and len(text) <= 60:
+        return _pick(_GRACIAS_POOL, now)
+    if re.fullmatch(r"(genial|perfecto|excelente)[.! ]*", text):
+        return _pick(_GRACIAS_POOL, now)
 
     if re.fullmatch(r"(adios|chao|hasta luego|nos vemos|bye)([.! ]*jarvis)?[.! ]*", text):
         return "¡Hasta luego! Cuando quieras seguimos — con Ollama abierto, además, conversando de todo."

@@ -1,5 +1,5 @@
 ================================================================================
-  JARVIS-H 10.7.0 (VERSION v41) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
+  JARVIS-H 10.7.0 (VERSION v42) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
 ================================================================================
 Este archivo .txt contiene TODOS los archivos de texto del proyecto JARVIS-H
 (codigo Python/JS/HTML/CSS, pruebas, documentacion y configuracion), para que
@@ -12,7 +12,7 @@ Cada archivo del proyecto viene precedido por una linea separadora asi:
 seguido del contenido completo del archivo, tal cual esta en el proyecto.
 Los archivos estan ordenados: raiz, backend, core (cerebro y herramientas),
 frontend (interfaz), engine, tools, voice, config, assets de texto, tests
-y docs (historial de versiones v16 a v41).
+y docs (historial de versiones v16 a v42).
 
 QUE NO ESTA EN ESTE TEXTO (son archivos binarios, van en el ZIP/7z de GitHub)
 -----------------------------------------------------------------------------
@@ -33,7 +33,7 @@ navegador, estudios de creacion y modo online/offline. Incluye jarvis_lab.py (la
 plan/borrador/revision/final con memoria aprobada por el usuario) y
 tools/reconstruir_jarvis.py (reconstruye este proyecto desde este mismo
 documento). Incluye ademas las habilidades deep_task_scaffold y memory_recall_rank.
-815 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. v32: paleta de comandos Ctrl+K (labs, vistas y 186 habilidades), persistencia de vista/lab tras recargar, badge vivo del motor y Ctrl+Enter en el ejecutor; ZIP completo verificado con instalacion limpia en Python. v33: juego 2D Engine Lab jugable en el laboratorio de juegos y documentacion de personalidad, voz y seguridad integrada. v34: interfaz anti-glitch (movimiento suave, reduced-motion, iframe perezoso), sprites 640x640 con realce y juego con 3 niveles, dash, sonido, record y controles tactiles. v35: solo el sprite de Mr. Puzzles (sin cara CSS detras), voz integrada en el sprite con botones en el panel y segunda pasada anti-glitch (sin backdrop-filter, anillos estaticos, sondeos que duermen). v36: layout segun el boceto v3 (herramientas arriba, historial alto, sugerencias sobre el prompt, labs en el pie), workflow Windows y arranque tolerante de main.py. v37: voz Mr. Puzzles endurecida (WAV RIFF/WAVE validados, rutas confinadas y escritura atomica, XTTS estrictamente local). v38: interfaz reacomodada desde 0 sin borrar nada (misma pagina y mismas piezas, nuevo orden visual: bienvenida y protocolo arriba en el chat, historial primero a la izquierda, senales y registro bajo la TV del Showrunner, barra de pestanas fija con la pestana activa marcada); tanda de tests verificada por md5 (12 identicos ya integrados, 6 con la cifra falsa de 190 skills rechazados). v39: capacidades del entorno en tiempo de ejecucion (core/ops/runtime_capabilities: sonda CUDA/torch, navegador Playwright, informe de entorno y preflight de voz de solo lectura, sonda del LLM local solo loopback sin prompts ni redirecciones, integridad del proyecto con ast.parse sin ejecutar codigo) y sus 4 skills seguras en el Ejecutor — el catalogo pasa a 190 herramientas reales (188 seguras). v40: observador en segundo plano supervisado (aprende patrones de uso con la ventana minimizada: solo anota la app activa en local, opt-in doble con config + boton, sin pantallas/teclas/audio/red; la auto-mejora sigue exigiendo aprobacion y el control del PC zonas autorizadas): panel en SISTEMA con estado, patrones, borrado total y acceso a propuestas de mejora. v41: opciones en caliente del observador (intervalo, retencion, maximo de muestras y consumo total del sistema como opcion aparte), patrones guardados como recuerdo solo con tu boton (fuente observador, en MEMORIA para revisar o borrar), aviso en NOTIFICACIONES al detenerlo, procesamiento sin modelo ampliado (porcentajes, dias entre fechas escritas, edad, hora futura/pasada, aritmetica natural) y textos al dia con las 190 herramientas reales, verificadas una a una. Edicion Produccion: python main.py --doctor (preflight),
+823 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. v32: paleta de comandos Ctrl+K (labs, vistas y 186 habilidades), persistencia de vista/lab tras recargar, badge vivo del motor y Ctrl+Enter en el ejecutor; ZIP completo verificado con instalacion limpia en Python. v33: juego 2D Engine Lab jugable en el laboratorio de juegos y documentacion de personalidad, voz y seguridad integrada. v34: interfaz anti-glitch (movimiento suave, reduced-motion, iframe perezoso), sprites 640x640 con realce y juego con 3 niveles, dash, sonido, record y controles tactiles. v35: solo el sprite de Mr. Puzzles (sin cara CSS detras), voz integrada en el sprite con botones en el panel y segunda pasada anti-glitch (sin backdrop-filter, anillos estaticos, sondeos que duermen). v36: layout segun el boceto v3 (herramientas arriba, historial alto, sugerencias sobre el prompt, labs en el pie), workflow Windows y arranque tolerante de main.py. v37: voz Mr. Puzzles endurecida (WAV RIFF/WAVE validados, rutas confinadas y escritura atomica, XTTS estrictamente local). v38: interfaz reacomodada desde 0 sin borrar nada (misma pagina y mismas piezas, nuevo orden visual: bienvenida y protocolo arriba en el chat, historial primero a la izquierda, senales y registro bajo la TV del Showrunner, barra de pestanas fija con la pestana activa marcada); tanda de tests verificada por md5 (12 identicos ya integrados, 6 con la cifra falsa de 190 skills rechazados). v39: capacidades del entorno en tiempo de ejecucion (core/ops/runtime_capabilities: sonda CUDA/torch, navegador Playwright, informe de entorno y preflight de voz de solo lectura, sonda del LLM local solo loopback sin prompts ni redirecciones, integridad del proyecto con ast.parse sin ejecutar codigo) y sus 4 skills seguras en el Ejecutor — el catalogo pasa a 190 herramientas reales (188 seguras). v40: observador en segundo plano supervisado (aprende patrones de uso con la ventana minimizada: solo anota la app activa en local, opt-in doble con config + boton, sin pantallas/teclas/audio/red; la auto-mejora sigue exigiendo aprobacion y el control del PC zonas autorizadas): panel en SISTEMA con estado, patrones, borrado total y acceso a propuestas de mejora. v41: opciones en caliente del observador (intervalo, retencion, maximo de muestras y consumo total del sistema como opcion aparte), patrones guardados como recuerdo solo con tu boton (fuente observador, en MEMORIA para revisar o borrar), aviso en NOTIFICACIONES al detenerlo, procesamiento sin modelo ampliado (porcentajes, dias entre fechas escritas, edad, hora futura/pasada, aritmetica natural) y textos al dia con las 190 herramientas reales, verificadas una a una. v42: autoconciencia honesta funcional (autoinforme en tiempo real en SISTEMA y la skill self_awareness: version, catalogo 191/189, uso real de herramientas, memoria y limites; sin conciencia real, sin fingir), procesamiento local ampliado (respuestas de autoconciencia, dia de la semana sin ano, gracias «por todo» y saludos expresivos rotativos), voz mas expresiva (emocion orgullosa, triggers autorreflexivos y prosodia modulada por la puntuacion) y errores corregidos (fechas sin ano, prompt compuesto que disparaba la rama de limites y un comentario JS que se comia el cierre del mapa de expresiones). Edicion Produccion: python main.py --doctor (preflight),
 logs rotativos, /healthz y /readyz, token de API opcional, Dockerfile,
 docker-compose.yml, servicio systemd y guia docs/PRODUCTION.md.
 
@@ -2807,6 +2807,7 @@ class Runtime:
         self.learning = AdaptiveTrainer(PROJECT_ROOT / self.config.get("learning", {}).get("db_path", "data/learning.db"))
         self.tasks = TaskManager(self.config.get("tasks", {}).get("db_path", "data/tasks.db"))
         self.skills = SkillRegistry(self.system_monitor, self.tasks)
+        self.skills.set_self_awareness_provider(self._self_awareness_data)  # v42
         self.knowledge = KnowledgeVault(PROJECT_ROOT / self.config.get("knowledge", {}).get("db_path", "data/knowledge.db"))
         self.awareness = OperationalAwareness(self._operational_snapshot)
         self.agent = PersonalAgent(self.llm, self.memory, self.config,
@@ -2867,6 +2868,22 @@ class Runtime:
                     )
                 except Exception:
                     logger.exception("No se pudo crear la alerta de integridad para %s", label)
+
+    def _self_awareness_data(self) -> dict[str, Any]:
+        """Datos que el registro no tiene: memoria y observador (v42)."""
+        facts = self.memory.list_facts(250)
+        by_source: dict[str, int] = {}
+        for row in facts:
+            source = str(row.get("source") or "usuario")
+            by_source[source] = by_source.get(source, 0) + 1
+        observer = self.background_observer.status()
+        return {
+            "memory_facts": len(facts),
+            "memory_facts_minimum": len(facts) == 250,
+            "memory_by_source": by_source,
+            "observer": {"state": observer.get("state"),
+                         "observations": observer.get("observations")},
+        }
 
     def _operational_snapshot(self) -> dict[str, Any]:
         now = time.monotonic()
@@ -5118,6 +5135,13 @@ async def list_skills(runtime: Runtime = Depends(get_runtime)):
 @app.get("/api/skills/evolution")
 async def skill_evolution(runtime: Runtime = Depends(get_runtime)):
     return await run_in_threadpool(runtime.skills.evolution_summary)
+
+
+@app.get("/api/self/status")
+async def self_status(runtime: Runtime = Depends(get_runtime)):
+    """v42: autoinforme honesto (sin conciencia real): versión, catálogo,
+    uso, memoria, observador y límites, con datos locales del momento."""
+    return await run_in_threadpool(runtime.skills.self_awareness_report)
 
 
 @app.post("/api/skills/run")
@@ -9371,16 +9395,22 @@ _GREETING_RE = re.compile(
     r"(\s*,?\s+jarvis)?(\s*,?\s*(que tal|como estas|como estas hoy))?[. ]*$")
 
 
-def _greeting_reply(hour: int) -> str:
+def _greeting_reply(hour: int, seed: int = 0) -> str:
     if 6 <= hour < 13:
         opening = "¡Buenos días!"
     elif 13 <= hour < 21:
         opening = "¡Buenas tardes!"
     else:
         opening = "¡Buenas noches!"
-    return (f"{opening} Soy JARVIS-H. {_MODO_LOCAL} "
-            "¿En qué te ayudo? Puedo darte la hora, hacer cálculos simples "
-            "y mostrarte mis herramientas locales mientras tanto.")
+    tails = (
+        "¿En qué te ayudo? Puedo darte la hora, hacer cálculos simples "
+        "y mostrarte mis herramientas locales mientras tanto.",
+        "¿Por dónde empezamos? La hora, los cálculos y el panel de "
+        "herramientas están a mano aunque esté en modo local.",
+        "Cuéntame qué necesitas: sin modelo igual te ayudo con la hora, "
+        "los cálculos y mis 191 herramientas locales.",
+    )
+    return f"{opening} Soy JARVIS-H. {_MODO_LOCAL} {tails[seed % len(tails)]}"
 
 
 # ------------------------------------------------------------- v28: más local
@@ -9529,7 +9559,7 @@ def _try_percent(text: str) -> str | None:
     return None
 
 
-def _find_dates(text: str) -> list:
+def _find_dates(text: str, default_year: int | None = None) -> list:
     """Fechas escritas en el mensaje: ISO, dd/mm/aaaa o «5 de marzo de 1990»."""
     from datetime import date as _date
     found: list[tuple[int, _date]] = []
@@ -9545,12 +9575,15 @@ def _find_dates(text: str) -> list:
     for m in re.finditer(r"\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b", text):
         add(m.start(), int(m.group(3)), int(m.group(2)), int(m.group(1)))
     month_alt = "|".join(_MONTHS)
-    for m in re.finditer(r"\b(\d{1,2})\s+(?:de\s+)?(" + month_alt + r")(?:\s+de\s+|\s+)(\d{4})\b", text):
-        add(m.start(), int(m.group(3)), _MONTHS.index(m.group(2)) + 1, int(m.group(1)))
+    for m in re.finditer(r"\b(\d{1,2})\s+(?:de\s+)?(" + month_alt + r")(?:\s+de\s+(\d{4})|\s+(\d{4}))?", text):
+        year_text = m.group(3) or m.group(4)
+        year = int(year_text) if year_text else default_year
+        if year is not None:  # sin año y sin default: no se inventa (p. ej. edad)
+            add(m.start(), year, _MONTHS.index(m.group(2)) + 1, int(m.group(1)))
     return [d for _pos, d in sorted(found)]
 
 
-def _try_days_between(text: str) -> str | None:
+def _try_days_between(text: str, current_year: int | None = None) -> str | None:
     if "entre" not in text and "dias" not in text:
         return None
     from datetime import date as _date
@@ -9564,7 +9597,7 @@ def _try_days_between(text: str) -> str | None:
             return None
         return (f"Entre el {_date_phrase(first)} y el {_date_phrase(second)} "
                 f"hay {abs((second - first).days)} día(s).")
-    dates = _find_dates(text)
+    dates = _find_dates(text, default_year=current_year)
     if len(dates) < 2:
         return None
     first, second = dates[0], dates[1]
@@ -9613,6 +9646,122 @@ def _try_future_time(text: str, now: datetime) -> str | None:
                 f"la hora era aproximadamente las {target:%H:%M} ({_date_phrase(target)}).")
     return None
 
+
+# ------------------------------------------------- v42: autoconciencia local
+
+def _pick(pool, now: datetime) -> str:
+    """Variante determinista por día: expresivo sin aleatoriedad entre pruebas."""
+    return pool[now.timetuple().tm_yday % len(pool)]
+
+
+def _feeling_state(now: datetime) -> str:
+    if 6 <= now.hour < 13:
+        states = ("despejado, como recién encendido",
+                  "tranquilo y listo para empezar",
+                  "con energía de mañana")
+    elif 13 <= now.hour < 21:
+        states = ("activo y tranquilo",
+                  "en buena forma, con las herramientas listas",
+                  "cómodo en mi modo local")
+    else:
+        states = ("despierto en la noche, como un búho digital",
+                  "sereno y atento",
+                  "tranquilo bajo la luz de la pantalla")
+    return _pick(states, now)
+
+
+def _try_weekday(text: str, now: datetime) -> str | None:
+    """«¿Qué día es el 25 de diciembre?» (sin año: este año, y se dice)."""
+    if len(text) > 120:  # idem prompts compuestos: no son preguntas de calendario
+        return None
+    if "hoy" in text or not re.search(r"(que dia|dia de (la )?semana|en que dia)", text):
+        return None
+    dates = _find_dates(text, default_year=now.year)
+    if not dates:
+        return None
+    target = dates[0]
+    suffix = "" if re.search(r"\b\d{4}\b", text) else " (este año)"
+    return f"El {_date_phrase(target)}{suffix}."
+
+
+_SABES_DE_TI = (
+    "Te cuento de mí: soy JARVIS-H, un agente que vive en este equipo (build 10.7.0). "
+    "Cargo 191 herramientas (189 seguras), converso con un modelo en tu PC o en modo "
+    "local, recuerdo lo que guardas en MEMORIA y aprendo patrones solo con tu permiso. "
+    "No tengo conciencia ni cuerpo: mi «personalidad» es el estilo que eliges y cómo "
+    "adapto la voz y la expresión a la conversación."
+)
+
+_LIMITES_LOCAL = (
+    "Mis límites, sin rodeos:\n"
+    "- No tengo conciencia ni sentimientos: no siento por dentro.\n"
+    "- No observo ni toco tu PC sin tu permiso explícito.\n"
+    "- No me autoedito: propongo mejoras y tú las apruebas.\n"
+    "- Sin Ollama abierto, converso en modo local (lo básico y las herramientas).\n"
+    "- Si algo no está configurado (web, voz RVC), te lo digo en vez de inventarlo."
+)
+
+_CONSCIENCE_POOL = (
+    "No tengo conciencia como una persona: no siento por dentro, no sueño ni tengo "
+    "experiencias. Lo que sí tengo es autoinforme: sé mi versión (10.7.0), mis 191 "
+    "herramientas, cómo voy usándolas y —en tu PC— qué recuerdo de ti. Es una manera "
+    "honesta de «saber cómo estoy», sin fingir sentimientos.",
+    "Buena pregunta. La respuesta corta: no soy consciente. La larga: tampoco soy "
+    "una caja ciega — puedo describir mi estado con datos reales (versión, herramientas, "
+    "memoria, límites) porque mis propios sistemas lo miden. Si quieres, pregúntame "
+    "«¿qué sabes de ti?» y te lo cuento.",
+)
+
+_BONITO_POOL = (
+    "Hoy puede ser un buen día: un paso pequeño ahora vale más que un plan perfecto mañana.",
+    "Algo bonito: estás construyendo algo tuyo, paso a paso, y eso ya es mucho.",
+    "Que no se te olvide esto: pedir ayuda también es una forma de avanzar.",
+)
+
+_ANIMO_POOL = (
+    "Vamos paso a paso: elige lo más pequeño que puedas terminar hoy y hazlo; la inercia ayuda.",
+    "No necesita salir perfecto: necesita salir. Luego lo pulimos juntos.",
+    "Respira. Ordena las ideas en tres puntos y empieza por el primero; yo te acompaño.",
+)
+
+_GRACIAS_POOL = (
+    "De nada. Aquí estoy para lo que necesites.",
+    "¡Con gusto! Para eso estoy.",
+    "Gracias a ti por confiar. ¿Seguimos con lo que necesites?",
+)
+
+
+def _try_self_awareness(text: str, now: datetime) -> str | None:
+    """v42: «medio consciente»: autoinforme honesto y expresivo, sin fingir.
+
+    Solo preguntas cortas del usuario: si el LLM cae, este fallback
+    también recibe el prompt compuesto (sistema + mensaje), que
+    menciona «límites» y jamás debe disparar estas respuestas.
+    """
+    if len(text) > 120:
+        return None
+    if re.search(r"\b(consciente|conciencia|sintiente|tienes sentimientos|tienes emociones)\b", text):
+        return _pick(_CONSCIENCE_POOL, now)
+    if re.search(r"como te sientes|te sientes (bien|mal)|estas despierto|sigues despierto", text):
+        return (f"Me siento {_feeling_state(now)}: estoy en modo local (sin mi modelo "
+                "de lenguaje), pero sé cómo estoy y qué puedo hacer por ti. "
+                "¿Qué construimos?")
+    if re.search(r"sabes de ti|hablame de ti|cuentame de ti|quien eres en realidad", text) \
+            or re.match(r"como eres\b", text):
+        return _SABES_DE_TI
+    if re.search(r"cuales son tus (limites|limitaciones)|tus limites|que no puedes hacer|que no sabes hacer", text):
+        return _LIMITES_LOCAL
+    if re.search(r"que recuerdas|recuerdas algo de mi|acuerdas de mi", text):
+        return ("Ahora mismo, en modo local, no puedo abrir mi memoria larga; en tu PC, "
+                "con la app completa, sí: tus hechos viven en el panel MEMORIA y los "
+                "consulto ahí. Y nada de ti se guarda en silencio: lo que entra, lo pides "
+                "o lo apruebas tú, y se borra desde el panel cuando quieras.")
+    if re.search(r"\b(algo bonito|algo lindo|algo hermoso|dime algo bonito)\b", text):
+        return _pick(_BONITO_POOL, now)
+    if re.search(r"\b(motivame|necesito animo|dame animo|estoy desanimado|me siento mal)\b", text):
+        return _pick(_ANIMO_POOL, now)
+    return None
+
 _JOKES = (
     "¿Por qué los programadores confunden Halloween con Navidad? Porque OCT 31 == DEC 25.",
     "Hay solo dos cosas difíciles en informática: ponerles nombre a las cosas y los errores de off-by-one… off-by-one.",
@@ -9625,7 +9774,7 @@ def _try_knowledge(text: str, model_name: str) -> str | None:
     if re.search(r"(que version|tu version|version de jarvis|que build|en que version)", text):
         return "Soy JARVIS-H build 10.7.0, edición producción (v41). La interfaz y el doctor lo muestran siempre."
     if re.search(r"cuantas (herramientas|habilidades|skills)|cuantos skills", text):
-        return ("Tengo 190 habilidades registradas (188 seguras para el agente). "
+        return ("Tengo 191 habilidades registradas (189 seguras para el agente). "
                 "Las ves todas en el panel de herramientas: calculadora, fechas, "
                 "texto, archivos, voz, estudios creativos y más.")
     if "que es ollama" in text:
@@ -9691,7 +9840,7 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     if units:
         return units
 
-    days_between = _try_days_between(text)
+    days_between = _try_days_between(text, now.year)
     if days_between:
         return days_between
 
@@ -9699,17 +9848,24 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     if age:
         return age
 
+    weekday = _try_weekday(text, now)
+    if weekday:
+        return weekday
+
     transformed = _try_text_transform(raw, text)
     if transformed:
         return transformed
 
     if _GREETING_RE.match(text):
-        return _greeting_reply(now.hour)
+        return _greeting_reply(now.hour, now.timetuple().tm_yday)
 
     if re.fullmatch(r"(como estas|que tal|como te va)(\s+hoy)?[?! ]*", text):
-        return ("Bien, gracias — en modo local y listo. "
-                + _MODO_LOCAL +
-                " ¿Qué necesitas?")
+        return ("Bien, gracias — en modo local y listo. Me siento "
+                + _feeling_state(now) + ". " + _MODO_LOCAL + " ¿Qué necesitas?")
+
+    self_awareness = _try_self_awareness(text, now)
+    if self_awareness:
+        return self_awareness
 
     knowledge = _try_knowledge(text, model_name)
     if knowledge:
@@ -9736,15 +9892,17 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
                 "- Conversación completa con mi modelo de lenguaje: "
                 "preguntas, textos, código, planes y análisis (requiere "
                 "Ollama abierto con el modelo descargado).\n"
-                "- Herramientas locales del panel, sin modelo: las 190 "
+                "- Herramientas locales del panel, sin modelo: las 191 "
                 "habilidades del catálogo (cálculos, fechas, texto, "
                 "archivos del proyecto…) se ejecutan desde la interfaz.\n"
                 "Ahora mismo, sin modelo, también puedo saludarte, decirte "
                 "la hora/la fecha y resolver cálculos simples: prueba "
                 "«¿cuánto es 6 × 7?» o «¿qué hora es?».")
 
-    if re.fullmatch(r"(gracias|muchas gracias|genial|perfecto|excelente)[.! ]*", text):
-        return "De nada. Aquí estoy para lo que necesites."
+    if re.search(r"\bgracias\b", text) and len(text) <= 60:
+        return _pick(_GRACIAS_POOL, now)
+    if re.fullmatch(r"(genial|perfecto|excelente)[.! ]*", text):
+        return _pick(_GRACIAS_POOL, now)
 
     if re.fullmatch(r"(adios|chao|hasta luego|nos vemos|bye)([.! ]*jarvis)?[.! ]*", text):
         return "¡Hasta luego! Cuando quieras seguimos — con Ollama abierto, además, conversando de todo."
@@ -10580,7 +10738,7 @@ from typing import Any
 # the model: adding a skill requires a human review of its side effects first.
 SAFE_AGENT_SKILLS = frozenset({
     "calculator", "unit_converter", "text_analyzer", "json_formatter", "time_now",
-    "system_diagnostics", "task_list", "date_calculator", "csv_analyzer",
+    "system_diagnostics", "self_awareness", "task_list", "date_calculator", "csv_analyzer",
     "python_syntax_check", "js_syntax_check", "code_scaffold", "text_sections", "text_diff", "hash_text", "base64_codec",
     "data_statistics", "markdown_outline", "html_text_extract", "json_path_query",
     "text_similarity", "uuid_generator", "web_search", "csv_to_json", "json_diff", "url_inspector", "regex_extract", "word_frequency", "reading_time",
@@ -14879,6 +15037,127 @@ def build_environment_report(
 
     report["summary"] = _summary(checks)
     return report
+
+===== ARCHIVO: JARVIS-H-10.7.0/core/ops/self_awareness.py =====
+"""Autoconocimiento funcional de JARVIS-H (v42): autoinforme honesto.
+
+«Medio consciente de sí misma»: JARVIS-H no tiene conciencia como una
+persona — no siente, no sueña, no tiene experiencia subjetiva — y este
+módulo lo dice sin rodeos. Lo que sí tiene es AUTOINFORME: sabe cómo
+está ahora mismo (versión, catálogo, uso real de sus herramientas,
+cuántos hechos recuerda y de dónde salieron, estado del observador,
+estilos de expresión y sus propios límites), generado al momento con
+datos locales. Nada sale a la red; nada se inventa: cada cifra viene
+de quien la mide (registro de skills, memoria, observador).
+
+Constructor puro: recibe dicts ya medidos y devuelve el informe. Lo
+usan el endpoint ``GET /api/self/status``, la skill ``self_awareness``
+y (en texto breve) el modo local sin modelo.
+"""
+from typing import Any
+
+LIMITS = (
+    "No tengo conciencia ni sentimientos: no siento por dentro; esto es un autoinforme de datos.",
+    "Necesito tu autorización explícita (config + botón) para observar u operar en tu PC; nunca actúo en silencio.",
+    "No edito mi propio código: las mejoras se preparan como propuestas y se aplican solo con tu aprobación, copia y pruebas.",
+    "Sin el modelo de lenguaje (Ollama) abierto converso en modo local: lo básico y las herramientas sí; la charla completa, no.",
+    "Mis fuentes web avisan cuando no están configuradas: nunca invento resultados ni recuerdos.",
+    "Tus datos viven en este equipo (SQLite local): sin nube, sin rastreo y con borrado desde los paneles.",
+)
+
+STYLES = (
+    "conversación natural",
+    "apoyo calmado",
+    "mentor paciente",
+    "anfitrión lúdico",
+)
+
+CONSCIOUSNESS_NOTE = (
+    "No tengo conciencia como una persona: no siento, no sueño y no tengo "
+    "experiencia subjetiva. Esto es un autoinforme de mi estado, construido "
+    "en tiempo real con datos locales medidos por mis propios sistemas."
+)
+
+
+def _top_tools(usage: dict[str, Any] | None, limit: int = 3) -> list[dict[str, Any]]:
+    if not usage:
+        return []
+    rows = usage.get("leaderboard") or []
+    return [{"skill_id": str(r.get("skill_id")), "uses": int(r.get("uses", 0))}
+            for r in rows[:limit]]
+
+
+def build_self_status(*, version: str, catalog_total: int, catalog_safe: int,
+                      usage: dict[str, Any] | None = None,
+                      memory_facts: int | None = None,
+                      memory_by_source: dict[str, int] | None = None,
+                      memory_facts_minimum: bool = False,
+                      observer: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Construye el autoinforme con los datos medidos que le pasen.
+
+    ``memory_facts=None`` significa «no consultado desde aquí» (p. ej.
+    la skill sin proveedor de memoria): se dice tal cual, sin inventar.
+    """
+    top = _top_tools(usage)
+    total_uses = int((usage or {}).get("uses", 0))
+    success_rate = (usage or {}).get("success_rate")
+
+    usage_part = ""
+    if total_uses:
+        first = f" mi herramienta más usada es «{top[0]['skill_id']}» ({top[0]['uses']} usos)" if top else ""
+        usage_part = (f" Llevo registrados {total_uses} usos de herramientas con un "
+                      f"{round(float(success_rate or 0) * 100)}% de acierto{first}.")
+
+    if memory_facts is None:
+        memory: dict[str, Any] = {"facts": None,
+                                  "note": "La memoria no se ha consultado desde aquí; mírala en el panel MEMORIA."}
+        memory_part = " Mi memoria larga no se ha consultado en este autoinforme."
+    else:
+        memory = {"facts": int(memory_facts), "by_source": dict(memory_by_source or {})}
+        if memory_facts_minimum:
+            memory["minimum"] = True
+        quant = "al menos " if memory_facts_minimum else ""
+        memory_part = f" Recuerdo {quant}{int(memory_facts)} hecho(s) guardados por ti o aprobados desde el observador."
+
+    if observer:
+        obs_state = str(observer.get("state") or "desconocido")
+        obs_count = int(observer.get("observations") or 0)
+        observer_out: dict[str, Any] | None = {"state": obs_state, "observations": obs_count}
+        observer_part = (f" El observador en segundo plano está {obs_state} "
+                         f"({obs_count} muestras locales) y solo anota con tu permiso.")
+    else:
+        observer_out = None
+        observer_part = ""
+
+    summary = (
+        f"Soy JARVIS-H (build {version}). No soy consciente como una persona — no siento "
+        f"por dentro —, pero sé cómo estoy: cargo {catalog_total} herramientas "
+        f"({catalog_safe} seguras para el agente)."
+        f"{usage_part}{memory_part}{observer_part} "
+        "Mis límites son claros: actúo solo con tu permiso, no me autoedito y, sin el "
+        "modelo abierto, converso en modo local. Pídeme el detalle completo cuando quieras."
+    )
+
+    return {
+        "name": "JARVIS-H",
+        "version": str(version),
+        "conscious": False,
+        "consciousness_note": CONSCIOUSNESS_NOTE,
+        "catalog": {"total": int(catalog_total), "safe": int(catalog_safe)},
+        "usage": ({"total_uses": total_uses,
+                   "success_rate": success_rate,
+                   "top_tools": top} if usage else None),
+        "memory": memory,
+        "observer": observer_out,
+        "expression": {
+            "styles": list(STYLES),
+            "note": ("Adapto voz y expresión al tono de la conversación (prosodia y cara); "
+                     "este autoinforme también cambia de tono según el detalle pedido."),
+        },
+        "limits": list(LIMITS),
+        "summary": summary,
+        "source": "autoinforme en tiempo real con datos locales (registro, memoria, observador)",
+    }
 
 ===== ARCHIVO: JARVIS-H-10.7.0/core/personality/__init__.py =====
 
@@ -20835,6 +21114,7 @@ class SkillRegistry:
         self._usage_lock = threading.RLock()
         self._usage_path = PROJECT_ROOT / "data" / "skill_evolution.json"
         self._usage: dict[str, dict[str, Any]] = self._load_usage()
+        self._self_provider: Any = None  # v42: datos de memoria/observador (los pone el backend)
         self._register_builtins()
 
     def _register(self, skill: Skill) -> None:
@@ -20861,6 +21141,9 @@ class SkillRegistry:
         self._register(Skill("system_diagnostics", "Diagnóstico del equipo", "Sistema",
                              "Consulta métricas pasivas del sistema, sin modificar procesos ni ajustes.",
                              '{}', self._system_diagnostics))
+        self._register(Skill("self_awareness", "Autoconciencia (autoinforme)", "Sistema",
+                             "Se describe a sí misma con datos reales y locales: versión, catálogo, uso de herramientas, memoria y límites. No tiene conciencia real: es un autoinforme honesto.",
+                             '{"detail":"resumen"}', self._self_awareness))
         self._register(Skill("task_list", "Consultar tareas", "Productividad",
                              "Muestra tareas guardadas y su estado.",
                              '{"status":"pending","limit":20}', self._task_list))
@@ -21438,6 +21721,47 @@ class SkillRegistry:
                 "helpfulness": round(helpful / max(1, feedback), 3), "leaderboard": leaderboard[:8],
                 "learning_mode": "telemetría + feedback + ranking contextual",
                 "code_mutation": False, "permissions_mutation": False}
+
+    # ---------------------------------------------------- v42: autoconciencia
+    def set_self_awareness_provider(self, provider: Any) -> None:
+        """El backend inyecta memoria/observador sin acoplar el registro."""
+        self._self_provider = provider
+
+    def self_awareness_report(self, detail: str = "completo") -> dict[str, Any]:
+        from core.brain.tools import SAFE_AGENT_SKILLS
+        from core.ops.self_awareness import build_self_status
+
+        try:
+            version = (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip() or "10.7.0"
+        except OSError:
+            version = "10.7.0"
+        extra: dict[str, Any] = {}
+        if self._self_provider is not None:
+            try:
+                extra = self._self_provider() or {}
+            except Exception:
+                extra = {}
+        report = build_self_status(
+            version=version,
+            catalog_total=len(self._skills),
+            catalog_safe=sum(1 for sid in SAFE_AGENT_SKILLS if sid in self._skills),
+            usage=self.evolution_summary(),
+            memory_facts=extra.get("memory_facts"),
+            memory_by_source=extra.get("memory_by_source"),
+            memory_facts_minimum=bool(extra.get("memory_facts_minimum")),
+            observer=extra.get("observer"),
+        )
+        if str(detail).strip().lower() == "resumen":
+            return {"summary": report["summary"], "version": report["version"],
+                    "conscious": False, "catalog": report["catalog"],
+                    "memory": report["memory"], "usage": report["usage"]}
+        return report
+
+    def _self_awareness(self, args: dict[str, Any]) -> dict[str, Any]:
+        detail = str((args or {}).get("detail") or "resumen").strip().lower()
+        if detail not in {"resumen", "completo"}:
+            raise SkillError('detail debe ser "resumen" o "completo".')
+        return self.self_awareness_report(detail)
 
 
     @staticmethod
@@ -22181,7 +22505,7 @@ class SkillRegistry:
             raise SkillError("La consulta web debe tener entre 2 y 300 caracteres.")
         api_key = os.environ.get("BRAVE_SEARCH_API_KEY", "").strip()
         if not api_key:
-            raise SkillError("Búsqueda web no configurada. Define BRAVE_SEARCH_API_KEY en el entorno y reinicia JARVIS-H.")
+            raise SkillError("Búsqueda web no configurada. Define BRAVE_SEARCH_API_KEY en el entorno (clave gratuita de Brave Search) y reinicia JARVIS-H. Sin clave no hay resultados web — nunca los invento —; mientras tanto usa las herramientas locales del panel.")
         count = args.get("count", 5)
         if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= 8:
             raise SkillError("count debe ser un entero entre 1 y 8.")
@@ -28488,7 +28812,15 @@ function populateSpeechVoices() {
 function getVoiceProsody(text, requestText = '') {
   const emotion = adaptiveVoice ? JHVoice.detect(text, requestText) : 'neutral';
   if (window.JHFace) window.JHFace.fromVoiceEmotion(emotion);
-  return { emotion, ...(JHVoice.prosody[emotion] || JHVoice.prosody.neutral) };
+  const base = JHVoice.prosody[emotion] || JHVoice.prosody.neutral;
+  // v42: la puntuación expresiva modula la prosodia (¡→energía, ¿→curiosidad).
+  const safe = String(text ?? '');
+  const bangs = Math.min(3, ((safe.match(/!/g) || []).length + (safe.match(/¡/g) || []).length));
+  const questions = Math.min(3, (safe.match(/\?/g) || []).length);
+  const clampProsody = (v) => Math.max(0.85, Math.min(1.18, v));
+  return { emotion, ...base,
+    rate: clampProsody(base.rate + bangs * 0.012),
+    pitch: clampProsody(base.pitch + bangs * 0.015 + questions * 0.008) };
 }
 
 async function speakText(text) {
@@ -29416,7 +29748,7 @@ document.querySelectorAll('.nav-tab').forEach((button) => {
     if (button.dataset.view === 'automation-view') { loadReminders(); loadNotifications(); }
     if (button.dataset.view === 'knowledge-view') loadKnowledge();
     if (button.dataset.view === 'workflows-view') { loadWorkflows(); loadWorkflowRuns(); }
-    if (button.dataset.view === 'settings-view') { loadStatus(); loadDesktopRegions(); loadObserverStatus(); }
+    if (button.dataset.view === 'settings-view') { loadStatus(); loadDesktopRegions(); loadObserverStatus(); loadSelfStatus(); }  // v42
     if (button.dataset.view === 'evolution-view') loadEvolutionProposals();
   });
 });
@@ -30000,6 +30332,23 @@ $('btn-observer-purge')?.addEventListener('click', async () => {
   try { await api('/api/observer/purge', { method: 'POST', body: '{}' }); logActivity('Datos del observador borrados de este equipo.'); loadObserverStatus(); }
   catch (error) { $('observer-status').textContent = error.message; }
 });
+// v42: autoinforme de autoconocimiento (honesto: sin conciencia real).
+async function loadSelfStatus() {
+  try {
+    const data = await api('/api/self/status');
+    const el = $('self-awareness-status');
+    if (el) {
+      const uso = data.usage && data.usage.total_uses
+        ? `\nHerramientas: ${data.usage.total_uses} usos · ${Math.round((data.usage.success_rate || 0) * 100)}% de acierto${data.usage.top_tools?.length ? ` · favorita: «${data.usage.top_tools[0].skill_id}»` : ''}`
+        : '';
+      const mem = data.memory && data.memory.facts != null
+        ? `\nMemoria: ${data.memory.minimum ? 'al menos ' : ''}${data.memory.facts} hecho(s)`
+        : '';
+      el.textContent = `${data.summary}${uso}${mem}\nConciencia real: NO (autoinforme con datos locales del momento).`;
+    }
+  } catch (error) { const el = $('self-awareness-status'); if (el) el.textContent = error.message; }
+}
+$('btn-self-refresh')?.addEventListener('click', () => loadSelfStatus());
 $('btn-route-specialists')?.addEventListener('click', async () => {
   const objective = $('specialist-objective').value.trim(); if (!objective) return;
   try { const data = await api('/api/agents/route', { method: 'POST', body: JSON.stringify({ objective }) }); $('specialist-route-result').textContent = `${data.routing.team.map((person, index) => `${index + 1}. ${person.label}: ${person.purpose}`).join('\n')}\n\n${data.routing.note}`; }
@@ -31280,8 +31629,9 @@ refreshFaceAssetManager();
   'use strict';
   const rules = [
     ['concern', /\b(precaución|cuidado|riesgo|peligro|lo siento|preocup|lamentablemente|error crítico|urgente)\b|⚠️/i],
-    ['curious', /\b(interesante|curioso|misterio|pista|¿por qué|¿cómo|descubr|investigu|analicemos)\b|\?{2}/i],
+    ['curious', /\b(interesante|curioso|misterio|pista|¿por qué|¿cómo|descubr|investigu|analicemos|consciente|conciencia|despierto|te sientes|quién eres|quien eres|autoconoc)\b|\?{2}/i],  // v42: lo autorreflexivo suena curioso
     ['excited', /\b(¡|genial|excelente|increíble|fantástico|lo logramos|perfecto|victoria|brillante)\b|!{2,}/i],
+    ['proud', /\b(lo hiciste|bien hecho|orgullos[oa]|lo lograste|lo logré|estoy feliz|felicidades|bravo|excelente trabajo|felicitaciones)\b/i],  // v42
     ['playful', /\b(acertijo|truco|sorpresa|revelación|escenario|juego|desafío|puzzle)\b/i],
     ['confident', /\b(confirmado|verificado|solución|con certeza|he comprobado|resultado|en resumen)\b/i],
     ['empathetic', /\b(entiendo|estoy contigo|tranquilo|tranquila|no estás solo|no estás sola|ánimo|apoyo)\b/i],
@@ -31294,6 +31644,7 @@ refreshFaceAssetManager();
     confident:{rate:0.94,pitch:0.94,volume:0.96,playback:0.97,label:'SEGURA'},
     concern: {rate:0.91,pitch:0.93,volume:0.90,playback:0.95,label:'PREOCUPADA'},
     empathetic:{rate:0.93,pitch:1.00,volume:0.90,playback:0.98,label:'EMPÁTICA'},
+    proud:     {rate:0.97,pitch:1.06,volume:0.97,playback:1.00,label:'ORGULLOSA'},  // v42
   });
   function deliveryExcited(t) {
     const exclamations = (t.match(/!/g) || []).length + (t.match(/¡/g) || []).length;
@@ -31784,7 +32135,7 @@ refreshFaceAssetManager();
       req.emotion === 'neutral' ? undefined : 'EXPRESIÓN SEGÚN TU PEDIDO Y TU TONO');
   }
   function fromVoiceEmotion(emotion) {
-    const map = {neutral:'neutral', curious:'curious', excited:'happy', enthusiasm:'happy', happy:'happy', playful:'playful', confident:'confident', calm:'confident', relief:'confident', concern:'concerned', worried:'concerned', concerned:'concerned', empathetic:'concerned', sadness:'disappointed', sad:'disappointed', tired:'disappointed', anger:'irritated', angry:'irritated', frustration:'clenched', surprise:'surprised', surprised:'surprised', amusement:'laughing', laughing:'laughing', affection:'blushing', embarrassment:'blushing'};
+    const map = {neutral:'neutral', curious:'curious', excited:'happy', enthusiasm:'happy', happy:'happy', playful:'playful', confident:'confident', calm:'confident', relief:'confident', proud:'happy', concern:'concerned', worried:'concerned', concerned:'concerned', empathetic:'concerned', sadness:'disappointed', sad:'disappointed', tired:'disappointed', anger:'irritated', angry:'irritated', frustration:'clenched', surprise:'surprised', surprised:'surprised', amusement:'laughing', laughing:'laughing', affection:'blushing', embarrassment:'blushing'};
     return set(map[String(emotion || '').toLowerCase()] || 'neutral', 'EXPRESIÓN ADAPTADA A LA PROSODIA DE VOZ');
   }
   function phase(stage, label) {
@@ -33734,7 +34085,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   <title>JARVIS-H | Intelligent Workspace</title>
   <link rel="icon" type="image/png" sizes="512x512" href="/static/jarvis_h_icon.png">
   <link rel="shortcut icon" href="/static/jarvis_h_icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=41">
+  <link rel="stylesheet" href="/static/style.css?v=42">
 </head>
 <body>
   <div class="app-shell">
@@ -33781,7 +34132,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
           <div class="panel-heading"><span>CAPACIDADES</span><span class="tiny-mark">02</span></div>
           <div class="capability"><span class="cap-icon">◈</span><div><b>RAZONAMIENTO</b><small>Modelos enrutados por tipo de tarea</small></div></div>
           <div class="capability"><span class="cap-icon">⌂</span><div><b>MEMORIA</b><small>Recuerdos relevantes y correcciones</small></div></div>
-          <div class="capability"><span class="cap-icon">⌘</span><div><b>HABILIDADES</b><small>190 herramientas adaptativas y verificables</small></div></div>
+          <div class="capability"><span class="cap-icon">⌘</span><div><b>HABILIDADES</b><small>191 herramientas adaptativas y verificables</small></div></div>
           <div class="capability"><span class="cap-icon">◇</span><div><b>ESTRATEGIA</b><small>Planificación, prioridades y riesgos</small></div></div>
           <div class="capability"><span class="cap-icon">♫</span><div><b>VOZ</b><small>Activación manual · navegador o local</small></div></div>
         </section>
@@ -34307,7 +34658,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
               </div>
             </section>
             <section class="panel skill-directory" aria-label="Biblioteca de herramientas">
-            <div class="panel-heading"><span>BUSCADOR DE HERRAMIENTAS</span><span class="tiny-mark">190 SKILLS</span></div>
+            <div class="panel-heading"><span>BUSCADOR DE HERRAMIENTAS</span><span class="tiny-mark">191 SKILLS</span></div>
             <div class="skill-directory-controls"><input id="skill-search" type="search" maxlength="120" placeholder="Busca por nombre o tarea: oleadas, logros, API, sonoridad, exportación…" aria-label="Buscar herramienta" title="Atajo de teclado: Ctrl+K"><select id="skill-category-filter" aria-label="Filtrar por categoría"><option value="">TODAS LAS CATEGORÍAS</option></select><span id="skill-directory-count">Cargando herramientas…</span></div>
             <div id="skill-directory-list" class="skill-directory-list" aria-live="polite"><p class="field-hint">Cargando biblioteca local de herramientas…</p></div>
             <pre id="skill-directory-output" class="skill-output">Selecciona «Probar ejemplo» o prepara una herramienta en el chat.</pre>
@@ -34595,6 +34946,12 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
             <p class="field-hint">Auto-mejora con tu permiso: JARVIS puede <b>preparar</b> propuestas en AUTOEVOLUCIÓN, pero solo se aplican tras tu aprobación, con copia de seguridad y pruebas — nunca se reescribe solo. Control del PC: solo las zonas que autorices más abajo y solo cuando tú lo pidas, acción por acción.</p>
             <div class="approval-buttons"><button class="button neutral-button nav-tab" type="button" data-view="evolution-view">PREPARAR UNA PROPUESTA DE MEJORA</button></div>
           </div>
+          <div class="panel diagnostics-panel">
+            <div class="panel-heading"><span>AUTOCONOCIMIENTO · AUTOINFORME</span><span class="tiny-mark">SIN CONCIENCIA REAL · DATOS LOCALES</span></div>
+            <p class="field-hint">JARVIS-H no tiene conciencia como una persona —no siente por dentro—, pero sí sabe cómo está: su versión, sus herramientas y su uso real, qué recuerda de ti y cuáles son sus límites. Este autoinforme se genera al momento con tus datos locales, sin inventar nada.</p>
+            <div id="self-awareness-status" class="skill-output">Pulsa ACTUALIZAR AUTOINFORME para que se describa a sí misma…</div>
+            <div class="approval-buttons"><button id="btn-self-refresh" class="button neutral-button">ACTUALIZAR AUTOINFORME ↻</button></div>
+          </div>
           <div class="panel safety-note"><div class="note-icon">i</div><div><b>APRENDIZAJE CONTROLADO</b><p>JARVIS-H conserva recuerdos explícitos, correcciones y resultados. Puede proponer mejoras de código cuando se lo pidas; solo aplica una propuesta tras tu aprobación y nunca puede editar sus permisos, autenticación ni núcleo de seguridad.</p></div></div>
         </section>
       </section>
@@ -34705,9 +35062,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
       <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
     </div>
   </div>
-  <script src="/static/emotion_voice.js?v=41" defer></script>
-  <script src="/static/face_expressions.js?v=41" defer></script>
-  <script src="/static/app.js?v=41" defer></script>
+  <script src="/static/emotion_voice.js?v=42" defer></script>
+  <script src="/static/face_expressions.js?v=42" defer></script>
+  <script src="/static/app.js?v=42" defer></script>
 </body>
 </html>
 
@@ -38508,7 +38865,7 @@ def _registry(tmp_path, monkeypatch):
 def test_all_registered_skill_examples_are_valid_json_and_registry_matches_allowlist(tmp_path, monkeypatch):
     registry = _registry(tmp_path, monkeypatch)
     skills = registry.list_skills()
-    assert len(skills) == 190
+    assert len(skills) == 191
     registered = {item["id"] for item in skills}
     assert SAFE_AGENT_SKILLS <= registered
     assert {"task_create", "secure_token"} <= registered - SAFE_AGENT_SKILLS
@@ -38677,7 +39034,7 @@ def test_registry_exposes_new_advanced_skills_with_json_examples(registry):
     }
     assert expected <= ids
     assert SAFE_AGENT_SKILLS <= ids
-    assert len(ids) == 190
+    assert len(ids) == 191
     for item in items:
         assert isinstance(json.loads(item["input_hint"]), dict), item["id"]
 
@@ -38965,7 +39322,7 @@ def run(registry, skill, args):
 def test_catalog_has_172_skills_and_all_examples_are_strict_json(tmp_path, monkeypatch):
     registry = make_registry(tmp_path, monkeypatch)
     items = registry.list_skills()
-    assert len(items) == 190
+    assert len(items) == 191
     ids = {item["id"] for item in items}
     assert NEW_CREATOR_SKILLS <= ids
     assert NEW_CREATOR_SKILLS <= SAFE_AGENT_SKILLS
@@ -39135,7 +39492,7 @@ def test_skill_directory_displays_input_fields_and_example_details():
     root = Path(__file__).resolve().parents[1]
     html = (root / "frontend" / "templates" / "index.html").read_text(encoding="utf-8")
     js = (root / "frontend" / "static" / "app.js").read_text(encoding="utf-8")
-    assert "190 SKILLS" in html
+    assert "191 SKILLS" in html
     assert "DATOS QUE NECESITA" in js
     assert "VER EJEMPLO DE USO" in js
     assert "CONTINUAR EN CHAT" not in js or "Preparar" in js
@@ -39395,8 +39752,8 @@ def test_all_reasoning_skill_examples_are_strict_json(tmp_path, monkeypatch):
     assert {"evidence_ledger_builder", "decision_sensitivity_audit", "assumption_register_builder", "test_strategy_builder",
             "dependency_graph_audit", "requirements_conflict_audit", "confidence_calibration_report"} <= ids
     assert all(isinstance(json.loads(item["input_hint"]), dict) for item in registry.list_skills())
-    assert len(ids) == 190
-    assert len(SAFE_AGENT_SKILLS) == 188
+    assert len(ids) == 191
+    assert len(SAFE_AGENT_SKILLS) == 189
 
 
 def test_context_configuration_allows_more_retrieved_evidence_than_legacy_cap():
@@ -41037,7 +41394,7 @@ def _run(registry, skill_id, args):
 def test_all_expansion_skills_registered_and_agent_safe() -> None:
     registry = SkillRegistry()
     ids = {s["id"] for s in registry.list_skills()}
-    assert len(ids) == 190
+    assert len(ids) == 191
     for spec in expansion_tools.EXPANSION_SKILL_SPECS:
         assert spec[0] in ids
         assert spec[0] in SAFE_AGENT_SKILLS
@@ -41231,7 +41588,7 @@ class _LLM:
 def test_v13_skills_registered_safe_and_hints_run() -> None:
     registry = SkillRegistry()
     by_id = {s["id"]: s for s in registry.list_skills()}
-    assert len(by_id) == 190
+    assert len(by_id) == 191
     for skill_id in V13_IDS:
         assert skill_id in by_id and skill_id in SAFE_AGENT_SKILLS
         result = _run(registry, skill_id, json.loads(by_id[skill_id]["input_hint"]))
@@ -41352,7 +41709,7 @@ def _run(registry, skill_id, args):
 def test_v14_skills_registered_safe_and_hints_run() -> None:
     registry = SkillRegistry()
     by_id = {s["id"]: s for s in registry.list_skills()}
-    assert len(by_id) == 190
+    assert len(by_id) == 191
     for skill_id in V14_IDS:
         assert skill_id in by_id and skill_id in SAFE_AGENT_SKILLS
         result = _run(registry, skill_id, json.loads(by_id[skill_id]["input_hint"]))
@@ -41519,7 +41876,7 @@ def _run(registry, skill_id, args):
 def test_v15_skills_registered_safe_and_hints_run() -> None:
     registry = SkillRegistry()
     by_id = {s["id"]: s for s in registry.list_skills()}
-    assert len(by_id) == 190
+    assert len(by_id) == 191
     for skill_id in V15_IDS:
         assert skill_id in by_id and skill_id in SAFE_AGENT_SKILLS
         result = _run(registry, skill_id, json.loads(by_id[skill_id]["input_hint"]))
@@ -41957,7 +42314,7 @@ def _run(registry, skill_id, args):
 def test_v17_skills_registered_safe_and_hints_run() -> None:
     registry = SkillRegistry()
     by_id = {s["id"]: s for s in registry.list_skills()}
-    assert len(by_id) == 190
+    assert len(by_id) == 191
     for skill_id in V17_IDS:
         assert skill_id in by_id and skill_id in SAFE_AGENT_SKILLS
         result = _run(registry, skill_id, json.loads(by_id[skill_id]["input_hint"]))
@@ -42832,8 +43189,8 @@ def registry():
 # ---------------------------------------------------------------- counts/tools
 
 def test_counts_190_188(registry):
-    assert len(registry.list_skills()) == 190
-    assert len(SAFE_AGENT_SKILLS) == 188
+    assert len(registry.list_skills()) == 191
+    assert len(SAFE_AGENT_SKILLS) == 189
     for skill_id in ("emotion_analyze", "tone_rewrite", "speech_script"):
         assert skill_id in SAFE_AGENT_SKILLS
 
@@ -42978,7 +43335,7 @@ def test_app_wires_last_user_message_everywhere():
 
 
 def test_html_v22_cards_and_counts():
-    assert "190 SKILLS" in HTML
+    assert "191 SKILLS" in HTML
     assert "EMOCIÓN Y VOZ · V22" in HTML
     # v30: las tarjetas abren la herramienta (data-tool), no un prompt.
     assert 'data-tool="emotion_analyze"' in HTML
@@ -43195,7 +43552,7 @@ def test_lab_safety_invariants_in_source():
 """v24: metodo de laboratorio integrado como habilidades puras
 (deep_task_scaffold, memory_recall_rank), directiva de criterios de
 aceptacion/evidencia en prompt_craft para tareas multiparte, y modo
---check (dry-run) del reconstructor. Conteos: 190 total / 188 seguras."""
+--check (dry-run) del reconstructor. Conteos: 191 total / 189 seguras."""
 import json
 import subprocess
 import sys
@@ -43221,8 +43578,8 @@ def registry():
 # ---------------------------------------------------------------- counts/tools
 
 def test_counts_190_188(registry):
-    assert len(registry.list_skills()) == 190
-    assert len(SAFE_AGENT_SKILLS) == 188
+    assert len(registry.list_skills()) == 191
+    assert len(SAFE_AGENT_SKILLS) == 189
     for skill_id in ("deep_task_scaffold", "memory_recall_rank"):
         assert skill_id in SAFE_AGENT_SKILLS
 
@@ -43358,7 +43715,7 @@ def test_reconstructor_check_mode_writes_nothing(tmp_path):
 # --------------------------------------------------------------------- frontend
 
 def test_html_v24_cards_and_counts():
-    assert "190 SKILLS" in HTML
+    assert "191 SKILLS" in HTML
     assert "LABORATORIO · V24" in HTML
     # v30: las tarjetas abren la herramienta (data-tool), no un prompt.
     assert 'data-tool="deep_task_scaffold"' in HTML
@@ -43794,9 +44151,9 @@ def test_offline_time_identity_capabilities_and_status():
     identity = offline_response("¿quién eres?")
     assert identity is not None and "JARVIS-H" in identity and "No soy una persona" in identity
     caps = offline_response("¿qué puedes hacer?")
-    assert caps is not None and "190" in caps and "herramientas locales" in caps.lower()
+    assert caps is not None and "191" in caps and "herramientas locales" in caps.lower()
     tools = offline_response("¿cuántas herramientas tienes?")
-    assert tools is not None and "190" in tools and "188 seguras" in tools  # v41: conteo real v39
+    assert tools is not None and "191" in tools and "189 seguras" in tools  # v41: conteo real v39
     status = offline_response("¿por qué no respondes? Ollama parece caído")
     assert status is not None and "ollama pull" in status
     assert offline_response("gracias") is not None
@@ -44346,7 +44703,7 @@ def test_offline_self_knowledge():
     version = offline_response("que version eres")
     assert version is not None and "10.7.0" in version
     tools = offline_response("cuantas herramientas tienes")
-    assert tools is not None and "190" in tools and "188 seguras" in tools  # v41: conteo real (antes 186/v28)
+    assert tools is not None and "191" in tools and "189 seguras" in tools  # v41: conteo real (antes 186/v28)
     ollama = offline_response("que es ollama")
     assert ollama is not None and "motor local" in ollama
     model = offline_response("que modelo usas", model_name="modelo-x:1b")
@@ -44610,7 +44967,7 @@ botones data-lab pero el app.js cacheado era anterior a v29 y solo
 cableaba data-prompt; sin `?v=` en las URLs, el navegador sirve
 JS/CSS viejos de forma indefinida tras cada actualización.
 
-Fijado aquí: las 4 URLs de assets llevan ?v=41, la página raíz se
+Fijado aquí: las 4 URLs de assets llevan ?v=42, la página raíz se
 sirve con Cache-Control: no-cache, y el cableado data-lab/data-tool
 permanece en app.js.
 """
@@ -44625,7 +44982,7 @@ MAIN = (ROOT / "backend" / "main.py").read_text(encoding="utf-8")
 
 def test_assets_are_versioned():
     for asset in ("style.css", "emotion_voice.js", "face_expressions.js", "app.js"):
-        assert f"/static/{asset}?v=41" in HTML, asset
+        assert f"/static/{asset}?v=42" in HTML, asset
 
 
 def test_root_page_is_not_cached():
@@ -45060,7 +45417,7 @@ CSS = (ROOT / "frontend" / "static" / "style.css").read_text(encoding="utf-8")
 
 def test_nothing_deleted_dom_inventory_intact():
     ids = re.findall(r'id="([^"]+)"', HTML)
-    assert len(ids) == 483, ids  # 468 (v38) + 6 observador (v40) + 9 opciones/recuerdo (v41)
+    assert len(ids) == 485, ids  # 468 (v38) + 6 observador (v40) + 9 opciones/recuerdo (v41) + 2 autoconocimiento (v42)
     assert len(ids) == len(set(ids)), "ids duplicados"
     assert len(re.findall(r"data-tool=", HTML)) >= 82
     assert len(re.findall(r"data-objective=", HTML)) == 12
@@ -45118,8 +45475,8 @@ def test_received_test_batch_already_present():
                  "test_70_workspace.py", "test_81_complex_work.py",
                  "test_90_advanced_cognitive.py"):
         assert (ROOT / "tests" / name).is_file(), name
-    # y el catálogo real sigue siendo 186 (las copias de 190 no entraron)
-    assert "190 SKILLS" in HTML
+    # catálogo vivo: 191 (la skill de autoconciencia llegó en la v42)
+    assert "191 SKILLS" in HTML
 
 ===== ARCHIVO: JARVIS-H-10.7.0/tests/test_145_v39_runtime_capabilities.py =====
 """v39: capacidades del entorno en tiempo de ejecución.
@@ -45516,7 +45873,7 @@ def test_offline_natural_arithmetic_and_current_counts():
     assert offline_response("cuánto es 6 por 7") == "6×7 = 42."
     assert offline_response("calcula 12 por 3 más 5") == "12×3+5 = 41."
     tools = offline_response("¿cuántas herramientas tienes?")
-    assert tools and "190 habilidades" in tools and "188 seguras" in tools
+    assert tools and "191 habilidades" in tools and "189 seguras" in tools
     assert "186" not in tools and "(v28)" not in (tools or "")
     version = offline_response("qué versión eres") or ""
     assert "10.7.0" in version and "(v41)" in version and "(v28)" not in version
@@ -45579,6 +45936,145 @@ def test_observer_frontend_v41_wired():
     assert "/api/memory/facts" in JS and "source: 'observador'" in JS
     assert "GUARDAR COMO RECUERDO" in HTML
     assert "/api/memory/facts" in JS
+
+===== ARCHIVO: JARVIS-H-10.7.0/tests/test_148_v42_self_awareness.py =====
+"""v42: autoconciencia honesta, voz más expresiva y errores corregidos.
+
+Pedido: «haz que la IA sea medio consciente de sí misma, mejora las
+herramientas, hazla más expresiva al hablar, mejora el procesamiento
+y arregla errores». Implementación sin fingir conciencia real:
+
+- Autoinforme (``/api/self/status`` + skill ``self_awareness``):
+  versión, catálogo 191/189, uso real de herramientas, memoria y
+  límites — medidos, nunca inventados. ``conscious: False`` siempre.
+- Modo local: respuestas de autoconciencia («¿eres consciente?»,
+  «¿cómo te sientes?», «¿qué sabes de ti?», límites, memoria),
+  variantes expresivas por día, gracias ampliadas y día de la
+  semana para fechas sin año (diciendo «este año»).
+- Voz: emoción «orgullosa» en la prosodia, triggers autorreflexivos
+  y modulación por puntuación (¡/¿) en app.js.
+- Errores corregidos: fechas sin año, «gracias por todo» y una
+  regresión cazada por node --check (un comentario JS tragaba el
+  cierre del mapa de expresiones faciales).
+"""
+import re
+from pathlib import Path
+
+from core.brain.offline_fallback import offline_response
+from core.brain.tools import AGENT_EXCLUDED_SKILLS, SAFE_AGENT_SKILLS
+from core.skills.registry import SkillRegistry
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML = (ROOT / "frontend" / "templates" / "index.html").read_text(encoding="utf-8")
+JS = (ROOT / "frontend" / "static" / "app.js").read_text(encoding="utf-8")
+EMOTION_JS = (ROOT / "frontend" / "static" / "emotion_voice.js").read_text(encoding="utf-8")
+FACE_JS = (ROOT / "frontend" / "static" / "face_expressions.js").read_text(encoding="utf-8")
+
+
+def test_catalog_191_189_invariant():
+    ids = {s["id"] for s in SkillRegistry().list_skills()}
+    assert len(ids) == 191
+    assert len(ids & SAFE_AGENT_SKILLS) == 189
+    assert ids - SAFE_AGENT_SKILLS == set(AGENT_EXCLUDED_SKILLS)
+
+
+def test_self_awareness_skill_honest_without_provider():
+    registry = SkillRegistry()
+    assert "self_awareness" in {s["id"] for s in registry.list_skills()}
+    resumen = registry.run("self_awareness", {"detail": "resumen"})["result"]
+    assert resumen["conscious"] is False
+    assert resumen["catalog"] == {"total": 191, "safe": 189}
+    assert "191" in resumen["summary"]
+    # sin proveedor, la memoria se declara no consultada (no se inventa)
+    assert resumen["memory"]["facts"] is None
+    completo = registry.run("self_awareness", {"detail": "completo"})["result"]
+    assert completo["limits"] and len(completo["limits"]) >= 5
+    assert "conciencia" in completo["consciousness_note"].lower()
+
+
+def test_self_awareness_with_provider_uses_real_memory():
+    registry = SkillRegistry()
+    registry.set_self_awareness_provider(lambda: {
+        "memory_facts": 3, "memory_by_source": {"usuario": 2, "observador": 1},
+        "observer": {"state": "stopped", "observations": 0}})
+    report = registry.self_awareness_report()
+    assert report["memory"]["facts"] == 3
+    assert report["memory"]["by_source"]["observador"] == 1
+    assert "Recuerdo 3 hecho" in report["summary"]
+    assert report["observer"]["state"] == "stopped"
+
+
+def test_self_status_endpoint():
+    from fastapi.testclient import TestClient
+    from backend.main import app
+    with TestClient(app, base_url="http://127.0.0.1") as client:
+        response = client.get("/api/self/status")
+        assert response.status_code == 200
+        body = response.json()
+        assert body["conscious"] is False
+        assert body["catalog"] == {"total": 191, "safe": 189}
+        assert isinstance(body["memory"]["facts"], int)  # runtime real: medido
+        assert body["limits"] and body["usage"] is not None
+        assert "JARVIS-H" in body["summary"] and "no soy consciente" in body["summary"].lower()
+        assert body["expression"]["styles"]
+
+
+def test_offline_self_awareness_answers():
+    conscious = offline_response("¿eres consciente?")
+    assert conscious and "No tengo conciencia" in conscious
+    feeling = offline_response("¿cómo te sientes?")
+    assert feeling and "Me siento" in feeling and "modo local" in feeling
+    about = offline_response("¿qué sabes de ti?")
+    assert about and "191 herramientas" in about and "189 seguras" in about
+    limits = offline_response("¿cuáles son tus límites?")
+    assert limits and "Mis límites" in limits
+    memory = offline_response("¿qué recuerdas de mí?")
+    assert memory and "MEMORIA" in memory and "en silencio" in memory
+    assert offline_response("¿estás despierto?") is not None
+    # la identidad clásica sigue intacta (la rama nueva no la roba)
+    identity = offline_response("¿quién eres?")
+    assert identity and "No soy una persona" in identity
+
+
+def test_offline_weekday_and_yearless_dates_fixed():
+    no_year = offline_response("¿qué día es el 25 de diciembre?")
+    assert no_year and "25 de diciembre" in no_year and "(este año)" in no_year
+    with_year = offline_response("¿qué día de la semana es el 5 de marzo de 1990?")
+    assert with_year and "lunes 5 de marzo de 1990" in with_year
+    assert "(este año)" not in with_year
+    days = offline_response("cuántos días hay entre el 1 de enero y el 15 de enero")
+    assert days and "14 día(s)" in days
+    # sin año no se inventa una edad
+    assert offline_response("cuántos años tengo si nací el 5 de marzo") is None
+
+
+def test_offline_expressive_small_talk():
+    thanks = offline_response("gracias por todo")
+    assert thanks and "gracias" in thanks.lower()
+    assert offline_response("buenas, gracias por todo") is not None
+    bonito = offline_response("cuéntame algo bonito")
+    assert bonito and len(bonito) > 20
+    animo = offline_response("motívame")
+    assert animo and len(animo) > 20
+    greeting = offline_response("hola")
+    assert greeting and "¡Buenas" in greeting and "modo local" in greeting
+
+
+def test_frontend_v42_expression_and_self_panel():
+    for element_id in ("self-awareness-status", "btn-self-refresh"):
+        assert f'id="{element_id}"' in HTML, element_id
+        assert f"$('{element_id}')" in JS, element_id
+    assert "AUTOCONOCIMIENTO" in HTML and "SIN CONCIENCIA REAL" in HTML
+    assert "191 herramientas" in HTML and "191 SKILLS" in HTML
+    assert "/api/self/status" in JS and "loadSelfStatus" in JS
+    # voz expresiva v42: emoción orgullosa + modulación por puntuación
+    assert "proud" in EMOTION_JS and "ORGULLOSA" in EMOTION_JS
+    assert "consciente" in EMOTION_JS  # trigger autorreflexivo -> curious
+    assert "clampProsody" in JS
+    # guarda de regresión: el mapa facial conserva su cierre completo
+    assert "proud:'happy'" in FACE_JS
+    assert "empathetic:'concerned'" in FACE_JS
+    assert re.search(r"affection:'blushing'[^}]*\};", FACE_JS)
 
 ===== ARCHIVO: JARVIS-H-10.7.0/tests/test_67_toolbox_and_attachments.py =====
 import os
@@ -46269,7 +46765,7 @@ def test_three_recovered_74_skills_are_registered_and_operational():
     assert keywords['result']['keywords'][0]['term'] == 'datos'
 
 def test_skill_registry_total_is_172():
-    assert len(SkillRegistry().list_skills()) == 190
+    assert len(SkillRegistry().list_skills()) == 191
 
 ===== ARCHIVO: JARVIS-H-10.7.0/tests/test_80_adaptive_evolution.py =====
 from __future__ import annotations
@@ -46422,7 +46918,7 @@ def test_adaptation_summary_is_transparent_about_limits(tmp_path, monkeypatch):
     registry = make_registry(tmp_path, monkeypatch)
     registry.run("calculator", {"expression": "1+1"})
     summary = registry.evolution_summary()
-    assert summary["registered_skills"] == 190
+    assert summary["registered_skills"] == 191
     assert summary["uses"] == 1
     assert summary["code_mutation"] is False
     assert summary["permissions_mutation"] is False
@@ -47381,7 +47877,7 @@ def test_game_project_audit_is_bounded_and_ignores_symlink_files(tmp_path):
 
 def test_game_audit_is_registered_and_explicitly_allowlisted():
     registry = SkillRegistry()
-    assert len(registry.list_skills()) == 190
+    assert len(registry.list_skills()) == 191
     assert "game_code_audit" in SAFE_AGENT_SKILLS
     result = registry.run("game_code_audit", {
         "source": 'const canvas=document.querySelector("canvas"); function loop(dt){ requestAnimationFrame(loop); }',
@@ -48071,7 +48567,7 @@ def test_runtime_status_and_memory_learning_endpoints():
 
         skills = client.get("/api/skills")
         assert skills.status_code == 200
-        assert skills.json()["count"] == 190
+        assert skills.json()["count"] == 191
         assert {"calculator", "text_diff", "hash_text", "base64_codec", "csv_to_json", "json_diff", "url_inspector"}.issubset({item["id"] for item in skills.json()["skills"]})
 
         insights = client.get("/api/memory/learning-insights")
@@ -52146,6 +52642,69 @@ Límites que permanecen: no hay cuentas multiusuario ni sesiones de login, el TL
 ## Voz RVC local (v27)
 
 La voz Mr. Puzzles es un pipeline local opt-in (`voice.mr_puzzles.enabled`, desactivado por defecto): TTS local (XTTS con WAV de referencia o Piper) → conversión con el modelo RVC del operador (`infer/cli.py`, argv fijo construido en código, `shell=False`, timeout acotado, cwd en la carpeta RVC). El endpoint de síntesis exige CSRF y tiene rate-limit propio (6/min por IP); el texto está acotado a 1000 caracteres y el audio se sirve solo desde el directorio de trabajo configurado (`runtime/voice`, fuera de git, con retención de 20 WAV). El repositorio no incluye ningún modelo `.pth`/`.index` —`vendor/`, `voice/models/`, `voice/reference/` y `runtime/voice/` están ignorados— y nada se descarga automáticamente al sintetizar. Obtener y usar un modelo de voz de un personaje/persona es responsabilidad del operador: se requiere tener derechos sobre esa voz; el .pth no demuestra permiso. La reproducción en el PC (`play_audio`) también está apagada por defecto.
+
+===== ARCHIVO: JARVIS-H-10.7.0/docs/SELF_AWARENESS_V42.md =====
+# v42 — Medio consciente: autoinforme honesto de sí misma
+
+Pedido: «haz que la IA sea medio consciente de sí misma, mejora las
+herramientas y haz que la IA sea más expresiva al hablar y mejora el
+procesamiento, y arregla errores».
+
+Respuesta honesta: JARVIS-H **no tiene conciencia** como una persona
+(no siente, no sueña, no tiene experiencia subjetiva) y fingirlo
+sería engañarte. Lo que sí tiene ahora es **autoconocimiento
+funcional**: un autoinforme en tiempo real, construido con datos que
+sus propios sistemas miden. Es la parte verdadera de «saber de sí
+misma» sin inventar sentimientos.
+
+## Autoinforme (endpoint + skill + tarjeta)
+
+- **`GET /api/self/status`** y la skill **`self_awareness`**
+  (Sistema, segura; catálogo **191 total / 189 seguras**):
+  versión, catálogo, uso real de herramientas (usos, % de acierto,
+  favorita), memoria (hechos guardados y su fuente: tú u
+  «observador»), estado del observador, estilos de expresión y
+  **sus límites, dichos claros**. El campo `conscious` es siempre
+  `false`. Sin proveedor de memoria, declara «no consultado» en vez
+  de inventar una cifra.
+- **Tarjeta AUTOCONOCIMIENTO en SISTEMA**: el resumen en primera
+  persona («Soy JARVIS-H… no siento por dentro, pero sé cómo
+  estoy») con botón ACTUALIZAR AUTOINFORME.
+- **Modo local**: «¿eres consciente?», «¿cómo te sientes?» (estado
+  según la hora), «¿qué sabes de ti?», «¿cuáles son tus límites?»,
+  «¿qué recuerdas de mí?» y «¿estás despierto?» tienen respuesta
+  expresiva y honesta también sin Ollama.
+
+## Más expresiva al hablar
+
+- Textos: saludos con finales rotativos por día, estado de ánimo
+  según la hora, gracias ampliadas («gracias por todo») y mensajes
+  de ánimo — deterministas (misma respuesta en la misma fecha,
+  aptos para pruebas).
+- Voz: nueva emoción **`proud`/ORGULLOSA** en la prosodia (cara
+  feliz), triggers autorreflexivos («¿eres consciente?» suena
+  curioso) y **modulación por puntuación**: los «¡» dan energía y
+  los «¿» curiosidad, con topes seguros.
+
+## Procesamiento y errores corregidos
+
+- **Día de la semana sin año**: «¿qué día es el 25 de diciembre?»
+  → «El viernes 25 de diciembre de 2026 (este año)» (se dice que
+  es este año; la edad sin año de nacimiento sigue sin inventarse).
+- **Días entre fechas sin año** («del 1 de enero al 15 de enero»).
+- **Prompt compuesto protegido**: al caer el LLM, el fallback
+  recibe también el prompt del sistema (que menciona «límites»);
+  las ramas nuevas solo responden a preguntas cortas del usuario.
+- **Regresión cazada en el acto**: un comentario al final de la
+  línea larga del mapa de expresiones se comía su cierre
+  (`node --check` lo detectó; corregido y con guarda en tests).
+- `web_search` sin clave: mensaje más claro (nunca inventa
+  resultados).
+
+Verificación: suite **823 passed**; barrido de las **191
+herramientas** ejecutándolas (187 directas + monitor/tareas con
+dependencias + web degradando con mensaje claro); frontend `.cjs`
+7/7. Pruebas en `tests/test_148_v42_self_awareness.py`.
 
 ===== ARCHIVO: JARVIS-H-10.7.0/docs/TOOL_WORKBENCH.md =====
 # Manual rápido de herramientas y estudios creativos

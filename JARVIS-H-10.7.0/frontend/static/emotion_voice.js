@@ -3,8 +3,9 @@
   'use strict';
   const rules = [
     ['concern', /\b(precaución|cuidado|riesgo|peligro|lo siento|preocup|lamentablemente|error crítico|urgente)\b|⚠️/i],
-    ['curious', /\b(interesante|curioso|misterio|pista|¿por qué|¿cómo|descubr|investigu|analicemos)\b|\?{2}/i],
+    ['curious', /\b(interesante|curioso|misterio|pista|¿por qué|¿cómo|descubr|investigu|analicemos|consciente|conciencia|despierto|te sientes|quién eres|quien eres|autoconoc)\b|\?{2}/i],  // v42: lo autorreflexivo suena curioso
     ['excited', /\b(¡|genial|excelente|increíble|fantástico|lo logramos|perfecto|victoria|brillante)\b|!{2,}/i],
+    ['proud', /\b(lo hiciste|bien hecho|orgullos[oa]|lo lograste|lo logré|estoy feliz|felicidades|bravo|excelente trabajo|felicitaciones)\b/i],  // v42
     ['playful', /\b(acertijo|truco|sorpresa|revelación|escenario|juego|desafío|puzzle)\b/i],
     ['confident', /\b(confirmado|verificado|solución|con certeza|he comprobado|resultado|en resumen)\b/i],
     ['empathetic', /\b(entiendo|estoy contigo|tranquilo|tranquila|no estás solo|no estás sola|ánimo|apoyo)\b/i],
@@ -17,6 +18,7 @@
     confident:{rate:0.94,pitch:0.94,volume:0.96,playback:0.97,label:'SEGURA'},
     concern: {rate:0.91,pitch:0.93,volume:0.90,playback:0.95,label:'PREOCUPADA'},
     empathetic:{rate:0.93,pitch:1.00,volume:0.90,playback:0.98,label:'EMPÁTICA'},
+    proud:     {rate:0.97,pitch:1.06,volume:0.97,playback:1.00,label:'ORGULLOSA'},  // v42
   });
   function deliveryExcited(t) {
     const exclamations = (t.match(/!/g) || []).length + (t.match(/¡/g) || []).length;

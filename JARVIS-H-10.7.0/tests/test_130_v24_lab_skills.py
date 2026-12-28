@@ -1,7 +1,7 @@
 """v24: metodo de laboratorio integrado como habilidades puras
 (deep_task_scaffold, memory_recall_rank), directiva de criterios de
 aceptacion/evidencia en prompt_craft para tareas multiparte, y modo
---check (dry-run) del reconstructor. Conteos: 190 total / 188 seguras."""
+--check (dry-run) del reconstructor. Conteos: 191 total / 189 seguras."""
 import json
 import subprocess
 import sys
@@ -27,8 +27,8 @@ def registry():
 # ---------------------------------------------------------------- counts/tools
 
 def test_counts_190_188(registry):
-    assert len(registry.list_skills()) == 190
-    assert len(SAFE_AGENT_SKILLS) == 188
+    assert len(registry.list_skills()) == 191
+    assert len(SAFE_AGENT_SKILLS) == 189
     for skill_id in ("deep_task_scaffold", "memory_recall_rank"):
         assert skill_id in SAFE_AGENT_SKILLS
 
@@ -164,7 +164,7 @@ def test_reconstructor_check_mode_writes_nothing(tmp_path):
 # --------------------------------------------------------------------- frontend
 
 def test_html_v24_cards_and_counts():
-    assert "190 SKILLS" in HTML
+    assert "191 SKILLS" in HTML
     assert "LABORATORIO · V24" in HTML
     # v30: las tarjetas abren la herramienta (data-tool), no un prompt.
     assert 'data-tool="deep_task_scaffold"' in HTML

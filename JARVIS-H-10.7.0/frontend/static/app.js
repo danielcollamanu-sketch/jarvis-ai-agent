@@ -655,7 +655,15 @@ function populateSpeechVoices() {
 function getVoiceProsody(text, requestText = '') {
   const emotion = adaptiveVoice ? JHVoice.detect(text, requestText) : 'neutral';
   if (window.JHFace) window.JHFace.fromVoiceEmotion(emotion);
-  return { emotion, ...(JHVoice.prosody[emotion] || JHVoice.prosody.neutral) };
+  const base = JHVoice.prosody[emotion] || JHVoice.prosody.neutral;
+  // v42: la puntuación expresiva modula la prosodia (¡→energía, ¿→curiosidad).
+  const safe = String(text ?? '');
+  const bangs = Math.min(3, ((safe.match(/!/g) || []).length + (safe.match(/¡/g) || []).length));
+  const questions = Math.min(3, (safe.match(/\?/g) || []).length);
+  const clampProsody = (v) => Math.max(0.85, Math.min(1.18, v));
+  return { emotion, ...base,
+    rate: clampProsody(base.rate + bangs * 0.012),
+    pitch: clampProsody(base.pitch + bangs * 0.015 + questions * 0.008) };
 }
 
 async function speakText(text) {
@@ -1583,7 +1591,7 @@ document.querySelectorAll('.nav-tab').forEach((button) => {
     if (button.dataset.view === 'automation-view') { loadReminders(); loadNotifications(); }
     if (button.dataset.view === 'knowledge-view') loadKnowledge();
     if (button.dataset.view === 'workflows-view') { loadWorkflows(); loadWorkflowRuns(); }
-    if (button.dataset.view === 'settings-view') { loadStatus(); loadDesktopRegions(); loadObserverStatus(); }
+    if (button.dataset.view === 'settings-view') { loadStatus(); loadDesktopRegions(); loadObserverStatus(); loadSelfStatus(); }  // v42
     if (button.dataset.view === 'evolution-view') loadEvolutionProposals();
   });
 });
@@ -2167,6 +2175,23 @@ $('btn-observer-purge')?.addEventListener('click', async () => {
   try { await api('/api/observer/purge', { method: 'POST', body: '{}' }); logActivity('Datos del observador borrados de este equipo.'); loadObserverStatus(); }
   catch (error) { $('observer-status').textContent = error.message; }
 });
+// v42: autoinforme de autoconocimiento (honesto: sin conciencia real).
+async function loadSelfStatus() {
+  try {
+    const data = await api('/api/self/status');
+    const el = $('self-awareness-status');
+    if (el) {
+      const uso = data.usage && data.usage.total_uses
+        ? `\nHerramientas: ${data.usage.total_uses} usos · ${Math.round((data.usage.success_rate || 0) * 100)}% de acierto${data.usage.top_tools?.length ? ` · favorita: «${data.usage.top_tools[0].skill_id}»` : ''}`
+        : '';
+      const mem = data.memory && data.memory.facts != null
+        ? `\nMemoria: ${data.memory.minimum ? 'al menos ' : ''}${data.memory.facts} hecho(s)`
+        : '';
+      el.textContent = `${data.summary}${uso}${mem}\nConciencia real: NO (autoinforme con datos locales del momento).`;
+    }
+  } catch (error) { const el = $('self-awareness-status'); if (el) el.textContent = error.message; }
+}
+$('btn-self-refresh')?.addEventListener('click', () => loadSelfStatus());
 $('btn-route-specialists')?.addEventListener('click', async () => {
   const objective = $('specialist-objective').value.trim(); if (!objective) return;
   try { const data = await api('/api/agents/route', { method: 'POST', body: JSON.stringify({ objective }) }); $('specialist-route-result').textContent = `${data.routing.team.map((person, index) => `${index + 1}. ${person.label}: ${person.purpose}`).join('\n')}\n\n${data.routing.note}`; }

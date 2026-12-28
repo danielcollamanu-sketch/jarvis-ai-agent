@@ -10,7 +10,7 @@ from typing import Any
 # the model: adding a skill requires a human review of its side effects first.
 SAFE_AGENT_SKILLS = frozenset({
     "calculator", "unit_converter", "text_analyzer", "json_formatter", "time_now",
-    "system_diagnostics", "task_list", "date_calculator", "csv_analyzer",
+    "system_diagnostics", "self_awareness", "task_list", "date_calculator", "csv_analyzer",
     "python_syntax_check", "js_syntax_check", "code_scaffold", "text_sections", "text_diff", "hash_text", "base64_codec",
     "data_statistics", "markdown_outline", "html_text_extract", "json_path_query",
     "text_similarity", "uuid_generator", "web_search", "csv_to_json", "json_diff", "url_inspector", "regex_extract", "word_frequency", "reading_time",

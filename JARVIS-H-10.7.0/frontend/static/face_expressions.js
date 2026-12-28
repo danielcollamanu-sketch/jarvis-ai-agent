@@ -448,7 +448,7 @@
       req.emotion === 'neutral' ? undefined : 'EXPRESIÓN SEGÚN TU PEDIDO Y TU TONO');
   }
   function fromVoiceEmotion(emotion) {
-    const map = {neutral:'neutral', curious:'curious', excited:'happy', enthusiasm:'happy', happy:'happy', playful:'playful', confident:'confident', calm:'confident', relief:'confident', concern:'concerned', worried:'concerned', concerned:'concerned', empathetic:'concerned', sadness:'disappointed', sad:'disappointed', tired:'disappointed', anger:'irritated', angry:'irritated', frustration:'clenched', surprise:'surprised', surprised:'surprised', amusement:'laughing', laughing:'laughing', affection:'blushing', embarrassment:'blushing'};
+    const map = {neutral:'neutral', curious:'curious', excited:'happy', enthusiasm:'happy', happy:'happy', playful:'playful', confident:'confident', calm:'confident', relief:'confident', proud:'happy', concern:'concerned', worried:'concerned', concerned:'concerned', empathetic:'concerned', sadness:'disappointed', sad:'disappointed', tired:'disappointed', anger:'irritated', angry:'irritated', frustration:'clenched', surprise:'surprised', surprised:'surprised', amusement:'laughing', laughing:'laughing', affection:'blushing', embarrassment:'blushing'};
     return set(map[String(emotion || '').toLowerCase()] || 'neutral', 'EXPRESIÓN ADAPTADA A LA PROSODIA DE VOZ');
   }
   function phase(stage, label) {

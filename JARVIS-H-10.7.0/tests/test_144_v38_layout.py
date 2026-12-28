@@ -25,7 +25,7 @@ CSS = (ROOT / "frontend" / "static" / "style.css").read_text(encoding="utf-8")
 
 def test_nothing_deleted_dom_inventory_intact():
     ids = re.findall(r'id="([^"]+)"', HTML)
-    assert len(ids) == 483, ids  # 468 (v38) + 6 observador (v40) + 9 opciones/recuerdo (v41)
+    assert len(ids) == 485, ids  # 468 (v38) + 6 observador (v40) + 9 opciones/recuerdo (v41) + 2 autoconocimiento (v42)
     assert len(ids) == len(set(ids)), "ids duplicados"
     assert len(re.findall(r"data-tool=", HTML)) >= 82
     assert len(re.findall(r"data-objective=", HTML)) == 12
@@ -83,5 +83,5 @@ def test_received_test_batch_already_present():
                  "test_70_workspace.py", "test_81_complex_work.py",
                  "test_90_advanced_cognitive.py"):
         assert (ROOT / "tests" / name).is_file(), name
-    # y el catálogo real sigue siendo 186 (las copias de 190 no entraron)
-    assert "190 SKILLS" in HTML
+    # catálogo vivo: 191 (la skill de autoconciencia llegó en la v42)
+    assert "191 SKILLS" in HTML
