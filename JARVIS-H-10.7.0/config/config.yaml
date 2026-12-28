@@ -1,0 +1,234 @@
+app:
+  name: JARVIS-H
+  version: 10.7.0
+  host: 127.0.0.1
+  port: 8000
+  log_level: INFO
+ollama:
+  base_url: http://127.0.0.1:11434/v1
+  api_key: ollama
+  timeout_seconds: 90
+  max_retries: 1
+  retry_backoff_seconds: 0.35
+llm:
+  max_memory_context_chars: 18000
+  max_system_addendum_chars: 12000
+models:
+  primary: llama3:8b
+  secondary: llama3:8b
+  # Cerebro tecnico de codigo: Qwen2.5-Coder-7B-Instruct (perfil en config/model_profile.json).
+  # Descarga en tu PC: ollama pull qwen2.5-coder:7b  (ver docs/QWEN_CODER_PROFILE.md)
+  technical: qwen2.5-coder:7b
+  fallback: llama3:8b
+  temperature: 0.35
+  max_tokens: 2200
+task_temperatures:
+  conversation: 0.48
+  creative: 0.78
+  reasoning: 0.22
+  planning: 0.2
+  technical: 0.12
+  coding: 0.12
+  game_dev: 0.14
+  summary: 0.18
+  classification: 0.05
+  quick: 0.2
+personality:
+  name: JARVIS-H
+  mode: puzzle_showrunner
+autonomy:
+  mode: supervised
+  allow_background_actions: false
+memory:
+  db_path: data/memory.db
+  recent_messages: 18
+  max_context_chars: 24000
+  fact_limit: 5
+  retrieval_limit: 10
+  consolidate_on_start: false
+  # 0 desactiva la purga automática. Configura 1..3650 para habilitar retención por inactividad.
+  session_retention_days: 0
+tasks:
+  db_path: data/tasks.db
+security:
+  approval_ttl_seconds: 90
+  db_path: data/security.db
+  max_request_chars: 12000
+  max_action_json_chars: 512000
+actions:
+  allowed_roots:
+  - ./workspace
+  - ~/Documents/JARVIS
+  max_file_size_mb: 5
+  max_directory_entries: 200
+  emergency_stop_file: data/emergency.stop
+  scripts_root: workspace/scripts
+  allowed_scripts: []
+  desktop_control:
+    enabled: false
+    allow_click: false
+    max_move_duration: 1.5
+voice:
+  language: es-PE
+  browser_speech_recognition: true
+  browser_speech_synthesis: true
+  default_speak: false
+  background_tts_enabled: false
+  local_stt_enabled: false
+  local_tts_enabled: false
+  whisper_model: small
+  whisper_device: cpu
+  whisper_compute_type: int8
+  piper_executable: piper
+  piper_model: models/es_ES-sharvard-medium.onnx
+  # Perfil de voz XTTS opcional. Desactivado hasta que se habilite y se instale un modelo local autorizado.
+  voice_clone_enabled: false
+  xtts_model_path: models/xtts/model.pth
+  xtts_config_path: models/xtts/config.json
+  xtts_gpu: false
+  # Voz Mr. Puzzles (RVC local v27): apagada hasta habilitarla y colocar
+  # el motor RVC + tu modelo .pth/.index (ver docs/V27_MR_PUZZLES_VOICE.md).
+  # Las rutas admiten variables de entorno con prioridad sobre este bloque.
+  mr_puzzles:
+    enabled: false
+    rvc_dir: vendor/Retrieval-based-Voice-Conversion-WebUI
+    rvc_python: ""
+    model_path: voice/models/mr_puzzles/Mr_Puzzles_v2.pth
+    index_path: voice/models/mr_puzzles/added_IVF481_Flat_nprobe_1_Mr_Puzzles_v2.index
+    reference_wav: voice/reference/neutral_es.wav
+    work_dir: runtime/voice
+    language: es
+    device: cuda
+    play_audio: false
+    pitch: 0
+    index_rate: 0.75
+    f0_method: rmvpe
+    protect: 0.33
+    rms_mix_rate: 1.0
+    timeout_seconds: 600
+  always_listening: false
+  adaptive_emotion:
+    enabled_by_default: true
+    intensity: subtle
+    supported_states:
+    - neutral
+    - curious
+    - excited
+    - playful
+    - confident
+    - concern
+    - empathetic
+    max_rate_delta: 0.10
+    max_pitch_delta: 0.12
+evolution:
+  enabled: true
+  require_user_approval: true
+  run_tests_before_keep: true
+  backup_before_apply: true
+desktop:
+  open_in_tray_on_close: true
+jobs:
+  db_path: data/jobs.db
+  background_allowlist:
+  - calculator
+  - unit_converter
+  - text_analyzer
+  - json_formatter
+  - time_now
+  - system_diagnostics
+  - date_calculator
+  - csv_analyzer
+  - python_syntax_check
+  - text_diff
+  - hash_text
+  - base64_codec
+  - data_statistics
+  - markdown_outline
+  - html_text_extract
+  - json_path_query
+  - text_similarity
+  - uuid_generator
+  - csv_to_json
+  - json_diff
+  - url_inspector
+notifications:
+  db_path: data/notifications.db
+reminders:
+  db_path: data/reminders.db
+  poll_seconds: 1.0
+knowledge:
+  db_path: data/knowledge.db
+workflows:
+  db_path: data/workflows.db
+learning:
+  db_path: data/learning.db
+  retrieval_limit: 4
+  export_format: chat_messages_jsonl
+cognition:
+  auto_task_routing: true
+  review_enabled: true
+  review_threshold: 0.62
+  max_review_chars: 12000
+  expose_process_metadata: true
+  output_token_budgets:
+    compact: 800
+    standard: 1800
+    extended: 5600
+agent:
+  react_enabled: true
+  react_max_iterations: 14
+embeddings:
+  enabled: true
+  model: nomic-embed-text
+  dimension: 768
+  require_local: true
+  fallback_to_lexical: true
+  cache_size: 512
+  cache_ttl_seconds: 3600
+profiles:
+  db_path: data/profiles.db
+backup:
+  dir: data/backups
+  keep_last: 10
+telemetry:
+  db_path: data/usage.db
+  cost_per_1k: {}
+wake_word:
+  enabled: false
+  model: hey_jarvis
+  threshold: 0.6
+  vad_silence_ms: 900
+
+# Proyectos y artefactos locales; cada proyecto recibe un UUID y una carpeta aislada.
+projects:
+  db_path: data/projects.db
+pc_control:
+  enabled: false
+  applications:
+    notepad:
+      label: Bloc de notas
+      description: Editor de texto de Windows.
+      command: [notepad.exe]
+    calculator:
+      label: Calculadora
+      description: Calculadora del sistema.
+      command: [calc.exe]
+    explorer:
+      label: Explorador de archivos
+      description: Explorador de archivos de Windows.
+      command: [explorer.exe]
+  allowed_web_hosts:
+    - github.com
+    - docs.python.org
+    - pypi.org
+    - fastapi.tiangolo.com
+    - ollama.com
+    - openai.com
+background_voice:
+  enabled: false
+  language: es
+  sample_rate: 16000
+  block_ms: 100
+  silence_ms: 900
+  energy_threshold: 550
+  max_utterance_seconds: 18

@@ -1,0 +1,655 @@
+from __future__ import annotations
+
+import re
+import sqlite3
+import math
+import struct
+import time
+from contextlib import contextmanager
+from typing import Iterator, Optional
+
+from core.settings import resolve_project_path
+
+_SECRET_ASSIGNMENT = re.compile(
+    r"(?i)\b(password|passwd|pwd|passphrase|contraseña|clave de acceso|api[_ -]?key|"
+    r"access[_ -]?token|refresh[_ -]?token|bearer[_ -]?token|secret|client[_ -]?secret|credential)"
+    r"\b\s*[:=]\s*(?:\"[^\"]*\"|'[^']*'|[^\s,;]+)"
+)
+_SECRET_PHRASE = re.compile(
+    r"(?i)\b(password|passwd|pwd|passphrase|contraseña|clave de acceso|api[_ -]?key|"
+    r"token de acceso|credencial|credential|secret)\b"
+    r"\s+(?:es|son|is|are)\s+(?:\"[^\"]*\"|'[^']*'|[^\s,;]+)"
+)
+_BEARER_SECRET = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/-]{12,}")
+_SENSITIVE_VALUE = re.compile(
+    r"(?i)\b(password|passwd|pwd|passphrase|contraseña|contraseñas|clave de acceso|"
+    r"api[_ -]?key|access[_ -]?token|refresh[_ -]?token|bearer[_ -]?token|token de acceso|"
+    r"clave privada|private[_ -]?key|client[_ -]?secret|secret|credencial|credential)\b"
+)
+_PRIVATE_KEY = re.compile(
+    r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----"
+)
+_SENSITIVE_TERM = _SENSITIVE_VALUE
+
+
+class MemoryEngine:
+    """Memoria SQLite thread-safe: conversaciones, preferencias, hechos y aprendizaje."""
+
+    def __init__(self, db_path: str = "data/memory.db") -> None:
+        self.db_path = resolve_project_path(db_path)
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._wal_initialized = False
+        self._init_tables()
+
+    @contextmanager
+    def _connection(self) -> Iterator[sqlite3.Connection]:
+        conn = sqlite3.connect(str(self.db_path), timeout=15)
+        conn.row_factory = sqlite3.Row
+        if not self._wal_initialized:
+            conn.execute("PRAGMA journal_mode=WAL")
+            self._wal_initialized = True
+        conn.execute("PRAGMA busy_timeout=15000")
+        conn.execute("PRAGMA foreign_keys=ON")
+        try:
+            yield conn
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    def _init_tables(self) -> None:
+        with self._connection() as conn:
+            conn.executescript("""
+                CREATE TABLE IF NOT EXISTS conversation_context (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    session_id TEXT NOT NULL,
+                    role TEXT NOT NULL CHECK(role IN ('user','assistant','system')),
+                    content TEXT NOT NULL,
+                    timestamp TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+                );
+                CREATE INDEX IF NOT EXISTS idx_context_session
+                    ON conversation_context(session_id, id DESC);
+                CREATE TABLE IF NOT EXISTS user_preferences (
+                    key TEXT PRIMARY KEY,
+                    value TEXT NOT NULL,
+                    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+                );
+                CREATE TABLE IF NOT EXISTS error_corrections (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    contexto TEXT NOT NULL,
+                    error TEXT NOT NULL,
+                    correccion TEXT NOT NULL,
+                    timestamp TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+                );
+                CREATE TABLE IF NOT EXISTS task_experiences (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    task TEXT NOT NULL,
+                    tool TEXT NOT NULL,
+                    result TEXT NOT NULL,
+                    success INTEGER NOT NULL,
+                    duration_ms INTEGER NOT NULL DEFAULT 0,
+                    timestamp TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+                );
+                CREATE TABLE IF NOT EXISTS long_term_facts (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    fact TEXT NOT NULL,
+                    source TEXT NOT NULL DEFAULT 'usuario',
+                    confidence REAL NOT NULL DEFAULT 1.0,
+                    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+                );
+                CREATE INDEX IF NOT EXISTS idx_facts_created ON long_term_facts(created_at DESC);
+                CREATE TABLE IF NOT EXISTS memory_embeddings (
+                    kind TEXT NOT NULL CHECK(kind IN ('fact','experience')),
+                    ref_id INTEGER NOT NULL,
+                    text_hash TEXT NOT NULL,
+                    vector BLOB NOT NULL,
+                    dim INTEGER NOT NULL,
+                    created_at REAL NOT NULL,
+                    PRIMARY KEY(kind,ref_id)
+                );
+                CREATE TABLE IF NOT EXISTS pinned_sessions (
+                    profile_id TEXT NOT NULL,
+                    session_id TEXT NOT NULL,
+                    pinned_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+                    PRIMARY KEY(profile_id, session_id)
+                );
+            """)
+            columns = {row[1] for row in conn.execute("PRAGMA table_info(conversation_context)")}
+            if "profile_id" not in columns:
+                conn.execute("ALTER TABLE conversation_context ADD COLUMN profile_id TEXT NOT NULL DEFAULT 'default'")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_context_profile_session ON conversation_context(profile_id,session_id,id DESC)")
+        self.embeddings = None
+
+    def attach_embeddings(self, service) -> None:
+        """Enable optional local semantic retrieval; lexical search remains available."""
+        self.embeddings = service
+
+    def _store_embedding(self, kind: str, ref_id: int, text: str) -> None:
+        service = self.embeddings
+        if service is None:
+            return
+        try:
+            vector = service.embed(text)
+            if vector is None:
+                return
+            blob = struct.pack(f"<{len(vector)}f", *vector)
+            with self._connection() as conn:
+                conn.execute("""INSERT OR REPLACE INTO memory_embeddings
+                    (kind,ref_id,text_hash,vector,dim,created_at) VALUES(?,?,?,?,?,?)""",
+                    (kind, int(ref_id), service.hash_text(text), blob, len(vector), time.time()))
+        except Exception:
+            # An unavailable vector service must never break normal memory writes.
+            return
+
+    def semantic_search(self, query: str, limit: int = 8, profile_id: str = "default") -> list[dict]:
+        """Hybrid lexical/vector retrieval with hash validation and bounded ranking.
+
+        Candidate vectors are ranked in memory, then their source rows are fetched in
+        batches. This avoids one SQLite query per vector candidate and refuses stale
+        vectors whose source text has changed since the embedding was generated.
+        """
+        limit = max(1, min(int(limit), 20))
+        lexical = self.search_relevant_memories(query, limit, profile_id=profile_id)
+        service = self.embeddings
+        if service is None or not getattr(service, "enabled", False):
+            return lexical
+        q_vector = service.embed(query)
+        if q_vector is None:
+            return lexical
+        try:
+            with self._connection() as conn:
+                rows = conn.execute(
+                    "SELECT kind,ref_id,text_hash,vector,dim FROM memory_embeddings ORDER BY created_at DESC LIMIT 1500"
+                ).fetchall()
+        except sqlite3.Error:
+            return lexical
+        ranked: list[tuple[float, str, int, str]] = []
+        for row in rows:
+            dim = int(row["dim"])
+            blob = row["vector"]
+            if dim != len(q_vector) or dim <= 0 or len(blob) != dim * 4:
+                continue
+            try:
+                vector = list(struct.unpack(f"<{dim}f", blob))
+                score = service.cosine(q_vector, vector)
+            except (ValueError, struct.error, TypeError):
+                continue
+            if score > 0.12:
+                ranked.append((score, str(row["kind"]), int(row["ref_id"]), str(row["text_hash"])))
+        ranked.sort(key=lambda item: item[0], reverse=True)
+        ranked = ranked[:max(24, limit * 6)]
+        fact_ids = list(dict.fromkeys(ref_id for _, kind, ref_id, _ in ranked if kind == "fact"))
+        experience_ids = list(dict.fromkeys(ref_id for _, kind, ref_id, _ in ranked if kind == "experience"))
+        fact_rows: dict[int, sqlite3.Row] = {}
+        experience_rows: dict[int, sqlite3.Row] = {}
+        try:
+            with self._connection() as conn:
+                if fact_ids:
+                    marks = ",".join("?" for _ in fact_ids)
+                    fact_rows = {int(r["id"]): r for r in conn.execute(
+                        f"SELECT id,fact AS text,source,confidence,created_at AS timestamp FROM long_term_facts WHERE id IN ({marks})",
+                        fact_ids,
+                    ).fetchall()}
+                if experience_ids:
+                    marks = ",".join("?" for _ in experience_ids)
+                    experience_rows = {int(r["id"]): r for r in conn.execute(
+                        f"SELECT id,task || ' | ' || result AS text,tool,success,timestamp FROM task_experiences WHERE id IN ({marks})",
+                        experience_ids,
+                    ).fetchall()}
+        except sqlite3.Error:
+            return lexical
+
+        merged = list(lexical)
+        seen = {(item.get("kind"), str(item.get("id", ""))) for item in lexical}
+        for score, kind, ref_id, expected_hash in ranked:
+            key = (kind, str(ref_id))
+            if key in seen:
+                continue
+            row = fact_rows.get(ref_id) if kind == "fact" else experience_rows.get(ref_id)
+            if row is None:
+                continue
+            body = str(row["text"])
+            # A stale vector must never outrank the current memory content.
+            if service.hash_text(body) != expected_hash:
+                continue
+            merged.append({"kind": kind, "id": ref_id, "text": body[:1200],
+                           "score": round(float(score), 3), "timestamp": row["timestamp"]})
+            seen.add(key)
+            if len(merged) >= limit * 2:
+                break
+        merged.sort(key=lambda item: (float(item.get("score", 0)), str(item.get("timestamp", ""))), reverse=True)
+        return merged[:limit]
+
+    @staticmethod
+    def _redact_secrets(value: str) -> str:
+        value = _PRIVATE_KEY.sub("[BLOQUE DE CLAVE PRIVADA OMITIDO]", value)
+        value = _SECRET_ASSIGNMENT.sub(lambda match: f"{match.group(1)}=[REDACTADO]", value)
+        value = _SECRET_PHRASE.sub(lambda match: f"{match.group(1)} [REDACTADO]", value)
+        value = _BEARER_SECRET.sub("Bearer [REDACTADO]", value)
+        return value
+
+    @staticmethod
+    def _contains_secret_reference(value: str) -> bool:
+        return bool(_SENSITIVE_TERM.search(value) or _PRIVATE_KEY.search(value))
+
+    @staticmethod
+    def _validate_text(value: str, field: str, max_length: int = 12000) -> str:
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{field} no puede estar vacío.")
+        value = value.strip()
+        if len(value) > max_length:
+            raise ValueError(f"{field} supera el límite de {max_length} caracteres.")
+        return value
+
+    def add_message(self, session_id: str, role: str, content: str, profile_id: str = "default") -> None:
+        session = self._validate_text(session_id, "session_id", 128)
+        profile = self._validate_text(profile_id, "profile_id", 80)
+        if role not in {"user", "assistant", "system"}:
+            raise ValueError("Rol de conversación no válido.")
+        text = self._redact_secrets(self._validate_text(content, "content", 12000))
+        with self._connection() as conn:
+            conn.execute("INSERT INTO conversation_context(session_id,role,content,profile_id) VALUES(?,?,?,?)",
+                         (session, role, text, profile))
+
+    def get_recent_context(self, session_id: str, limit: int = 12, profile_id: str = "default") -> str:
+        limit = max(1, min(int(limit), 40))
+        with self._connection() as conn:
+            rows = conn.execute("""SELECT role,content FROM conversation_context
+                WHERE session_id=? AND profile_id=? ORDER BY id DESC LIMIT ?""",
+                (session_id, profile_id, limit)).fetchall()
+        return "\n".join(f"{row['role'].upper()}: {row['content']}" for row in reversed(rows))
+
+    def list_recent_messages(self, session_id: str = "default", limit: int = 20,
+                             profile_id: str = "default") -> list[dict]:
+        limit = max(1, min(int(limit), 100))
+        with self._connection() as conn:
+            rows = conn.execute("""SELECT role,content,timestamp FROM conversation_context
+                WHERE session_id=? AND profile_id=? ORDER BY id DESC LIMIT ?""",
+                (session_id, profile_id, limit)).fetchall()
+        return [dict(row) for row in reversed(rows)]
+
+    def list_sessions(self, limit: int = 50, profile_id: str | None = None) -> list[dict]:
+        limit = max(1, min(int(limit), 100))
+        with self._connection() as conn:
+            if profile_id is None:
+                rows = conn.execute("""SELECT session_id,profile_id,COUNT(*) AS message_count,
+                    MIN(timestamp) AS started_at,MAX(timestamp) AS last_activity,
+                    (SELECT content FROM conversation_context c2 WHERE c2.session_id=c1.session_id
+                     AND c2.profile_id=c1.profile_id ORDER BY id DESC LIMIT 1) AS last_message,
+                    EXISTS(SELECT 1 FROM pinned_sessions p WHERE p.session_id=c1.session_id
+                           AND p.profile_id=c1.profile_id) AS pinned
+                    FROM conversation_context c1 GROUP BY session_id,profile_id ORDER BY MAX(id) DESC LIMIT ?""",
+                    (limit,)).fetchall()
+            else:
+                rows = conn.execute("""SELECT session_id,profile_id,COUNT(*) AS message_count,
+                    MIN(timestamp) AS started_at,MAX(timestamp) AS last_activity,
+                    (SELECT content FROM conversation_context c2 WHERE c2.session_id=c1.session_id
+                     AND c2.profile_id=c1.profile_id ORDER BY id DESC LIMIT 1) AS last_message,
+                    EXISTS(SELECT 1 FROM pinned_sessions p WHERE p.session_id=c1.session_id
+                           AND p.profile_id=c1.profile_id) AS pinned
+                    FROM conversation_context c1 WHERE profile_id=? GROUP BY session_id,profile_id
+                    ORDER BY MAX(id) DESC LIMIT ?""", (profile_id, limit)).fetchall()
+        return [{"session_id": row["session_id"], "profile_id": row["profile_id"],
+                 "message_count": int(row["message_count"]), "started_at": row["started_at"],
+                 "last_activity": row["last_activity"], "last_message": (row["last_message"] or "")[:240],
+                 "pinned": bool(row["pinned"])}
+                for row in rows]
+
+    def delete_session(self, session_id: str, profile_id: str = "default") -> int:
+        session = self._validate_text(session_id, "session_id", 128)
+        with self._connection() as conn:
+            cursor = conn.execute("DELETE FROM conversation_context WHERE session_id=? AND profile_id=?",
+                                  (session, profile_id))
+            conn.execute("DELETE FROM pinned_sessions WHERE session_id=? AND profile_id=?", (session, profile_id))
+        return int(cursor.rowcount)
+
+    def delete_profile_messages(self, profile_id: str) -> int:
+        with self._connection() as conn:
+            cursor = conn.execute("DELETE FROM conversation_context WHERE profile_id=?", (profile_id,))
+            conn.execute("DELETE FROM pinned_sessions WHERE profile_id=?", (profile_id,))
+        return int(cursor.rowcount)
+
+    def pin_session(self, session_id: str, profile_id: str = "default", pinned: bool = True) -> bool:
+        session = self._validate_text(session_id, "session_id", 128)
+        profile = self._validate_text(profile_id, "profile_id", 80)
+        with self._connection() as conn:
+            exists = conn.execute(
+                "SELECT 1 FROM conversation_context WHERE session_id=? AND profile_id=? LIMIT 1",
+                (session, profile),
+            ).fetchone()
+            if not exists:
+                return False
+            if pinned:
+                conn.execute("INSERT OR IGNORE INTO pinned_sessions(profile_id,session_id) VALUES(?,?)",
+                             (profile, session))
+            else:
+                conn.execute("DELETE FROM pinned_sessions WHERE profile_id=? AND session_id=?",
+                             (profile, session))
+        return True
+
+    def cleanup_sessions(self, older_than_days: int = 90) -> dict[str, int]:
+        """Delete inactive sessions older than N days, preserving pinned sessions."""
+        days = int(older_than_days)
+        if not 1 <= days <= 3650:
+            raise ValueError("La retención debe estar entre 1 y 3650 días.")
+        from datetime import datetime, timedelta, timezone
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%fZ")
+        with self._connection() as conn:
+            stale = conn.execute("""SELECT session_id,profile_id,COUNT(*) AS n
+                FROM conversation_context c
+                GROUP BY session_id,profile_id
+                HAVING MAX(timestamp) < ? AND NOT EXISTS(
+                    SELECT 1 FROM pinned_sessions p WHERE p.session_id=c.session_id
+                    AND p.profile_id=c.profile_id)""", (cutoff,)).fetchall()
+            deleted_messages = 0
+            for row in stale:
+                cursor = conn.execute("DELETE FROM conversation_context WHERE session_id=? AND profile_id=?",
+                                      (row["session_id"], row["profile_id"]))
+                deleted_messages += int(cursor.rowcount)
+        return {"deleted_sessions": len(stale), "deleted_messages": deleted_messages,
+                "pinned_sessions_preserved": self._count_pinned_sessions()}
+
+    def _count_pinned_sessions(self) -> int:
+        with self._connection() as conn:
+            row = conn.execute("SELECT COUNT(*) FROM pinned_sessions").fetchone()
+        return int(row[0])
+
+    def export_session(self, session_id: str, limit: int = 500, profile_id: str = "default") -> dict:
+        session = self._validate_text(session_id, "session_id", 128)
+        limit = max(1, min(int(limit), 1000))
+        with self._connection() as conn:
+            rows = conn.execute("""SELECT role,content,timestamp FROM conversation_context
+                WHERE session_id=? AND profile_id=? ORDER BY id ASC LIMIT ?""",
+                (session, profile_id, limit)).fetchall()
+        return {"session_id": session, "profile_id": profile_id,
+                "message_count": len(rows), "messages": [dict(row) for row in rows]}
+
+    def set_preference(self, key: str, value: str) -> None:
+        key = self._validate_text(key, "key", 100)
+        value = self._validate_text(value, "value", 2000)
+        if self._contains_secret_reference(key) or self._contains_secret_reference(value):
+            raise ValueError("No guardo secretos ni credenciales como preferencias.")
+        if self._redact_secrets(value) != value:
+            raise ValueError("No guardo contraseñas, tokens ni claves privadas como preferencias.")
+        with self._connection() as conn:
+            conn.execute(
+                "INSERT INTO user_preferences(key,value) VALUES(?,?) "
+                "ON CONFLICT(key) DO UPDATE SET value=excluded.value, "
+                "updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')",
+                (key, value),
+            )
+
+    def get_preference(self, key: str) -> Optional[str]:
+        with self._connection() as conn:
+            row = conn.execute("SELECT value FROM user_preferences WHERE key=?", (key,)).fetchone()
+        return row["value"] if row else None
+
+    def list_preferences(self) -> list[dict]:
+        with self._connection() as conn:
+            rows = conn.execute("SELECT key,value,updated_at FROM user_preferences ORDER BY key").fetchall()
+        return [dict(row) for row in rows]
+
+    def add_fact(self, fact: str, source: str = "usuario", confidence: float = 1.0) -> None:
+        fact = self._validate_text(fact, "fact", 2000)
+        if self._contains_secret_reference(fact) or self._redact_secrets(fact) != fact:
+            raise ValueError("No guardo contraseñas, tokens ni claves privadas como recuerdos.")
+        source = self._validate_text(source, "source", 80)
+        try:
+            confidence = float(confidence)
+        except (OverflowError, TypeError, ValueError) as exc:
+            raise ValueError("confidence debe ser un número finito.") from exc
+        if not math.isfinite(confidence):
+            raise ValueError("confidence debe ser un número finito.")
+        confidence = max(0.0, min(confidence, 1.0))
+        with self._connection() as conn:
+            cursor = conn.execute(
+                "INSERT INTO long_term_facts(fact,source,confidence) VALUES(?,?,?)",
+                (fact, source, confidence),
+            )
+            fact_id = int(cursor.lastrowid)
+        self._store_embedding("fact", fact_id, fact)
+
+
+    def remember_explicit_message(self, message: str) -> Optional[str]:
+        """Retiene solo datos cuando el usuario pide expresamente recordarlos.
+
+        No intenta inferir datos personales de cualquier conversación. Los secretos
+        detectados se rechazan y los duplicados no generan nuevas filas.
+        """
+        text = self._validate_text(message, "message", 12000)
+        patterns = (
+            r"(?is)^\s*(?:jarvis[, ]*)?(?:recuerda(?:me)?|acuérdate|acuerdate)\s+que\s+(.+?)\s*[.!?]*$",
+            r"(?is)^\s*(?:jarvis[, ]*)?(?:guarda(?:lo)?|memoriza|aprende)\s+(?:en\s+memoria\s+)?(?:que\s+)?(.+?)\s*[.!?]*$",
+            r"(?is)^\s*(?:please\s+)?remember\s+that\s+(.+?)\s*[.!?]*$",
+            r"(?is)^\s*(?:de\s+ahora\s+en\s+adelante|a\s+partir\s+de\s+ahora)\s+(.+?)\s*[.!?]*$",
+            r"(?is)^\s*(?:yo\s+)?(prefiero\s+.+?|me\s+gusta\s+que\s+.+?|quiero\s+que\s+siempre\s+.+?|me\s+resulta\s+mejor\s+.+?)\s*[.!?]*$",
+        )
+        captured = None
+        for pattern in patterns:
+            match = re.match(pattern, text)
+            if match:
+                captured = match.group(1).strip()
+                break
+        if not captured:
+            return None
+        fact = self._validate_text(re.sub(r"\s+", " ", captured).strip(" \t\r\n.!?;"), "recuerdo", 1800)
+        if len(re.findall(r"[a-záéíóúñü]", fact, flags=re.I)) < 3:
+            return None
+        if re.match(r"(?i)^(prefiero|me gusta que|quiero que siempre|me resulta mejor)\b", fact):
+            fact = "Preferencia del usuario: " + fact
+        # Se rechaza incluso la mera referencia a credenciales: una memoria debe
+        # ser útil, no almacenar fragmentos de secretos por una redacción ambigua.
+        if self._contains_secret_reference(fact) or self._redact_secrets(fact) != fact:
+            return None
+        with self._connection() as conn:
+            existing = conn.execute(
+                "SELECT id FROM long_term_facts WHERE LOWER(fact)=LOWER(?) LIMIT 1", (fact,)
+            ).fetchone()
+            if existing:
+                return fact
+            cursor = conn.execute(
+                "INSERT INTO long_term_facts(fact,source,confidence) VALUES(?,?,?)",
+                (fact, "instruccion_explicita", 1.0),
+            )
+            fact_id = int(cursor.lastrowid)
+        self._store_embedding("fact", fact_id, fact)
+        return fact
+
+    def get_facts(self, query: str = "", limit: int = 5) -> list[str]:
+        limit = max(1, min(int(limit), 20))
+        terms = [t for t in re.findall(r"[\wáéíóúñü]{3,}", query.lower()) if t][:8]
+        with self._connection() as conn:
+            if not terms:
+                rows = conn.execute(
+                    "SELECT fact FROM long_term_facts ORDER BY confidence DESC, id DESC LIMIT ?",
+                    (limit,),
+                ).fetchall()
+                return [row["fact"] for row in rows]
+            clauses = " OR ".join("LOWER(fact) LIKE ?" for _ in terms)
+            params = [f"%{term}%" for term in terms] + [limit]
+            rows = conn.execute(
+                f"SELECT fact FROM long_term_facts WHERE {clauses} "
+                "ORDER BY confidence DESC, id DESC LIMIT ?", params
+            ).fetchall()
+        return [row["fact"] for row in rows]
+
+    def list_facts(self, limit: int = 100) -> list[dict]:
+        limit = max(1, min(int(limit), 250))
+        with self._connection() as conn:
+            rows = conn.execute(
+                "SELECT id,fact,source,confidence,created_at FROM long_term_facts "
+                "ORDER BY id DESC LIMIT ?", (limit,)
+            ).fetchall()
+        return [dict(row) for row in rows]
+
+    def delete_fact(self, fact_id: int) -> bool:
+        with self._connection() as conn:
+            cur = conn.execute("DELETE FROM long_term_facts WHERE id=?", (int(fact_id),))
+            conn.execute("DELETE FROM memory_embeddings WHERE kind='fact' AND ref_id=?", (int(fact_id),))
+        return cur.rowcount > 0
+
+    def save_correction(self, contexto: str, error: str, correccion: str) -> None:
+        values = [self._redact_secrets(self._validate_text(v, name, 2000)) for v, name in [
+            (contexto, "contexto"), (error, "error"), (correccion, "correccion")
+        ]]
+        with self._connection() as conn:
+            conn.execute(
+                "INSERT INTO error_corrections(contexto,error,correccion) VALUES(?,?,?)", values
+            )
+
+    def get_similar_corrections(self, query: str, limit: int = 3) -> str:
+        terms = [t for t in re.findall(r"[\wáéíóúñü]{4,}", query.lower()) if t][:5]
+        if not terms:
+            return ""
+        clauses = " OR ".join("LOWER(contexto) LIKE ? OR LOWER(error) LIKE ?" for _ in terms)
+        params: list[str | int] = []
+        for term in terms:
+            params.extend([f"%{term}%", f"%{term}%"])
+        params.append(max(1, min(int(limit), 10)))
+        with self._connection() as conn:
+            rows = conn.execute(
+                f"SELECT contexto,error,correccion FROM error_corrections WHERE {clauses} "
+                "ORDER BY id DESC LIMIT ?", params
+            ).fetchall()
+        if not rows:
+            return ""
+        lines = ["Correcciones previas relevantes (no necesariamente aplicables):"]
+        lines.extend(f"- Contexto: {r['contexto']} | Error: {r['error']} | Corrección: {r['correccion']}" for r in rows)
+        return "\n".join(lines)
+
+    def log_experience(self, task: str, tool: str, result: str, success: bool, duration_ms: int = 0) -> None:
+        safe_task = self._redact_secrets(str(task)[:500])
+        safe_result = self._redact_secrets(str(result)[:2000])
+        with self._connection() as conn:
+            cursor = conn.execute(
+                "INSERT INTO task_experiences(task,tool,result,success,duration_ms) VALUES(?,?,?,?,?)",
+                (safe_task, str(tool)[:100], safe_result, int(bool(success)), max(0, int(duration_ms))),
+            )
+            experience_id = int(cursor.lastrowid)
+        self._store_embedding("experience", experience_id, safe_task + " | " + safe_result)
+
+    def list_experiences(self, limit: int = 30) -> list[dict]:
+        limit = max(1, min(int(limit), 100))
+        with self._connection() as conn:
+            rows = conn.execute(
+                "SELECT task,tool,result,success,duration_ms,timestamp FROM task_experiences "
+                "ORDER BY id DESC LIMIT ?", (limit,)
+            ).fetchall()
+        return [dict(row) for row in rows]
+
+
+    def search_relevant_memories(self, query: str, limit: int = 8, profile_id: str = "default") -> list[dict]:
+        """Recuperación local híbrida ligera: coincidencia léxica + relevancia + recencia.
+
+        No necesita embeddings ni conexión externa. Se usa como respaldo fiable
+        incluso cuando no hay un modelo vectorial instalado.
+        """
+        query = self._validate_text(query, "query", 4000)
+        limit = max(1, min(int(limit), 20))
+        stop = {"para", "como", "desde", "sobre", "esto", "esta", "este", "quiero", "puedes",
+                "hacer", "tengo", "tiene", "donde", "cuando", "porque", "the", "and", "with",
+                "that", "this", "have", "from", "your", "you"}
+        terms = list(dict.fromkeys(t for t in re.findall(r"[\wáéíóúñü]{3,}", query.lower())
+                                   if t not in stop))[:18]
+        if not terms:
+            return []
+        with self._connection() as conn:
+            facts = conn.execute(
+                "SELECT id, fact AS text, 'fact' AS kind, confidence AS weight, created_at AS ts "
+                "FROM long_term_facts ORDER BY id DESC LIMIT 300"
+            ).fetchall()
+            corrections = conn.execute(
+                "SELECT id, contexto || ' | Error: ' || error || ' | Solución: ' || correccion AS text, "
+                "'correction' AS kind, 0.85 AS weight, timestamp AS ts "
+                "FROM error_corrections ORDER BY id DESC LIMIT 150"
+            ).fetchall()
+            experiences = conn.execute(
+                "SELECT id, task || ' | ' || result AS text, 'experience' AS kind, "
+                "CASE WHEN success=1 THEN 0.65 ELSE 0.8 END AS weight, timestamp AS ts "
+                "FROM task_experiences ORDER BY id DESC LIMIT 150"
+            ).fetchall()
+            conversations = conn.execute(
+                "SELECT id, content AS text, 'conversation' AS kind, "
+                "CASE WHEN role='user' THEN 0.72 ELSE 0.55 END AS weight, timestamp AS ts "
+                "FROM conversation_context WHERE role IN ('user','assistant') AND profile_id=? ORDER BY id DESC LIMIT 250",
+                (profile_id,),
+            ).fetchall()
+        candidates = []
+        for row in [*facts, *corrections, *experiences, *conversations]:
+            body = str(row["text"])
+            lowered = body.lower()
+            hits = sum(1 for term in terms if term in lowered)
+            if not hits:
+                continue
+            density = hits / max(1, len(terms))
+            phrase_bonus = 0.2 if query.lower() in lowered else 0.0
+            kind_bonus = (0.12 if row["kind"] == "fact" else
+                          0.08 if row["kind"] == "correction" else
+                          0.03 if row["kind"] == "conversation" else 0.0)
+            score = min(1.0, density * 0.72 + float(row["weight"]) * 0.12 + phrase_bonus + kind_bonus)
+            candidates.append({"kind": row["kind"], "id": int(row["id"]), "text": body[:1200],
+                               "score": round(score, 3), "timestamp": row["ts"]})
+        candidates.sort(key=lambda item: (item["score"], item["timestamp"] or ""), reverse=True)
+        return candidates[:limit]
+
+    def relevant_memory_context(self, query: str, limit: int = 8, profile_id: str = "default") -> str:
+        matches = self.semantic_search(query, limit, profile_id=profile_id)
+        if not matches:
+            return ""
+        lines = ["Recuerdos y experiencias recuperados localmente (pueden estar incompletos; verifica su pertinencia):"]
+        lines.extend(f"- [{item['kind']} · relevancia {item['score']}] {item['text']}" for item in matches)
+        return "\n".join(lines)
+
+    def learning_insights(self, limit: int = 8) -> dict:
+        """Resume patrones de resultados; no cambia código ni permisos automáticamente."""
+        limit = max(1, min(int(limit), 20))
+        with self._connection() as conn:
+            totals = conn.execute(
+                "SELECT COUNT(*) AS total, COALESCE(AVG(success),0) AS success_rate, "
+                "COALESCE(AVG(duration_ms),0) AS avg_duration FROM task_experiences"
+            ).fetchone()
+            rows = conn.execute(
+                "SELECT tool, COUNT(*) AS attempts, SUM(success) AS successes, "
+                "AVG(duration_ms) AS avg_duration FROM task_experiences "
+                "GROUP BY tool ORDER BY attempts DESC LIMIT ?", (limit,)
+            ).fetchall()
+            failures = conn.execute(
+                "SELECT task,tool,result,timestamp FROM task_experiences WHERE success=0 "
+                "ORDER BY id DESC LIMIT ?", (limit,)
+            ).fetchall()
+        return {
+            "total_experiences": int(totals["total"]),
+            "success_rate": round(float(totals["success_rate"]), 3),
+            "average_duration_ms": round(float(totals["avg_duration"]), 1),
+            "by_tool": [{"tool": r["tool"], "attempts": int(r["attempts"]),
+                         "successes": int(r["successes"] or 0),
+                         "success_rate": round(float(r["successes"] or 0) / max(1, int(r["attempts"])), 3),
+                         "average_duration_ms": round(float(r["avg_duration"] or 0), 1)} for r in rows],
+            "recent_failures": [dict(r) for r in failures],
+            "note": "Son métricas de experiencias registradas, no una garantía de aprendizaje ni una modificación automática del modelo.",
+        }
+
+    def consolidate_memories(self) -> dict:
+        """Remove exact duplicate facts and orphaned/stale embedding records safely."""
+        with self._connection() as conn:
+            before = int(conn.execute("SELECT COUNT(*) FROM long_term_facts").fetchone()[0])
+            conn.execute("""DELETE FROM long_term_facts WHERE id NOT IN (
+                SELECT MAX(id) FROM long_term_facts GROUP BY LOWER(TRIM(fact)))""")
+            after = int(conn.execute("SELECT COUNT(*) FROM long_term_facts").fetchone()[0])
+            vectors_before = int(conn.execute("SELECT COUNT(*) FROM memory_embeddings").fetchone()[0])
+            conn.execute("""DELETE FROM memory_embeddings
+                WHERE (kind='fact' AND ref_id NOT IN (SELECT id FROM long_term_facts))
+                   OR (kind='experience' AND ref_id NOT IN (SELECT id FROM task_experiences))""")
+            vectors_after = int(conn.execute("SELECT COUNT(*) FROM memory_embeddings").fetchone()[0])
+        return {
+            "duplicates_removed": before - after,
+            "facts_remaining": after,
+            "orphan_embeddings_removed": vectors_before - vectors_after,
+            "embeddings_remaining": vectors_after,
+        }
+
+    def close(self) -> None:
+        # Se abre una conexión por operación, por lo que no hay conexión persistente que cerrar.
+        return None

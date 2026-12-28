@@ -1,0 +1,405 @@
+"""Degradación elegante sin modelo: respuestas locales deterministas.
+
+Cuando el proveedor LLM no responde (Ollama apagado, URL incorrecta o
+entornos sin modelo como una vista previa), JARVIS-H no debe limitarse a
+mostrar un error técnico: debe seguir siendo útil. Este módulo responde
+sin red ni modelo los casos simples y frecuentes —saludos, identidad,
+capacidades, hora/fecha, aritmética acotada, agradecimientos y estado— y
+para el resto ofrece una guía accionable para reactivar el modelo.
+
+Es puro y acotado: normaliza acentos, solo acepta saludos breves como
+saludo completo, y la aritmética se evalúa con un AST con operadores y
+funciones permitidas (sin eval/exec). Nunca finge conversación abierta:
+si no reconoce la intención devuelve None y el gestor muestra la guía
+de reconexión.
+"""
+from __future__ import annotations
+
+import ast
+import math
+import re
+import unicodedata
+from datetime import datetime
+
+_MAX_MESSAGE = 600
+_WEEKDAYS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
+_MONTHS = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
+           "agosto", "septiembre", "octubre", "noviembre", "diciembre")
+
+_MODO_LOCAL = ("Ahora mismo estoy en modo local: mi modelo de lenguaje "
+               "(Ollama) no responde desde aquí, así que te contesto lo "
+               "básico sin él. En tu PC, con Ollama abierto, converso de todo.")
+
+
+def _normalize(text: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", str(text or ""))
+    plain = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+    cleaned = plain.lower().strip()
+    cleaned = re.sub(r"[¿¡!?]+", "", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned)
+    return cleaned.strip(" ")
+
+
+def _bounded(message: str) -> str:
+    return message.strip()[:_MAX_MESSAGE] if isinstance(message, str) else ""
+
+
+# ------------------------------------------------------------------- arithmetic
+
+_MATH_CHARS_RE = re.compile(r"[0-9\s+\-*/().,%a-z]+")
+_MATH_FUNCS = {"sqrt": math.sqrt, "abs": abs, "round": round, "min": min, "max": max, "pow": pow}
+_MATH_NAMES = {"pi": math.pi, "e": math.e}
+_MATH_OPS = (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Mod, ast.Pow,
+             ast.USub, ast.UAdd)
+
+
+def _eval_math(node: ast.AST) -> float:
+    if isinstance(node, ast.Expression):
+        return _eval_math(node.body)
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) \
+            and not isinstance(node.value, bool):
+        return float(node.value)
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
+        value = _eval_math(node.operand)
+        return -value if isinstance(node.op, ast.USub) else value
+    if isinstance(node, ast.BinOp) and isinstance(node.op, _MATH_OPS):
+        left, right = _eval_math(node.left), _eval_math(node.right)
+        if isinstance(node.op, ast.Add):
+            return left + right
+        if isinstance(node.op, ast.Sub):
+            return left - right
+        if isinstance(node.op, ast.Mult):
+            return left * right
+        if isinstance(node.op, ast.Div):
+            return left / right
+        if isinstance(node.op, ast.FloorDiv):
+            return left // right
+        if isinstance(node.op, ast.Mod):
+            return left % right
+        return left ** right
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
+            and node.func.id in _MATH_FUNCS and not node.keywords:
+        args = [_eval_math(arg) for arg in node.args]
+        result = _MATH_FUNCS[node.func.id](*args)
+        return float(result)
+    if isinstance(node, ast.Name) and node.id in _MATH_NAMES:
+        return float(_MATH_NAMES[node.id])
+    raise ValueError("Expresión no permitida")
+
+
+def _format_number(value: float) -> str:
+    if not math.isfinite(value) or abs(value) >= 1e15:
+        raise ValueError("Resultado fuera de rango")
+    if abs(value - round(value)) < 1e-9:
+        return str(int(round(value)))
+    return f"{value:.6f}".rstrip("0").rstrip(".")
+
+
+def _try_arithmetic(normalized: str) -> str | None:
+    text = normalized
+    for prefix in ("cuanto es ", "cuanto da ", "calcula ", "calcular ", "resuelve ",
+                   "dime cuanto es ", "cual es el resultado de "):
+        if text.startswith(prefix):
+            text = text[len(prefix):]
+            break
+    text = text.replace("×", "*").replace("÷", "/").replace("^", "**")
+    match = _MATH_CHARS_RE.fullmatch(text)
+    if not match:
+        return None
+    candidate = re.sub(r"(?<=\d),(?=\d)", ".", text)
+    candidate = candidate.replace(" ", "")
+    if not re.search(r"\d", candidate) or not re.search(r"[+\-*/%]", candidate):
+        return None
+    if len(candidate) > 80 or candidate.count("(") != candidate.count(")"):
+        return None
+    try:
+        tree = ast.parse(candidate, mode="eval")
+        result = _eval_math(tree)
+        formatted = _format_number(result)
+    except (ValueError, TypeError, ZeroDivisionError, OverflowError, SyntaxError, MemoryError):
+        return None
+    pretty = candidate.replace("**", "^").replace("*", "×").replace("/","÷")
+    return f"{pretty} = {formatted}."
+
+
+# ---------------------------------------------------------------------- intents
+
+_GREETING_RE = re.compile(
+    r"^(hola|buenas|buenos dias|buenas tardes|buenas noches|buen dia|hey|hello|hi)"
+    r"(\s*,?\s+jarvis)?(\s*,?\s*(que tal|como estas|como estas hoy))?[. ]*$")
+
+
+def _greeting_reply(hour: int) -> str:
+    if 6 <= hour < 13:
+        opening = "¡Buenos días!"
+    elif 13 <= hour < 21:
+        opening = "¡Buenas tardes!"
+    else:
+        opening = "¡Buenas noches!"
+    return (f"{opening} Soy JARVIS-H. {_MODO_LOCAL} "
+            "¿En qué te ayudo? Puedo darte la hora, hacer cálculos simples "
+            "y mostrarte mis herramientas locales mientras tanto.")
+
+
+# ------------------------------------------------------------- v28: más local
+
+_UNIT_FACTORS: dict[str, tuple[str, float]] = {
+    "km": ("m", 1000.0), "metros": ("m", 1.0),
+    "millas": ("m", 1609.344),
+    "horas": ("min", 60.0), "hora": ("min", 60.0),
+    "minutos": ("min", 1.0), "min": ("min", 1.0),
+    "dias": ("min", 1440.0), "dia": ("min", 1440.0),
+    "kg": ("g", 1000.0), "gramos": ("g", 1.0), "g": ("g", 1.0),
+    "litros": ("ml", 1000.0), "litro": ("ml", 1000.0), "ml": ("ml", 1.0),
+}
+_UNIT_RE = r"(km|metros|millas|horas?|minutos|min|dias|dia|kg|gramos|litros?|ml|g)"
+
+
+def _date_phrase(moment: datetime) -> str:
+    return (f"{_WEEKDAYS[moment.weekday()]} {moment.day} de "
+            f"{_MONTHS[moment.month - 1]} de {moment.year}")
+
+
+def _try_date_math(text: str, now: datetime) -> str | None:
+    from datetime import timedelta
+    if text in ("manana", "y manana") or re.fullmatch(r"(que dia sera|que dia es) manana", text):
+        return f"Mañana es {_date_phrase(now + timedelta(days=1))}."
+    if text in ("ayer", "y ayer") or re.fullmatch(r"(que dia fue|que dia era) ayer", text):
+        return f"Ayer fue {_date_phrase(now - timedelta(days=1))}."
+    if "cuantos dias faltan" in text and "fin de ano" in text:
+        target = now.replace(month=12, day=31).date()
+        days = (target - now.date()).days
+        return f"Faltan {days} día(s) para que termine el año ({_date_phrase(now.replace(month=12, day=31))})."
+    if "cuantos dias faltan" in text and "navidad" in text:
+        from datetime import date
+        target = date(now.year, 12, 25)
+        if target < now.date():
+            target = date(now.year + 1, 12, 25)
+        days = (target - now.date()).days
+        if days == 0:
+            return "¡Hoy es Navidad! ¡Felices fiestas!"
+        return f"Faltan {days} día(s) para Navidad ({_date_phrase(datetime(target.year, target.month, target.day))})."
+    return None
+
+
+def _try_units(text: str) -> str | None:
+    def fmt(value: float) -> str:
+        return _format_number(value)
+
+    def convert(value: float, from_unit: str, to_unit: str) -> float | None:
+        src = _UNIT_FACTORS.get(from_unit)
+        dst = _UNIT_FACTORS.get(to_unit)
+        if not src or not dst or src[0] != dst[0]:
+            return None
+        return value * src[1] / dst[1]
+
+    match = re.search(r"(\d+(?:[.,]\d+)?)\s*" + _UNIT_RE + r"\s+(?:a|en)\s+" + _UNIT_RE + r"\b", text)
+    if match:
+        try:
+            value = float(match.group(1).replace(",", "."))
+            result = convert(value, match.group(2), match.group(3))
+            if result is not None:
+                return f"{fmt(value)} {match.group(2)} = {fmt(result)} {match.group(3)}."
+        except (ValueError, OverflowError):
+            return None
+    match = re.search(r"(?:cuantos|cuantas)\s+" + _UNIT_RE + r"\s+(?:son|es)\s+(\d+(?:[.,]\d+)?)\s*" + _UNIT_RE + r"\b", text)
+    if match:
+        try:
+            value = float(match.group(2).replace(",", "."))
+            result = convert(value, match.group(3), match.group(1))
+            if result is not None:
+                return f"{fmt(value)} {match.group(3)} = {fmt(result)} {match.group(1)}."
+        except (ValueError, OverflowError):
+            return None
+    return None
+
+
+def _remainder_after(raw: str, prefix: str) -> str:
+    if ":" in raw:
+        return raw.split(":", 1)[1].strip()[:500]
+    drop = len(prefix.split())
+    parts = raw.strip().split(None, drop)
+    return parts[-1].strip()[:500] if len(parts) > drop else ""
+
+
+def _try_text_transform(raw: str, text: str) -> str | None:
+    rules = (
+        (("escribe al reves", "texto al reves", "al reves", "invierte el texto", "invierte"),
+         lambda r: r[::-1]),
+        (("todo en mayusculas", "escribe en mayusculas", "en mayusculas", "grita"),
+         lambda r: r.upper()),
+        (("todo en minusculas", "escribe en minusculas", "en minusculas"),
+         lambda r: r.lower()),
+    )
+    for prefixes, transform in rules:
+        for prefix in prefixes:
+            if text.startswith(prefix):
+                remainder = _remainder_after(raw, prefix)
+                return transform(remainder) if remainder else None
+    for prefix in ("cuenta las palabras de", "cuantas palabras tiene", "cuenta las palabras"):
+        if text.startswith(prefix):
+            remainder = _remainder_after(raw, prefix)
+            if remainder:
+                return (f"«{remainder}» tiene {len(remainder.split())} palabra(s) "
+                        f"y {len(remainder)} caracteres.")
+            return None  # Prefijo reconocido sin texto: no caer al prefijo corto.
+    for prefix in ("cuenta los caracteres de", "cuantos caracteres tiene", "cuenta los caracteres"):
+        if text.startswith(prefix):
+            remainder = _remainder_after(raw, prefix)
+            if remainder:
+                return f"«{remainder}» tiene {len(remainder)} caracteres."
+            return None
+    return None
+
+
+_JOKES = (
+    "¿Por qué los programadores confunden Halloween con Navidad? Porque OCT 31 == DEC 25.",
+    "Hay solo dos cosas difíciles en informática: ponerles nombre a las cosas y los errores de off-by-one… off-by-one.",
+    "¿Qué le dice una función a otra? «Nos vemos en el stack.»",
+    "¿Cuántos programadores hacen falta para cambiar una bombilla? Ninguno: es un problema de hardware.",
+)
+
+
+def _try_knowledge(text: str, model_name: str) -> str | None:
+    if re.search(r"(que version|tu version|version de jarvis|que build|en que version)", text):
+        return "Soy JARVIS-H build 10.7.0, edición producción (v28). La interfaz y el doctor lo muestran siempre."
+    if re.search(r"cuantas (herramientas|habilidades|skills)|cuantos skills", text):
+        return ("Tengo 186 habilidades registradas (184 seguras para el agente). "
+                "Las ves todas en el panel de herramientas: calculadora, fechas, "
+                "texto, archivos, voz, estudios creativos y más.")
+    if "que es ollama" in text:
+        return ("Ollama es el motor local que ejecuta mi modelo de lenguaje en "
+                "tu PC (sin nube): JARVIS-H le habla por http://127.0.0.1:11434. "
+                "Se descarga en ollama.com; al abrirlo ya sirve el modelo "
+                "configurado. En esta vista previa no hay Ollama, por eso "
+                "estoy en modo local.")
+    if re.search(r"que modelo (usas|necesitas)|cual es tu modelo|modelo de lenguaje|que modelo de ia", text):
+        return (f"Mi modelo principal configurado es {model_name} vía Ollama "
+                "(y qwen2.5-coder:7b para código). Si no responde: abre Ollama, "
+                "descarga el modelo con `ollama pull " + str(model_name) +
+                "` y verifica con `python main.py --doctor --llm`.")
+    if re.search(r"como funciona (tu|la) voz|voz (mr puzzles|rvc)|como hablas", text):
+        return ("Mi voz Mr. Puzzles (v27) es local: un TTS en español genera el "
+                "audio y el modelo RVC (.pth) lo transforma en tu GPU. Se usa "
+                "desde el panel «VOZ MR. PUZZLES · RVC» tras activar "
+                "voice.mr_puzzles.enabled; guía en docs/V27_MR_PUZZLES_VOICE.md.")
+    if re.search(r"donde (estas|vives|resides)|en que pais estas", text):
+        return ("Estoy en este equipo: JARVIS-H corre localmente y tus datos no "
+                "salen a la nube. Ahora mismo estoy en una vista previa sin "
+                "servidor de modelo, en modo local.")
+    if re.search(r"que edad tienes|cuantos anos tienes", text):
+        return "No tengo edad: soy software (build 10.7.0). Mi «cumpleaños» sería cada versión nueva."
+    if re.fullmatch(r"(que pasa|que esta pasando)( contigo| aqui)?", text):
+        return ("Estoy en modo local: la interfaz y las herramientas funcionan, "
+                "pero el modelo de lenguaje no responde. `python main.py --doctor --llm` "
+                "diagnostica el enlace en segundos.")
+    return None
+
+
+def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | None:
+    """Respuesta local sin modelo para intenciones simples; None si no aplica."""
+    raw = _bounded(message)
+    if not raw:
+        return None
+    text = _normalize(raw)
+    now = datetime.now()
+
+    arithmetic = _try_arithmetic(text)
+    if arithmetic:
+        return arithmetic
+
+    if re.fullmatch(r"que hora es.*|dime la hora.*|la hora actual.*", text):
+        return f"Son las {now:%H:%M} ({now:%d/%m/%Y})."
+    if re.search(r"\b(fecha de hoy|que dia es hoy|dia es hoy|fecha actual)\b", text):
+        return (f"Hoy es { _WEEKDAYS[now.weekday()]} {now.day} de "
+                f"{_MONTHS[now.month - 1]} de {now.year}.")
+
+    date_math = _try_date_math(text, now)
+    if date_math:
+        return date_math
+
+    units = _try_units(text)
+    if units:
+        return units
+
+    transformed = _try_text_transform(raw, text)
+    if transformed:
+        return transformed
+
+    if _GREETING_RE.match(text):
+        return _greeting_reply(now.hour)
+
+    if re.fullmatch(r"(como estas|que tal|como te va)(\s+hoy)?[?! ]*", text):
+        return ("Bien, gracias — en modo local y listo. "
+                + _MODO_LOCAL +
+                " ¿Qué necesitas?")
+
+    knowledge = _try_knowledge(text, model_name)
+    if knowledge:
+        return knowledge
+
+    if re.search(r"\b(chiste|algo gracioso|hazme reir)\b", text):
+        return _JOKES[sum(ord(c) for c in text) % len(_JOKES)]
+
+    if re.search(r"\b(estas ahi|sigues ahi|funcionas|me escuchas|respondes)\b", text) \
+            or "ollama" in text or "sin conexion" in text or "no respondes" in text:
+        return ("Estoy aquí, en modo local: la interfaz y mis herramientas "
+                "siguen activas, pero mi modelo de lenguaje no responde "
+                "ahora. " + _connection_steps(model_name))
+
+    if re.search(r"quien eres|tu nombre|c[oó]mo te llamas|eres (una )?(ia|humano|robot|persona)|que eres", text):
+        return ("Soy JARVIS-H, tu agente IA local: una aplicación que "
+                "conversa, usa herramientas locales y recuerda contexto "
+                "en este equipo. No soy una persona ni tengo conciencia; "
+                "mi calidad de conversación depende del modelo que "
+                "configures (por defecto, Ollama en tu PC).")
+
+    if re.search(r"que puedes hacer|que sabes hacer|ayuda|comandos|herramientas|que haces", text):
+        return ("Puedo ayudarte en dos niveles:\n"
+                "- Conversación completa con mi modelo de lenguaje: "
+                "preguntas, textos, código, planes y análisis (requiere "
+                "Ollama abierto con el modelo descargado).\n"
+                "- Herramientas locales del panel, sin modelo: las 186 "
+                "habilidades del catálogo (cálculos, fechas, texto, "
+                "archivos del proyecto…) se ejecutan desde la interfaz.\n"
+                "Ahora mismo, sin modelo, también puedo saludarte, decirte "
+                "la hora/la fecha y resolver cálculos simples: prueba "
+                "«¿cuánto es 6 × 7?» o «¿qué hora es?».")
+
+    if re.fullmatch(r"(gracias|muchas gracias|genial|perfecto|excelente)[.! ]*", text):
+        return "De nada. Aquí estoy para lo que necesites."
+
+    if re.fullmatch(r"(adios|chao|hasta luego|nos vemos|bye)([.! ]*jarvis)?[.! ]*", text):
+        return "¡Hasta luego! Cuando quieras seguimos — con Ollama abierto, además, conversando de todo."
+
+    if re.fullmatch(r"(prueba|test|estas|hola\?)[?! ]*", text):
+        return ("Aquí estoy: te leo bien. " + _MODO_LOCAL +
+                " Escríbeme qué necesitas.")
+    return None
+
+
+def _connection_steps(model_name: str) -> str:
+    model = str(model_name or "llama3:8b").strip() or "llama3:8b"
+    return (
+        "Para activar la conversación completa:\n"
+        "1. Abre Ollama en tu PC (o ejecútalo con `ollama serve`).\n"
+        f"2. Descarga el modelo si falta: `ollama pull {model}`.\n"
+        "3. Comprueba el enlace con `python main.py --doctor --llm`.\n"
+        "Si usas otro proveedor, revisa `JARVIS_LLM_BASE_URL` en tu `.env`. "
+        "Mientras tanto sigo en modo local para lo básico y las herramientas del panel."
+    )
+
+
+def unavailable_message(model_name: str = "llama3:8b", base_url: str = "") -> str:
+    """Guía de reconexión sin jerga técnica.
+
+    Conserva el prefijo histórico «No pude conectar con el motor
+    lingüístico» porque la planificación, la revisión y el backend lo
+    usan para detectar respuestas de proveedor caído; lo que cambia es
+    el resto: pasos accionables en vez del nombre de la excepción.
+    """
+    return ("No pude conectar con el motor lingüístico. "
+            "Sigo operativo en modo local para lo básico (saludos, hora, "
+            "cálculos simples y las herramientas del panel), pero la "
+            "conversación completa necesita el modelo. "
+            + _connection_steps(model_name))

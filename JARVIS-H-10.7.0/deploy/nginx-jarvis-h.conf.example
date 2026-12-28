@@ -1,0 +1,40 @@
+# JARVIS-H tras nginx: TLS + autenticación terminan en el proxy; el backend
+# escucha solo en loopback (127.0.0.1:8000) y nunca se expone a la red.
+#
+# Antes de usar: crea el certificado (Let's Encrypt o el tuyo), protege el
+# bloque con tu autenticación (basic_auth, OAuth2 Proxy, mTLS...) y guarda
+# el token de API en un archivo solo-legible por nginx si JARVIS_API_TOKEN
+# está activado en el backend. Sustituye todos los REPLACE_*.
+upstream jarvis_h_backend {
+    server 127.0.0.1:8000;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name REPLACE_TU_DOMINIO;
+
+    ssl_certificate     REPLACE_RUTA_FULLCHAIN;
+    ssl_certificate_key REPLACE_RUTA_PRIVKEY;
+
+    # Autenticación del borde (elige una; ninguna viene activada por defecto):
+    # auth_basic "JARVIS-H";
+    # auth_basic_user_file /etc/nginx/.htpasswd-jarvis;
+
+    client_max_body_size 32m;
+
+    location / {
+        proxy_pass http://jarvis_h_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Request-ID $request_id;
+        # Descomenta si el backend usa JARVIS_API_TOKEN (inyéctalo solo
+        # desde el proxy, tras su propia autenticación):
+        # proxy_set_header X-Jarvis-Api-Token "REPLACE_TOKEN_API_AQUI";
+        # Streaming SSE del chat:
+        proxy_buffering off;
+        proxy_read_timeout 600s;
+        proxy_send_timeout 600s;
+    }
+}

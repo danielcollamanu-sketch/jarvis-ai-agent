@@ -1,0 +1,18 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const code = fs.readFileSync(__dirname + '/../../frontend/static/emotion_voice.js', 'utf8');
+const sandbox = { globalThis: {}, window: undefined };
+vm.runInNewContext(code, sandbox);
+const voice = sandbox.globalThis.JHVoice;
+assert.equal(voice.detect('Interesante, ¿cómo descubrimos esa pista?'), 'curious');
+assert.equal(voice.detect('¡Excelente! Lo logramos.'), 'excited');
+assert.equal(voice.detect('Cuidado, hay un riesgo importante.'), 'concern');
+assert.equal(voice.detect('Vamos con este acertijo y una sorpresa.'), 'playful');
+assert.equal(voice.detect('Confirmado, esta es la solución.'), 'confident');
+assert.equal(voice.detect('Entiendo, estoy contigo y te apoyo.'), 'empathetic');
+assert.equal(voice.detect('Buenos días. ¿Qué hacemos?'), 'neutral');
+assert.ok(voice.prosody.excited.pitch > voice.prosody.neutral.pitch);
+assert.ok(voice.prosody.concern.rate < voice.prosody.neutral.rate);
+assert.ok(Object.values(voice.prosody).every(p => p.rate >= 0.85 && p.rate <= 1.15 && p.pitch >= 0.85 && p.pitch <= 1.15 && p.volume >= 0 && p.volume <= 1));
+console.log('emotion_voice: 10 assertions passed');

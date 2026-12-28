@@ -1,0 +1,9 @@
+# Dependencias base de JARVIS-H 6.5 (compatible con la línea 5.6–6.1)
+-r requirements.txt
+
+# Dependencias para ingesta documental PDF y DOCX.
+pypdf>=4.2.0,<7.0
+python-docx>=1.1.0,<2.0
+
+# OpenWakeWord no se habilita en 6.0: se mantiene fuera del entorno por defecto.
+# openwakeword>=0.6.0

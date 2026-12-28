@@ -1,0 +1,626 @@
+# IA — JARVIS-H 10.7.0 (restaurada desde Google Drive)
+
+La IA de tu carpeta **IA** de Google Drive ya está creada y ejecutándose en este
+repositorio, en la carpeta [`JARVIS-H-10.7.0/`](JARVIS-H-10.7.0/).
+
+## Procedencia y verificación
+
+- Origen: `JARVIS-H_10.7.0_Adaptive-Interaction-Showrunner-Tool-Workbench.zip`
+  (carpeta **IA** de tu Drive, 2.489.829 bytes).
+- **SHA-256 verificado** contra `JARVIS-H_10.7.0_SHA256.txt` de Drive:
+  `26743aa2f5f49d865febfb8a35b8a6620283945b7193be179b72d3cb3a935d9e` ✔ coincide.
+- Se revisó el código antes de ejecutarlo: sin claves hardcodeadas ni webhooks
+  de exfiltración. Es un agente con herramientas (subprocess/eval en skills),
+  con frenos por defecto: modo supervisado, aprobaciones, raíces permitidas,
+  control de escritorio deshabilitado y superficie solo-loopback por defecto.
+
+## Qué incluye (todo lo del proyecto)
+
+- **Interacción adaptativa 10.7.0**: 4 estilos de comunicación (conversación
+  natural, apoyo calmado, mentor paciente, anfitrión lúdico), profundidad
+  explicativa por niveles y **director de expresiones** por puntuación de
+  señales (filtra negaciones como «no hay ningún error»), con pack visual
+  **fan-made** de Mr. Puzzles (el pin de Pinterest de referencia exacta no fue
+  accesible; ver `JARVIS-H-10.7.0/docs/PINTEREST_REFERENCE_STATUS.md`).
+- **Guías de herramientas**: cada skill expone caso de uso, pasos, verificación,
+  recuperación ante fallos y límites; `tool_discover` transporta su guía.
+- **Backend FastAPI** (`backend/main.py`): chat SSE, memoria SQLite, tareas,
+  skills/registry, workflows, conocimiento, aprendizaje adaptativo,
+  evolución con aprobación, proyectos/artefactos, jobs en segundo plano,
+  notificaciones/recordatorios, diagnósticos de salud, perfiles y backups.
+- **Frontend** (`frontend/`): `app.js`, `face_expressions.js`,
+  `emotion_voice.js`, facepack showrunner (14 expresiones) y motor Canvas 2D.
+- **Voz**: síntesis/reconocimiento del navegador y proveedores locales
+  opcionales (Whisper/Piper/XTTS) desactivados por defecto.
+- **Configuración** en `config/config.yaml` + `config/personalities.yaml`
+  (personalidad `puzzle_showrunner`, voz `es-PE`).
+
+## Validación ejecutada aquí (2026-12-26)
+
+- `pytest -q` → **461 passed** (con extras de office: Pillow, openpyxl… y numpy).
+- `node --check` en `app.js`, `face_expressions.js`, `emotion_voice.js` ✔
+- Tests frontend `.cjs`: emotion_voice (10), canvas 2D smoke, face
+  expressions y face assets (14) ✔
+- Coincide con el `VALIDATION.txt` de tu paquete 10.7.0.
+
+## Cómo ejecutarla
+
+```bash
+cd JARVIS-H-10.7.0
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt   # + extras si los quieres
+.venv/bin/python main.py                          # http://127.0.0.1:8000
+```
+
+Por defecto escucha **solo en loopback** (127.0.0.1:8000). Solo para entornos
+controlados puedes fijar `JARVIS_HOST=0.0.0.0`, `JARVIS_PORT=...` y hosts
+extra en `JARVIS_ALLOWED_HOSTS=...` (parche mínimo aplicado en `main.py` y
+`backend/main.py`; sin esas variables, el comportamiento original no cambia).
+
+## Activar el motor de conversación (importante)
+
+La interfaz, la memoria, las skills locales y el sistema de cognición funcionan
+sin modelo, pero **las respuestas de chat necesitan un LLM** (OpenAI-compatible).
+Por defecto apunta a Ollama local (`llama3:8b` en `http://127.0.0.1:11434/v1`).
+En tu PC:
+
+```bash
+ollama pull llama3:8b
+ollama serve
+```
+
+o configura en `.env` (ver `.env.example`): `JARVIS_LLM_BASE_URL`,
+`JARVIS_LLM_API_KEY`, `JARVIS_MODEL_PRIMARY`, etc. Sin motor verás el aviso
+«No pude conectar con el motor lingüístico…», tal como está diseñado.
+
+## Relación con el agente anterior de este repo
+
+La carpeta raíz (`core/`, `device/`, `network/`, `skills/`, `main.py`) es la
+versión previa de `jarvis-ai-agent` y **se conserva intacta**. JARVIS-H 10.7.0
+es la línea posterior (otra arquitectura: `backend/`, `frontend/`, `voice/`,
+`tools/`, `engine/`) y vive en su propia carpeta para no mezclar ambas.
+
+## Mejora de procesamiento «best-of» (aplicada después de la restauración)
+
+A partir del ranking del Short «La mejor IA para cada cosa», el pipeline ahora
+incluye un **router por dominio** (`core/brain/best_of.py`): escribir →
+estilo Claude, investigar →Perplexity, apps/webs →Replit, estudiar →
+NotebookLM (desde tus documentos), programar →Claude Code y negocios →
+analista Claude, con ChatGPT como generalista de fallback. Sin llamadas
+extra al modelo: la especialización viaja en el brief operativo y en
+`cognitive_profile.best_of`. Además: caché LRU del análisis cognitivo
+(se repetía 2–3 veces por turno) y empaquetado de contexto sin duplicados
+(−52,8 % de caracteres en contexto solapado, benchmark local). Detalle y
+mediciones en [`JARVIS-H-10.7.0/docs/BEST_OF_PROCESSING.md`](JARVIS-H-10.7.0/docs/BEST_OF_PROCESSING.md).
+Tests: **473 passed** (461 originales + 12 nuevos en `tests/test_108_best_of_processing.py`).
+
+## Nota sobre tu Drive
+
+La reorganización de Drive quedó **propuesta y sin ejecutar** (esperando tu
+confirmación). En esta sesión solo se leyó la carpeta IA y se descargó el ZIP
+a este workspace para restaurarlo; no se movió, renombró, borró ni compartió
+nada en tu Drive.
+
+
+## Sprites del usuario e interfaz según boceto (aplicado)
+
+Se usó la **hoja de sprites aportada por el usuario** (Mr. Puzzles, 1080×1080,
+rejilla exacta de 60×60 px = 18×18 celdas, 201 tiles con contenido). De ella
+se generaron **24 expresiones** normalizadas a 320×320 en
+`JARVIS-H-10.7.0/frontend/static/facepacks/imported/` (+ `manifest.json` con
+sha256 por archivo). La hoja completa quedó archivada en
+`JARVIS-H-10.7.0/assets/characters/mr_puzzles/user-sprite-sheet.png`.
+Prioridad de render del avatar TV en `face_expressions.js`:
+**API `/api/face-assets` > pack de la hoja del usuario > pack incluido
+fan-made**. Estados asignados visualmente, p. ej. `maniacal` (sonrisa de
+terror, r0c5), `insane` (demonio, r2c13), `blushing` (corazones, r10c0),
+`narcissistic` (ojos $ , r10c3), `scheming` (trollface, r3c16).
+
+También se aplicó la **distribución del boceto del usuario**
+(`JARVIS-H-10.7.0/assets/interface-wireframe-v3.png`): historial de
+conversaciones en el rail izquierdo; herramientas en la barra superior;
+botón **SEGUNDO PLANO** arriba a la derecha; sugerencias sobre el chat; la
+respuesta de la IA como zona central principal; la TV con la expresión según
+la emoción/personalidad a la derecha del centro; el puerto del prompt abajo
+con el botón de hablar por audio integrado; botón **AJUSTES** en la franja
+inferior; y el panel **«lo que la IA quiere aprender»** (entrenamiento
+adaptativo) como rail vertical derecho extremo. Se conservaron todos los
+IDs funcionales existentes (tests + JS no se rompen).
+
+Tests tras este cambio: **478 passed** (pytest; +5 en
+`tests/test_109_interface_wireframe.py`) y los 5 tests frontend `.cjs` en
+verde (incl. `test_face_sheet_pack.cjs`, 10 assertions).
+
+
+## Método carpeta-agente + esfuerzo/respaldo (de los videos, sin tocar la base)
+
+Capa aditiva a partir de los videos «Crea tu primer AGENTE de IA en 15
+minutos» (Xavier Mitjana) y «Guía Completa de CLAUDE: de Cero a Experto
+2026» (Andrés Garza). Detalle en
+[`JARVIS-H-10.7.0/docs/AGENT_METHOD_AND_GROUNDING.md`](JARVIS-H-10.7.0/docs/AGENT_METHOD_AND_GROUNDING.md):
+
+- **Método carpeta-agente**: workspaces en `data/agent_workspaces/<slug>/`
+  con `contexto/`, `habilidades/`, `memoria/`, `proyectos/` y manual
+  `AGENTS.md` editable (en el panel «lo que la IA quiere aprender»). De una
+  corrección tuya, JARVIS-H extrae los criterios («siempre…», «nunca…») a
+  su memoria de criterios y puede consolidarlos en una **habilidad**
+  `SKILL.md` ordenada — el paso «primero a mano, luego bien a la primera»
+  del video. Si nombras un proyecto, su contexto del proyecto se carga solo.
+- **Esfuerzo por tarea** (guía Claude): nivel rápido/equilibrado/profundo
+  tipo Haiku/Sonnet/Opus según complejidad, evidencia y riesgo, con
+  directivas para investigar con fuentes, entregar documentos listos y
+  enseñar paso a paso. Tu elección de modo en la UI siempre manda.
+- **Reglas de oro** en cada brief: si falta información, preguntar en vez
+  de inventar; aplicar siempre los criterios del manual.
+- **Auditoría de respaldo**: marca «RESPALDO DÉBIL» cuando afirma cifras o
+  fechas sin citar fuentes (o con certeza absoluta sin evidencia); es
+  consultiva y no bloquea respuestas. Cuenta fuentes, no verifica la verdad.
+
+La base no se modificó: sin archivos de manual no hay contexto extra, y los
+tests previos siguen verdes. Tests: **492 passed** (478 + 14 en
+`tests/test_110_agent_method_processing.py`).
+
+
+## Sprites reemplazados + TV autónoma (sin botones)
+
+- Los 16 retratos del pack incluido (`facepacks/showrunner/`) fueron
+  **reemplazados por tiles de tu hoja** (RGBA 320×320, sha256 nuevo en el
+  manifiesto para invalidar caché; origen actualizado, sigue siendo
+  fan-made no oficial). Ya no se ve ningún retrato anterior: API propia >
+  tu hoja importada > pack incluido… y los tres son ahora tus sprites.
+- **La cara actúa sola mientras JARVIS-H habla**: cada fragmento del
+  streaming alimenta el detector de expresiones existente, así que la TV
+  cambia de expresión según lo que se está diciendo (alegre ante «excelente»,
+  preocupado ante un error, riendo ante una broma…) con un badge
+  «HABLANDO · EXPRESIÓN AUTOMÁTICA» y un brillo pulsante en la TV. La voz
+  (local o del navegador) también enciende ese modo sin tocar nada.
+- **Un poco autónoma en espera**: tras 20 s sin interacción, deriva
+  suavemente entre curiosidad/presunción/mofa/guiño cada ~14 s
+  («MODO AUTÓNOMO»); se suspende al hablar o al interactuar, y respeta
+  `prefers-reduced-motion`. Los botones de previsualización quedan como
+  atajo opcional (ya no hacen falta).
+- Interfaz: TV más grande y con panel fijo (sticky), y el rail derecho —
+  donde vive la TV — ahora también se ve en pantallas medianas y móvil
+  en lugar de ocultarse a ≤1180 px.
+
+Tests: `test_face_autonomy.cjs` (hablando + idle + supresiones),
+`tests/test_111_autonomous_face.py` (reemplazo píxel a píxel y hooks).
+Suite total: **495 passed** + los 6 tests frontend `.cjs` en verde.
+
+## Perfil del modelo adjunto: Qwen2.5-Coder-7B-Instruct replicado
+
+De los archivos que adjuntaste (config/tokenizer/README de
+**Qwen2.5-Coder-7B-Instruct**, Apache-2.0; los pesos de 15,2 GB no venían),
+JARVIS-H replicó su “ADN” de procesamiento sin tocar la base:
+
+- `config/model_profile.json` + `core/brain/model_profile.py`: arquitectura
+  (7,61B, 28 capas, vocab 152064), contexto 32768 → 131072 con YaRN y
+  **muestreo copiado verbatim** (temp 0.7, top_p 0.8, top_k 20, rep 1.1) con
+  ajuste por dominio (código 0.3, razonamiento 0.35, investigación 0.5).
+- `render_chatml()`: reimplementación fiel de su plantilla ChatML — system
+  único primero, bloque `<tools>`, respuestas `<tool_call>`, resultados
+  `<tool_response>` agrupados — para cuando se use su endpoint crudo.
+- Cableado real: cada turno expone `model_profile` en la cognición y reenvía
+  **`top_p=0.8` al proveedor** (chat y streaming) solo cuando el agente lo
+  pasa; la temperatura sigue gobernada por `task_temperatures`. Directivas de
+  “agente de código” y de contexto largo en el brief; `estimated_tokens` por
+  mensaje en `prompt_craft`.
+- El modelo quedó instalado como **cerebro técnico** en
+  `config/config.yaml` (`models.technical: qwen2.5-coder:7b`): en tu PC solo
+  falta `ollama pull qwen2.5-coder:7b` (o importar tu GGUF con el Modelfile
+  del documento, con los parámetros copiados).
+
+Detalle y límites honestos en
+[`JARVIS-H-10.7.0/docs/QWEN_CODER_PROFILE.md`](JARVIS-H-10.7.0/docs/QWEN_CODER_PROFILE.md).
+Tests: **502 passed** (495 + 7 en `tests/test_112_model_profile.py`).
+
+## Capa v11 — herramientas coder, autonomía supervisada e interfaz nueva
+
+Sobre el perfil Qwen: 3 herramientas nuevas (`js_syntax_check`,
+`code_scaffold`, `text_sections`; registro en 96 skills / 94 seguras), el
+agente acepta el protocolo nativo `<tool_call>{name,arguments}</tool_call>`
+además de su JSON propio, andamiaje de razonamiento profundo
+(descomponer → verificar → autocríticar) para el nivel `deep`,
+semi-autonomía supervisada (planes de pasos seguros ante objetivos
+abiertos, siempre con parada y permiso ante lo irreversible) e interfaz
+reescrita desde cero (`style.css` único) siguiendo el boceto: historial,
+herramientas, segundo plano, sugerencias, respuesta, TV con el sprite,
+prompt + audio, ajustes y panel «lo que la IA quiere aprender».
+
+Detalle en
+[`JARVIS-H-10.7.0/docs/CODER_TOOLS_AUTONOMY_AND_INTERFACE.md`](JARVIS-H-10.7.0/docs/CODER_TOOLS_AUTONOMY_AND_INTERFACE.md).
+Tests: **515 passed** (502 + 13 en `test_113/114/115`) + 6 `.cjs` frontend.
+
+## Expansión v12 — 41 herramientas más, cerebro ampliado, interfaz agrandada
+
+Registro: **96 → 137 skills** (135 seguras para el agente). Módulo nuevo
+`core/skills/expansion_tools.py` con utilidades deterministas de texto,
+codificación, datos, desarrollo (validador JSON Schema, SemVer, cron real),
+red y fechas — todas acotadas, sin red ni efectos secundarios. El cerebro
+crece: más verbos y mappings en la autonomía supervisada, checklists de
+verificación por dominio en el razonamiento profundo (v1.1.0) y más
+cobertura en la pasada de verificación. La interfaz se agranda: sección
+«Universo de herramientas» con 36 accesos directos en la vista de
+habilidades, TV del sprite de 216 → 254 px y tipografía mayor en todo el
+escenario (IDs y ganchos del boceto intactos).
+
+Detalle en
+[`JARVIS-H-10.7.0/docs/EXPANSION_V12.md`](JARVIS-H-10.7.0/docs/EXPANSION_V12.md).
+Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
+
+- **Entrega completa + v13 (Opus 5.5)**: previsualización en vivo verificada y
+  ZIP con todos los archivos de la IA (`JARVIS-H-10.7.0-completo.zip`). 8
+  herramientas coder nuevas (`git_diff_parse`, `jwt_decode`, `sql_query_builder`,
+  `env_file_audit`, `function_extract`, `http_status_info`, `uuid_parse`,
+  `markdown_to_text`) → **145 skills** (143 seguras). Autocrítica
+  (`verification_pass`) cableada en el agente solo en nivel profundo, pedido
+  con el conteo de citas del grounding y expuesta en el evento `end`
+  (consultiva). Corregido el bug de clave `tier`/`effort_tier` que impedía
+  activar el razonamiento profundo en el flujo real, y añadido bonus de
+  ranking para el núcleo cotidiano en consultas genéricas. Tests: **532
+  passed** + 6 `.cjs`. Detalle en
+  [`JARVIS-H-10.7.0/docs/HANDOVER_AND_V13.md`](JARVIS-H-10.7.0/docs/HANDOVER_AND_V13.md).
+- **v14 «al tope»**: 12 herramientas deterministas nuevas (`levenshtein_distance`,
+  `summarize_text`, `case_convert`, `config_parse` con secretos enmascarados,
+  `timezone_convert`, `cron_describe`, `xml_pretty`, `log_filter`,
+  `integer_tools`, `business_days`, `markdown_table`, `json_to_csv`) → **157
+  skills** (155 seguras). Caché de tokens en el ranker (sin cambio de
+  comportamiento) y auditoría de descripciones frente a la canonicalización de
+  sinónimos del tokenizador («suma»/«raíz»→`calculator`). Interfaz: sección
+  «DATOS Y DEV · V14» con 12 tarjetas y contadores a 157. Tests: **545 passed**
+  + 6 `.cjs`. ZIP completo regenerado. Detalle en
+  [`JARVIS-H-10.7.0/docs/V14_MAXIMUM.md`](JARVIS-H-10.7.0/docs/V14_MAXIMUM.md).
+- **v15 «Perfección»**: 9 herramientas nuevas (`git_log_parse`, `yaml_pretty`
+  con enmascarado, `word_diff`, `sparkline`, `iban_tools` mod-97,
+  `phone_normalize` E.164, `binary_codec`, `text_wrap`, `moon_phase`) → **166
+  skills** (164 seguras). Guardarraíles permanentes en `test_119`: auditoría
+  anti-secuestro del token canónico `calculator` y consulta matemática en
+  español. `deep_reasoning` v1.2.0: alias `code→coding`/`business→planning`
+  (los checklists por dominio nunca se aplicaban con los nombres cortos de
+  `prompt_craft`) + ítems enlazados a las herramientas recientes. Interfaz:
+  sección «PERFECCIÓN · V15». Tests: **558 passed** + 6 `.cjs`; LOC 37.375.
+  Detalle en
+  [`JARVIS-H-10.7.0/docs/V15_PERFECTION.md`](JARVIS-H-10.7.0/docs/V15_PERFECTION.md).
+- **v16 Procesamiento + cara + herramientas a prueba de errores**: métodos de
+  las guías «stack de IAs» (Paco Vida), «así funciona la IA» (Luis René) y
+  «cómo aprende una IA» (Sinaptik). Procesamiento: detección de información en
+  vivo con búsqueda obligatoria, circuito de documentos largos
+  (`text_sections`→`summarize_text`→síntesis) con perfil `documentos` estilo
+  Gemini, preguntas de profundización estilo Perplexity, verificación de
+  cifras/fechas sin fuente, `deep_reasoning` 1.3.0. Cara: `expressSweep` hace
+  que la expresión siga el contenido frase a frase mientras la IA habla
+  (audio local y síntesis del navegador), parado automático al terminar;
+  léxico ES/EN ampliado. Herramientas: auditoría de mutación sobre las 166
+  skills (2 crashes reales corregidos en `readability_score` y
+  `bmi_calculator`; 0 crashes tras el arreglo) y potencia nueva en `time_now`
+  (IANA), `uuid_generator` (v5), `json_path_query` (negativos y `[*]`) y
+  `sentiment_analysis` (lexicón y negación). Tests: **572 passed** + 6 `.cjs`;
+  LOC 37.820. Detalle en
+  [`JARVIS-H-10.7.0/docs/V16_PROCESSING_FACE_AND_TOOLS.md`](JARVIS-H-10.7.0/docs/V16_PROCESSING_FACE_AND_TOOLS.md).
+- **v17 Online/Offline + profundidad + herramientas complejas**: modo
+  ONLINE/OFFLINE verdadero (`core/brain/connectivity.py` espejo de
+  `BRAVE_SEARCH_API_KEY` + override `JARVIS_MODE`), endpoint
+  `GET /api/connectivity`, directiva OFFLINE en el procesamiento y distintivo
+  ●/○ en la interfaz con sondeo. Razonamiento más profundo: señal
+  «varias preguntas» en el esfuerzo, `deep_reasoning` 1.4.0 (política de
+  supuestos, doble verificación de cifras, extracción de supuestos en
+  `verification_pass`). Herramientas: 6 complejas nuevas
+  (`json_schema_generate`, `table_pivot`, `text_redact` con checksums,
+  `log_analyze` por firmas, `markdown_report_builder`, `regex_explain`) →
+  **172 skills** (170 seguras); `calculator` +5 funciones, `hash_text`
+  +sha3_256. Cara autónoma re-verificada escribiendo por chunks. Tests:
+  **591 passed** + 6 `.cjs`; re-auditoría de mutación: 0 crashes; LOC 38.808.
+  Detalle en
+  [`JARVIS-H-10.7.0/docs/V17_ONLINE_OFFLINE_DEPTH.md`](JARVIS-H-10.7.0/docs/V17_ONLINE_OFFLINE_DEPTH.md).
+- **v18 Perfeccionamiento (auditoría profunda)**: guardia ReDoS única
+  (`pattern_is_risky`/`run_bounded` en `expansion_tools`) aplicada a
+  `regex_tester`, `regex_extract`, `regex_explain`, `pattern` de JSON Schema
+  y la nueva `regex_replace` (antes `regex_tester` se colgaba >20 s con
+  `(a+)+$`). `loan_schedule`: tope de tasa 1000 % y overflow → error claro
+  (fallo real de fuzz). Frontera del agente documentada
+  (`AGENT_EXCLUDED_SKILLS = {secure_token, task_create}` + pin). Auditoría
+  CSRF: 0 rutas sin protección. Pyflakes limpio (~25 muertos fuera),
+  `list_stats` O(n²)→Counter, test flaky de experiencias estabilizado
+  (ventana de 100 filas). Procesamiento: señal de corrección del usuario en
+  `prompt_craft`, marcas de sobreconfianza en `verification_pass`,
+  `llm_configured` en conectividad/badge, pausa de la cara al ocultar la
+  pestaña. Herramientas: `regex_replace`, `timestamp_parse`,
+  `json_yaml_convert` → **175 skills** (173 seguras). Tests: **615 passed**
+  + 6 `.cjs`; fuzz 0 crashes; LOC 39.610. Detalle en
+  [`JARVIS-H-10.7.0/docs/V18_PERFECTION_PASS.md`](JARVIS-H-10.7.0/docs/V18_PERFECTION_PASS.md).
+- **v19 Bucle pide→mira→corrige (estilo Opus 5.6)**: batería benchmark de
+  16 tareas exactas (`test_124`, marcador perfecto) que duplica las pruebas
+  de los vídeos a escala determinista. Herramientas: `code_verify_loop`
+  (escribe→prueba→corrige estático, sin ejecutar: sintaxis con sugerencia,
+  heurísticas de nombres/imports, conteo de asserts), `invoice_organizer`
+  (facturas con duplicadas, totales y prioridad de pago) y `quiz_builder`
+  (quiz jugable con rondas, dificultad ×1/×2/×3 y aprobado 60 %) →
+  **178 skills** (176 seguras). Procesamiento: `deep_reasoning` 1.5.0
+  (`self_review` «mira tu borrador como una pantalla», `completeness`
+  anti-brevity), `verification_pass` con `review_score` 0-100 y acciones de
+  auto-revisión, señal de corrección con verbos de ajuste iterativo.
+  Interfaz: botón **DETENER** que aborta el streaming conservando el texto
+  parcial y deteniendo la cara. Tests: **627 passed** + 6 `.cjs`; fuzz 0
+  crashes; LOC 40.550. Detalle en
+  [`JARVIS-H-10.7.0/docs/V19_OPUS56_LOOP.md`](JARVIS-H-10.7.0/docs/V19_OPUS56_LOOP.md).
+- **v20 Tareas complejas**: `workflow_compose` gana pasos condicionales
+  (`when` con `$ref`/`equals`: saltar sin romper el flujo) y opcionales
+  (`optional`: su fallo ya no detiene las ramas independientes; el fallo
+  duro conserva el comportamiento anterior). Herramientas: `csv_reconcile`
+  (diff por clave de dos CSV), `schedule_conflicts` (solapes por
+  persona/recurso con minutos) y `table_join` (JOIN SQL) → **181 skills**
+  (179 seguras). `text_redact` suma DNI/NIE con checksum mod-23 y JWT.
+  Procesamiento: señal multiparte en `prompt_craft` (pasos verificados) y
+  bandera de texto largo sin estructura en `verification_pass`.
+  Correcciones por fuzz agresivo: 8 puntos `int()` ya capturan
+  `OverflowError` (uuid/secure_token/_integer/http_status…). Interfaz:
+  Ctrl+K al buscador y grupo «COMPLEJAS · V20». Tests: **638 passed** + 6
+  `.cjs`; fuzz 0 crashes; LOC 41.225. Detalle en
+  [`JARVIS-H-10.7.0/docs/V20_COMPLEX_TASKS.md`](JARVIS-H-10.7.0/docs/V20_COMPLEX_TASKS.md).
+- **v21 Previsualización visible + interfaz del boceto**: la preview de
+  Arena no cargaba por dos bloqueos — bind a `127.0.0.1` y cabeceras
+  anti-iframe (`X-Frame-Options: DENY`, `frame-ancestors 'none'`) más
+  `TrustedHost` solo-loopback. Ahora: `_build_trusted_hosts()` pura
+  (loopback por defecto; `*.e2b.app` solo con
+  `JARVIS_ALLOW_PREVIEW_HOSTS=1`) y framing `SAMEORIGIN`/`'self'` solo con
+  ese opt-in (por defecto DENY intacto, pins de seguridad verdes). Arranque
+  preview: `JARVIS_HOST=0.0.0.0 JARVIS_ALLOW_PREVIEW_HOSTS=1`. Interfaz:
+  icono de la IA (favicon + cara TV 254 px) con la leyenda del boceto
+  «Expresión según su emoción y personalidad…» bajo la expresión, barra
+  superior con HERRAMIENTAS y SEGUNDO PLANO en la esquina, buscador con
+  pista de Ctrl+K. Tests: **646 passed** + 6 `.cjs`; LOC 41.464. Detalle en
+  [`JARVIS-H-10.7.0/docs/V21_PREVIEW_AND_INTERFACE.md`](JARVIS-H-10.7.0/docs/V21_PREVIEW_AND_INTERFACE.md).
+- **v22 Barra centrada + herramientas anchas + emoción por tu pedido y tu tono**:
+  el puerto del prompt y la ventana de chat quedan centrados a 880 px; las
+  rejillas laterales pasan de 205/320/270 a 252/336/288 (y 244/232 en
+  pantallas ≤1180 px, el tamaño de la captura). La cara y la voz ahora leen
+  la **entrega** de tu mensaje (`deliveryCues`: mayúsculas, `¡!`, `??`, emoji,
+  urgencia) además de su contenido (`requestEmotion`), con `onRequest` al
+  enviar, siembra del primer frame en `speakingText`/`expressSweep`,
+  cierre empático ante tono negativo fuerte y prosodia que escucha tu tono
+  (`JHVoice.detect(texto, pedido)`). Tres herramientas nuevas espejo en el
+  servidor —`emotion_analyze`, `tone_rewrite` (7 tonos con registro de
+  cambios) y `speech_script`— para **184/182**, con el secuestro de ranking
+  `noticia→search` diagnosticado y corregido en las pistas. Tests:
+  **661 passed** + 7 `.cjs`; fuzz 5.562 llamadas, 0 crashes. Detalle en
+  [`JARVIS-H-10.7.0/docs/V22_CENTERED_EMOTION.md`](JARVIS-H-10.7.0/docs/V22_CENTERED_EMOTION.md).
+- **v23 Reconstructor + laboratorio local**: dos piezas aportadas por el usuario
+  (generadas con otra IA), revisadas y probadas antes de integrarlas.
+  `tools/reconstruir_jarvis.py` convierte el `.txt` completo de vuelta en el
+  árbol de archivos con validación estricta de rutas (sin `..`, sin nombres
+  reservados de Windows, sin duplicados case-fold; nunca sobrescribe) —
+  round-trip verificado: 241/241 archivos sin diferencias reales.
+  `jarvis_lab.py` es un laboratorio CLI independiente (solo Ollama en
+  localhost, sin tocar servidor ni permisos): modo profundo en 4 etapas
+  plan→borrador→revisión→final con revisor opcional en otro modelo, memoria
+  SQLite por proyecto que solo guarda lo aprobado con `recordar`, fuentes
+  `--fuente` como datos no verificados e imágenes vía modelo visual local;
+  honesto en que revisar no verifica hechos ni ejecuta código. Sin
+  habilidades nuevas (184/182 intactos); suite **670 passed**. El `.txt`
+  de entrega se regeneró como v23 con ambas piezas. Detalle en
+  [`JARVIS-H-10.7.0/docs/V23_LAB_AND_REBUILDER.md`](JARVIS-H-10.7.0/docs/V23_LAB_AND_REBUILDER.md).
+- **v24 Método del laboratorio como habilidades**: `deep_task_scaffold` lleva el
+  flujo de 4 etapas del `jarvis_lab` al agente como andamiaje puro (plan con
+  criterios de aceptación observables, borrador, contraste y versión final,
+  con notas relevantes rankeadas, etiquetas evidencia/inferencia/dato
+  faltante y límites honestos) y `memory_recall_rank` rankea notas ya
+  confirmadas por solape de palabras sin tocar disco — **186/184**. La
+  directiva multiparte de `prompt_craft` suma criterios de aceptación y
+  etiquetado de evidencia; el reconstructor gana modo `--check` (valida y
+  resume sin escribir). Tests: **680 passed** + 7 `.cjs`; fuzz 5.628 llamadas,
+  0 crashes. Detalle en
+  [`JARVIS-H-10.7.0/docs/V24_LAB_SKILLS.md`](JARVIS-H-10.7.0/docs/V24_LAB_SKILLS.md).
+- **v25 Edición Producción (fin del prototipo)**: `python main.py --doctor`
+  audita el despliegue antes de arrancar (Python, dependencias, config
+  válida, directorios escribibles, quick_check SQLite en solo lectura,
+  disco, versión declarada y sonda LLM con `--llm`) y el arranque se niega
+  con código 2 si la config es inválida. `JARVIS_ENV=production` prohíbe
+  hosts de preview, exige `JARVIS_API_TOKEN` fuera de loopback (middleware
+  401 con exención de salud) y cierra la doc OpenAPI salvo apertura
+  explícita. Logs rotativos acotados con JSON en producción y
+  `X-Request-ID` correlado en cada respuesta; sondas `/healthz` y
+  `/readyz`. Despliegue reproducible: Dockerfile sin privilegios +
+  HEALTHCHECK, compose solo-loopback, systemd con preflight obligatorio
+  y endurecimiento, nginx TLS de ejemplo, CI en GitHub (doctor + pytest
+  + frontend .cjs). Detalle en
+  [`JARVIS-H-10.7.0/docs/PRODUCTION.md`](JARVIS-H-10.7.0/docs/PRODUCTION.md).
+- **v26 Degradación elegante sin modelo**: sin Ollama ya no hay
+  `APIConnectionError` al saludar. `core/brain/offline_fallback.py`
+  responde en local lo básico (saludos «hola» incluido el caso de la
+  captura, hora/fecha, aritmética AST acotada, identidad, capacidades y
+  estado) y para el resto guía la reconexión (`ollama pull`,
+  `main.py --doctor --llm`) conservando el prefijo histórico que
+  planificación/revisión detectan. Tras agotar intentos la salud queda
+  `offline` y lo simple responde al instante; la habilidad `calculator`
+  acepta `× ÷ −` y coma decimal. Tests: **705 passed** + 7 `.cjs`.
+  Detalle en
+  [`JARVIS-H-10.7.0/docs/V26_OFFLINE_FALLBACK.md`](JARVIS-H-10.7.0/docs/V26_OFFLINE_FALLBACK.md).
+- **v27 Voz Mr. Puzzles (RVC local)**: integración completa del paquete
+  aportado (NVIDIA + TTS local) sobre el JARVIS-H real: pipeline
+  texto→XTTS/Piper→RVC→WAV (`voice/rvc_config|tts_engine|rvc_engine|
+  mr_puzzles_pipeline|player`), conversión con argv fijo sin shell y
+  timeout, pitch por emoción, endpoints status/synthesize/audio con
+  CSRF y rate-limit, panel «VOZ MR. PUZZLES · RVC» en la interfaz,
+  check en el doctor, config `voice.mr_puzzles` + variables
+  `MR_PUZZLES_*`/`RVC_*` y `.gitignore` para que el `.pth` nunca se
+  versione. Apagada por defecto; sin motor/modelo responde 503 con la
+  lista exacta de piezas faltantes. Detalle en
+  [`JARVIS-H-10.7.0/docs/V27_MR_PUZZLES_VOICE.md`](JARVIS-H-10.7.0/docs/V27_MR_PUZZLES_VOICE.md).
+- **v28 Resiliencia LLM + modo local ampliado**: arreglo en origen del
+  «No pude conectar con el motor lingüístico» — cortocircuito de 60 s tras
+  agotar los intentos (sin tormenta de reintentos ni spam en el log; lo
+  simple se responde al instante en local y un éxito lo limpia al
+  momento), cliente httpx `trust_env=False` solo para loopback (un
+  `HTTP_PROXY` del entorno ya no rompe Ollama abierto en 127.0.0.1), y
+  modo local más capaz: conversiones de unidades, transformaciones de
+  texto (al revés, mayúsculas/minúsculas, conteos), fechas (mañana, ayer,
+  días para Navidad/fin de año), conocimiento de sí mismo y chistes.
+  Limpieza total: pyflakes con 0 hallazgos en todo el árbol. Suite 735
+  passed + 7/7 `.cjs`; pruebas nuevas en
+  `JARVIS-H-10.7.0/tests/test_134_v28_llm_resilience.py` (17).
+- **v29 Labs como herramientas reales**: las tarjetas del launcher
+  (Game/App&Web/Creative studios, Office, Audio, Video, Learning,
+  Research, PC Control, Voice y Project Command) ya no rellenan el chat
+  con prompts: cada una abre su propio laboratorio en el panel
+  `#lab-panel` con controles funcionales conectados a endpoints reales
+  (plan de estudios, proyectos y plantillas, documentos DOCX/PDF,
+  media FFmpeg, aprendizaje supervisado, apps de PC permitidas,
+  perfiles/Mr. Puzzles y tareas). Research suma `POST /api/research`
+  (web Brave si hay `BRAVE_SEARCH_API_KEY` + conocimiento y memoria
+  locales, sin inventar resultados cuando no hay clave). Suite 742
+  passed + 7/7 `.cjs`; pruebas en
+  `JARVIS-H-10.7.0/tests/test_135_v29_labs.py` y launcher actualizado
+  en `test_68_tool_launcher.py`. Detalle en
+  [`JARVIS-H-10.7.0/docs/V29_LABS.md`](JARVIS-H-10.7.0/docs/V29_LABS.md).
+- **v30 Navegación real + cero prompts + interfaz renovada**: corregido
+  el bug que hacía parecer decorativas las pestañas — la regla
+  `#chat-view{display:flex}` (id) ganaba a `.view{display:none}` y el
+  chat nunca se ocultaba; ahora cada pestaña sustituye de verdad (con
+  guarda ante destinos ausentes, subida al inicio y cargadores
+  perezosos intactos). El universo de herramientas ya no rellena el
+  chat: 82 tarjetas con `data-tool` abren su panel dedicado (18) o el
+  nuevo **Ejecutor de herramientas** precargado con la skill
+  (`POST /api/skills/run`, catálogo completo, ejemplo `input_hint`);
+  el chip de flujo abre `workflow_compose` en el ejecutor y los 6
+  atajos del héroe preparan el objetivo en el panel de especialistas.
+  `data-prompt` desaparece de toda la página. Renovación CSS:
+  pestañas píldora con punto de estado, entrada animada de vistas,
+  paneles consistentes, foco dorado, destello al abrir herramienta y
+  scrollbars discretas. Suite 752 passed + 7/7 `.cjs`; pruebas en
+  `JARVIS-H-10.7.0/tests/test_136_v30_interface.py` (incl. auditoría
+  de referencias DOM y ejecución real de habilidad). Detalle en
+  [`JARVIS-H-10.7.0/docs/V30_INTERFACE.md`](JARVIS-H-10.7.0/docs/V30_INTERFACE.md).
+- **v31 Fix «los labs no responden» (caché de assets)**: diagnóstico
+  reproduciendo los clics en un DOM real (jsdom): los 11 labs, el
+  ejecutor, las pestañas y el héroe funcionan sin errores JS. La causa
+  en el navegador era la caché: el HTML nuevo traía las tarjetas
+  `data-lab`, pero el `app.js` cacheado era anterior a v29 y nunca las
+  cableaba (las URLs iban sin versión). Arreglo: assets versionados
+  `?v=31` (CSS + emotion_voice/face_expressions/app) para que ningún
+  navegador reutilice código viejo tras una actualización, y
+  `Cache-Control: no-cache` en la página raíz. Suite 756 passed +
+  7/7 `.cjs`; pruebas en
+  `JARVIS-H-10.7.0/tests/test_137_v31_asset_versioning.py`.
+- **v32 Paleta de comandos, persistencia y ZIP completo**: paleta
+  Ctrl/Cmd+K que busca entre los 11 labs, las vistas y las 186
+  habilidades (↑↓/Enter/Esc) y abre la herramienta elegida; la vista
+  y el lab activos se recuerdan tras recargar (`localStorage`); badge
+  vivo del motor en la barra lateral desde `/api/connectivity`;
+  Ctrl+Enter ejecuta la habilidad en el Ejecutor de skills. Suite
+  761 passed + 7/7 `.cjs`; pruebas en
+  `JARVIS-H-10.7.0/tests/test_138_v32_features.py`. Entregable ZIP
+  completo `JARVIS-H-10.7.0-v32-completo.zip` (332 archivos, 5,93 MB)
+  verificado con instalacion limpia en Python (venv + `pip install
+  -r requirements.txt` + arranque real).
+- **v33 Integración del paquete externo (juego + docs)**: el laboratorio
+  de juegos estrena el **2D Engine Lab** jugable (motor Canvas con
+  bucle fijo, entidades, cámara y diagnóstico F3) embebido con iframe
+  y pantalla completa, servido desde `/static/game/`. Se incorporan a
+  `docs/` la personalidad del Showrunner, la voz adaptativa, la guía
+  de clonación XTTS y el modelo de seguridad. El icono subido resultó
+  idéntico al favicon ya integrado (misma huella md5) y el facepack
+  «showrunner» ya existía con cortes de 320×320. No se integraron el
+  tokenizer Qwen sin pesos, la validación con cifras no verificables
+  (776) ni capturas de interfaces antiguas. Suite 766 passed + 7/7
+  `.cjs`; pruebas en
+  `JARVIS-H-10.7.0/tests/test_139_v33_integrations.py`. ZIP completo
+  `JARVIS-H-10.7.0-v33-completo.zip` (341 archivos, 5,96 MB) con
+  instalación limpia en Python verificada.
+- **v34 Anti-glitch, sprites HD y más juego**: se suavizan las
+  animaciones infinitas (anillos orbitales lentos, destello de panel
+  único y corto, escala de la cara al hablar casi imperceptible),
+  bloque `prefers-reduced-motion` que apaga el movimiento, precarga
+  de sprites para cambiar de expresión sin parpadeos y el iframe del
+  juego ya no corre oculto: carga solo al abrir el lab (con botón
+  RECARGAR). Sprites del Showrunner e importados de 320×320 a
+  **640×640** con realce de nitidez y color (manifiestos
+  regenerados). El 2D Engine Lab crece: 3 niveles, dash (Shift/⚡)
+  que atraviesa drones sin daño, sonido sintetizado conmutable,
+  récord persistente, controles táctiles y pausa al ocultar la
+  pestaña. Suite 771 passed + 7/7 `.cjs`; pruebas en
+  `JARVIS-H-10.7.0/tests/test_140_v34_antiglitch_game.py`. ZIP
+  completo `JARVIS-H-10.7.0-v34-completo.zip` (342 archivos,
+  12,09 MB) con instalación limpia en Python verificada.
+
+
+
+
+
+
+- **v35 Solo el sprite, voz integrada y anti-glitch profundo**: se
+  elimina la cara CSS (cejas, ojos, nariz, boca y mejillas; 71
+  reglas) que vivía detrás del sprite: en la pantalla de la TV solo
+  queda Mr. Puzzles. La voz se integra en el sprite: un medidor
+  WebAudio sigue el volumen real del audio y mueve el sprite al
+  hablar (con síntesis del navegador, pulso suave generado), y el
+  panel gana los botones PROBAR VOZ / DETENER. Segunda pasada
+  anti-glitch: fuera `backdrop-filter` y `transition:all`, anillos
+  orbitales y orbe estáticos, destello de panel eliminado, reloj
+  con cifras tabulares sin saltos, fundido suave al cambiar de
+  expresión, los sondeos duermen con la pestaña oculta y los labs
+  abren sin desplazamiento animado. Suite 775 passed + 7/7 `.cjs`
+  de la cara; pruebas en
+  `JARVIS-H-10.7.0/tests/test_141_v35_sprite_voice.py`. ZIP completo
+  `JARVIS-H-10.7.0-v35-completo.zip` (343 archivos, 12,09 MB) con
+  instalación limpia en Python verificada.
+- **v36 Layout según el boceto v3 + investigación del paquete externo**:
+  la navegación deja la columna izquierda y pasa a una barra
+  horizontal **HERRAMIENTAS** bajo el encabezado; el panel HISTORIAL
+  crece en la columna izquierda; una fila de **SUGERENCIAS** (6 chips)
+  se sienta sobre el puerto del prompt reutilizando el manejador
+  `data-objective`; el pie suma LAB VOZ / LAB JUEGOS junto a
+  AJUSTES. La rejilla de 4 columnas (historial → centro → TV →
+  aprender) ya existía del boceto original y se conserva. De los
+  paquetes de ChatGPT se integra lo verificable: auditoría v32 en
+  `docs/` (con nota), el boceto como referencia, el workflow de
+  Windows Desktop adaptado a la raíz del repo, `main.py` con
+  arranque tolerante (el doctor corre antes de cargar la config y
+  `--version` tiene respaldo en VERSION) y
+  `requirements-browser.txt`. Investigación sin cambios por
+  idénticos (mismo md5): action_engine, permissions,
+  emotion_voice, streaming, jarvis_lab, pyproject, requisitos de
+  voz/automation y docs de voz/seguridad/personalidad. No
+  integrados: manifiesto v33 ni changelog/readme con cifras no
+  verificables (776 pruebas / 190 herramientas frente a las
+  reales). Suite 780 passed; pruebas en
+  `tests/test_142_v36_wireframe.py` (test_136 ajustado: cuenta
+  héroe y sugerencias por separado). ZIP completo
+  `JARVIS-H-10.7.0-v36-completo.zip` (347 archivos, 12,13 MB) con
+  instalación limpia en Python verificada.
+- **v37 Voz Mr. Puzzles endurecida (investigación 3ª tanda)**: se
+  adoptan las versiones reforzadas de los 5 módulos de voz tras
+  verificarlas contra la suite: RVC valida cabeceras WAV RIFF/WAVE
+  de entrada y salida y rechaza rutas simbólicas; XTTS exige
+  `model.pth`/`config.json` locales (nada se descarga en frío) y
+  rechaza enlaces en pesos/config; Piper (`local_voice`) valida la
+  firma WAVE completa; el pipeline confina la salida al directorio
+  privado, publica con escritura atómica y pasa las rutas XTTS
+  desde `VoiceConfig` (campos nuevos + entorno
+  `JARVIS_XTTS_MODEL`/`JARVIS_XTTS_CONFIG`);
+  `synthesize_with_piper` acepta `project_root`. Se corrigen dos
+  variables muertas en `mr_puzzles_status` (pyflakes) y los dobles
+  WAV de `test_133` pasan a cabeceras válidas. El resto de la tanda
+  llegó idéntico (mismo md5): tools (app_control, compile_lockfile,
+  desktop, file_imports, filesystem, media_processor,
+  reconstruir_jarvis, restore_backup, scripts, system_monitor),
+  `authorized_profiles`, `background_listener`, `player` y
+  `action_engine`; `__init__-2.py` venía vacío. Suite 784 passed;
+  pruebas en `tests/test_143_v37_voice_hardening.py`. ZIP completo
+  `JARVIS-H-10.7.0-v37-completo.zip` (348 archivos, 12,14 MB) con
+  instalación limpia en Python verificada.
+- **v38 — interfaz reacomodada desde 0, sin borrar nada.** El DOM no
+  cambia (468 ids únicos, mismas tarjetas y vistas); solo cambia el
+  orden visual por CSS: en el chat la bienvenida y el protocolo del
+  Showrunner suben arriba (antes quedaban debajo del prompt), siguen
+  los labs, la consola cognitiva, la guía, la conversación y el prompt
+  cierra fijo; a la izquierda el HISTORIAL va primero (alto), luego
+  ESTADO y CAPACIDADES; a la derecha, bajo la TV, van SEÑALES y
+  REGISTRO. La barra HERRAMIENTAS queda fija bajo la superior y la
+  pestaña activa por fin se marca (desde v36 no tenía estilo). Suite
+  **789 passed**; pruebas en `tests/test_144_v38_layout.py`. La tanda
+  de tests recibida se verificó por md5: 12 archivos idénticos ya
+  integrados (los 7 `.cjs` de frontend OK con node y
+  test_67/68/70/81/90); 6 copias (test_75/80/91/102/103) traían la
+  cifra falsa de 190 skills frente a las 186 reales y no se adoptaron.
+  ZIP completo `JARVIS-H-10.7.0-v38-completo.zip` (349 archivos,
+  12,14 MB) con instalación limpia verificada.

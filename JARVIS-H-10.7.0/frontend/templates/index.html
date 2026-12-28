@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="jarvis-token" content="__JARVIS_CSRF_TOKEN__">
+  <meta name="jarvis-api-token" content="__JARVIS_API_TOKEN__">
+  <meta name="theme-color" content="#0b0b16">
+  <title>JARVIS-H | Intelligent Workspace</title>
+  <link rel="icon" type="image/png" sizes="512x512" href="/static/jarvis_h_icon.png">
+  <link rel="shortcut icon" href="/static/jarvis_h_icon.png">
+  <link rel="stylesheet" href="/static/style.css?v=38">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-mark"><span>J</span><i></i></div>
+        <div><div class="brand-name">JARVIS-H</div><div class="brand-subtitle">PUZZLE SHOWRUNNER / ADVANCED COGNITIVE CORE <span>10.5</span></div></div>
+      </div>
+      <div class="top-center"><span class="pulse-dot"></span><span id="system-label">INICIALIZANDO SISTEMAS</span></div>
+      <div class="top-right"><button id="btn-command-palette" class="button neutral-button" type="button" title="Buscar laboratorio, pestaña o herramienta (Ctrl+K)">⌘K BUSCAR</button><span class="local-badge" id="backend-badge" title="Estado del motor de lenguaje (Ollama)">BACKEND LOCAL</span><button id="btn-goto-background" class="button neutral-button nav-tab" type="button" data-view="settings-view" title="Segundo plano y continuidad">SEGUNDO PLANO</button><span id="clock">--:--:--</span></div>
+    </header>
+    <nav class="nav-tabs tools-bar" aria-label="Herramientas">
+      <button class="nav-tab active" data-view="chat-view">CONVERSACIÓN</button>
+      <button class="nav-tab" data-view="workspace-view">WORKSPACE 10.5</button>
+      <button class="nav-tab" data-view="actions-view">ACCIONES</button>
+      <button class="nav-tab" data-view="skills-view">HERRAMIENTAS</button>
+      <button class="nav-tab" data-view="tasks-view">TAREAS</button>
+      <button class="nav-tab" data-view="memory-view">MEMORIA</button>
+      <button class="nav-tab" data-view="automation-view">AUTOMATIZACIÓN</button>
+      <button class="nav-tab" data-view="knowledge-view">CONOCIMIENTO</button>
+      <button class="nav-tab" data-view="workflows-view">FLUJOS</button>
+      <button class="nav-tab" data-view="evolution-view">AUTOEVOLUCIÓN</button>
+      <button class="nav-tab" data-view="settings-view">SISTEMA</button>
+    </nav>
+
+
+
+    <main class="workspace">
+      <aside class="left-rail">
+    
+        <section class="panel status-panel">
+          <div class="panel-heading"><span>ESTADO DEL NÚCLEO</span><span class="tiny-mark">01</span></div>
+          <div class="system-status"><span class="status-light" id="llm-light"></span><div><b>MOTOR LINGÜÍSTICO</b><small id="llm-status">SIN COMPROBAR</small></div></div>
+          <div class="system-status"><span class="status-light online"></span><div><b>MEMORIA SQLITE</b><small>OPERATIVA</small></div></div>
+          <div class="system-status"><span class="status-light online"></span><div><b>MOTOR DE ACCIONES</b><small>CONTROLADO</small></div></div>
+          <div class="system-status"><span class="status-light online"></span><div><b>INTERFAZ LOCAL</b><small>127.0.0.1</small></div></div>
+          <div class="system-status hidden" id="audit-integrity-warning" role="alert" aria-live="assertive"><span class="status-light danger"></span><div><b>INTEGRIDAD DE AUDITORÍA</b><small>CADENA ALTERADA · REVISA SISTEMA</small></div></div>
+          <div class="emergency-box"><div class="emergency-title"><span class="status-light danger" id="emergency-light"></span> PARADA DE EMERGENCIA</div><div id="emergency-state">INACTIVA</div>
+            <button id="btn-emergency" class="button danger-button">ACTIVAR PARADA</button>
+            <button id="btn-clear-emergency" class="button neutral-button hidden">CANCELAR PARADA</button>
+          </div>
+        </section>
+        <section class="panel quick-panel">
+          <div class="panel-heading"><span>CAPACIDADES</span><span class="tiny-mark">02</span></div>
+          <div class="capability"><span class="cap-icon">◈</span><div><b>RAZONAMIENTO</b><small>Modelos enrutados por tipo de tarea</small></div></div>
+          <div class="capability"><span class="cap-icon">⌂</span><div><b>MEMORIA</b><small>Recuerdos relevantes y correcciones</small></div></div>
+          <div class="capability"><span class="cap-icon">⌘</span><div><b>HABILIDADES</b><small>186 herramientas adaptativas y verificables</small></div></div>
+          <div class="capability"><span class="cap-icon">◇</span><div><b>ESTRATEGIA</b><small>Planificación, prioridades y riesgos</small></div></div>
+          <div class="capability"><span class="cap-icon">♫</span><div><b>VOZ</b><small>Activación manual · navegador o local</small></div></div>
+        </section>
+        <div class="panel learning-panel historial-panel">
+            <div class="panel-heading"><span>HISTORIAL DE CONVERSACIONES</span><button id="btn-refresh-sessions" class="text-button">ACTUALIZAR ↻</button></div>
+            <div id="session-list" class="fact-list">Cargando sesiones…</div>
+          </div>
+        <div class="rail-foot">J-H / BUILD 10.7.0<br><span>SEGURIDAD POR DEFECTO</span><br><span>EDICIÓN PRODUCCIÓN</span></div>
+      </aside>
+
+      <section class="main-stage">
+        <section id="chat-view" class="view active-view">
+          <div class="view-heading"><div><div class="eyebrow">CENTRO DE MANDO / 001</div><h1>El tablero está listo.</h1><p>Tu centro de operaciones: ideas, estrategia, herramientas y ejecución en un mismo escenario.</p></div><div class="session-toolbar"><div class="session-chip">SESIÓN <span id="session-label">LOCAL</span></div><label class="thinking-control">PROCESO <select id="thinking-mode" aria-label="Profundidad de procesamiento"><option value="auto">AUTO</option><option value="fast">RÁPIDO</option><option value="deep">PROFUNDO</option></select></label><label class="profile-control">PERFIL <select id="profile-select" aria-label="Perfil activo"><option value="default">Predeterminado</option></select></label><button id="btn-new-profile" class="button neutral-button" type="button">+ PERFIL</button><button id="btn-new-session" class="button neutral-button" type="button">NUEVA SESIÓN</button></div></div>
+          <section class="arrival-stage" aria-label="Bienvenida de JARVIS-H">
+            <div class="arrival-orbit" aria-hidden="true"><span class="orbit-ring ring-one"></span><span class="orbit-ring ring-two"></span><span class="orbit-core">JH</span><span class="orbit-spark spark-one"></span><span class="orbit-spark spark-two"></span></div>
+            <div class="arrival-copy"><div class="arrival-overline"><span class="arrival-live"></span> PUZZLE SHOWRUNNER · STRATEGIC INTELLIGENCE</div>
+              <h2>Bienvenido al <em>tablero.</em></h2><p>Ya tengo las piezas sobre la mesa. Dame el objetivo; yo diseñaré la jugada, pondré a prueba el plan y vigilaré cada movimiento.</p>
+              <div class="arrival-actions"><button class="arrival-action" data-objective="Analiza este objetivo estratégicamente, identifica restricciones y riesgos, diseña un plan por fases y comienza por el primer paso verificable.">♟ Diseñar una estrategia</button><button class="arrival-action secondary" data-objective="Revisa este proyecto, detecta sus puntos débiles y propón mejoras concretas priorizadas por impacto y esfuerzo.">⌁ Auditar un proyecto</button></div>
+              <div class="arrival-foot"><span>ESTRATEGIA</span><b>ANTICIPAR · EJECUTAR · VERIFICAR</b><i>La siguiente jugada es tuya.</i></div>
+            </div>
+            <div class="arrival-side"><span class="arrival-side-label">ESTADO DEL SHOWRUNNER</span><b>EN ESCENA</b><small>Memoria · Herramientas · Autoevaluación</small><div class="arrival-side-line"></div><span class="arrival-side-label">PROTOCOLO</span><b>ALIADO / MODO ESTRATÉGICO</b><small>Audaz con los problemas. Leal contigo.</small></div>
+          </section>
+          <section class="executive-deck" id="executive-deck" aria-label="Controles de inteligencia">
+            <div class="executive-identity"><div class="executive-kicker"><span class="executive-pulse"></span> JARVIS-H / THE PUZZLE SHOWRUNNER</div><h2>Cada problema es un tablero. <em>Cada herramienta aprende de su rendimiento.</em></h2><p id="executive-presence">Analizo el objetivo, recupero contexto, comparo rutas y verifico resultados. La experiencia mejora la selección de herramientas; tus permisos siguen bajo tu control.</p><div class="executive-focus"><span>FOCO ACTUAL</span><b id="active-objective">A LA ESPERA DE TU OBJETIVO</b></div></div>
+            <div class="executive-controls"><div class="control-title">PROTOCOLO DEL SHOWRUNNER <span>AJUSTABLE</span></div><label>ESTILO DE RESPUESTA<select id="response-style"><option value="adaptive">ADAPTATIVO</option><option value="executive">EJECUTIVO</option><option value="scholarly">ACADÉMICO</option><option value="creative">CREATIVO</option></select></label><label>NIVEL DE INICIATIVA<select id="initiative-level"><option value="balanced">EQUILIBRADO</option><option value="proactive" selected>PROACTIVO</option><option value="bold">AUDAZ / DIRECTO</option></select></label><div class="protocol-note" id="protocol-note">Proactivo · anticipa obstáculos y propone el siguiente paso sin actuar por su cuenta.</div></div>
+          </section>
+          <section class="cognition-console" id="cognition-console" aria-live="polite">
+            <div class="cognition-console-head"><div><div class="eyebrow">COGNITIVE CORE / 10.7.0</div><strong>PROCESAMIENTO ADAPTATIVO</strong><small id="cognitive-state">EN ESPERA · LISTO PARA ANALIZAR</small></div><div class="cognition-badge" id="cognitive-review-badge">AUTO-REVISIÓN: SEGÚN COMPLEJIDAD</div></div>
+            <div class="cognition-metrics">
+              <div class="cognition-metric"><span>TIPO DE TAREA</span><b id="cognitive-type">DETECTANDO</b></div>
+              <div class="cognition-metric"><span>COMPLEJIDAD</span><b id="cognitive-complexity">—</b><div class="cognition-meter"><i id="cognitive-meter-fill"></i></div></div>
+              <div class="cognition-metric"><span>NIVEL DE RIESGO</span><b id="cognitive-risk" class="risk-low">BAJO</b></div>
+              <div class="cognition-metric cognition-strategy"><span>ESTRATEGIA</span><b id="cognitive-strategy">RUTA AUTOMÁTICA</b></div>
+            </div>
+            <div class="cognition-intelligence-row" aria-live="polite">
+              <span>INTENCIÓN <b id="cognitive-intent">RESPONDER</b></span>
+              <span>RUTAS SECUNDARIAS <b id="cognitive-secondary">NINGUNA</b></span>
+              <span>PRESUPUESTO <b id="cognitive-budget">ESTÁNDAR</b></span>
+              <span>FORMATO <b id="cognitive-format">ADAPTATIVO</b></span>
+              <span>ORQUESTACIÓN <b id="cognitive-work-mode">ENFOCADO</b></span>
+              <span>VERIFICACIÓN <b id="cognitive-verification-depth">BÁSICA</b></span>
+            </div>
+            <div class="cognition-process" id="cognitive-process">
+              <div class="cognition-step" data-stage="analysis"><i>01</i><span>ANALIZAR</span></div>
+              <div class="cognition-step" data-stage="orchestration"><i>02</i><span>ORQUESTAR</span></div>
+              <div class="cognition-step" data-stage="retrieval"><i>03</i><span>RECUPERAR</span></div>
+              <div class="cognition-step" data-stage="reasoning"><i>04</i><span>RESOLVER</span></div>
+              <div class="cognition-step" data-stage="verification"><i>05</i><span>REVISAR</span></div>
+              <div class="cognition-step" data-stage="response"><i>06</i><span>RESPONDER</span></div>
+            </div>
+          </section>
+          <section class="panel quick-guide" aria-label="Guía rápida de uso">
+            <div class="panel-heading"><span>GUÍA RÁPIDA / CÓMO TRABAJAR</span><span class="tiny-mark">00</span></div>
+            <div class="quick-guide-grid">
+              <article><b>01 · EXPLICA TU OBJETIVO</b><p>Escribe qué quieres conseguir, qué tienes disponible y qué límites debemos respetar. Puedes adjuntar documentos.</p></article>
+              <article><b>02 · ELIGE UNA HERRAMIENTA</b><p>Abre un laboratorio. Cada uno muestra sus controles reales; las operaciones dependen de las herramientas instaladas y de tus permisos.</p></article>
+              <article><b>03 · REVISA EL PLAN</b><p>Comprueba entregables, riesgos y permisos. JARVIS debe pedir autorización antes de acciones sensibles en tu PC.</p></article>
+              <article><b>04 · VERIFICA EL RESULTADO</b><p>Pide pruebas, fuentes o archivos. Se distinguirá lo terminado de lo pendiente y de lo que no se pudo comprobar.</p></article>
+            </div>
+          </section>
+          <section class="tool-launcher" aria-label="Estudios y herramientas rápidas">
+            <div class="tool-launcher-heading"><div><div class="eyebrow">QUICK STUDIO / HERRAMIENTAS</div><strong>¿Qué vamos a construir?</strong></div><span class="tool-launcher-note">ELIGE UN ESPACIO · CADA ESTUDIO TE GUÍA POR ETAPAS</span></div>
+            <div class="signature-studios" aria-label="Tres estudios creativos principales">
+              <button type="button" class="signature-studio game-studio" data-lab="game"><span>01 / GAME STUDIO</span><b>VIDEOJUEGOS</b><small>Diseñar · programar · probar · exportar</small></button>
+              <button type="button" class="signature-studio code-studio" data-lab="app_web"><span>02 / CODE LAB · APP &amp; WEB STUDIO</span><b>APPS Y WEB</b><small>Diseño · código · integración · tests</small></button>
+              <button type="button" class="signature-studio media-studio" data-lab="creative"><span>03 / CREATIVE STUDIO</span><b>CREACIÓN MULTIMEDIA</b><small>Visual · audio · video · exportación</small></button>
+            </div>
+            <div class="tool-launcher-grid">
+              <button class="tool-launch-card" data-lab="game"><span class="tool-launch-icon">▣</span><b>GAME STUDIO</b><small>Diseñar y desarrollar juegos</small></button>
+              <button class="tool-launch-card" data-lab="office"><span class="tool-launch-icon">▤</span><b>OFFICE / DOCUMENTOS</b><small>Word · Excel · PPT · PDF</small></button>
+              <button class="tool-launch-card" data-lab="app_web"><span class="tool-launch-icon">⌘</span><b>APP &amp; WEB</b><small>Crear software o aprender</small></button>
+              <button class="tool-launch-card" data-lab="audio"><span class="tool-launch-icon">♫</span><b>AUDIO LAB</b><small>Audio · voz · edición</small></button>
+              <button class="tool-launch-card" data-lab="video"><span class="tool-launch-icon">▻</span><b>VIDEO LAB</b><small>Guion · montaje · exportación</small></button>
+              <button class="tool-launch-card" data-lab="learning"><span class="tool-launch-icon">✦</span><b>LEARNING LAB</b><small>Aprender y practicar</small></button>
+              <button class="tool-launch-card" data-lab="research"><span class="tool-launch-icon">⌕</span><b>RESEARCH LAB</b><small>Investigar con fuentes</small></button>
+              <button class="tool-launch-card" data-lab="pc_control"><span class="tool-launch-icon">⌖</span><b>PC CONTROL</b><small>Aplicaciones · web · cursor</small></button>
+              <button class="tool-launch-card" data-lab="voice"><span class="tool-launch-icon">◉</span><b>VOICE LAB</b><small>Voces autorizadas · audio</small></button>
+              <button class="tool-launch-card" data-lab="projects"><span class="tool-launch-icon">☷</span><b>PROJECT COMMAND</b><small>Planificación y seguimiento</small></button>
+            </div>
+            <p class="tool-launcher-foot">Cada tarjeta abre su propio laboratorio con controles reales — ya no son prompts de chat. Las conversiones, los documentos, las aplicaciones y las búsquedas dependen de las herramientas instaladas y de los permisos; nada se simula: si falta una herramienta, el laboratorio lo indica.</p>
+            <section class="panel lab-panel" id="lab-panel" hidden aria-labelledby="lab-panel-title">
+              <div class="panel-heading"><span id="lab-panel-title">LABORATORIO</span><span class="tiny-mark">HERRAMIENTA REAL</span></div>
+              <div class="lab-toolbar"><span id="lab-panel-desc" class="lab-desc">Elige una tarjeta para abrir su laboratorio.</span><button id="btn-lab-close" class="mini-button" type="button">CERRAR LAB</button></div>
+
+              <div class="lab-view" id="lab-view-game" hidden>
+                <div class="lab-game-play">
+                  <div class="lab-actions"><strong>2D ENGINE LAB — JUEGO JUGABLE</strong><a class="button neutral-button" href="/static/game/index.html" target="_blank" rel="noopener">PANTALLA COMPLETA</a><button id="lab-game-reload" class="button neutral-button" type="button">RECARGAR JUEGO</button></div>
+                  <iframe class="lab-game-frame" data-src="/static/game/index.html" title="2D Engine Lab: recoge cristales, evita los drones y llega a la salida" loading="lazy" allowfullscreen></iframe>
+                  <span class="tiny-status">WASD / flechas para moverte · P pausa · F3 diagnóstico · Recoge los cristales, evita los drones y alcanza la salida verde.</span>
+                </div>
+                <div class="lab-grid">
+                  <label>PLATAFORMA<input id="lab-game-platform" maxlength="100" placeholder="PC, navegador, Android, Windows…"></label>
+                  <label>MOTOR / TECNOLOGÍA<input id="lab-game-engine" maxlength="100" placeholder="Godot, HTML Canvas, Pygame…"></label>
+                  <label>ALCANCE<select id="lab-game-scope"><option value="prototype">PROTOTIPO RÁPIDO</option><option value="standard" selected>PROYECTO ESTÁNDAR</option><option value="advanced">AVANZADO</option><option value="production">PRODUCCIÓN COMPLETA</option></select></label>
+                </div>
+                <label>¿QUÉ VIDEOJUEGO QUIERES CREAR?<textarea id="lab-game-goal" rows="3" maxlength="5000" placeholder="Concepto, género, mecánicas, controles, niveles y estilo."></textarea></label>
+                <div class="lab-actions"><button id="lab-game-plan-btn" class="button primary-button" type="button">DISEÑAR PLAN DE PRODUCCIÓN</button><button id="lab-game-wizard-btn" class="button neutral-button" type="button">ABRIR TALLER GUIADO COMPLETO</button></div>
+                <div id="lab-game-plan-out" class="lab-output" aria-live="polite">El plan de producción aparecerá aquí: etapas, entregables, plantilla recomendada y controles de calidad.</div>
+                <div class="lab-grid">
+                  <label>NOMBRE DEL PROYECTO<input id="lab-game-proj-name" maxlength="100" placeholder="Mi videojuego"></label>
+                  <label>PLANTILLA INICIAL<select id="lab-game-template"><option value="">Sin plantilla</option></select></label>
+                </div>
+                <div class="lab-actions"><button id="lab-game-create-btn" class="button neutral-button" type="button">CREAR PROYECTO</button><span id="lab-game-create-status" class="tiny-status" aria-live="polite"></span></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-app_web" hidden>
+                <div class="lab-grid">
+                  <label>PLATAFORMA<input id="lab-appweb-platform" maxlength="100" placeholder="Web, escritorio, móvil…"></label>
+                  <label>TECNOLOGÍA<input id="lab-appweb-engine" maxlength="100" placeholder="Python, React, Node…"></label>
+                  <label>ALCANCE<select id="lab-appweb-scope"><option value="prototype">PROTOTIPO RÁPIDO</option><option value="standard" selected>PROYECTO ESTÁNDAR</option><option value="advanced">AVANZADO</option><option value="production">PRODUCCIÓN COMPLETA</option></select></label>
+                </div>
+                <label>¿QUÉ APLICACIÓN O WEB QUIERES CREAR?<textarea id="lab-appweb-goal" rows="3" maxlength="5000" placeholder="Funciones, usuarios, datos, diseño y pantallas."></textarea></label>
+                <div class="lab-actions"><button id="lab-appweb-plan-btn" class="button primary-button" type="button">DISEÑAR PLAN DE PRODUCCIÓN</button><button id="lab-appweb-wizard-btn" class="button neutral-button" type="button">ABRIR TALLER GUIADO COMPLETO</button></div>
+                <div id="lab-appweb-plan-out" class="lab-output" aria-live="polite">El plan de producción aparecerá aquí: arquitectura, módulos, persistencia, seguridad y pruebas.</div>
+                <div class="lab-grid">
+                  <label>NOMBRE DEL PROYECTO<input id="lab-appweb-proj-name" maxlength="100" placeholder="Mi aplicación"></label>
+                  <label>PLANTILLA INICIAL<select id="lab-appweb-template"><option value="">Sin plantilla</option></select></label>
+                </div>
+                <div class="lab-actions"><button id="lab-appweb-create-btn" class="button neutral-button" type="button">CREAR PROYECTO</button><span id="lab-appweb-create-status" class="tiny-status" aria-live="polite"></span></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-creative" hidden>
+                <div class="lab-grid">
+                  <label>PLATAFORMA<input id="lab-creative-platform" maxlength="100" placeholder="Redes, web, video…"></label>
+                  <label>FORMATO / HERRAMIENTAS<input id="lab-creative-engine" maxlength="100" placeholder="Canvas, video, diseño…"></label>
+                  <label>ALCANCE<select id="lab-creative-scope"><option value="prototype">PROTOTIPO RÁPIDO</option><option value="standard" selected>PROYECTO ESTÁNDAR</option><option value="advanced">AVANZADO</option><option value="production">PRODUCCIÓN COMPLETA</option></select></label>
+                </div>
+                <label>¿QUÉ QUIERES CREAR?<textarea id="lab-creative-goal" rows="3" maxlength="5000" placeholder="Concepto, storyboard, recursos, audio, video y exportación."></textarea></label>
+                <div class="lab-actions"><button id="lab-creative-plan-btn" class="button primary-button" type="button">DISEÑAR PLAN DE PRODUCCIÓN</button><button id="lab-creative-wizard-btn" class="button neutral-button" type="button">ABRIR TALLER GUIADO COMPLETO</button></div>
+                <div id="lab-creative-plan-out" class="lab-output" aria-live="polite">El plan creativo aparecerá aquí: concepto, recursos, edición, calidad y exportación.</div>
+                <div class="lab-grid">
+                  <label>NOMBRE DEL PROYECTO<input id="lab-creative-proj-name" maxlength="100" placeholder="Mi creación multimedia"></label>
+                  <label>PLANTILLA INICIAL<select id="lab-creative-template"><option value="">Sin plantilla</option></select></label>
+                </div>
+                <div class="lab-actions"><button id="lab-creative-create-btn" class="button neutral-button" type="button">CREAR PROYECTO</button><span id="lab-creative-create-status" class="tiny-status" aria-live="polite"></span></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-office" hidden>
+                <div class="lab-grid">
+                  <label>PROYECTO<select id="lab-office-project"><option value="">Cargando proyectos…</option></select></label>
+                  <label>FORMATO<select id="lab-office-format"><option value="txt">TXT</option><option value="md">MARKDOWN</option><option value="json">JSON</option><option value="docx">DOCX (Word)</option><option value="pdf">PDF</option></select></label>
+                  <label>TÍTULO<input id="lab-office-title" maxlength="140" placeholder="Informe mensual"></label>
+                </div>
+                <label>CONTENIDO<textarea id="lab-office-content" rows="6" maxlength="20000" placeholder="Escribe el contenido del documento…"></textarea></label>
+                <div class="lab-actions"><button id="lab-office-create-btn" class="button primary-button" type="button">GENERAR DOCUMENTO</button><span id="lab-office-status" class="tiny-status" aria-live="polite"></span><span id="lab-office-download"></span></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-audio" hidden>
+                <p id="lab-audio-status" class="lab-line">Comprobando herramientas multimedia…</p>
+                <div class="lab-grid">
+                  <label>ARCHIVO (espacio de trabajo)<input id="lab-audio-filename" maxlength="240" placeholder="mi-audio.wav"></label>
+                  <label>FORMATO DE SALIDA<select id="lab-audio-format"><option value="wav">WAV</option><option value="mp3">MP3</option><option value="ogg">OGG</option><option value="mp4">MP4</option><option value="webm">WEBM</option></select></label>
+                </div>
+                <div class="lab-actions">
+                  <button id="lab-audio-inspect-btn" class="button neutral-button" type="button">ANALIZAR</button>
+                  <button id="lab-audio-convert-btn" class="button neutral-button" type="button">CONVERTIR</button>
+                  <button id="lab-audio-extract-btn" class="button primary-button" type="button">EXTRAER AUDIO DEL VIDEO</button>
+                </div>
+                <pre id="lab-audio-out" class="lab-output">El resultado del análisis o de la conversión aparecerá aquí, con enlace de descarga si se genera un archivo.</pre>
+                <div class="lab-actions"><span id="lab-audio-download"></span></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-video" hidden>
+                <p id="lab-video-status" class="lab-line">Comprobando herramientas multimedia…</p>
+                <div class="lab-grid">
+                  <label>VIDEO (espacio de trabajo)<input id="lab-video-filename" maxlength="240" placeholder="mi-video.mp4"></label>
+                  <label>FORMATO DE SALIDA<select id="lab-video-format"><option value="mp4">MP4</option><option value="webm">WEBM</option><option value="wav">WAV (solo audio)</option><option value="mp3">MP3 (solo audio)</option><option value="ogg">OGG (solo audio)</option></select></label>
+                </div>
+                <div class="lab-actions">
+                  <button id="lab-video-inspect-btn" class="button neutral-button" type="button">ANALIZAR VIDEO</button>
+                  <button id="lab-video-extract-btn" class="button primary-button" type="button">EXTRAER AUDIO</button>
+                  <button id="lab-video-convert-btn" class="button neutral-button" type="button">CONVERTIR</button>
+                </div>
+                <pre id="lab-video-out" class="lab-output">El resultado del análisis, la extracción o la conversión aparecerá aquí, con enlace de descarga si se genera un archivo.</pre>
+                <div class="lab-actions"><span id="lab-video-download"></span></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-learning" hidden>
+                <div class="lab-actions"><button id="lab-learn-refresh-btn" class="button neutral-button" type="button">ACTUALIZAR DATOS</button><button id="lab-learn-export-btn" class="button neutral-button" type="button">EXPORTAR EJEMPLOS (.jsonl)</button></div>
+                <pre id="lab-learn-stats" class="lab-output">Cargando estadísticas de aprendizaje…</pre>
+                <h4 class="lab-h">EJEMPLOS SUPERVISADOS</h4>
+                <div id="lab-learn-examples" class="lab-list"><p class="lab-line">Sin cargar.</p></div>
+                <div class="lab-grid">
+                  <label>ENTRADA DEL USUARIO<textarea id="lab-learn-new-user" rows="2" maxlength="12000" placeholder="Ejemplo de petición…"></textarea></label>
+                  <label>RESPUESTA IDEAL<textarea id="lab-learn-new-ideal" rows="2" maxlength="12000" placeholder="La respuesta que debería dar JARVIS…"></textarea></label>
+                </div>
+                <div class="lab-actions"><button id="lab-learn-add-btn" class="button neutral-button" type="button">AÑADIR EJEMPLO</button></div>
+                <h4 class="lab-h">VALORAR UNA RESPUESTA</h4>
+                <div class="lab-grid">
+                  <label>LO QUE DIJO EL USUARIO<input id="lab-learn-fb-user" maxlength="2000" placeholder="Su mensaje"></label>
+                  <label>LO QUE RESPONDIÓ JARVIS<input id="lab-learn-fb-assistant" maxlength="2000" placeholder="Su respuesta"></label>
+                  <label>VALORACIÓN (1-5)<select id="lab-learn-fb-rating"><option>5</option><option>4</option><option selected>3</option><option>2</option><option>1</option></select></label>
+                </div>
+                <div class="lab-actions"><button id="lab-learn-fb-btn" class="button primary-button" type="button">GUARDAR VALORACIÓN</button><span id="lab-learn-status" class="tiny-status" aria-live="polite"></span></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-research" hidden>
+                <div class="lab-grid">
+                  <label>TEMA A INVESTIGAR<input id="lab-research-query" maxlength="300" placeholder="Ej.: novedades de FastAPI"></label>
+                  <label>RESULTADOS WEB<select id="lab-research-count"><option>3</option><option selected>5</option><option>8</option></select></label>
+                </div>
+                <div class="lab-actions"><button id="lab-research-btn" class="button primary-button" type="button">INVESTIGAR</button><span id="lab-research-status" class="tiny-status" aria-live="polite"></span></div>
+                <h4 class="lab-h">WEB</h4>
+                <div id="lab-research-web" class="lab-list"><p class="lab-line">Sin buscar todavía. La búsqueda web requiere BRAVE_SEARCH_API_KEY en el servidor; sin ella solo se consulta lo local.</p></div>
+                <h4 class="lab-h">TU BASE DE CONOCIMIENTO</h4>
+                <div id="lab-research-knowledge" class="lab-list"><p class="lab-line">Sin buscar todavía.</p></div>
+                <h4 class="lab-h">TU MEMORIA</h4>
+                <div id="lab-research-memory" class="lab-list"><p class="lab-line">Sin buscar todavía.</p></div>
+              </div>
+
+              <div class="lab-view" id="lab-view-pc_control" hidden>
+                <p id="lab-pc-state" class="lab-line">Comprobando el control de PC…</p>
+                <div id="lab-pc-apps" class="lab-list"></div>
+                <div class="lab-grid">
+                  <label>ABRIR DIRECCIÓN WEB<input id="lab-pc-url" maxlength="2048" placeholder="https://…"></label>
+                </div>
+                <div class="lab-actions"><button id="lab-pc-open-btn" class="button neutral-button" type="button">ABRIR EN EL NAVEGADOR</button></div>
+                <pre id="lab-pc-out" class="lab-output">Las acciones confirmadas mostrarán aquí su resultado.</pre>
+              </div>
+
+              <div class="lab-view" id="lab-view-voice" hidden>
+                <p id="lab-voice-profiles" class="lab-line">Comprobando perfiles de voz…</p>
+                <p id="lab-voice-mrp" class="lab-line">Comprobando la voz Mr. Puzzles…</p>
+                <div class="lab-actions">
+                  <button id="lab-voice-goto-profiles" class="button primary-button" type="button">ABRIR VOICE PROFILE LAB</button>
+                  <button id="lab-voice-goto-mrp" class="button neutral-button" type="button">ABRIR VOZ MR. PUZZLES · RVC</button>
+                </div>
+                <p class="lab-line">La grabación de muestras, la síntesis con perfiles y la conversión RVC se hacen en esos paneles completos.</p>
+              </div>
+
+              <div class="lab-view" id="lab-view-projects" hidden>
+                <div class="lab-actions"><button id="lab-proj-refresh-btn" class="button neutral-button" type="button">ACTUALIZAR PROYECTOS</button><span id="lab-proj-status" class="tiny-status" aria-live="polite"></span></div>
+                <div id="lab-proj-list" class="lab-list"><p class="lab-line">Sin cargar.</p></div>
+                <h4 class="lab-h">TAREAS DEL PROYECTO SELECCIONADO</h4>
+                <div id="lab-proj-tasks" class="lab-list"><p class="lab-line">Selecciona un proyecto para ver y añadir tareas.</p></div>
+                <div class="lab-grid">
+                  <label>NUEVA TAREA<input id="lab-proj-task-title" maxlength="180" placeholder="Escribe el hito…"></label>
+                  <label>PRIORIDAD<select id="lab-proj-task-priority"><option value="low">BAJA</option><option value="normal" selected>NORMAL</option><option value="high">ALTA</option><option value="urgent">URGENTE</option></select></label>
+                </div>
+                <div class="lab-actions"><button id="lab-proj-add-btn" class="button primary-button" type="button">AÑADIR TAREA</button></div>
+              </div>
+            </section>
+            <section class="panel studio-wizard" aria-labelledby="studio-wizard-title">
+              <div class="panel-heading"><span id="studio-wizard-title">ASISTENTE DE CREACIÓN / TALLER GUIADO</span><span class="tiny-mark">3 STUDIOS</span></div>
+              <div class="studio-wizard-grid">
+                <label>ESTUDIO<select id="studio-select"><option value="game">GAME STUDIO · VIDEOJUEGOS</option><option value="app_web">APP &amp; WEB STUDIO · SOFTWARE</option><option value="creative">CREATIVE STUDIO · MULTIMEDIA</option></select></label>
+                <label>PLATAFORMA<input id="studio-platform" maxlength="100" placeholder="PC, navegador, Android, Windows…"></label>
+                <label>MOTOR / TECNOLOGÍA<input id="studio-engine" maxlength="100" placeholder="Godot, HTML Canvas, Python, React…"></label>
+                <label>ALCANCE<select id="studio-scope"><option value="prototype">PROTOTIPO RÁPIDO</option><option value="standard" selected>PROYECTO ESTÁNDAR</option><option value="advanced">AVANZADO</option><option value="production">PRODUCCIÓN COMPLETA</option></select></label>
+              </div>
+              <label class="studio-goal-label" for="studio-goal">¿QUÉ QUIERES CREAR?</label>
+              <textarea id="studio-goal" rows="3" maxlength="5000" placeholder="Describe tu idea, las funciones, el estilo y el resultado que esperas. JARVIS te ayudará a definir lo que falte."></textarea>
+              <div class="studio-wizard-actions"><button id="btn-studio-plan" class="button primary-button" type="button">DISEÑAR PLAN DE PRODUCCIÓN</button><button id="btn-studio-use-plan" class="button neutral-button" type="button" disabled>CONTINUAR EN CHAT</button><span id="studio-plan-status" aria-live="polite">Planifica primero; no se crean archivos ni se ejecuta código todavía.</span></div>
+              <div id="studio-plan-output" class="studio-plan-output" aria-live="polite">El plan mostrará etapas, herramientas, entregables, plantilla inicial y controles de calidad.</div>
+            </section>
+          </section>
+          <div class="chat-window" id="chat-container" aria-live="polite">
+            <div class="message assistant"><div class="message-avatar">JH</div><div class="message-content"><div class="message-label">JARVIS-H <span>INICIALIZACIÓN</span></div><div class="message-bubble">Estoy en línea. Tráeme un problema, una idea ambiciosa o una decisión difícil. Voy a buscar la estructura detrás del ruido, cuestionar las premisas débiles y proponerte una ruta defendible. No confundas seguridad con certeza: distinguiré lo que sabemos, lo que inferimos y lo que todavía debe comprobarse. Tú marcas el objetivo; yo preparo la estrategia. Las acciones sobre tu equipo seguirán bajo tu autorización.</div></div></div>
+          </div>
+          <div class="composer-wrap">
+            <div class="composer-tools"><span>ENTRADA NATURAL / CANAL PRIVADO</span><span id="connectivity-badge" title="Modo de conexión">MODO: …</span><span id="voice-state">VOZ: EN ESPERA</span></div>
+            <div class="command-chips" aria-label="Atajos de pensamiento"><button type="button" data-objective="Examina críticamente esta idea: identifica premisas, puntos ciegos, riesgos y la alternativa más sólida. ">DESAFÍA MI IDEA</button><button type="button" data-objective="Convierte este objetivo en un plan ejecutable: hitos, dependencias, prioridades, riesgos y criterios de éxito. ">DISEÑA LA ESTRATEGIA</button><button type="button" data-objective="Analiza esto con profundidad. Distingue hechos, inferencias, supuestos y aspectos pendientes de verificar. ">ANÁLISIS PROFUNDO</button><button type="button" data-objective="Busca la solución más elegante y eficiente. Compara alternativas y recomienda una con argumentos. ">ENCUENTRA LA MEJOR RUTA</button></div>
+            <div class="attachment-row"><button id="btn-attach" class="attach-button" type="button" title="Adjuntar documento">＋ Adjuntar</button><input id="attachment-input" type="file" accept=".txt,.md,.markdown,.csv,.pdf,.docx" hidden><span id="attachment-status" aria-live="polite">PDF, DOCX, CSV, Markdown o TXT · máximo 10 MB</span></div>
+            <div class="suggestions-bar" aria-label="Sugerencias">
+              <span class="suggestions-label">SUGERENCIAS</span>
+              <button type="button" class="suggestion-chip" data-objective="Diseña una estrategia por fases para este objetivo, con riesgos y un primer paso verificable: ">♟ Estrategia por fases</button>
+              <button type="button" class="suggestion-chip" data-objective="Revisa este proyecto, detecta sus puntos débiles y propón mejoras concretas priorizadas por impacto y esfuerzo: ">⌁ Audita mi proyecto</button>
+              <button type="button" class="suggestion-chip" data-objective="Escribe un texto claro y bien estructurado sobre este tema: ">✎ Escribe un texto</button>
+              <button type="button" class="suggestion-chip" data-objective="Explícame este tema difícil: primero con un ejemplo sencillo y después con uno avanzado: ">∑ Explícame algo difícil</button>
+              <button type="button" class="suggestion-chip" data-objective="Dame ideas creativas y originales para este reto, con pros y contras de cada una: ">♫ Idea creativa</button>
+              <button type="button" class="suggestion-chip" data-objective="Propónme un acertijo y dame pistas poco a poco hasta que lo resuelva: ">★ Un acertijo</button>
+            </div>
+            <div class="composer"><textarea id="user-input" rows="1" placeholder="Escribe, pregunta, analiza o crea algo…" maxlength="12000"></textarea><button id="btn-stop-generation" class="text-button" title="Detener la generación en curso" aria-label="Detener la generación" hidden>DETENER ■</button><button id="btn-voice" class="icon-button" title="Dictar mensaje" aria-label="Dictar mensaje">◉</button><button id="btn-send" class="send-button">Enviar <span>↗</span></button></div>
+            <div class="composer-foot voice-controls">
+              <label><input type="checkbox" id="toggle-auto-speak"> RESPUESTAS HABLADAS</label><label><input type="checkbox" id="toggle-emotion-voice" checked> VOZ ADAPTATIVA</label><span id="voice-emotion-indicator" class="session-chip">EMOCIÓN: NEUTRA</span>
+              <label for="voice-input-mode">ENTRADA DE VOZ <select id="voice-input-mode"><option value="browser">Navegador</option><option value="local">Local (Whisper)</option></select></label>
+              <label for="voice-output-mode">SALIDA DE VOZ <select id="voice-output-mode"><option value="browser">Navegador</option><option value="local">Local (Piper)</option></select></label>
+              <label for="voice-select">VOZ DEL NAVEGADOR <select id="voice-select" aria-label="Voz de salida"><option value="">Voz predeterminada del sistema</option></select></label>
+              <label><input type="checkbox" id="toggle-notifications"> AVISOS SI ESTOY EN SEGUNDO PLANO</label>
+              <button id="btn-stop-speech" class="text-button">DETENER AUDIO ■</button><span>MICRÓFONO SOLO AL PULSAR</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="workspace-view" class="view">
+          <div class="view-heading"><div><div class="eyebrow">SOVEREIGN WORKSPACE / 007</div><h1>Centro de proyectos y producción</h1><p>Proyectos, entregables, aplicaciones autorizadas, medios y voz en segundo plano.</p></div><div class="session-chip">BUILD <span>10.7.0</span></div></div>
+          <div class="workspace-7-grid">
+            <section class="panel workspace-project-panel">
+              <div class="panel-heading"><span>PROYECTOS</span><span class="tiny-mark">P01</span></div>
+              <label for="project-name">NOMBRE DEL PROYECTO</label><input id="project-name" maxlength="100" placeholder="Ej. Videojuego 2D survival">
+              <label for="project-goal">OBJETIVO</label><textarea id="project-goal" rows="3" maxlength="4000" placeholder="¿Qué quieres conseguir?"></textarea>
+              <button id="btn-create-project" class="button primary-button full-width">＋ CREAR PROYECTO</button>
+              <div class="panel-heading workspace-subheading"><span>MI ESPACIO</span><div><button id="btn-import-project" class="mini-button">IMPORTAR ZIP</button><button id="btn-refresh-projects" class="mini-button">ACTUALIZAR</button></div></div>
+              <input id="project-import-input" type="file" accept=".zip,application/zip" hidden>
+              <div id="project-list" class="project-list" aria-live="polite">Cargando proyectos…</div>
+            </section>
+            <section class="panel workspace-detail-panel">
+              <div class="panel-heading"><span>PROYECTO ACTIVO</span><span class="tiny-mark">P02</span></div>
+              <div id="project-detail" class="project-detail-empty">Crea o selecciona un proyecto para ver sus tareas y entregables.</div>
+              <div class="project-work-area hidden" id="project-work-area">
+                <div class="project-detail-heading"><div><h2 id="active-project-name">Proyecto</h2><p id="active-project-goal"></p></div><select id="active-project-status" aria-label="Estado del proyecto"><option value="active">ACTIVO</option><option value="paused">PAUSADO</option><option value="completed">COMPLETADO</option><option value="archived">ARCHIVADO</option></select></div>
+                <div class="project-task-create"><input id="project-task-title" maxlength="180" placeholder="Nueva tarea / hito"><select id="project-task-priority"><option value="normal">Normal</option><option value="low">Baja</option><option value="high">Alta</option><option value="urgent">Urgente</option></select><button id="btn-add-project-task" class="button primary-button">AÑADIR</button></div>
+                <div class="eyebrow">TABLERO DE TRABAJO</div><div id="project-task-list" class="project-task-list"></div>
+                <div class="panel-heading workspace-subheading"><span>INICIAR DESDE PLANTILLA</span><span class="tiny-mark">GAME / WEB / API</span></div>
+                <div class="project-task-create"><select id="project-template-select" aria-label="Plantilla de proyecto"></select><button id="btn-apply-project-template" class="button neutral-button">CREAR BASE</button></div><div class="project-game-audit-controls"><button id="btn-audit-game" class="button neutral-button">REVISAR CALIDAD DEL JUEGO</button><span id="game-audit-status" class="field-hint">Análisis estático: no ejecuta el código.</span></div><div id="project-template-result" class="skill-output">Selecciona una plantilla para crear archivos iniciales.</div>
+                <div class="panel-heading workspace-subheading"><span>CREAR ENTREGABLE</span><span class="tiny-mark">PPT / DOC / XLS / PDF</span></div>
+                <div class="artifact-form"><input id="artifact-title" maxlength="140" placeholder="Título del archivo"><select id="artifact-format"><option value="md">Markdown</option><option value="txt">Texto</option><option value="docx">Word (.docx)</option><option value="xlsx">Excel (.xlsx)</option><option value="pptx">PowerPoint (.pptx)</option><option value="pdf">PDF</option><option value="csv">CSV</option><option value="json">JSON</option></select><textarea id="artifact-content" rows="5" placeholder="Contenido del documento o presentación…"></textarea><textarea id="artifact-rows" rows="3" placeholder='Datos opcionales para Excel/CSV, en JSON: [["Nombre","Nota"],["Ana",18]]'></textarea><button id="btn-create-artifact" class="button primary-button">GENERAR ENTREGABLE</button></div>
+                <div class="eyebrow">ARCHIVOS DEL PROYECTO</div><div id="project-artifact-list" class="project-artifact-list"></div><button id="btn-export-project" class="button neutral-button">EXPORTAR PROYECTO ZIP</button>
+              </div>
+            </section>
+          </div>
+          <div class="workspace-7-grid workspace-tool-grid">
+            <section class="panel">
+              <div class="panel-heading"><span>CONTROL SUPERVISADO DE PC</span><span class="tiny-mark">SYS</span></div>
+              <p class="workspace-panel-copy">Solo se pueden abrir aplicaciones incluidas expresamente en config/config.yaml. No se ejecutan comandos libres.</p>
+              <div id="pc-app-list" class="pc-app-list">Comprobando aplicaciones autorizadas…</div>
+              <label for="pc-open-url">ABRIR SITIO PERMITIDO</label><input id="pc-open-url" type="url" placeholder="https://docs.python.org"><button id="btn-open-pc-url" class="button neutral-button full-width">ABRIR EN NAVEGADOR</button>
+              <div id="pc-control-status" class="skill-output">Control desactivado hasta habilitarlo en configuración.</div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading"><span>MEDIA LAB</span><span class="tiny-mark">AV</span></div>
+              <p class="workspace-panel-copy">Coloca los archivos en workspace/uploads. Requiere FFmpeg y ffprobe instalados en el equipo.</p>
+              <label for="media-upload-input">IMPORTAR ARCHIVO (AUDIO / VIDEO / APK / DOCUMENTO)</label><input id="media-upload-input" type="file" accept=".mp3,.wav,.ogg,.flac,.m4a,.aac,.mp4,.mkv,.mov,.webm,.avi,.apk,.pdf,.docx,.xlsx,.pptx,.txt,.md,.csv,.json,.png,.jpg,.jpeg,.webp,.zip"><button id="btn-upload-media" class="button neutral-button full-width">IMPORTAR AL WORKSPACE</button><div class="eyebrow">BIBLIOTECA IMPORTADA</div><div id="workspace-upload-list" class="project-artifact-list">Cargando archivos…</div>
+              <label for="media-filename">ARCHIVO DE AUDIO / VIDEO</label><input id="media-filename" maxlength="240" placeholder="entrevista.wav"><button id="btn-inspect-media" class="button neutral-button full-width">INSPECCIONAR METADATOS</button>
+              <label for="media-output-format">CONVERTIR A</label><select id="media-output-format"><option value="wav">WAV</option><option value="mp3">MP3</option><option value="ogg">OGG</option><option value="mp4">MP4</option><option value="webm">WebM</option></select><button id="btn-convert-media" class="button primary-button full-width">CONVERTIR ARCHIVO</button><button id="btn-extract-audio" class="button neutral-button full-width">EXTRAER AUDIO A WAV</button><button id="btn-inspect-apk" class="button neutral-button full-width">INSPECCIONAR APK (NO INSTALA)</button><div id="media-status" class="skill-output">Comprobando FFmpeg…</div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading"><span>VOZ PERSISTENTE</span><span class="tiny-mark">MIC</span></div>
+              <p class="workspace-panel-copy">Escucha local con detección de voz. Requiere opt-in, micrófono y extras instalados. El audio no se guarda.</p>
+              <div id="background-voice-status" class="skill-output">Micrófono apagado.</div><div class="approval-buttons"><button id="btn-background-voice-start" class="button primary-button">INICIAR ESCUCHA</button><button id="btn-background-voice-stop" class="button danger-button">DETENER</button></div>
+              <p class="field-hint">La escucha solo comienza tras pulsar INICIAR. Está desactivada por defecto en config/config.yaml.</p>
+            </section>
+            <section class="panel voice-profile-panel" id="voice-profile-lab-panel">
+              <div class="panel-heading"><span>VOICE PROFILE LAB</span><span class="tiny-mark">XTTS</span></div>
+              <p class="workspace-panel-copy">Crea un perfil solo de tu voz o de una persona que haya dado permiso expreso. Tener un vídeo o audio descargado no demuestra consentimiento. Requiere XTTS y sus archivos de modelo locales; no se descargan automáticamente.</p>
+              <label for="voice-profile-id">ID DEL PERFIL</label><input id="voice-profile-id" maxlength="40" placeholder="mi_voz">
+              <label for="voice-profile-label">NOMBRE VISIBLE</label><input id="voice-profile-label" maxlength="60" placeholder="Mi voz autorizada">
+              <label for="voice-profile-sample">ARCHIVO DE MUESTRA IMPORTADO</label><input id="voice-profile-sample" maxlength="180" placeholder="mi_muestra.wav">
+              <label class="consent-row"><input id="voice-profile-consent" type="checkbox"> Confirmo que soy titular de esta voz o tengo autorización expresa para crear y usar este perfil.</label>
+              <button id="btn-register-voice-profile" class="button neutral-button full-width">REGISTRAR PERFIL AUTORIZADO</button>
+              <div class="voice-profile-controls"><select id="voice-profile-select" aria-label="Perfil de voz"><option value="">Sin perfiles registrados</option></select><button id="btn-delete-voice-profile" class="button danger-button">REVOCAR</button></div>
+              <label for="voice-profile-text">TEXTO A SINTETIZAR</label><textarea id="voice-profile-text" rows="3" maxlength="1200" placeholder="Escribe el texto que se generará con el perfil seleccionado…"></textarea>
+              <label for="voice-profile-language">IDIOMA</label><select id="voice-profile-language"><option value="es">Español</option><option value="en">English</option><option value="ja">日本語</option><option value="pt">Português</option></select>
+              <button id="btn-synthesize-voice-profile" class="button primary-button full-width">GENERAR AUDIO AUTORIZADO</button>
+              <audio id="voice-profile-player" controls class="voice-profile-player"></audio>
+              <div id="voice-profile-status" class="skill-output">Motor de perfiles desactivado hasta habilitarlo y configurar el modelo local.</div>
+            </section>
+            <section class="panel mr-puzzles-panel" id="mr-puzzles-panel">
+              <div class="panel-heading"><span>VOZ MR. PUZZLES · RVC</span><span class="tiny-mark">GPU</span></div>
+              <p class="workspace-panel-copy">Tu JARVIS habla con la voz del modelo RVC local que configures: TTS local en español → conversión RVC → audio. Requiere motor RVC, tu archivo .pth y activación en config.yaml (voice.mr_puzzles). Este panel no descarga modelos por su cuenta.</p>
+              <label for="mr-puzzles-text">TEXTO A HABLAR CON LA VOZ DEL MODELO</label><textarea id="mr-puzzles-text" rows="3" maxlength="1000" placeholder="Escribe lo que JARVIS dirá con la voz Mr. Puzzles…"></textarea>
+              <button id="btn-mr-puzzles-voice" class="button primary-button full-width">HABLAR CON VOZ MR. PUZZLES</button>
+              <audio id="mr-puzzles-player" controls class="voice-profile-player"></audio>
+              <div id="mr-puzzles-status" class="skill-output">Comprobando motor RVC local…</div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading"><span>EQUIPO DE ESPECIALISTAS</span><span class="tiny-mark">CORE</span></div>
+              <p class="workspace-panel-copy">Previsualiza qué disciplinas deberían colaborar en una solicitud compleja.</p>
+              <textarea id="specialist-objective" rows="4" placeholder="Describe el proyecto o problema…"></textarea><button id="btn-route-specialists" class="button neutral-button full-width">DISEÑAR EQUIPO</button><div id="specialist-route-result" class="skill-output">Esperando objetivo.</div>
+            </section>
+          </div>
+        </section>
+
+        <section id="actions-view" class="view">
+          <div class="view-heading"><div><div class="eyebrow">CONTROL DE SISTEMA / 002</div><h1>Centro de acciones</h1><p>Acceso limitado a rutas autorizadas y herramientas explícitas.</p></div><div class="session-chip">MODO <span>SUPERVISADO</span></div></div>
+          <div class="two-column">
+            <div class="panel form-panel">
+              <div class="panel-heading"><span>PREPARAR ACCIÓN</span><span class="tiny-mark">A1</span></div>
+              <label for="action-tool">HERRAMIENTA</label>
+              <select id="action-tool">
+                <option value="list_files">Listar archivos (lectura)</option>
+                <option value="read_file">Leer archivo (lectura)</option>
+                <option value="write_file">Escribir archivo (requiere aprobación)</option>
+                <option value="create_folder">Crear carpeta (requiere aprobación)</option>
+                <option value="delete_file">Eliminar archivo (requiere aprobación)</option>
+                <option value="run_script">Ejecutar script permitido (requiere aprobación)</option>
+                <option value="move_cursor">Mover cursor (requiere aprobación)</option>
+                <option value="click">Clic (requiere aprobación y configuración)</option>
+              </select>
+              <label for="action-args">ARGUMENTOS JSON</label>
+              <textarea id="action-args" class="json-editor" spellcheck="false">{}</textarea>
+              <div class="field-hint" id="action-hint">Solo lectura. Las rutas deben encontrarse dentro de las carpetas autorizadas.</div>
+              <button class="button primary-button full-width" id="btn-prepare-action">PREPARAR / EJECUTAR</button>
+              <div id="approval-box" class="approval-box hidden">
+                <div class="approval-heading">CONFIRMACIÓN EXPLÍCITA REQUERIDA</div>
+                <p id="approval-description">La operación modificará el equipo.</p>
+                <p class="warning-text">El permiso caduca y solo sirve para esta acción y estos argumentos.</p>
+                <div class="approval-buttons"><button id="btn-confirm-action" class="button danger-button">CONFIRMAR ACCIÓN</button><button id="btn-cancel-action" class="button neutral-button">CANCELAR</button></div>
+              </div>
+            </div>
+            <div class="panel result-panel"><div class="panel-heading"><span>RESULTADO / TRAZA</span><span class="tiny-mark">A2</span></div><div id="action-result" class="result-output">Esperando una acción. Las operaciones no autorizadas serán rechazadas.</div></div>
+          </div>
+          <div class="panel safety-note"><div class="note-icon">!</div><div><b>CONTROL DE SEGURIDAD ACTIVO</b><p>No existe una consola de shell libre. Los scripts deben ser archivos Python incluidos en la lista blanca de configuración. El control del cursor está desactivado por defecto.</p></div></div>
+        </section>
+
+        <section id="skills-view" class="view">
+          <div class="view-heading"><div><div class="eyebrow">CAPACIDADES / 003</div><h1>Centro de habilidades</h1><p>Herramientas locales que producen resultados verificables, sin ejecutar código arbitrario.</p></div><div class="session-chip">REGISTRO <span id="skill-count">CARGANDO</span></div></div>
+          <section class="panel skill-workflow-help" aria-label="Flujos de herramientas">
+            <div><div class="eyebrow">TOOL FLOW / ORQUESTACIÓN</div><strong>Combina herramientas en una sola operación</strong><p>JARVIS puede encadenar hasta 8 habilidades seguras, pasar resultados entre ellas, revisar dependencias y detenerse cuando una etapa falla. Ideal para auditar un juego, revisar una app o preparar una entrega creativa.</p></div>
+            <button type="button" class="button primary-button" data-tool="workflow_compose">PREPARAR UN FLUJO</button>
+          </section>
+          <section class="panel tool-universe" aria-label="Universo de herramientas">
+            <div class="panel-heading"><span>UNIVERSO DE HERRAMIENTAS / ACCESO DIRECTO</span><span class="tiny-mark">82 ACCESOS · CADA TARJETA ABRE SU HERRAMIENTA</span></div>
+            <div class="tool-universe-group"><h3>TEXTO E IDIOMA</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-tool="text_transform">✎ Transformar texto</button>
+              <button type="button" class="tool-universe-card" data-tool="morse_codec">·− Morse</button>
+              <button type="button" class="tool-universe-card" data-tool="roman_numerals">XIV Romanos</button>
+              <button type="button" class="tool-universe-card" data-tool="number_to_words">123 Número en palabras</button>
+              <button type="button" class="tool-universe-card" data-tool="nato_phonetic">A Alfa · OTAN</button>
+              <button type="button" class="tool-universe-card" data-tool="text_language_detect">⌕ Detectar idioma</button>
+              <button type="button" class="tool-universe-card" data-tool="sentence_stats">¶ Frases</button>
+              <button type="button" class="tool-universe-card" data-tool="acronym_generator">ABC Acrónimo</button>
+              <button type="button" class="tool-universe-card" data-tool="palindrome_anagram_check">⇄ Palíndromos</button>
+              <button type="button" class="tool-universe-card" data-tool="lorem_generator">▤ Lorem ipsum</button>
+            </div></div>
+            <div class="tool-universe-group"><h3>CODIFICACIÓN</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-tool="hex_codec">0x Hexadecimal</button>
+              <button type="button" class="tool-universe-card" data-tool="url_codec">%20 URL</button>
+              <button type="button" class="tool-universe-card" data-tool="html_entity_codec">&lt;&gt; HTML</button>
+              <button type="button" class="tool-universe-card" data-tool="base32_codec">32 Base32</button>
+              <button type="button" class="tool-universe-card" data-tool="crc32_text"># Checksum</button>
+            </div></div>
+            <div class="tool-universe-group"><h3>DATOS Y DEV · V14</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-tool="summarize_text">≡ Resumir texto</button>
+              <button type="button" class="tool-universe-card" data-tool="levenshtein_distance">Δ Distancia de edición</button>
+              <button type="button" class="tool-universe-card" data-tool="case_convert">ab_ Snake case</button>
+              <button type="button" class="tool-universe-card" data-tool="config_parse">⚙ Config INI/TOML</button>
+              <button type="button" class="tool-universe-card" data-tool="timezone_convert">◷ Zona horaria</button>
+              <button type="button" class="tool-universe-card" data-tool="cron_describe">⏰ Cron</button>
+              <button type="button" class="tool-universe-card" data-tool="xml_pretty">&lt;/&gt; XML bonito</button>
+              <button type="button" class="tool-universe-card" data-tool="log_filter">▤ Filtro de logs</button>
+              <button type="button" class="tool-universe-card" data-tool="integer_tools">∑ Enteros</button>
+              <button type="button" class="tool-universe-card" data-tool="business_days">▦ Días laborables</button>
+              <button type="button" class="tool-universe-card" data-tool="markdown_table">|⋯ Tabla Markdown</button>
+              <button type="button" class="tool-universe-card" data-tool="json_to_csv">⤓ JSON→CSV</button>
+            </div></div>
+            <div class="tool-universe-group"><h3>PERFECCIÓN · V15</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-tool="git_log_parse">⎇ Git log</button>
+              <button type="button" class="tool-universe-card" data-tool="yaml_pretty">YML YAML bonito</button>
+              <button type="button" class="tool-universe-card" data-tool="word_diff">≠ Diff por palabras</button>
+              <button type="button" class="tool-universe-card" data-tool="sparkline">▁▅ Sparklines</button>
+              <button type="button" class="tool-universe-card" data-tool="iban_tools">IBAN</button>
+              <button type="button" class="tool-universe-card" data-tool="phone_normalize">☎ Teléfono E.164</button>
+              <button type="button" class="tool-universe-card" data-tool="binary_codec">0101 Binario</button>
+              <button type="button" class="tool-universe-card" data-tool="text_wrap">↵ Ajustar líneas</button>
+              <button type="button" class="tool-universe-card" data-tool="moon_phase">☾ Luna</button>
+            </div></div>
+            <div class="tool-universe-group"><h3>COMPLEJAS · V17</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-tool="json_schema_generate">⧉ Esquema JSON</button>
+              <button type="button" class="tool-universe-card" data-tool="table_pivot">▦ Pivot</button>
+              <button type="button" class="tool-universe-card" data-tool="text_redact">✂ Redactar datos</button>
+              <button type="button" class="tool-universe-card" data-tool="log_analyze">▤ Analizar logs</button>
+              <button type="button" class="tool-universe-card" data-tool="markdown_report_builder">▤ Informe MD</button>
+              <button type="button" class="tool-universe-card" data-tool="regex_explain">⌕ Explicar regex</button>
+            </div></div>
+            <div class="tool-universe-group"><h3>NUEVAS · V18</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-tool="regex_replace">⇄ Sustituir regex</button>
+              <button type="button" class="tool-universe-card" data-tool="timestamp_parse">🗓 Fechas y epochs</button>
+              <button type="button" class="tool-universe-card" data-tool="json_yaml_convert">⇪ JSON ↔ YAML</button>
+            </div></div>
+            <div class="tool-universe-group"><h3>MEJORAS · V19</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-tool="code_verify_loop">✔ Verificar código</button>
+              <button type="button" class="tool-universe-card" data-tool="invoice_organizer">🧾 Facturas</button>
+              <button type="button" class="tool-universe-card" data-tool="quiz_builder">❓ Quiz</button>
+            </div></div>
+            <div class="tool-universe-group"><h3>COMPLEJAS · V20</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-tool="csv_reconcile">⇄ Reconciliar CSV</button>
+              <button type="button" class="tool-universe-card" data-tool="schedule_conflicts">🗓 Solapes de agenda</button>
+              <button type="button" class="tool-universe-card" data-tool="table_join">⨝ Unir tablas</button>
+            </div></div>
+            <div class="tool-universe-group"><h3>EMOCIÓN Y VOZ · V22</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-tool="emotion_analyze">🎭 Emoción del texto</button>
+              <button type="button" class="tool-universe-card" data-tool="tone_rewrite">✍️ Reescribir tono</button>
+              <button type="button" class="tool-universe-card" data-tool="speech_script">🎙 Guion de voz</button>
+            </div></div>
+            <div class="tool-universe-group"><h3>LABORATORIO · V24</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-tool="deep_task_scaffold">🧭 Plan profundo</button>
+              <button type="button" class="tool-universe-card" data-tool="memory_recall_rank">🧠 Memoria relevante</button>
+            </div></div>
+            <div class="tool-universe-group"><h3>DATOS Y NÚMEROS</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-tool="list_stats">∑ Estadísticas</button>
+              <button type="button" class="tool-universe-card" data-tool="percentage_calc">% Porcentajes</button>
+              <button type="button" class="tool-universe-card" data-tool="number_format">1.234 Formato</button>
+              <button type="button" class="tool-universe-card" data-tool="loan_schedule">€ Préstamo</button>
+              <button type="button" class="tool-universe-card" data-tool="bmi_calculator">⚖ IMC</button>
+              <button type="button" class="tool-universe-card" data-tool="haversine_distance">◎ Distancia</button>
+              <button type="button" class="tool-universe-card" data-tool="dice_roll">⚀ Dados</button>
+            </div></div>
+            <div class="tool-universe-group"><h3>DESARROLLO</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-tool="todo_scanner">☑ TODOs</button>
+              <button type="button" class="tool-universe-card" data-tool="import_analyzer">⇪ Imports</button>
+              <button type="button" class="tool-universe-card" data-tool="python_docstring_audit">§ Docstrings</button>
+              <button type="button" class="tool-universe-card" data-tool="json_schema_validate">✓ Esquema JSON</button>
+              <button type="button" class="tool-universe-card" data-tool="semver_tools">v1.2 SemVer</button>
+              <button type="button" class="tool-universe-card" data-tool="json_flatten">⌄ Aplanar JSON</button>
+              <button type="button" class="tool-universe-card" data-tool="regex_tester">⌕ Regex</button>
+            </div></div>
+            <div class="tool-universe-group"><h3>RED Y FECHAS</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-tool="ip_info">◉ IP</button>
+              <button type="button" class="tool-universe-card" data-tool="cidr_info">▦ CIDR</button>
+              <button type="button" class="tool-universe-card" data-tool="markdown_links">↗ Enlaces</button>
+              <button type="button" class="tool-universe-card" data-tool="date_range_info">▤ Rango de fechas</button>
+              <button type="button" class="tool-universe-card" data-tool="duration_format">◷ Duración</button>
+              <button type="button" class="tool-universe-card" data-tool="age_calculator">🎂 Edad</button>
+            </div></div>
+            <div class="tool-universe-group"><h3>UTILIDADES</h3><div class="tool-universe-grid">
+              <button type="button" class="tool-universe-card" data-tool="random_picker">🎲 Elección</button>
+              <button type="button" class="tool-universe-card" data-tool="password_strength">🔒 Contraseña</button>
+              <button type="button" class="tool-universe-card" data-tool="color_tools">🎨 Color</button>
+              <button type="button" class="tool-universe-card" data-tool="luhn_check">💳 Luhn</button>
+              <button type="button" class="tool-universe-card" data-tool="isbn_tools">▤ ISBN</button>
+              <button type="button" class="tool-universe-card" data-tool="cron_next">◷ Cron</button>
+            </div></div>
+          </section>
+          <section class="panel skill-runner-panel" id="skill-runner-panel">
+              <div class="panel-heading"><span>EJECUTOR DE HERRAMIENTAS</span><span class="tiny-mark">EN VIVO · LOCAL</span></div>
+              <div class="skill-runner-body">
+                <label>HERRAMIENTA<select id="skill-runner-select"><option value="">Cargando catálogo…</option></select></label>
+                <p id="skill-runner-info" class="field-hint">Elige una herramienta para ver su descripción y un ejemplo de argumentos listo para editar.</p>
+                <label>ARGUMENTOS (JSON)<textarea id="skill-runner-args" rows="4" spellcheck="false" placeholder='{"query": "ejemplo"}'></textarea></label>
+                <div class="lab-actions"><button id="btn-skill-runner" class="button primary-button" type="button">EJECUTAR HERRAMIENTA</button><span id="skill-runner-status" class="tiny-status" aria-live="polite"></span></div>
+                <pre id="skill-runner-output" class="lab-output">El resultado de la ejecución aparecerá aquí. Las herramientas corren en local, con tus permisos; si algo falla, se explicará sin jerga técnica.</pre>
+              </div>
+            </section>
+            <section class="panel skill-directory" aria-label="Biblioteca de herramientas">
+            <div class="panel-heading"><span>BUSCADOR DE HERRAMIENTAS</span><span class="tiny-mark">186 SKILLS</span></div>
+            <div class="skill-directory-controls"><input id="skill-search" type="search" maxlength="120" placeholder="Busca por nombre o tarea: oleadas, logros, API, sonoridad, exportación…" aria-label="Buscar herramienta" title="Atajo de teclado: Ctrl+K"><select id="skill-category-filter" aria-label="Filtrar por categoría"><option value="">TODAS LAS CATEGORÍAS</option></select><span id="skill-directory-count">Cargando herramientas…</span></div>
+            <div id="skill-directory-list" class="skill-directory-list" aria-live="polite"><p class="field-hint">Cargando biblioteca local de herramientas…</p></div>
+            <pre id="skill-directory-output" class="skill-output">Selecciona «Probar ejemplo» o prepara una herramienta en el chat.</pre>
+          </section>
+          <div class="skills-grid">
+            <article class="panel skill-card">
+              <div class="panel-heading"><span>CALCULADORA CIENTÍFICA</span><span class="tiny-mark">MATH</span></div>
+              <p>Operaciones, potencias, constantes y funciones trigonométricas.</p>
+              <input id="skill-calc-expression" placeholder="Ej.: sqrt(144) + 2^3" maxlength="300">
+              <button id="btn-skill-calc" class="button primary-button">CALCULAR</button>
+              <pre id="skill-calc-output" class="skill-output">Esperando una expresión…</pre>
+            </article>
+            <article class="panel skill-card">
+              <div class="panel-heading"><span>CONVERSOR DE UNIDADES</span><span class="tiny-mark">UNITS</span></div>
+              <p>Longitud, masa, volumen y temperatura.</p>
+              <div class="skill-inline"><input id="skill-convert-value" type="number" step="any" placeholder="Valor"><input id="skill-convert-from" placeholder="De: cm"></div>
+              <input id="skill-convert-to" placeholder="A: in">
+              <button id="btn-skill-convert" class="button primary-button">CONVERTIR</button>
+              <pre id="skill-convert-output" class="skill-output">Esperando valores…</pre>
+            </article>
+            <article class="panel skill-card">
+              <div class="panel-heading"><span>ANALIZADOR DE TEXTO</span><span class="tiny-mark">TEXT</span></div>
+              <p>Cuenta palabras, caracteres, líneas y oraciones; también transforma texto.</p>
+              <textarea id="skill-text-input" maxlength="100000" placeholder="Pega o escribe el texto que deseas analizar…"></textarea>
+              <select id="skill-text-mode"><option value="stats">Estadísticas</option><option value="uppercase">MAYÚSCULAS</option><option value="lowercase">minúsculas</option><option value="title">Formato título</option><option value="dedupe_lines">Eliminar líneas duplicadas</option></select>
+              <button id="btn-skill-text" class="button primary-button">PROCESAR TEXTO</button>
+              <pre id="skill-text-output" class="skill-output">Esperando texto…</pre>
+            </article>
+            <article class="panel skill-card">
+              <div class="panel-heading"><span>VALIDADOR / FORMATEADOR JSON</span><span class="tiny-mark">DEV</span></div>
+              <p>Comprueba la sintaxis y muestra el objeto formateado. No ejecuta contenido.</p>
+              <textarea id="skill-json-input" maxlength="100000" spellcheck="false" placeholder='{"nombre":"JARVIS-H","activo":true}'></textarea>
+              <button id="btn-skill-json" class="button primary-button">VALIDAR JSON</button>
+              <pre id="skill-json-output" class="skill-output">Esperando JSON…</pre>
+            </article>
+            <article class="panel skill-card">
+              <div class="panel-heading"><span>DIAGNÓSTICO PASIVO</span><span class="tiny-mark">SYS</span></div>
+              <p>Consulta CPU, memoria, almacenamiento y entorno. No modifica ni finaliza procesos.</p>
+              <button id="btn-skill-system" class="button primary-button">ANALIZAR SISTEMA</button>
+              <pre id="skill-system-output" class="skill-output">Sin diagnóstico reciente.</pre>
+            </article>
+            <article class="panel skill-card">
+              <div class="panel-heading"><span>CALCULADORA DE FECHAS</span><span class="tiny-mark">DATE</span></div>
+              <p>Suma o resta días a una fecha sin depender del modelo lingüístico.</p>
+              <input id="skill-date-value" type="date">
+              <input id="skill-date-days" type="number" step="1" placeholder="Días a sumar/restar">
+              <button id="btn-skill-date" class="button primary-button">CALCULAR FECHA</button>
+              <pre id="skill-date-output" class="skill-output">Esperando fecha…</pre>
+            </article>
+            <article class="panel skill-card">
+              <div class="panel-heading"><span>ANALIZADOR CSV</span><span class="tiny-mark">DATA</span></div>
+              <p>Inspecciona columnas, filas, encabezados y filas irregulares sin ejecutar fórmulas.</p>
+              <textarea id="skill-csv-input" maxlength="100000" spellcheck="false" placeholder="nombre,nota&#10;Ana,18&#10;Luis,17"></textarea>
+              <label class="skill-check"><input id="skill-csv-header" type="checkbox" checked> La primera fila contiene encabezados</label>
+              <button id="btn-skill-csv" class="button primary-button">ANALIZAR CSV</button>
+              <pre id="skill-csv-output" class="skill-output">Esperando datos CSV…</pre>
+            </article>
+            <article class="panel skill-card">
+              <div class="panel-heading"><span>VALIDADOR DE SINTAXIS PYTHON</span><span class="tiny-mark">AST</span></div>
+              <p>Detecta errores de sintaxis y cuenta estructuras. El código se analiza, nunca se ejecuta.</p>
+              <textarea id="skill-python-input" maxlength="50000" spellcheck="false" placeholder="def saludar():&#10;    return 'Hola'&#10;"></textarea>
+              <button id="btn-skill-python" class="button primary-button">REVISAR SINTAXIS</button>
+              <pre id="skill-python-output" class="skill-output">Esperando código Python…</pre>
+            </article>
+            <article class="panel skill-card">
+              <div class="panel-heading"><span>FECHA Y HORA LOCAL</span><span class="tiny-mark">TIME</span></div>
+              <p>Obtiene la fecha, hora y zona horaria del equipo.</p>
+              <button id="btn-skill-time" class="button primary-button">CONSULTAR HORA</button>
+              <pre id="skill-time-output" class="skill-output">Sin consulta reciente.</pre>
+            </article>
+            <article class="panel skill-card">
+              <div class="panel-heading"><span>COMPARADOR DE TEXTOS</span><span class="tiny-mark">DIFF</span></div>
+              <p>Compara dos versiones y señala líneas añadidas o eliminadas.</p>
+              <textarea id="skill-diff-original" maxlength="20000" placeholder="Versión original…"></textarea>
+              <textarea id="skill-diff-modified" maxlength="20000" placeholder="Versión modificada…"></textarea>
+              <button id="btn-skill-diff" class="button primary-button">COMPARAR</button>
+              <pre id="skill-diff-output" class="skill-output">Esperando dos versiones…</pre>
+            </article>
+            <article class="panel skill-card">
+              <div class="panel-heading"><span>HUELLA CRIPTOGRÁFICA</span><span class="tiny-mark">HASH</span></div>
+              <p>Calcula SHA-256 o SHA-512. Es una huella, no un cifrado.</p>
+              <textarea id="skill-hash-input" maxlength="100000" placeholder="Texto que deseas resumir…"></textarea>
+              <select id="skill-hash-algorithm"><option value="sha256">SHA-256</option><option value="sha512">SHA-512</option></select>
+              <button id="btn-skill-hash" class="button primary-button">GENERAR HASH</button>
+              <pre id="skill-hash-output" class="skill-output">Esperando texto…</pre>
+            </article>
+            <article class="panel skill-card">
+              <div class="panel-heading"><span>CODIFICADOR BASE64</span><span class="tiny-mark">CODE</span></div>
+              <p>Convierte texto UTF-8 a Base64 o lo decodifica. No es cifrado.</p>
+              <textarea id="skill-base64-input" maxlength="100000" placeholder="Texto o cadena Base64…"></textarea>
+              <select id="skill-base64-mode"><option value="encode">Codificar</option><option value="decode">Decodificar</option></select>
+              <button id="btn-skill-base64" class="button primary-button">PROCESAR</button>
+              <pre id="skill-base64-output" class="skill-output">Esperando contenido…</pre>
+            </article>
+            <article class="panel skill-card">
+              <div class="panel-heading"><span>CSV → JSON</span><span class="tiny-mark">DATA</span></div>
+              <p>Transforma una tabla CSV en registros JSON estructurados.</p>
+              <textarea id="skill-csv-json-input" maxlength="100000" spellcheck="false" placeholder="name,score&#10;Ana,18"></textarea>
+              <label class="skill-check"><input id="skill-csv-json-header" type="checkbox" checked> Primera fila como cabecera</label>
+              <button id="btn-skill-csv-json" class="button primary-button">CONVERTIR</button>
+              <pre id="skill-csv-json-output" class="skill-output">Esperando CSV…</pre>
+            </article>
+            <article class="panel skill-card">
+              <div class="panel-heading"><span>COMPARADOR JSON</span><span class="tiny-mark">DIFF</span></div>
+              <p>Compara dos estructuras JSON y muestra diferencias por ruta.</p>
+              <textarea id="skill-json-diff-a" maxlength="100000" spellcheck="false" placeholder='{"name":"Ana","score":18}'></textarea>
+              <textarea id="skill-json-diff-b" maxlength="100000" spellcheck="false" placeholder='{"name":"Ana","score":20}'></textarea>
+              <button id="btn-skill-json-diff" class="button primary-button">COMPARAR ESTRUCTURAS</button>
+              <pre id="skill-json-diff-output" class="skill-output">Esperando JSON…</pre>
+            </article>
+            <article class="panel skill-card">
+              <div class="panel-heading"><span>INSPECTOR DE URL</span><span class="tiny-mark">SECURITY</span></div>
+              <p>Inspecciona la estructura de una dirección. No visita el sitio ni certifica que sea seguro.</p>
+              <input id="skill-url-input" maxlength="2048" placeholder="https://example.com/path?q=1">
+              <button id="btn-skill-url" class="button primary-button">INSPECCIONAR</button>
+              <pre id="skill-url-output" class="skill-output">Esperando dirección…</pre>
+            </article>
+            <article class="panel skill-card">
+              <div class="panel-heading"><span>UUID / IDENTIFICADORES</span><span class="tiny-mark">UTIL</span></div>
+              <p>Genera identificadores UUID v4 para proyectos y pruebas.</p>
+              <input id="skill-uuid-count" type="number" min="1" max="20" value="1">
+              <button id="btn-skill-uuid" class="button primary-button">GENERAR UUID</button>
+              <pre id="skill-uuid-output" class="skill-output">Esperando solicitud…</pre>
+            </article>
+            <article class="panel skill-card">
+              <div class="panel-heading"><span>GENERADOR DE TOKEN</span><span class="tiny-mark">LOCAL</span></div>
+              <p>Genera un secreto aleatorio local. Se muestra una sola vez; guárdalo en un gestor seguro.</p>
+              <label class="skill-check">Tamaño en bytes <input id="skill-token-bytes" type="number" min="16" max="64" value="32"></label>
+              <button id="btn-skill-token" class="button primary-button">GENERAR SECRETO</button>
+              <pre id="skill-token-output" class="skill-output">No se ha generado ningún secreto.</pre>
+            </article>
+            <article class="panel skill-card image-generation-card">
+              <div class="panel-heading"><span>GENERACIÓN DE IMÁGENES</span><span class="tiny-mark">GPT IMAGE</span></div>
+              <p>Crea ilustraciones, conceptos y recursos visuales mediante OpenAI Images API. Requiere tu propia clave y puede tener coste.</p>
+              <textarea id="skill-image-prompt" maxlength="4000" placeholder="Describe la imagen: sujeto, composición, estilo, iluminación y detalles…"></textarea>
+              <div class="skill-inline">
+                <select id="skill-image-model"><option value="gpt-image-2.5-flare">Flare · rápido</option><option value="gpt-image-2.5-sunburst">Sunburst · precisión</option></select>
+                <select id="skill-image-size"><option value="1024x1024">Cuadrado</option><option value="1536x1024">Horizontal</option><option value="1024x1536">Vertical</option></select>
+              </div>
+              <select id="skill-image-quality"><option value="low">Calidad baja · borrador</option><option value="medium">Calidad media</option><option value="high" selected>Calidad alta</option><option value="xhigh">Calidad extra alta</option></select>
+              <button id="btn-skill-image" class="button primary-button">GENERAR IMAGEN</button>
+              <div id="skill-image-status" class="field-hint" aria-live="polite">Sin generación reciente. La clave se configura en .env.</div>
+              <div id="skill-image-result" class="generated-image-result hidden"><img id="skill-image-preview" alt="Imagen generada por JARVIS-H"><a id="skill-image-open" target="_blank" rel="noopener noreferrer">ABRIR IMAGEN</a></div>
+            </article>
+            <article class="panel skill-card">
+              <div class="panel-heading"><span>BÚSQUEDA WEB</span><span class="tiny-mark">BRAVE API</span></div>
+              <p>Busca información reciente. Requiere una clave Brave Search en el archivo privado .env.</p>
+              <input id="skill-web-query" maxlength="300" placeholder="Qué quieres investigar…">
+              <button id="btn-skill-web" class="button primary-button">BUSCAR EN LA WEB</button>
+              <pre id="skill-web-output" class="skill-output">La búsqueda externa está desactivada hasta configurar BRAVE_SEARCH_API_KEY.</pre>
+            </article>
+          </div>
+          <div class="panel safety-note"><div class="note-icon">i</div><div><b>HABILIDADES CON LÍMITES</b><p>Las habilidades están registradas individualmente. Las herramientas de productividad solo alteran datos locales cuando envías una petición explícita. No existe ejecución libre de comandos ni de código recibido por el chat.</p></div></div>
+        </section>
+
+        <section id="tasks-view" class="view">
+          <div class="view-heading"><div><div class="eyebrow">PLANIFICACIÓN / 003</div><h1>Gestor de tareas</h1><p>Organice objetivos, prioridades y estados de ejecución.</p></div><div class="session-chip">REGISTRO <span>PERSISTENTE</span></div></div>
+          <div class="panel plan-panel"><div class="panel-heading"><span>PLANIFICACIÓN INTELIGENTE</span><span class="tiny-mark">P0</span></div><div class="plan-form"><input id="plan-objective" maxlength="4000" placeholder="¿Qué objetivo desea descomponer en pasos?"><button id="btn-generate-plan" class="button primary-button">GENERAR PLAN</button></div><div id="plan-output" class="plan-output hidden"></div><div id="plan-task-actions" class="approval-buttons hidden"><button id="btn-convert-plan" class="button neutral-button">CONVERTIR PASOS EN TAREAS</button></div></div>
+          <div class="panel task-create-panel"><div class="panel-heading"><span>NUEVA TAREA</span><span class="tiny-mark">T1</span></div><div class="task-form"><input id="task-title" maxlength="200" placeholder="Título de la tarea"><select id="task-priority"><option value="normal">Prioridad normal</option><option value="high">Prioridad alta</option><option value="low">Prioridad baja</option></select><button id="btn-add-task" class="button primary-button">AÑADIR</button></div><textarea id="task-description" maxlength="2000" placeholder="Descripción opcional..."></textarea></div>
+          <div class="task-list-heading"><span>TAREAS REGISTRADAS</span><button id="btn-refresh-tasks" class="text-button">ACTUALIZAR ↻</button></div>
+          <div id="task-list" class="task-list"><div class="empty-state">No hay tareas registradas.</div></div>
+        </section>
+
+        <section id="memory-view" class="view">
+          <div class="view-heading"><div><div class="eyebrow">MEMORIA / 004</div><h1>Memoria y aprendizaje</h1><p>Recuerdos explícitos, preferencias y correcciones editables.</p></div><div class="session-chip">ALMACENAMIENTO <span>SQLITE LOCAL</span></div></div>
+          <div class="two-column memory-columns">
+            <div class="panel form-panel"><div class="panel-heading"><span>GUARDAR RECUERDO</span><span class="tiny-mark">M1</span></div><label for="fact-input">RECUERDO O DATO</label><textarea id="fact-input" maxlength="2000" placeholder="Escriba un dato que desea que JARVIS-H recuerde explícitamente..."></textarea><button id="btn-save-fact" class="button primary-button full-width">GUARDAR EN MEMORIA</button><p class="field-hint">No guarde contraseñas, claves, información bancaria ni datos sensibles.</p></div>
+            <div class="panel memory-panel"><div class="panel-heading"><span>RECUERDOS GUARDADOS</span><button id="btn-refresh-memory" class="text-button">ACTUALIZAR ↻</button></div><div id="fact-list" class="fact-list"><div class="empty-state">Cargando memoria...</div></div></div>
+          </div>
+          <div class="panel correction-panel"><div class="panel-heading"><span>REGISTRAR UNA CORRECCIÓN</span><span class="tiny-mark">M2</span></div><div class="correction-form"><input id="correction-context" maxlength="2000" placeholder="Contexto (por ejemplo, tarea de inglés)"><textarea id="correction-error" maxlength="2000" placeholder="¿Qué salió mal?"></textarea><textarea id="correction-fix" maxlength="2000" placeholder="¿Cuál es la corrección?"></textarea><button id="btn-save-correction" class="button primary-button">REGISTRAR APRENDIZAJE</button></div></div>
+          <div class="panel learning-panel"><div class="panel-heading"><span>ANÁLISIS DE APRENDIZAJE</span><button id="btn-refresh-insights" class="text-button">ACTUALIZAR ↻</button></div><div id="learning-insights" class="experience-list">Calculando métricas…</div></div>
+          <div class="panel learning-panel"><div class="panel-heading"><span>BUSCAR EN LA MEMORIA</span><span class="tiny-mark">M4</span></div><div class="plan-form"><input id="memory-search-query" maxlength="4000" placeholder="Buscar recuerdos, conversaciones o experiencias"><button id="btn-search-memory" class="button primary-button">BUSCAR</button></div><div id="memory-search-results" class="experience-list">Escribe una consulta para recuperar recuerdos relevantes.</div><div style="padding:0 13px 10px"><button id="btn-consolidate-memory" class="button neutral-button">CONSOLIDAR DUPLICADOS</button></div></div>
+          <div class="panel learning-panel"><div class="panel-heading"><span>EXPERIENCIAS RECIENTES</span><span class="tiny-mark">M5</span></div><div id="experience-list" class="experience-list">Sin experiencias registradas.</div></div>
+        </section>
+
+        <section id="automation-view" class="view">
+          <div class="view-heading"><div><div class="eyebrow">AUTOMATIZACIÓN / 006</div><h1>Recordatorios y notificaciones</h1><p>Recordatorios persistentes, repetición controlada y avisos locales incluso mientras el HUD no está abierto.</p></div><div class="session-chip">PLANIFICADOR <span id="scheduler-state">INICIANDO</span></div></div>
+          <div class="panel form-panel reminder-create-panel">
+            <div class="panel-heading"><span>PROGRAMAR RECORDATORIO</span><span class="tiny-mark">A1</span></div>
+            <div class="task-form reminder-form"><input id="reminder-title" maxlength="180" placeholder="Título del recordatorio"><input id="reminder-due" type="datetime-local"><select id="reminder-repeat"><option value="0">Una sola vez</option><option value="3600">Cada hora</option><option value="86400">Cada día</option><option value="604800">Cada semana</option><option value="custom">Personalizado</option></select><button id="btn-create-reminder" class="button primary-button">PROGRAMAR</button></div>
+            <input id="reminder-repeat-custom" class="hidden" type="number" min="60" max="31536000" placeholder="Intervalo en segundos (mínimo 60)" style="margin:8px 13px;width:calc(100% - 26px);padding:9px;background:#07111a;color:var(--text);border:1px solid #244354">
+            <textarea id="reminder-message" maxlength="3000" placeholder="Mensaje o detalle que quieres recordar..."></textarea>
+          </div>
+          <div class="panel learning-panel"><div class="panel-heading"><span>RECORDATORIOS PROGRAMADOS</span><button id="btn-refresh-reminders" class="text-button">ACTUALIZAR ↻</button></div><div id="reminder-list" class="fact-list">Cargando recordatorios...</div></div>
+          <div class="panel learning-panel"><div class="panel-heading"><span>CENTRO DE NOTIFICACIONES <span id="notification-unread" class="tiny-mark">0 SIN LEER</span></span><div><button id="btn-mark-notifications" class="text-button">MARCAR TODO LEÍDO</button> <button id="btn-refresh-notifications" class="text-button">↻</button></div></div><div id="notification-list" class="fact-list">Cargando notificaciones...</div></div>
+        </section>
+
+        <section id="knowledge-view" class="view">
+          <div class="view-heading"><div><div class="eyebrow">BASE DE CONOCIMIENTO / 007</div><h1>Biblioteca personal</h1><p>Notas y documentos personales almacenados localmente, con búsqueda de texto completo.</p></div><div class="session-chip">ÍNDICE <span id="knowledge-index-state">FTS5</span></div></div>
+          <div class="two-column memory-columns">
+            <div class="panel form-panel"><div class="panel-heading"><span>NUEVA NOTA</span><span class="tiny-mark">K1</span></div><label for="knowledge-title">TÍTULO</label><input id="knowledge-title" maxlength="180" placeholder="Nombre de la nota"><label for="knowledge-tags">ETIQUETAS (SEPARADAS POR COMAS)</label><input id="knowledge-tags" maxlength="500" placeholder="estudio, proyectos, ideas"><label for="knowledge-body">CONTENIDO</label><textarea id="knowledge-body" maxlength="100000" placeholder="Escribe el conocimiento que quieras guardar..."></textarea><button id="btn-save-knowledge" class="button primary-button full-width">GUARDAR NOTA</button></div>
+            <div class="panel memory-panel"><div class="panel-heading"><span>BUSCAR EN LA BIBLIOTECA</span><div><button id="btn-ingest-document" class="text-button">INGERIR DOCUMENTO +</button> <button id="btn-refresh-knowledge" class="text-button">ACTUALIZAR ↻</button></div></div><div class="plan-form"><input id="knowledge-query" maxlength="1000" placeholder="Buscar por título, contenido o etiqueta"><button id="btn-search-knowledge" class="button primary-button">BUSCAR</button></div><div id="knowledge-results" class="fact-list">Todavía no hay notas cargadas.</div><p class="field-hint">Formatos admitidos: .txt, .md, .pdf, .docx y .csv. La ruta debe estar dentro de workspace/ o Documents/JARVIS. Máximo 20 MB por documento.</p></div>
+          </div>
+        </section>
+
+        <section id="workflows-view" class="view">
+          <div class="view-heading"><div><div class="eyebrow">ORQUESTACIÓN / 008</div><h1>Flujos de trabajo</h1><p>Combina varias habilidades locales de bajo riesgo en una secuencia reutilizable.</p></div><div class="session-chip">EJECUCIÓN <span>CONTROLADA</span></div></div>
+          <div class="panel form-panel"><div class="panel-heading"><span>DISEÑAR UN FLUJO</span><span class="tiny-mark">W1</span></div><label for="workflow-name">NOMBRE</label><input id="workflow-name" maxlength="100" placeholder="Ej. Revisión de datos"><label for="workflow-description">DESCRIPCIÓN</label><input id="workflow-description" maxlength="1000" placeholder="Qué hace este flujo"><label for="workflow-steps">PASOS JSON (1 A 8)</label><textarea id="workflow-steps" maxlength="100000" style="height:180px;font:10px/1.5 var(--mono)">[
+  {"label":"Calcular resultado","skill_id":"calculator","arguments":{"expression":"6 * 7"}},
+  {"label":"Analizar texto","skill_id":"text_analyzer","arguments":{"text":"JARVIS-H está operativo"}}
+]</textarea><button id="btn-create-workflow" class="button primary-button full-width">GUARDAR FLUJO</button><p class="field-hint">Solo admite habilidades declaradas como seguras. No admite scripts, shell, control del PC ni acceso arbitrario a archivos.</p></div>
+          <div class="panel learning-panel"><div class="panel-heading"><span>FLUJOS GUARDADOS</span><button id="btn-refresh-workflows" class="text-button">ACTUALIZAR ↻</button></div><div id="workflow-list" class="fact-list">Cargando flujos...</div></div>
+          <div class="panel learning-panel"><div class="panel-heading"><span>HISTORIAL DE EJECUCIONES</span><span class="tiny-mark">W2</span></div><div id="workflow-runs" class="experience-list">Sin ejecuciones.</div></div>
+        </section>
+
+        <section id="evolution-view" class="view">
+          <div class="view-heading"><div><div class="eyebrow">MEJORA CONTROLADA / 005</div><h1>Autoevolución</h1><p>JARVIS-H puede analizar su código y preparar mejoras. Nada cambia hasta que revises y apruebes una propuesta.</p></div><div class="session-chip">MODO <span>SUPERVISADO</span></div></div>
+          <div class="panel form-panel evolution-form">
+            <div class="panel-heading"><span>PROPONER UNA MEJORA</span><span class="tiny-mark">E1</span></div>
+            <label for="evolution-objective">¿QUÉ QUIERES QUE MEJORE?</label>
+            <textarea id="evolution-objective" maxlength="4000" placeholder="Ejemplo: mejora la conversación por voz, optimiza la planificación o haz que la interfaz sea más clara..."></textarea>
+            <button id="btn-propose-evolution" class="button primary-button full-width">ANALIZAR Y PREPARAR PROPUESTA</button>
+            <p class="field-hint">El modelo solo redacta una propuesta. Se restringe a archivos expresamente editables; no puede cambiar permisos, autenticación, el motor de acciones ni esta protección.</p>
+          </div>
+          <div id="evolution-review" class="panel evolution-review hidden">
+            <div class="panel-heading"><span>REVISIÓN DE CAMBIOS</span><span class="tiny-mark">E2</span></div>
+            <div id="evolution-summary" class="evolution-summary"></div>
+            <div id="evolution-files" class="evolution-files"></div>
+            <pre id="evolution-diff" class="evolution-diff"></pre>
+            <div class="approval-buttons evolution-buttons"><button id="btn-approve-evolution" class="button danger-button">APROBAR Y APLICAR</button><button id="btn-cancel-evolution" class="button neutral-button">RECHAZAR</button></div>
+            <p class="field-hint">Al aprobar, se crea una copia de seguridad, se aplican los cambios y se ejecutan las pruebas. Si fallan, JARVIS-H restaura los archivos originales. Si tienen éxito, debes reiniciar el programa.</p>
+          </div>
+          <div id="evolution-result" class="panel result-panel"><div class="panel-heading"><span>ESTADO DEL PROCESO</span><span class="tiny-mark">E3</span></div><div class="result-output">JARVIS-H no modifica su código sin solicitud y aprobación explícita.</div></div>
+          <div class="panel safety-note"><div class="note-icon">!</div><div><b>INTEGRIDAD DEL NÚCLEO</b><p>Los componentes de seguridad, permisos, backend, configuración y autoevolución están fuera de la lista de edición automática. Las propuestas no tienen acceso al sistema operativo y se validan con pruebas antes de conservarse.</p></div></div>
+        </section>
+
+        <section id="settings-view" class="view">
+          <div class="view-heading"><div><div class="eyebrow">DIAGNÓSTICO / 005</div><h1>Sistema y configuración</h1><p>Diagnóstico del núcleo y conexión con el motor de lenguaje.</p></div><div class="session-chip">ENTORNO <span>WINDOWS / LOCAL</span></div></div>
+          <div class="panel diagnostics-panel"><div class="panel-heading"><span>DIAGNÓSTICO DEL SISTEMA</span><button id="btn-check-models" class="text-button">COMPROBAR OLLAMA ↻</button></div><div id="diagnostic-list" class="diagnostic-list"><div class="empty-state">Consultando estado...</div></div></div>
+          <div class="panel diagnostics-panel"><div class="panel-heading"><span>INTEGRIDAD Y AUTODIAGNÓSTICO 6.0</span><button id="btn-run-integrity" class="text-button">ANALIZAR BASES Y AUDITORÍAS ↻</button></div><div id="integrity-diagnostics" class="diagnostic-list"><div class="empty-state">Ejecuta el análisis para revisar las bases de datos y las cadenas de auditoría.</div></div></div>
+          <div class="panel diagnostics-panel"><div class="panel-heading"><span>MÉTRICAS DEL EQUIPO</span><span class="tiny-mark">S1-B</span></div><div id="metrics-summary" class="diagnostic-list"><div class="empty-state">Consultando métricas...</div></div></div>
+          <div class="panel diagnostics-panel"><div class="panel-heading"><span>USO DEL MOTOR LINGÜÍSTICO</span><button id="btn-refresh-usage" class="text-button">ACTUALIZAR ↻</button></div><div id="usage-summary" class="diagnostic-list"><div class="empty-state">Cargando estimaciones de uso…</div></div></div>
+          <div class="panel diagnostics-panel"><div class="panel-heading"><span>RESPALDO INTEGRAL</span><button id="btn-create-backup" class="text-button">CREAR BACKUP ZIP</button></div><div id="backup-summary" class="diagnostic-list"><div class="empty-state">Incluye instantáneas SQLite y manifiesto SHA-256.</div></div></div>
+          <div class="panel config-panel"><div class="panel-heading"><span>AJUSTES IMPORTANTES</span><span class="tiny-mark">S2</span></div>
+            <div class="config-row"><div><b>Dirección de escucha</b><small>127.0.0.1 · Solo el propio equipo</small></div><span class="config-value">LOCALHOST</span></div>
+            <div class="config-row"><div><b>Motor lingüístico</b><small>Ollama mediante API compatible con OpenAI</small></div><span class="config-value">CONFIG.YAML</span></div>
+            <div class="config-row"><div><b>Control de escritorio</b><small>Desactivado por defecto. Requiere habilitación manual.</small></div><span class="config-value">OFF</span></div>
+            <div class="config-row"><div><b>Modo segundo plano</b><small>Cerrar la ventana de escritorio la oculta en la bandeja.</small></div><span class="config-value">OPCIONAL</span></div>
+          </div>
+          <div class="panel background-panel">
+            <div class="panel-heading"><span>SEGUNDO PLANO Y CONTINUIDAD</span><span class="tiny-mark">BACKGROUND</span></div>
+            <p>El servicio independiente permite que el backend siga funcionando aunque cierres el navegador o la ventana de escritorio. El equipo debe permanecer encendido; suspender Windows detendrá temporalmente el servicio.</p>
+            <div class="background-commands">
+              <div><b>INICIAR</b><code>start_background.bat</code><small>Arranca el motor local sin abrir una ventana de chat.</small></div>
+              <div><b>DETENER</b><code>stop_background.bat</code><small>Solicita detener el servicio que pertenece a esta instalación.</small></div>
+              <div><b>INICIO AUTOMÁTICO</b><code>install_background_startup.bat</code><small>Configura el inicio con la sesión de Windows. Requiere instalación previa.</small></div>
+            </div>
+            <div id="background-status" class="field-hint" aria-live="polite">Comprobando el estado del servicio…</div>
+          </div>
+          <div class="panel region-panel">
+            <div class="panel-heading"><span>CONTROL DEL PC POR ZONAS AUTORIZADAS</span><span class="tiny-mark">S3</span></div>
+            <p class="field-hint">JARVIS-H solo podrá mover el cursor o hacer clic dentro de las regiones que registres aquí. El control global y el teclado no están habilitados. Para activar el control, habilita manualmente <code>desktop_control.enabled</code> en config/config.yaml; los clics requieren además <code>allow_click: true</code>.</p>
+            <div class="region-form">
+              <input id="region-label" maxlength="60" placeholder="Nombre de la zona (p. ej. navegador)">
+              <input id="region-x" type="number" min="0" max="10000" placeholder="X">
+              <input id="region-y" type="number" min="0" max="10000" placeholder="Y">
+              <input id="region-width" type="number" min="20" max="10000" placeholder="Ancho">
+              <input id="region-height" type="number" min="20" max="10000" placeholder="Alto">
+              <button id="btn-add-region" class="button primary-button">AUTORIZAR ZONA</button>
+            </div>
+            <div id="desktop-scope-status" class="field-hint">Consultando permisos de escritorio…</div>
+            <div id="desktop-region-list" class="region-list"></div>
+          </div>
+          <div class="panel safety-note"><div class="note-icon">i</div><div><b>APRENDIZAJE CONTROLADO</b><p>JARVIS-H conserva recuerdos explícitos, correcciones y resultados. Puede proponer mejoras de código cuando se lo pidas; solo aplica una propuesta tras tu aprobación y nunca puede editar sus permisos, autenticación ni núcleo de seguridad.</p></div></div>
+        </section>
+      </section>
+
+      <aside class="right-rail">
+        <section class="panel showrunner-face-panel" aria-label="Expresiones faciales del Showrunner">
+          <div class="panel-heading"><span>EXPRESIONES DEL SHOWRUNNER</span><span class="tiny-mark">FACE / 01</span></div>
+          <div class="face-stage">
+            <div class="showrunner-avatar" id="showrunner-face" data-expression="neutral" role="img" aria-label="Avatar de televisión del Showrunner, expresión neutral">
+              <div class="face-top-hat" aria-hidden="true"><i></i></div>
+              <span class="face-antenna antenna-left"></span><span class="face-antenna antenna-right"></span>
+              <div class="face-tv-shell">
+                <div class="face-screen">
+                  <img id="showrunner-original-face" class="face-original-image" alt="" aria-hidden="true" hidden>
+                  <span class="face-screen-glint"></span><span class="face-test-pattern" aria-hidden="true"></span>
+                  
+                </div>
+                <div class="face-tv-side"><i></i><i></i><i></i></div>
+              </div>
+              <div class="face-bowtie"><i></i><b></b><i></i></div>
+              <div class="face-suit-collar"></div>
+              <img id="showrunner-bundled-face" class="face-bundled-image" alt="" aria-hidden="true" hidden>
+            </div>
+            <div class="face-expression-meta"><b id="face-expression-name">NEUTRAL</b><small id="face-expression-context">EN ESPERA · MIRADA AL FRENTE</small><span id="face-auto-badge" class="face-auto-badge" hidden>AUTÓNOMO</span></div>
+            <small class="face-caption">Expresión según su emoción y personalidad: cambia sola al hablar, escribir y esperar.</small>
+            <div class="face-voice-row">
+              <button id="face-voice-test" type="button" class="mini-button">🔊 PROBAR VOZ</button>
+              <button id="face-voice-stop" type="button" class="mini-button">⏹ DETENER</button>
+            </div>
+          </div>
+          <div class="face-cast-strip" aria-hidden="true"><img src="/static/facepacks/imported/neutral.png" alt=""><img src="/static/facepacks/imported/happy.png" alt=""><img src="/static/facepacks/imported/laughing.png" alt=""><img src="/static/facepacks/imported/shocked.png" alt=""><img src="/static/facepacks/imported/blushing.png" alt=""><img src="/static/facepacks/imported/maniacal.png" alt=""><img src="/static/facepacks/imported/wink.png" alt=""><img src="/static/facepacks/imported/proud.png" alt=""></div>
+          <div class="face-preview-list" aria-label="Previsualizar expresiones">
+            <button type="button" data-face-preview="curious" aria-label="Previsualizar expresión curiosa">?</button>
+            <button type="button" data-face-preview="playful" aria-label="Previsualizar expresión traviesa">⌁</button>
+            <button type="button" data-face-preview="surprised" aria-label="Previsualizar expresión de sorpresa">!</button>
+            <button type="button" data-face-preview="smug" aria-label="Previsualizar expresión presumida">♛</button>
+            <button type="button" data-face-preview="concerned" aria-label="Previsualizar expresión preocupada">…</button>
+            <button type="button" data-face-preview="triumphant" aria-label="Previsualizar expresión triunfal">★</button>
+            <button type="button" data-face-preview="skeptical" aria-label="Previsualizar expresión escéptica">¬</button>
+            <button type="button" data-face-preview="laughing" aria-label="Previsualizar expresión riéndose">☺</button>
+            <button type="button" data-face-preview="irritated" aria-label="Previsualizar expresión molesta">!</button>
+            <button type="button" data-face-preview="scheming" aria-label="Previsualizar expresión calculadora">♟</button>
+            <button type="button" data-face-preview="wink" aria-label="Previsualizar guiño">;)</button>
+            <button type="button" data-face-preview="disappointed" aria-label="Previsualizar expresión decepcionada">☹</button>
+            <button type="button" data-face-preview="maniacal" aria-label="Previsualizar expresión maníaca">✦</button>
+            <button type="button" data-face-preview="narcissistic" aria-label="Previsualizar expresión vanidosa">♜</button>
+            <button type="button" data-face-preview="sadistic" aria-label="Previsualizar expresión villanesca">♠</button>
+            <button type="button" data-face-preview="shocked" aria-label="Previsualizar expresión atónita">◎</button>
+            <button type="button" data-face-preview="clenched" aria-label="Previsualizar expresión de dientes apretados">▤</button>
+            <button type="button" data-face-preview="insane" aria-label="Previsualizar expresión caótica">※</button>
+            <button type="button" data-face-preview="blushing" aria-label="Previsualizar expresión sonrojada">♥</button>
+            <button type="button" data-face-preview="proud" aria-label="Previsualizar expresión orgullosa">♛</button>
+          </div>
+          <section class="face-asset-manager" aria-label="Importar expresiones originales autorizadas">
+            <div class="face-asset-heading"><b>SPRITES / EXPRESIONES</b><small id="face-assets-status">PAQUETE VISUAL INCLUIDO · LISTO PARA USAR</small></div>
+            <label class="face-file-label" for="face-asset-files">IMPORTAR ARCHIVOS PNG / JPG / WEBP</label>
+            <input id="face-asset-files" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+            <button id="btn-import-face-assets" class="button neutral-button full-width" type="button">IMPORTAR EXPRESIONES</button>
+            <div class="face-map-controls">
+              <label>ESTADO<select id="face-map-state" aria-label="Estado facial para asignar"><option value="neutral">Neutral</option><option value="thinking">Pensando</option><option value="curious">Curioso</option><option value="playful">Travieso</option><option value="smug">Presumido</option><option value="happy">Feliz</option><option value="surprised">Sorprendido</option><option value="concerned">Preocupado</option><option value="confident">Seguro</option><option value="triumphant">Triunfal</option><option value="skeptical">Escéptico</option><option value="laughing">Riendo</option><option value="irritated">Molesto</option><option value="scheming">Calculador</option><option value="wink">Guiño</option><option value="disappointed">Decepcionado</option><option value="maniacal">Maníaco</option><option value="narcissistic">Vanidoso</option><option value="sadistic">Villanesco</option><option value="shocked">Atónito</option><option value="clenched">Dientes apretados</option><option value="insane">Caótico</option><option value="blushing">Sonrojado</option><option value="proud">Orgulloso</option></select></label>
+              <label>SPRITE<select id="face-map-asset"><option value="">Importa primero una imagen</option></select></label>
+            </div>
+            <button id="btn-map-face-asset" class="button primary-button full-width" type="button">ASIGNAR SPRITE AL ESTADO</button>
+            <small class="face-asset-note">Incluye un paquete visual fan-made con 16 expresiones. Puedes importar tus texturas originales autorizadas; los archivos importados tienen prioridad sobre el paquete de base. Si vienen en VTF, expórtalos primero a PNG.</small>
+            <div class="face-workshop-links"><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3232999356" target="_blank" rel="noopener noreferrer">ABRIR MODELO OFICIAL + PARTES 1–6</a><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3393640167" target="_blank" rel="noopener noreferrer">ABRIR FACE PACK PARTE 6</a></div>
+          </section>
+          <div class="face-expression-foot">GESTOS · PROCESAMIENTO · VOZ · EXPRESIONES IMPORTADAS O FALLBACK CSS</div>
+        </section>
+        <section class="panel active-panel"><div class="panel-heading"><span>SESIÓN ACTIVA</span><span class="tiny-mark">R1</span></div><div class="session-state"><div class="session-orb"><span>JH</span></div><b>JARVIS-H</b><small>ASISTENTE PERSONAL ESTRATÉGICO</small><div class="session-divider"></div><div class="session-stat"><span>ESTADO</span><b id="right-system-status">PREPARADO</b></div><div class="session-stat"><span>MEMORIA</span><b>ACTIVA</b></div><div class="session-stat"><span>PERMISOS</span><b>SUPERVISADOS</b></div></div></section>
+        <section class="panel decision-panel"><div class="panel-heading"><span>SEÑALES DE PROCESAMIENTO</span><span class="tiny-mark">R2</span></div><div class="decision-stream" id="decision-stream" aria-live="polite"><div class="decision-event"><i></i><div><b>SISTEMA PREPARADO</b><small>Esperando una solicitud</small></div></div></div></section>
+        <section class="panel evolution-mini-panel"><div class="panel-heading"><span>EVOLUCIÓN DE HERRAMIENTAS</span><span class="tiny-mark">R3</span></div><div id="skill-evolution-summary" class="evolution-summary">CALIBRANDO HISTORIAL…</div><div id="skill-evolution-list" class="evolution-tool-list"><div class="evolution-tool-row"><div><b>Esperando ejecuciones</b><small>La fiabilidad y utilidad se medirán con el uso y tu valoración.</small></div><i>—</i></div></div><div class="evolution-footnote">AJUSTE DE SELECCIÓN · SIN AUTOEDICIÓN DE CÓDIGO</div></section>
+        <section class="panel activity-panel"><div class="panel-heading"><span>REGISTRO DEL SISTEMA</span><span class="tiny-mark">R4</span></div><div id="activity-log" class="activity-log"><div class="log-line">[LOCAL] Interfaz cargada.</div><div class="log-line">[SAFE] Motor de acciones aislado.</div></div></section>
+        <div class="right-rail-foot"><span>OBSERVAR</span><i>→</i><span>PLANIFICAR</span><i>→</i><span>PERMISO</span><i>→</i><span>EJECUTAR</span><i>→</i><span>REVISAR</span></div>
+      </aside>
+      <aside class="learn-rail" aria-label="Lo que la IA quiere aprender">
+        <div class="panel learning-panel adaptive-training-panel">
+            <div class="panel-heading"><span>ENTRENAMIENTO ADAPTATIVO SUPERVISADO</span><button id="btn-refresh-training" class="text-button">ACTUALIZAR ↻</button></div>
+            <p class="field-hint">Califica las respuestas de JARVIS-H o enséñale ejemplos ideales. Los ejemplos relevantes se recuperan en conversaciones futuras. Esto no modifica los pesos del modelo.</p>
+            <div id="adaptive-learning-stats" class="metrics-row">Cargando métricas de aprendizaje…</div>
+            <div class="correction-form">
+              <input id="training-user-input" maxlength="12000" placeholder="Petición o situación de ejemplo">
+              <textarea id="training-ideal-output" maxlength="12000" placeholder="Respuesta ideal que JARVIS-H debería tomar como referencia"></textarea>
+              <div class="task-form"><select id="training-task-type"><option value="conversation">Conversación</option><option value="study">Estudio</option><option value="technical">Técnico</option><option value="coding">Programación</option><option value="reasoning">Razonamiento</option><option value="planning">Planificación</option><option value="creative">Creatividad</option><option value="translation">Traducción</option><option value="summary">Resumen</option></select><button id="btn-save-training-example" class="button primary-button">AÑADIR EJEMPLO</button></div>
+              <input id="training-notes" maxlength="1000" placeholder="Nota opcional: tono, formato o criterio que debe respetar">
+            </div>
+            <div class="panel-heading"><span>EJEMPLOS APRENDIDOS</span><button id="btn-export-training" class="text-button">EXPORTAR JSONL ↓</button></div>
+            <div id="adaptive-training-list" class="experience-list">Todavía no hay ejemplos.</div>
+          </div>
+        <div class="panel learning-panel agent-method-panel">
+            <div class="panel-heading"><span>MANUAL DEL AGENTE (AGENTS.md)</span><button id="btn-refresh-agent-manual" class="text-button">ACTUALIZAR ↻</button></div>
+            <p class="field-hint">Instrucciones permanentes de tu IA: cómo debe trabajar y qué criterios aplicar siempre. Regla de oro: si falta información, debe preguntar en vez de inventar. Se aplica en cada respuesta.</p>
+            <textarea id="agent-manual-text" maxlength="20000" rows="7" placeholder="Cargando manual del agente..."></textarea>
+            <div class="task-form"><button id="btn-save-agent-manual" class="button primary-button">GUARDAR MANUAL</button><button id="btn-ensure-agent-manual" class="button neutral-button">CREAR SI NO EXISTE</button></div>
+            <div class="correction-form">
+              <textarea id="agent-learn-text" maxlength="4000" placeholder="Escribe una corrección o criterio (ej.: siempre separa el presupuesto por oficios, nunca mezcles materiales)"></textarea>
+              <div class="task-form"><input id="agent-skill-name" maxlength="120" placeholder="Nombre de habilidad (opcional)"><button id="btn-agent-learn" class="button primary-button">APRENDER CRITERIO</button></div>
+            </div>
+            <div id="agent-method-status" class="field-hint">Sin cargar.</div>
+          </div>
+      </aside>
+    </main>
+    <footer class="footer"><span>JARVIS-H / ADVANCED PERSONAL AI</span><button id="btn-goto-settings" class="button neutral-button nav-tab" type="button" data-view="settings-view">AJUSTES</button><button class="button neutral-button" type="button" data-lab="voice">LAB VOZ</button><button class="button neutral-button" type="button" data-lab="game">LAB JUEGOS</button><span>PRIVATE BY DESIGN <i>◆</i> CONTROLLED EXECUTION</span></footer>
+  </div>
+  <div id="command-palette" class="command-palette" hidden role="dialog" aria-modal="true" aria-label="Buscar laboratorio, pestaña o herramienta">
+    <div class="command-palette-box">
+      <input id="command-palette-input" type="text" autocomplete="off" spellcheck="false" placeholder="Buscar laboratorio, pestaña o herramienta…">
+      <div id="command-palette-results" class="command-palette-results" role="listbox"></div>
+      <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
+    </div>
+  </div>
+  <script src="/static/emotion_voice.js?v=38" defer></script>
+  <script src="/static/face_expressions.js?v=38" defer></script>
+  <script src="/static/app.js?v=38" defer></script>
+</body>
+</html>

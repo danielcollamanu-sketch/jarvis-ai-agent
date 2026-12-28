@@ -1,0 +1,37 @@
+{
+  "provenance": "Extracted 2026-12-26 from the user-attached Qwen/Qwen2.5-Coder-7B-Instruct files (config.json, generation_config.json, tokenizer_config.json, README.md; Apache-2.0). The 15.2 GB safetensors weight shards were NOT attached, so JARVIS-H replicates this model's configuration, chat/tool format and processing traits as guidance; run the real weights via Ollama (technical model slot).",
+  "name": "Qwen2.5-Coder-7B-Instruct",
+  "family": "Qwen2.5-Coder (Alibaba)",
+  "architecture": "Qwen2ForCausalLM",
+  "parameters_billion": 7.61,
+  "non_embedding_billion": 6.53,
+  "layers": 28,
+  "hidden_size": 3584,
+  "intermediate_size": 18944,
+  "attention_heads": 28,
+  "kv_heads": 4,
+  "vocab_size": 152064,
+  "context_tokens": 32768,
+  "extended_context_tokens": 131072,
+  "long_context_technique": "YaRN rope_scaling factor 4.0 over 32768",
+  "rope_theta": 1000000.0,
+  "dtype": "bfloat16",
+  "eos_token_ids": [151645, 151643],
+  "chat_format": "ChatML: <|im_start|>role ... <|im_end|>, system first; tools in a <tools> XML block inside system; tool calls as <tool_call> JSON; tool results grouped as user <tool_response> blocks",
+  "generation": {
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "repetition_penalty": 1.1,
+    "do_sample": true
+  },
+  "strengths": [
+    "code generation",
+    "code reasoning",
+    "code fixing",
+    "code agents (tool use)",
+    "mathematics",
+    "long-context processing"
+  ],
+  "license": "Apache-2.0"
+}

@@ -1,0 +1,2 @@
+# Input for pip-compile. The generated requirements-6.lock must be committed/distributed.
+-r requirements-6.txt

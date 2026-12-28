@@ -1,0 +1,2 @@
+# FFmpeg es un programa externo: instalarlo y añadir ffmpeg/ffprobe al PATH.
+# Este archivo no instala binarios del sistema.

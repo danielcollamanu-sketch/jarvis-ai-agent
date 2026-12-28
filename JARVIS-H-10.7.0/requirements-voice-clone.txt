@@ -1,0 +1,11 @@
+# Dependencias de voz clonada (XTTS) y voz Mr. Puzzles RVC (v27).
+# Orden recomendado (ver docs/V27_MR_PUZZLES_VOICE.md):
+#   1. Instala primero PyTorch + torchaudio con CUDA desde el selector
+#      oficial de PyTorch para tu NVIDIA (no viene en este archivo).
+#   2. pip install -r requirements-voice-clone.txt
+#   3. Clona RVC-Project/Retrieval-based-Voice-Conversion-WebUI en
+#      vendor/Retrieval-based-Voice-Conversion-WebUI e instala SUS
+#      dependencias en su entorno (o apunta RVC_PYTHON a ese intérprete).
+coqui-tts==0.28.0
+sounddevice
+soundfile
