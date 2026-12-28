@@ -328,6 +328,14 @@ def _fmt_pct(value: float) -> str:
 
 def _try_percent(text: str) -> str | None:
     """Porcentajes sin modelo: «el 15% de 200», «200 más el 10%», «qué porcentaje es 50 de 200»."""
+    # v47: descuentos con precio final («20% de descuento de 150», «descuento del 20% en 150»).
+    match = (re.search(_NUM + r"\s*%\s*de descuento\s+(?:de|en)\s+" + _NUM + r"\b", text)
+             or re.search(r"descuento\s+(?:del\s+)?" + _NUM + r"\s*%\s+(?:en|de)\s+" + _NUM + r"\b", text))
+    if match:
+        pct, whole = _num_value(match.group(1)), _num_value(match.group(2))
+        discount = pct * whole / 100
+        return (f"El {_format_number(pct)}% de descuento de {_format_number(whole)} es "
+                f"{_format_number(discount)}; el precio final sería {_format_number(whole - discount)}.")
     match = re.search(r"(?:que porcentaje|que por ciento|que %)\s*(?:es\s+)?" + _NUM + r"\s+(?:de|del)\s+" + _NUM + r"\b", text)
     if match:
         part, whole = _num_value(match.group(1)), _num_value(match.group(2))
@@ -413,6 +421,90 @@ _TIME_UNITS = {"segundos": "seconds", "segundo": "seconds", "minutos": "minutes"
                "minuto": "minutes", "min": "minutes", "horas": "hours", "hora": "hours",
                "dias": "days", "dia": "days"}
 _TIME_UNIT_RE = r"(segundos|segundo|minutos|minuto|min|horas|hora|dias|dia)"
+
+
+_ZONE_BY_CITY = {  # v47: hora en ciudades (zoneinfo; sin ciudad inventada si falta la zona)
+    "londres": ("Londres", "Europe/London"), "madrid": ("Madrid", "Europe/Madrid"),
+    "paris": ("París", "Europe/Paris"), "roma": ("Roma", "Europe/Rome"),
+    "nueva york": ("Nueva York", "America/New_York"),
+    "los angeles": ("Los Ángeles", "America/Los_Angeles"),
+    "chicago": ("Chicago", "America/Chicago"),
+    "lima": ("Lima", "America/Lima"), "bogota": ("Bogotá", "America/Bogota"),
+    "santiago": ("Santiago de Chile", "America/Santiago"),
+    "buenos aires": ("Buenos Aires", "America/Argentina/Buenos_Aires"),
+    "ciudad de mexico": ("Ciudad de México", "America/Mexico_City"),
+    "mexico": ("Ciudad de México", "America/Mexico_City"),
+    "tokio": ("Tokio", "Asia/Tokyo"), "sidney": ("Sídney", "Australia/Sydney"),
+    "utc": ("UTC", "UTC"),
+}
+
+
+def _try_city_time(text: str) -> str | None:
+    """«¿Qué hora es en Tokio?» — con la ciudad pedida, no la hora local (v47)."""
+    if "hora" not in text:
+        return None
+    for key in sorted(_ZONE_BY_CITY, key=len, reverse=True):
+        if re.search(rf"\b{re.escape(key)}\b", text):
+            label, zone = _ZONE_BY_CITY[key]
+            try:
+                from zoneinfo import ZoneInfo
+                moment = datetime.now(ZoneInfo(zone))
+            except Exception:
+                return (f"No puedo calcular la hora en {label} en este equipo: "
+                        "falta la base de zonas horarias del sistema.")
+            return f"En {label} son las {moment:%H:%M} ({moment:%d/%m/%Y})."
+    unknown = re.search(r"(?:que hora es|hora) en ([a-z][a-z ]{2,})$", text)
+    if unknown and len(unknown.group(1).split()) <= 3:
+        return (f"No tengo la zona horaria de «{unknown.group(1)}» en mi lista local; "
+                "prueba con una ciudad conocida (Lima, Madrid, Londres, Tokio…).")
+    return None
+
+
+def _try_geometry(text: str) -> str | None:
+    """Geometría básica sin modelo: áreas, perímetros, diagonal y volumen (v47)."""
+    def num(fragment: str) -> float | None:
+        try:
+            value = float(fragment.replace(",", "."))
+        except ValueError:
+            return None
+        return value if value >= 0 else None
+
+    def sentence(label: str, value: float) -> str | None:
+        try:
+            return f"{label} es {_format_number(value)}."
+        except (ValueError, OverflowError):
+            return None
+
+    n = r"(\d+(?:[.,]\d+)?)"
+    m = re.search(r"(?:area|superficie) (?:de|del) (?:un )?circulo(?: de| con) radio " + n, text)
+    if m and (v := num(m.group(1))) is not None:
+        return sentence(f"El área del círculo de radio {_format_number(v)}", math.pi * v * v)
+    m = re.search(r"(?:circunferencia|perimetro) (?:de|del) (?:un )?circulo(?: de| con) radio " + n, text)
+    if m and (v := num(m.group(1))) is not None:
+        return sentence(f"La circunferencia del círculo de radio {_format_number(v)}", 2 * math.pi * v)
+    m = re.search(r"area (?:de|del) (?:un )?cuadrado(?: de| con) lado " + n, text)
+    if m and (v := num(m.group(1))) is not None:
+        return sentence(f"El área del cuadrado de lado {_format_number(v)}", v * v)
+    m = re.search(r"perimetro (?:de|del) (?:un )?cuadrado(?: de| con) lado " + n, text)
+    if m and (v := num(m.group(1))) is not None:
+        return sentence(f"El perímetro del cuadrado de lado {_format_number(v)}", 4 * v)
+    m = re.search(r"diagonal (?:de|del) (?:un )?cuadrado(?: de| con) lado " + n, text)
+    if m and (v := num(m.group(1))) is not None:
+        return sentence(f"La diagonal del cuadrado de lado {_format_number(v)}", v * math.sqrt(2))
+    m = re.search(r"area (?:de|del) (?:un )?rectangulo(?: de| con) base " + n + r" (?:y|por) altura " + n, text) \
+        or re.search(r"area (?:de|del) (?:un )?rectangulo(?: de| con) " + n + r"\s*(?:x|por)\s*" + n, text)
+    if m and (b := num(m.group(1))) is not None and (h := num(m.group(2))) is not None:
+        return sentence(f"El área del rectángulo de base {_format_number(b)} y altura {_format_number(h)}", b * h)
+    m = re.search(r"perimetro (?:de|del) (?:un )?rectangulo(?: de| con) base " + n + r" (?:y|por) altura " + n, text)
+    if m and (b := num(m.group(1))) is not None and (h := num(m.group(2))) is not None:
+        return sentence(f"El perímetro del rectángulo de base {_format_number(b)} y altura {_format_number(h)}", 2 * (b + h))
+    m = re.search(r"area (?:de|del) (?:un )?triangulo(?: de| con) base " + n + r" (?:y|por) altura " + n, text)
+    if m and (b := num(m.group(1))) is not None and (h := num(m.group(2))) is not None:
+        return sentence(f"El área del triángulo de base {_format_number(b)} y altura {_format_number(h)}", b * h / 2)
+    m = re.search(r"volumen (?:de|del) (?:un )?cubo(?: de| con) lado " + n, text)
+    if m and (v := num(m.group(1))) is not None:
+        return sentence(f"El volumen del cubo de lado {_format_number(v)}", v ** 3)
+    return None
 
 
 def _try_future_time(text: str, now: datetime) -> str | None:
@@ -687,9 +779,17 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     if future_time:
         return future_time
 
+    city_time = _try_city_time(text)  # v47: «¿qué hora es en Tokio?» ya no ignora la ciudad
+    if city_time:
+        return city_time
+
     arithmetic = _try_arithmetic(text)
     if arithmetic:
         return arithmetic
+
+    geometry = _try_geometry(text)  # v47
+    if geometry:
+        return geometry
 
     if re.fullmatch(r"que hora es.*|dime la hora.*|la hora actual.*", text):
         return f"Son las {now:%H:%M} ({now:%d/%m/%Y})."

@@ -815,3 +815,24 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   `JARVIS-H-10.7.0-v46-completo.zip` (372 entradas, 12,25 MB) con
   instalacion limpia verificada y reconstruction `--check` del TXT en
   verde.
+- **v47 — segunda pasada integral («mejoralo» otra vez).** Nueva
+  auditoria completa con hallazgos nuevos: la raiz no aceptaba HEAD
+  (405; ahora GET+HEAD), «que hora es en Tokio» ignoraba la ciudad y
+  respondia la hora local (ahora zoneinfo con 16 ciudades y respuesta
+  honesta si una ciudad no esta en la lista), geometria y descuentos en
+  silencio (areas, perimetros, diagonal, volumen y precio final con
+  descuento), el verificador no contrastaba afirmaciones temporales
+  («hoy es martes», fechas y «son las HH:MM» ahora se recomputan contra
+  el reloj real), la busqueda de recuerdos devolvia irrelevantes por
+  stopwords sin filtrar (lista unica compartida; `remember_explicit_message`
+  deduplica con la misma clave normalizada que `add_fact`), CHANGELOG.md
+  seguia en las 461 pruebas del origen (ahora resume v39-v47 y apunta a
+  `VALIDATION.txt`) y la interfaz gana skip-link al cuadro de escribir
+  (486 ids). Verificado sin tocar por estar ya bien: cabeceras CSP
+  completas, pip check limpio, arranque en ~1,2 s y tope de 30 MB en
+  subidas. Suite **873 passed**; pruebas en
+  `tests/test_153_v47_second_pass.py`; guia en
+  `docs/MEJORA_INTEGRAL_V47.md`. ZIP completo
+  `JARVIS-H-10.7.0-v47-completo.zip` (374 entradas, 12,26 MB) con
+  instalacion limpia verificada (191 herramientas, catalogo 191/189,
+  cero archivos de datos, MANIFEST con hashes reales).

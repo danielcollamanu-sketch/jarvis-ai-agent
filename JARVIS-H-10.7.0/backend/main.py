@@ -1895,7 +1895,7 @@ async def delete_face_asset(expression: str, runtime: Runtime = Depends(require_
 index_path = PROJECT_ROOT / "frontend" / "templates" / "index.html"
 
 
-@app.get("/", response_class=HTMLResponse)
+@app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)  # v47: HEAD/ también
 async def read_root(runtime: Runtime = Depends(get_runtime)):
     if not index_path.exists():
         return HTMLResponse("<h1>JARVIS-H</h1><p>No se encontró la interfaz.</p>", status_code=500, headers={"Cache-Control": "no-cache"})

@@ -1,5 +1,27 @@
 # Changelog — JARVIS-H 10.7.0
 
+## Actualizaciones posteriores a la 10.7.0 (v39 → v47)
+
+El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
+
+- **v39–v41**: capacidades reales del entorno (sonda CUDA/Playwright/preflight
+  de voz), observador supervisado opt-in y procesamiento local ampliado.
+  Catálogo: 191 herramientas (189 seguras).
+- **v42–v44**: autoconciencia honesta (skill + endpoint + tarjeta), voz de
+  anfitrión showrunner y endurecimiento tras auditoría externa (paquete sin
+  datos, doctor por niveles, lock con hashes, `VALIDATION.txt` real).
+- **v45**: routing adaptativo por tarea/complejidad/salud por modelo,
+  verificación independiente (aritmética y Python generado), memoria con
+  decaimiento y telemetría en vivo.
+- **v46**: mejora integral activada por «mejoralo» — auditoría completa
+  (pyflakes 0, CSRF 89/89) y mejoras en offline, verificador, memoria,
+  interfaz y empaque (`LEEME_INSTALACION.txt`, `MANIFEST.txt` real).
+- **v47**: hora en ciudades con zoneinfo, geometría y descuentos offline,
+  chequeo de afirmaciones temporales (día, fecha y hora) en el verificador,
+  búsqueda sin ruido de stopwords y skip-link de accesibilidad.
+
+Validación vigente: `VALIDATION.txt` (suite completa en verde).
+
 ## 10.7.0 — Conversación adaptativa, actuación emocional y herramientas guiadas
 
 - El director de expresiones ahora puntúa múltiples señales, filtra negaciones simples y permite decisiones según fase de trabajo y control de calidad.

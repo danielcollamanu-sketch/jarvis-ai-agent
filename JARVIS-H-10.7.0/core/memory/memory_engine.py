@@ -32,6 +32,13 @@ _PRIVATE_KEY = re.compile(
 _SENSITIVE_TERM = _SENSITIVE_VALUE
 
 
+_STOPWORDS = frozenset({  # v47: una sola lista para toda la búsqueda local
+    "para", "como", "desde", "sobre", "esto", "esta", "este", "quiero", "puedes",
+    "hacer", "tengo", "tiene", "donde", "cuando", "porque", "sabes", "dime",
+    "the", "and", "with", "that", "this", "have", "from", "your", "you",
+})
+
+
 class MemoryEngine:
     """Memoria SQLite thread-safe: conversaciones, preferencias, hechos y aprendizaje."""
 
@@ -394,6 +401,11 @@ class MemoryEngine:
             rows = conn.execute("SELECT key,value,updated_at FROM user_preferences ORDER BY key").fetchall()
         return [dict(row) for row in rows]
 
+    @staticmethod
+    def _fact_key(text: str) -> str:
+        """Clave normalizada para deduplicar hechos (v46/v47)."""
+        return re.sub(r"\s+", " ", text.strip().lower()).rstrip(".!?")
+
     def add_fact(self, fact: str, source: str = "usuario", confidence: float = 1.0) -> None:
         fact = self._validate_text(fact, "fact", 2000)
         if self._contains_secret_reference(fact) or self._redact_secrets(fact) != fact:
@@ -407,17 +419,16 @@ class MemoryEngine:
             raise ValueError("confidence debe ser un número finito.")
         confidence = max(0.0, min(confidence, 1.0))
         with self._connection() as conn:
-            # v46: deduplicación al guardar — la misma idea con otra capitalización
+            # v46/v47: deduplicación al guardar — la misma idea con otra capitalización
             # o puntuación final refuerza el hecho existente (confianza máxima y
             # recencia renovada) en vez de acumular filas repetidas.
-            def _key(value: str) -> str:
-                return re.sub(r"\s+", " ", value.strip().lower()).rstrip(".!?")
             existing = conn.execute(
                 "SELECT id, fact, confidence FROM long_term_facts "
                 "WHERE LOWER(TRIM(fact)) = ? OR LOWER(RTRIM(TRIM(fact), '.!?')) = ?",
-                (fact.strip().lower(), _key(fact)),
+                (fact.strip().lower(), self._fact_key(fact)),
             ).fetchall()
-            match = next((row for row in existing if _key(str(row["fact"])) == _key(fact)), None)
+            match = next((row for row in existing
+                          if self._fact_key(str(row["fact"])) == self._fact_key(fact)), None)
             if match is not None:
                 conn.execute(
                     "UPDATE long_term_facts SET confidence=?, "
@@ -466,11 +477,13 @@ class MemoryEngine:
         if self._contains_secret_reference(fact) or self._redact_secrets(fact) != fact:
             return None
         with self._connection() as conn:
-            existing = conn.execute(
-                "SELECT id FROM long_term_facts WHERE LOWER(fact)=LOWER(?) LIMIT 1", (fact,)
-            ).fetchone()
-            if existing:
-                return fact
+            candidates = conn.execute(
+                "SELECT id, fact FROM long_term_facts "
+                "WHERE LOWER(TRIM(fact)) = ? OR LOWER(RTRIM(TRIM(fact), '.!?')) = ?",
+                (fact.strip().lower(), self._fact_key(fact)),
+            ).fetchall()
+            if any(self._fact_key(str(row["fact"])) == self._fact_key(fact) for row in candidates):
+                return fact  # v47: misma clave normalizada que add_fact
             cursor = conn.execute(
                 "INSERT INTO long_term_facts(fact,source,confidence) VALUES(?,?,?)",
                 (fact, "instruccion_explicita", 1.0),
@@ -481,7 +494,7 @@ class MemoryEngine:
 
     def get_facts(self, query: str = "", limit: int = 5) -> list[str]:
         limit = max(1, min(int(limit), 20))
-        terms = [t for t in re.findall(r"[\wáéíóúñü]{3,}", query.lower()) if t][:8]
+        terms = [t for t in re.findall(r"[\wáéíóúñü]{3,}", query.lower()) if t and t not in _STOPWORDS][:8]  # v47
         with self._connection() as conn:
             if not terms:
                 rows = conn.execute(
@@ -584,9 +597,7 @@ class MemoryEngine:
         """
         query = self._validate_text(query, "query", 4000)
         limit = max(1, min(int(limit), 20))
-        stop = {"para", "como", "desde", "sobre", "esto", "esta", "este", "quiero", "puedes",
-                "hacer", "tengo", "tiene", "donde", "cuando", "porque", "the", "and", "with",
-                "that", "this", "have", "from", "your", "you"}
+        stop = _STOPWORDS
         terms = list(dict.fromkeys(t for t in re.findall(r"[\wáéíóúñü]{3,}", query.lower())
                                    if t not in stop))[:18]
         if not terms:

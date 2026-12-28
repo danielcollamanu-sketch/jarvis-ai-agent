@@ -4,6 +4,8 @@ import ast
 import json
 import operator
 import re
+import unicodedata
+from datetime import datetime
 from typing import Any
 
 
@@ -122,6 +124,43 @@ class ResponseVerifier:
                 return True
         return False
 
+    _WEEKDAY_NAMES = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
+    _MONTH_NAMES = ("enero", "febrero", "marzo", "abril", "mayo", "junio",
+                    "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
+
+    @staticmethod
+    def _strip_accents(text: str) -> str:
+        return "".join(ch for ch in unicodedata.normalize("NFKD", text)
+                       if not unicodedata.combining(ch))
+
+    @classmethod
+    def _temporal_claims_mismatch(cls, answer: str) -> list[str]:
+        """v47: «hoy es martes», «hoy es 1 de enero de 1999» y «son las 03:00»
+        recomputados contra el reloj real. Devuelve los tipos que no cuadran."""
+        found: list[str] = []
+        plain = cls._strip_accents(answer.lower())
+        today = datetime.now()
+        weekday_alt = "|".join(cls._strip_accents(d) for d in cls._WEEKDAY_NAMES)
+        for claimed in re.findall(rf"\bhoy es (?:dia )?({weekday_alt})\b", plain):
+            if claimed != cls._strip_accents(cls._WEEKDAY_NAMES[today.weekday()]):
+                found.append("weekday_claim_mismatch")
+                break
+        month_alt = "|".join(cls._MONTH_NAMES)
+        m = re.search(rf"\bhoy es (\d{{1,2}}) de ({month_alt})(?: de (\d{{4}}))?\b", plain)
+        if m:
+            day = int(m.group(1))
+            month = cls._MONTH_NAMES.index(m.group(2)) + 1
+            year = int(m.group(3)) if m.group(3) else today.year
+            if (day, month, year) != (today.day, today.month, today.year):
+                found.append("date_claim_mismatch")
+        m = re.search(r"\bson las (\d{1,2}):(\d{2})\b", plain)
+        if m:
+            claimed_minutes = int(m.group(1)) * 60 + int(m.group(2))
+            delta = abs(claimed_minutes - (today.hour * 60 + today.minute))
+            if min(delta, 1440 - delta) > 2:  # 2 min de tolerancia por latencia real
+                found.append("time_claim_mismatch")
+        return found
+
     def audit(self, request: str, answer: str, tool_trace: list[dict[str, Any]] | None = None,
               profile: dict[str, Any] | None = None) -> dict[str, Any]:
         answer = str(answer or "").strip()
@@ -199,6 +238,11 @@ class ResponseVerifier:
         elif re.search(r"\d+(?:[.,]\d+)?\s*%\s*(?:de|del)\s*\d", answer):
             checks.append("independent_percentage_recompute")
             independent_checks.append("percentage_recompute")
+        temporal = self._temporal_claims_mismatch(answer)  # v47
+        if temporal:
+            checks.append("independent_temporal_recompute")
+            independent_checks.append("temporal_recompute")
+            issues.extend(temporal)
 
         if answer.count("```") % 2:
             checks.append("code_fence_balance")
