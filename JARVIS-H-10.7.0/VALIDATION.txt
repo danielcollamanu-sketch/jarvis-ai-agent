@@ -1,6 +1,7 @@
-JARVIS-H 10.7.0 — VALIDATION REPORT (actualizado en la v44, 2026-12-28)
+JARVIS-H 10.7.0 — VALIDATION REPORT (actualizado en la v45, 2026-12-28)
 
-Python regression: 836 passed (pytest -q).
+Python regression: 849 passed (pytest -q).
+v45 additions (tests/test_151_v45_futuristic_infrastructure.py, 13 tests): adaptive per-model routing with per-model health/cooldown and complexity-based model choice; independent verification that recomputes claimed arithmetic with a bounded AST evaluator (never eval) and parses generated Python fences without executing them; memory ordering with age decay (0.001/day, capped at 0.3, never deletes); live metrics polling every 5 s while the SISTEMA view is visible.
 Frontend checks: 7/7 .cjs passed (face expressions, emotion voice, request emotion, face autonomy, original assets, sheet pack, canvas engine).
 JavaScript syntax: frontend/static/app.js, frontend/static/face_expressions.js and frontend/static/emotion_voice.js passed node --check.
 Python compilation: core, backend, tools, engine and voice passed compileall; pyflakes clean on touched modules.

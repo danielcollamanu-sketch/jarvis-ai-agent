@@ -818,6 +818,7 @@ class SkillRegistry:
             memory_by_source=extra.get("memory_by_source"),
             memory_facts_minimum=bool(extra.get("memory_facts_minimum")),
             observer=extra.get("observer"),
+            routing=extra.get("routing"),
         )
         if str(detail).strip().lower() == "resumen":
             return {"summary": report["summary"], "version": report["version"],

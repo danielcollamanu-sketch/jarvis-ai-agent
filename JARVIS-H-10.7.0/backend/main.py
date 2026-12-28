@@ -196,7 +196,12 @@ class Runtime:
             source = str(row.get("source") or "usuario")
             by_source[source] = by_source.get(source, 0) + 1
         observer = self.background_observer.status()
+        try:
+            routing = self.llm.routing_report()
+        except Exception:
+            routing = None
         return {
+            "routing": routing,
             "memory_facts": len(facts),
             "memory_facts_minimum": len(facts) == 250,
             "memory_by_source": by_source,

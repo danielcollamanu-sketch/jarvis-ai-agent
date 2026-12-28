@@ -463,7 +463,7 @@ class MemoryEngine:
         with self._connection() as conn:
             if not terms:
                 rows = conn.execute(
-                    "SELECT fact FROM long_term_facts ORDER BY confidence DESC, id DESC LIMIT ?",
+                    "SELECT fact FROM long_term_facts ORDER BY (confidence - MIN(0.3, MAX(0.0, (julianday('now') - julianday(created_at)) * 0.001))) DESC, id DESC LIMIT ?",
                     (limit,),
                 ).fetchall()
                 return [row["fact"] for row in rows]
@@ -471,7 +471,7 @@ class MemoryEngine:
             params = [f"%{term}%" for term in terms] + [limit]
             rows = conn.execute(
                 f"SELECT fact FROM long_term_facts WHERE {clauses} "
-                "ORDER BY confidence DESC, id DESC LIMIT ?", params
+                "ORDER BY (confidence - MIN(0.3, MAX(0.0, (julianday('now') - julianday(created_at)) * 0.001))) DESC, id DESC LIMIT ?", params
             ).fetchall()
         return [row["fact"] for row in rows]
 

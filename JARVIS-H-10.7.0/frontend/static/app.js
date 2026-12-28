@@ -2736,7 +2736,7 @@ async function loadStatus() {
     $('llm-status').textContent = data.llm === 'offline' ? 'SIN CONEXIÓN' : 'NO COMPROBADO';
     $('llm-light').classList.toggle('online', data.llm === 'online');
     $('llm-light').style.background = data.llm === 'offline' ? 'var(--red)' : (data.llm === 'online' ? 'var(--green)' : 'var(--amber)');
-    if (document.querySelector('#settings-view.active-view')) { renderDiagnostics(data); loadMetrics(); }
+    if (document.querySelector('#settings-view.active-view')) { renderDiagnostics(data); loadMetrics(); ensureMetricsPoll(); }
   } catch (error) {
     $('system-label').textContent = 'BACKEND NO DISPONIBLE';
     $('right-system-status').textContent = 'SIN CONEXIÓN';
@@ -2744,6 +2744,12 @@ async function loadStatus() {
   }
 }
 
+
+// v45: telemetría en vivo mientras SISTEMA está visible (mismo patrón que el observador).
+let metricsPoll = null;
+function ensureMetricsPoll() {
+  if (!metricsPoll) metricsPoll = setInterval(() => { if (!document.hidden && document.querySelector('#settings-view.active-view')) loadMetrics(); }, 5000);
+}
 
 async function loadMetrics() {
   try {

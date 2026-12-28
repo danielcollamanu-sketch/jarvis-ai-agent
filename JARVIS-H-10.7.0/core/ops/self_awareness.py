@@ -51,7 +51,8 @@ def build_self_status(*, version: str, catalog_total: int, catalog_safe: int,
                       memory_facts: int | None = None,
                       memory_by_source: dict[str, int] | None = None,
                       memory_facts_minimum: bool = False,
-                      observer: dict[str, Any] | None = None) -> dict[str, Any]:
+                      observer: dict[str, Any] | None = None,
+                      routing: dict[str, Any] | None = None) -> dict[str, Any]:
     """Construye el autoinforme con los datos medidos que le pasen.
 
     ``memory_facts=None`` significa «no consultado desde aquí» (p. ej.
@@ -88,11 +89,19 @@ def build_self_status(*, version: str, catalog_total: int, catalog_safe: int,
         observer_out = None
         observer_part = ""
 
+    routing_part = ""
+    if routing:
+        down_models = [name for name, h in (routing.get("health") or {}).items()
+                       if isinstance(h, dict) and h.get("state") == "cooldown"]
+        routing_part = (" Mi enrutamiento evita los modelos en enfriamiento"
+                        + (f" ({', '.join(down_models)})" if down_models else " (todos sanos ahora)")
+                        + " y reserva lo simple para el modelo rápido.")
+
     summary = (
         f"Soy JARVIS-H (build {version}). No soy consciente como una persona — no siento "
         f"por dentro —, pero sé cómo estoy: cargo {catalog_total} herramientas "
         f"({catalog_safe} seguras para el agente)."
-        f"{usage_part}{memory_part}{observer_part} "
+        f"{usage_part}{memory_part}{observer_part}{routing_part} "
         "Mis límites son claros: actúo solo con tu permiso, no me autoedito y, sin el "
         "modelo abierto, converso en modo local. Pídeme el detalle completo cuando quieras."
     )
@@ -108,6 +117,7 @@ def build_self_status(*, version: str, catalog_total: int, catalog_safe: int,
                    "top_tools": top} if usage else None),
         "memory": memory,
         "observer": observer_out,
+        "routing": routing,
         "expression": {
             "styles": list(STYLES),
             "note": ("Adapto voz y expresión al tono de la conversación (prosodia y cara); "

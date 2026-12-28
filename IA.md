@@ -758,3 +758,22 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   `JARVIS-H-10.7.0-v44-completo.zip` (367 entradas, 12,23 MB) con
   instalación limpia verificada y cero archivos de datos (sin
   `.db`/sqlite/telemetría, aserción del build superada).
+- **v45 — infraestructura futurista.** Routing adaptativo de modelos
+  (`core/brain/llm_manager.py`): la conversación se enruta tambien por la
+  complejidad del mensaje (lo sencillo va al modelo rapido si existe; lo
+  complejo, al principal) y cada modelo tiene su propia salud — al fallar
+  entra en enfriamiento de 60 s y el routing lo evita mientras haya una
+  alternativa sana (`routing_report()` en `/api/status` y en el
+  autoinforme). Verificacion independiente (`core/brain/verification.py`):
+  la aritmetica afirmada se recalcula con un evaluador AST acotado (sin
+  `eval`) y el Python generado se parsea sin ejecutarlo; los avisos quedan
+  en `independent_checks`. La memoria ordena con decaimiento por antiguedad
+  (0,001/dia, tope 0,3: ordena, nunca borra) y el panel de metricas refresca
+  en vivo cada 5 s con la vista SISTEMA visible. Lo que exige hardware real
+  (Playwright y ventanas reales, RVC con CUDA, trocear el JS monolitico)
+  queda declarado como fase siguiente, sin simular. Suite **849 passed**;
+  pruebas en `tests/test_151_v45_futuristic_infrastructure.py`; guia en
+  `docs/FUTURE_INFRA_V45.md`. ZIP completo
+  `JARVIS-H-10.7.0-v45-completo.zip` (369 entradas, 12,24 MB) con
+  instalacion limpia verificada (191 herramientas, catalogo 191/189, cero
+  archivos de datos).
