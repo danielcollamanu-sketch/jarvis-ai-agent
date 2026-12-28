@@ -983,3 +983,14 @@ input,select,textarea{font-family:var(--sans)}
 .session-orb:after{animation:none}
 .panel-flash{animation:none}
 #clock{font-variant-numeric:tabular-nums;display:inline-block;min-width:78px;text-align:right}
+
+/* v36: boceto v3 — herramientas arriba, historial alto, sugerencias sobre el prompt */
+.tools-bar{display:flex;flex-direction:row;gap:6px;align-items:center;overflow-x:auto;padding:8px 14px;border-bottom:1px solid var(--line-soft);background:linear-gradient(180deg,rgba(22,16,38,.85),rgba(13,10,24,.85));scrollbar-width:thin}
+.tools-bar:before{content:'HERRAMIENTAS';flex:none;color:var(--gold);font:800 9px var(--mono);letter-spacing:.18em;padding-right:8px}
+.tools-bar .nav-tab{flex:none}
+.historial-panel{flex:1;display:flex;flex-direction:column;min-height:200px}
+.historial-panel .fact-list{overflow-y:auto;min-height:0;flex:1}
+.suggestions-bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:8px 2px}
+.suggestions-label{color:var(--gold);font:800 9px var(--mono);letter-spacing:.16em}
+.suggestion-chip{border:1px solid var(--line-bright);background:#171228;color:var(--text);border-radius:999px;padding:6px 12px;font:700 11px var(--sans);cursor:pointer}
+.suggestion-chip:hover{border-color:var(--gold);color:var(--gold)}

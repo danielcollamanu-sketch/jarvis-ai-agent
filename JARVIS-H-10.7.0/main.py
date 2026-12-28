@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+from pathlib import Path
 
 import uvicorn
 
@@ -58,16 +59,33 @@ def _run_doctor(argv: list[str]) -> int:
 
 if __name__ == "__main__":
     _argv = sys.argv[1:]
-    config = get_config("config/config.yaml")
-    app_cfg = config.get("app", {})
+
+    # El doctor se ejecuta antes de cargar config.yaml desde el entrypoint:
+    # así puede informar sobre YAML roto en lugar de morir durante el import.
+    if "--doctor" in _argv or "--check" in _argv:
+        raise SystemExit(_run_doctor(_argv))
 
     if "--version" in _argv:
-        version = str(app_cfg.get("version") or "unknown")
+        try:
+            config = get_config("config/config.yaml")
+            app_cfg = config.get("app", {}) if isinstance(config, dict) else {}
+            version = str(app_cfg.get("version") or "unknown") if isinstance(app_cfg, dict) else "unknown"
+        except Exception:
+            version_path = Path(__file__).resolve().parent / "VERSION"
+            version = version_path.read_text(encoding="utf-8").strip() if version_path.is_file() else "unknown"
         print(f"JARVIS-H {version} (edición {APP_EDITION})")
         raise SystemExit(0)
 
-    if "--doctor" in _argv or "--check" in _argv:
-        raise SystemExit(_run_doctor(_argv))
+    try:
+        config = get_config("config/config.yaml")
+    except Exception as exc:
+        print(f"No se pudo cargar config/config.yaml ({type(exc).__name__}): {exc}", file=sys.stderr)
+        print("Ejecuta «python main.py --doctor» para ver el diagnóstico completo.", file=sys.stderr)
+        raise SystemExit(2)
+
+    app_cfg = config.get("app", {}) if isinstance(config, dict) else {}
+    if not isinstance(app_cfg, dict):
+        app_cfg = {}
 
     issues = validate_runtime_config(config)
     if issues:

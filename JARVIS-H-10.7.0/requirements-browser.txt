@@ -1,0 +1,2 @@
+# Optional local Chromium automation/compatibility smoke test.
+playwright>=1.48,<2.0

@@ -9,7 +9,7 @@
   <title>JARVIS-H | Intelligent Workspace</title>
   <link rel="icon" type="image/png" sizes="512x512" href="/static/jarvis_h_icon.png">
   <link rel="shortcut icon" href="/static/jarvis_h_icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=35">
+  <link rel="stylesheet" href="/static/style.css?v=36">
 </head>
 <body>
   <div class="app-shell">
@@ -21,12 +21,7 @@
       <div class="top-center"><span class="pulse-dot"></span><span id="system-label">INICIALIZANDO SISTEMAS</span></div>
       <div class="top-right"><button id="btn-command-palette" class="button neutral-button" type="button" title="Buscar laboratorio, pestaña o herramienta (Ctrl+K)">⌘K BUSCAR</button><span class="local-badge" id="backend-badge" title="Estado del motor de lenguaje (Ollama)">BACKEND LOCAL</span><button id="btn-goto-background" class="button neutral-button nav-tab" type="button" data-view="settings-view" title="Segundo plano y continuidad">SEGUNDO PLANO</button><span id="clock">--:--:--</span></div>
     </header>
-
-
-
-    <main class="workspace">
-      <aside class="left-rail">
-    <nav class="nav-tabs" aria-label="Navegación principal">
+    <nav class="nav-tabs tools-bar" aria-label="Herramientas">
       <button class="nav-tab active" data-view="chat-view">CONVERSACIÓN</button>
       <button class="nav-tab" data-view="workspace-view">WORKSPACE 10.5</button>
       <button class="nav-tab" data-view="actions-view">ACCIONES</button>
@@ -39,6 +34,12 @@
       <button class="nav-tab" data-view="evolution-view">AUTOEVOLUCIÓN</button>
       <button class="nav-tab" data-view="settings-view">SISTEMA</button>
     </nav>
+
+
+
+    <main class="workspace">
+      <aside class="left-rail">
+    
         <section class="panel status-panel">
           <div class="panel-heading"><span>ESTADO DEL NÚCLEO</span><span class="tiny-mark">01</span></div>
           <div class="system-status"><span class="status-light" id="llm-light"></span><div><b>MOTOR LINGÜÍSTICO</b><small id="llm-status">SIN COMPROBAR</small></div></div>
@@ -319,6 +320,15 @@
             <div class="composer-tools"><span>ENTRADA NATURAL / CANAL PRIVADO</span><span id="connectivity-badge" title="Modo de conexión">MODO: …</span><span id="voice-state">VOZ: EN ESPERA</span></div>
             <div class="command-chips" aria-label="Atajos de pensamiento"><button type="button" data-objective="Examina críticamente esta idea: identifica premisas, puntos ciegos, riesgos y la alternativa más sólida. ">DESAFÍA MI IDEA</button><button type="button" data-objective="Convierte este objetivo en un plan ejecutable: hitos, dependencias, prioridades, riesgos y criterios de éxito. ">DISEÑA LA ESTRATEGIA</button><button type="button" data-objective="Analiza esto con profundidad. Distingue hechos, inferencias, supuestos y aspectos pendientes de verificar. ">ANÁLISIS PROFUNDO</button><button type="button" data-objective="Busca la solución más elegante y eficiente. Compara alternativas y recomienda una con argumentos. ">ENCUENTRA LA MEJOR RUTA</button></div>
             <div class="attachment-row"><button id="btn-attach" class="attach-button" type="button" title="Adjuntar documento">＋ Adjuntar</button><input id="attachment-input" type="file" accept=".txt,.md,.markdown,.csv,.pdf,.docx" hidden><span id="attachment-status" aria-live="polite">PDF, DOCX, CSV, Markdown o TXT · máximo 10 MB</span></div>
+            <div class="suggestions-bar" aria-label="Sugerencias">
+              <span class="suggestions-label">SUGERENCIAS</span>
+              <button type="button" class="suggestion-chip" data-objective="Diseña una estrategia por fases para este objetivo, con riesgos y un primer paso verificable: ">♟ Estrategia por fases</button>
+              <button type="button" class="suggestion-chip" data-objective="Revisa este proyecto, detecta sus puntos débiles y propón mejoras concretas priorizadas por impacto y esfuerzo: ">⌁ Audita mi proyecto</button>
+              <button type="button" class="suggestion-chip" data-objective="Escribe un texto claro y bien estructurado sobre este tema: ">✎ Escribe un texto</button>
+              <button type="button" class="suggestion-chip" data-objective="Explícame este tema difícil: primero con un ejemplo sencillo y después con uno avanzado: ">∑ Explícame algo difícil</button>
+              <button type="button" class="suggestion-chip" data-objective="Dame ideas creativas y originales para este reto, con pros y contras de cada una: ">♫ Idea creativa</button>
+              <button type="button" class="suggestion-chip" data-objective="Propónme un acertijo y dame pistas poco a poco hasta que lo resuelva: ">★ Un acertijo</button>
+            </div>
             <div class="composer"><textarea id="user-input" rows="1" placeholder="Escribe, pregunta, analiza o crea algo…" maxlength="12000"></textarea><button id="btn-stop-generation" class="text-button" title="Detener la generación en curso" aria-label="Detener la generación" hidden>DETENER ■</button><button id="btn-voice" class="icon-button" title="Dictar mensaje" aria-label="Dictar mensaje">◉</button><button id="btn-send" class="send-button">Enviar <span>↗</span></button></div>
             <div class="composer-foot voice-controls">
               <label><input type="checkbox" id="toggle-auto-speak"> RESPUESTAS HABLADAS</label><label><input type="checkbox" id="toggle-emotion-voice" checked> VOZ ADAPTATIVA</label><span id="voice-emotion-indicator" class="session-chip">EMOCIÓN: NEUTRA</span>
@@ -937,7 +947,7 @@
           </div>
       </aside>
     </main>
-    <footer class="footer"><span>JARVIS-H / ADVANCED PERSONAL AI</span><button id="btn-goto-settings" class="button neutral-button nav-tab" type="button" data-view="settings-view">AJUSTES</button><span>PRIVATE BY DESIGN <i>◆</i> CONTROLLED EXECUTION</span></footer>
+    <footer class="footer"><span>JARVIS-H / ADVANCED PERSONAL AI</span><button id="btn-goto-settings" class="button neutral-button nav-tab" type="button" data-view="settings-view">AJUSTES</button><button class="button neutral-button" type="button" data-lab="voice">LAB VOZ</button><button class="button neutral-button" type="button" data-lab="game">LAB JUEGOS</button><span>PRIVATE BY DESIGN <i>◆</i> CONTROLLED EXECUTION</span></footer>
   </div>
   <div id="command-palette" class="command-palette" hidden role="dialog" aria-modal="true" aria-label="Buscar laboratorio, pestaña o herramienta">
     <div class="command-palette-box">
@@ -946,8 +956,8 @@
       <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
     </div>
   </div>
-  <script src="/static/emotion_voice.js?v=35" defer></script>
-  <script src="/static/face_expressions.js?v=35" defer></script>
-  <script src="/static/app.js?v=35" defer></script>
+  <script src="/static/emotion_voice.js?v=36" defer></script>
+  <script src="/static/face_expressions.js?v=36" defer></script>
+  <script src="/static/app.js?v=36" defer></script>
 </body>
 </html>

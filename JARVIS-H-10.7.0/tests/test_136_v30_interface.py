@@ -68,7 +68,9 @@ def test_skill_runner_panel_exists_and_runs():
 
 
 def test_hero_shortcuts_prepare_specialist_objective():
-    assert HTML.count("data-objective=") == 6
+    assert HTML.count("data-objective=") >= 6
+    arrival = HTML[HTML.index("arrival-stage"):HTML.index("executive-deck")]
+    assert arrival.count("data-objective=") == 2
     assert "specialist-objective" in JS
     assert "DISEÑAR EQUIPO" in JS
 

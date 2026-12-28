@@ -1,5 +1,5 @@
 ================================================================================
-  JARVIS-H 10.7.0 (VERSION v35) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
+  JARVIS-H 10.7.0 (VERSION v36) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
 ================================================================================
 Este archivo .txt contiene TODOS los archivos de texto del proyecto JARVIS-H
 (codigo Python/JS/HTML/CSS, pruebas, documentacion y configuracion), para que
@@ -12,7 +12,7 @@ Cada archivo del proyecto viene precedido por una linea separadora asi:
 seguido del contenido completo del archivo, tal cual esta en el proyecto.
 Los archivos estan ordenados: raiz, backend, core (cerebro y herramientas),
 frontend (interfaz), engine, tools, voice, config, assets de texto, tests
-y docs (historial de versiones v16 a v35).
+y docs (historial de versiones v16 a v36).
 
 QUE NO ESTA EN ESTE TEXTO (son archivos binarios, van en el ZIP/7z de GitHub)
 -----------------------------------------------------------------------------
@@ -33,7 +33,7 @@ navegador, estudios de creacion y modo online/offline. Incluye jarvis_lab.py (la
 plan/borrador/revision/final con memoria aprobada por el usuario) y
 tools/reconstruir_jarvis.py (reconstruye este proyecto desde este mismo
 documento). Incluye ademas las habilidades deep_task_scaffold y memory_recall_rank.
-775 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. v32: paleta de comandos Ctrl+K (labs, vistas y 186 habilidades), persistencia de vista/lab tras recargar, badge vivo del motor y Ctrl+Enter en el ejecutor; ZIP completo verificado con instalacion limpia en Python. v33: juego 2D Engine Lab jugable en el laboratorio de juegos y documentacion de personalidad, voz y seguridad integrada. v34: interfaz anti-glitch (movimiento suave, reduced-motion, iframe perezoso), sprites 640x640 con realce y juego con 3 niveles, dash, sonido, record y controles tactiles. v35: solo el sprite de Mr. Puzzles (sin cara CSS detras), voz integrada en el sprite con botones en el panel y segunda pasada anti-glitch (sin backdrop-filter, anillos estaticos, sondeos que duermen). Edicion Produccion: python main.py --doctor (preflight),
+780 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. v32: paleta de comandos Ctrl+K (labs, vistas y 186 habilidades), persistencia de vista/lab tras recargar, badge vivo del motor y Ctrl+Enter en el ejecutor; ZIP completo verificado con instalacion limpia en Python. v33: juego 2D Engine Lab jugable en el laboratorio de juegos y documentacion de personalidad, voz y seguridad integrada. v34: interfaz anti-glitch (movimiento suave, reduced-motion, iframe perezoso), sprites 640x640 con realce y juego con 3 niveles, dash, sonido, record y controles tactiles. v35: solo el sprite de Mr. Puzzles (sin cara CSS detras), voz integrada en el sprite con botones en el panel y segunda pasada anti-glitch (sin backdrop-filter, anillos estaticos, sondeos que duermen). v36: layout segun el boceto v3 (herramientas arriba, historial alto, sugerencias sobre el prompt, labs en el pie), workflow Windows y arranque tolerante de main.py. Edicion Produccion: python main.py --doctor (preflight),
 logs rotativos, /healthz y /readyz, token de API opcional, Dockerfile,
 docker-compose.yml, servicio systemd y guia docs/PRODUCTION.md.
 
@@ -2416,6 +2416,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+from pathlib import Path
 
 import uvicorn
 
@@ -2456,16 +2457,33 @@ def _run_doctor(argv: list[str]) -> int:
 
 if __name__ == "__main__":
     _argv = sys.argv[1:]
-    config = get_config("config/config.yaml")
-    app_cfg = config.get("app", {})
+
+    # El doctor se ejecuta antes de cargar config.yaml desde el entrypoint:
+    # así puede informar sobre YAML roto en lugar de morir durante el import.
+    if "--doctor" in _argv or "--check" in _argv:
+        raise SystemExit(_run_doctor(_argv))
 
     if "--version" in _argv:
-        version = str(app_cfg.get("version") or "unknown")
+        try:
+            config = get_config("config/config.yaml")
+            app_cfg = config.get("app", {}) if isinstance(config, dict) else {}
+            version = str(app_cfg.get("version") or "unknown") if isinstance(app_cfg, dict) else "unknown"
+        except Exception:
+            version_path = Path(__file__).resolve().parent / "VERSION"
+            version = version_path.read_text(encoding="utf-8").strip() if version_path.is_file() else "unknown"
         print(f"JARVIS-H {version} (edición {APP_EDITION})")
         raise SystemExit(0)
 
-    if "--doctor" in _argv or "--check" in _argv:
-        raise SystemExit(_run_doctor(_argv))
+    try:
+        config = get_config("config/config.yaml")
+    except Exception as exc:
+        print(f"No se pudo cargar config/config.yaml ({type(exc).__name__}): {exc}", file=sys.stderr)
+        print("Ejecuta «python main.py --doctor» para ver el diagnóstico completo.", file=sys.stderr)
+        raise SystemExit(2)
+
+    app_cfg = config.get("app", {}) if isinstance(config, dict) else {}
+    if not isinstance(app_cfg, dict):
+        app_cfg = {}
 
     issues = validate_runtime_config(config)
     if issues:
@@ -2537,6 +2555,10 @@ python-docx>=1.1.0,<2.0
 ===== ARCHIVO: JARVIS-H-10.7.0/requirements-automation.txt =====
 -r requirements.txt
 pyautogui>=0.9.54,<1.0
+
+===== ARCHIVO: JARVIS-H-10.7.0/requirements-browser.txt =====
+# Optional local Chromium automation/compatibility smoke test.
+playwright>=1.48,<2.0
 
 ===== ARCHIVO: JARVIS-H-10.7.0/requirements-desktop.txt =====
 -r requirements.txt
@@ -32415,6 +32437,17 @@ input,select,textarea{font-family:var(--sans)}
 .panel-flash{animation:none}
 #clock{font-variant-numeric:tabular-nums;display:inline-block;min-width:78px;text-align:right}
 
+/* v36: boceto v3 — herramientas arriba, historial alto, sugerencias sobre el prompt */
+.tools-bar{display:flex;flex-direction:row;gap:6px;align-items:center;overflow-x:auto;padding:8px 14px;border-bottom:1px solid var(--line-soft);background:linear-gradient(180deg,rgba(22,16,38,.85),rgba(13,10,24,.85));scrollbar-width:thin}
+.tools-bar:before{content:'HERRAMIENTAS';flex:none;color:var(--gold);font:800 9px var(--mono);letter-spacing:.18em;padding-right:8px}
+.tools-bar .nav-tab{flex:none}
+.historial-panel{flex:1;display:flex;flex-direction:column;min-height:200px}
+.historial-panel .fact-list{overflow-y:auto;min-height:0;flex:1}
+.suggestions-bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:8px 2px}
+.suggestions-label{color:var(--gold);font:800 9px var(--mono);letter-spacing:.16em}
+.suggestion-chip{border:1px solid var(--line-bright);background:#171228;color:var(--text);border-radius:999px;padding:6px 12px;font:700 11px var(--sans);cursor:pointer}
+.suggestion-chip:hover{border-color:var(--gold);color:var(--gold)}
+
 ===== ARCHIVO: JARVIS-H-10.7.0/frontend/templates/index.html =====
 <!DOCTYPE html>
 <html lang="es">
@@ -32427,7 +32460,7 @@ input,select,textarea{font-family:var(--sans)}
   <title>JARVIS-H | Intelligent Workspace</title>
   <link rel="icon" type="image/png" sizes="512x512" href="/static/jarvis_h_icon.png">
   <link rel="shortcut icon" href="/static/jarvis_h_icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=35">
+  <link rel="stylesheet" href="/static/style.css?v=36">
 </head>
 <body>
   <div class="app-shell">
@@ -32439,12 +32472,7 @@ input,select,textarea{font-family:var(--sans)}
       <div class="top-center"><span class="pulse-dot"></span><span id="system-label">INICIALIZANDO SISTEMAS</span></div>
       <div class="top-right"><button id="btn-command-palette" class="button neutral-button" type="button" title="Buscar laboratorio, pestaña o herramienta (Ctrl+K)">⌘K BUSCAR</button><span class="local-badge" id="backend-badge" title="Estado del motor de lenguaje (Ollama)">BACKEND LOCAL</span><button id="btn-goto-background" class="button neutral-button nav-tab" type="button" data-view="settings-view" title="Segundo plano y continuidad">SEGUNDO PLANO</button><span id="clock">--:--:--</span></div>
     </header>
-
-
-
-    <main class="workspace">
-      <aside class="left-rail">
-    <nav class="nav-tabs" aria-label="Navegación principal">
+    <nav class="nav-tabs tools-bar" aria-label="Herramientas">
       <button class="nav-tab active" data-view="chat-view">CONVERSACIÓN</button>
       <button class="nav-tab" data-view="workspace-view">WORKSPACE 10.5</button>
       <button class="nav-tab" data-view="actions-view">ACCIONES</button>
@@ -32457,6 +32485,12 @@ input,select,textarea{font-family:var(--sans)}
       <button class="nav-tab" data-view="evolution-view">AUTOEVOLUCIÓN</button>
       <button class="nav-tab" data-view="settings-view">SISTEMA</button>
     </nav>
+
+
+
+    <main class="workspace">
+      <aside class="left-rail">
+    
         <section class="panel status-panel">
           <div class="panel-heading"><span>ESTADO DEL NÚCLEO</span><span class="tiny-mark">01</span></div>
           <div class="system-status"><span class="status-light" id="llm-light"></span><div><b>MOTOR LINGÜÍSTICO</b><small id="llm-status">SIN COMPROBAR</small></div></div>
@@ -32737,6 +32771,15 @@ input,select,textarea{font-family:var(--sans)}
             <div class="composer-tools"><span>ENTRADA NATURAL / CANAL PRIVADO</span><span id="connectivity-badge" title="Modo de conexión">MODO: …</span><span id="voice-state">VOZ: EN ESPERA</span></div>
             <div class="command-chips" aria-label="Atajos de pensamiento"><button type="button" data-objective="Examina críticamente esta idea: identifica premisas, puntos ciegos, riesgos y la alternativa más sólida. ">DESAFÍA MI IDEA</button><button type="button" data-objective="Convierte este objetivo en un plan ejecutable: hitos, dependencias, prioridades, riesgos y criterios de éxito. ">DISEÑA LA ESTRATEGIA</button><button type="button" data-objective="Analiza esto con profundidad. Distingue hechos, inferencias, supuestos y aspectos pendientes de verificar. ">ANÁLISIS PROFUNDO</button><button type="button" data-objective="Busca la solución más elegante y eficiente. Compara alternativas y recomienda una con argumentos. ">ENCUENTRA LA MEJOR RUTA</button></div>
             <div class="attachment-row"><button id="btn-attach" class="attach-button" type="button" title="Adjuntar documento">＋ Adjuntar</button><input id="attachment-input" type="file" accept=".txt,.md,.markdown,.csv,.pdf,.docx" hidden><span id="attachment-status" aria-live="polite">PDF, DOCX, CSV, Markdown o TXT · máximo 10 MB</span></div>
+            <div class="suggestions-bar" aria-label="Sugerencias">
+              <span class="suggestions-label">SUGERENCIAS</span>
+              <button type="button" class="suggestion-chip" data-objective="Diseña una estrategia por fases para este objetivo, con riesgos y un primer paso verificable: ">♟ Estrategia por fases</button>
+              <button type="button" class="suggestion-chip" data-objective="Revisa este proyecto, detecta sus puntos débiles y propón mejoras concretas priorizadas por impacto y esfuerzo: ">⌁ Audita mi proyecto</button>
+              <button type="button" class="suggestion-chip" data-objective="Escribe un texto claro y bien estructurado sobre este tema: ">✎ Escribe un texto</button>
+              <button type="button" class="suggestion-chip" data-objective="Explícame este tema difícil: primero con un ejemplo sencillo y después con uno avanzado: ">∑ Explícame algo difícil</button>
+              <button type="button" class="suggestion-chip" data-objective="Dame ideas creativas y originales para este reto, con pros y contras de cada una: ">♫ Idea creativa</button>
+              <button type="button" class="suggestion-chip" data-objective="Propónme un acertijo y dame pistas poco a poco hasta que lo resuelva: ">★ Un acertijo</button>
+            </div>
             <div class="composer"><textarea id="user-input" rows="1" placeholder="Escribe, pregunta, analiza o crea algo…" maxlength="12000"></textarea><button id="btn-stop-generation" class="text-button" title="Detener la generación en curso" aria-label="Detener la generación" hidden>DETENER ■</button><button id="btn-voice" class="icon-button" title="Dictar mensaje" aria-label="Dictar mensaje">◉</button><button id="btn-send" class="send-button">Enviar <span>↗</span></button></div>
             <div class="composer-foot voice-controls">
               <label><input type="checkbox" id="toggle-auto-speak"> RESPUESTAS HABLADAS</label><label><input type="checkbox" id="toggle-emotion-voice" checked> VOZ ADAPTATIVA</label><span id="voice-emotion-indicator" class="session-chip">EMOCIÓN: NEUTRA</span>
@@ -33355,7 +33398,7 @@ input,select,textarea{font-family:var(--sans)}
           </div>
       </aside>
     </main>
-    <footer class="footer"><span>JARVIS-H / ADVANCED PERSONAL AI</span><button id="btn-goto-settings" class="button neutral-button nav-tab" type="button" data-view="settings-view">AJUSTES</button><span>PRIVATE BY DESIGN <i>◆</i> CONTROLLED EXECUTION</span></footer>
+    <footer class="footer"><span>JARVIS-H / ADVANCED PERSONAL AI</span><button id="btn-goto-settings" class="button neutral-button nav-tab" type="button" data-view="settings-view">AJUSTES</button><button class="button neutral-button" type="button" data-lab="voice">LAB VOZ</button><button class="button neutral-button" type="button" data-lab="game">LAB JUEGOS</button><span>PRIVATE BY DESIGN <i>◆</i> CONTROLLED EXECUTION</span></footer>
   </div>
   <div id="command-palette" class="command-palette" hidden role="dialog" aria-modal="true" aria-label="Buscar laboratorio, pestaña o herramienta">
     <div class="command-palette-box">
@@ -33364,9 +33407,9 @@ input,select,textarea{font-family:var(--sans)}
       <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
     </div>
   </div>
-  <script src="/static/emotion_voice.js?v=35" defer></script>
-  <script src="/static/face_expressions.js?v=35" defer></script>
-  <script src="/static/app.js?v=35" defer></script>
+  <script src="/static/emotion_voice.js?v=36" defer></script>
+  <script src="/static/face_expressions.js?v=36" defer></script>
+  <script src="/static/app.js?v=36" defer></script>
 </body>
 </html>
 
@@ -43048,7 +43091,9 @@ def test_skill_runner_panel_exists_and_runs():
 
 
 def test_hero_shortcuts_prepare_specialist_objective():
-    assert HTML.count("data-objective=") == 6
+    assert HTML.count("data-objective=") >= 6
+    arrival = HTML[HTML.index("arrival-stage"):HTML.index("executive-deck")]
+    assert arrival.count("data-objective=") == 2
     assert "specialist-objective" in JS
     assert "DISEÑAR EQUIPO" in JS
 
@@ -43101,7 +43146,7 @@ botones data-lab pero el app.js cacheado era anterior a v29 y solo
 cableaba data-prompt; sin `?v=` en las URLs, el navegador sirve
 JS/CSS viejos de forma indefinida tras cada actualización.
 
-Fijado aquí: las 4 URLs de assets llevan ?v=35, la página raíz se
+Fijado aquí: las 4 URLs de assets llevan ?v=36, la página raíz se
 sirve con Cache-Control: no-cache, y el cableado data-lab/data-tool
 permanece en app.js.
 """
@@ -43116,7 +43161,7 @@ MAIN = (ROOT / "backend" / "main.py").read_text(encoding="utf-8")
 
 def test_assets_are_versioned():
     for asset in ("style.css", "emotion_voice.js", "face_expressions.js", "app.js"):
-        assert f"/static/{asset}?v=35" in HTML, asset
+        assert f"/static/{asset}?v=36" in HTML, asset
 
 
 def test_root_page_is_not_cached():
@@ -43377,6 +43422,74 @@ def test_antiglitch_deep():
     assert "font-variant-numeric:tabular-nums" in CSS
     assert APPJS.count("if (document.hidden) return;") >= 3
     assert "panel.scrollIntoView({ behavior: 'auto', block: 'nearest' })" in APPJS
+
+===== ARCHIVO: JARVIS-H-10.7.0/tests/test_142_v36_wireframe.py =====
+"""v36: layout segun el boceto v3 (interface-wireframe-v3.png).
+
+- HERRAMIENTAS: la navegacion deja la columna izquierda y pasa a una
+  barra horizontal superior (.tools-bar) bajo el encabezado.
+- HISTORIAL: el panel de sesiones crece para ocupar la columna
+  izquierda (historial -> centro -> TV -> aprender, como el boceto).
+- SUGERENCIAS: fila de chips de un clic sobre el puerto del prompt,
+  enchufados al manejador data-objective existente.
+- AJUSTES: el pie suma accesos directos a los labs de voz y juegos.
+- Se conserva del paquete externo: la auditoria v32 (con nota), el
+  boceto como referencia y el workflow de escritorio Windows
+  adaptado a la raiz del repo. action_engine/permissions/
+  emotion_voice/streaming llegaron identicos (mismo md5): sin cambios.
+"""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = ROOT.parent
+HTML = (ROOT / "frontend" / "templates" / "index.html").read_text(encoding="utf-8")
+CSS = (ROOT / "frontend" / "static" / "style.css").read_text(encoding="utf-8")
+
+
+def test_tools_bar_on_top():
+    assert 'class="nav-tabs tools-bar"' in HTML
+    assert 'aria-label="Herramientas"' in HTML
+    # la barra va antes que la columna izquierda y el chat
+    assert HTML.index("tools-bar") < HTML.index("left-rail") < HTML.index('id="chat-view"')
+    # y la navegacion ya no vive dentro de la columna izquierda
+    left_segment = HTML[HTML.index("left-rail"):HTML.index('id="chat-view"')]
+    assert "nav-tabs" not in left_segment
+    assert ".tools-bar" in CSS
+
+
+def test_historial_tall():
+    assert 'id="session-list"' in HTML
+    assert ".historial-panel{flex:1" in CSS
+
+
+def test_suggestions_bar():
+    assert "suggestions-bar" in HTML
+    segment = HTML[HTML.index("suggestions-bar"):HTML.index('<div class="composer">')]
+    assert segment.count("data-objective=") >= 6
+
+
+def test_footer_labs():
+    footer = HTML[HTML.index("<footer"):]
+    assert 'data-lab="voice"' in footer
+    assert 'data-lab="game"' in footer
+    assert 'id="btn-goto-settings"' in footer
+
+
+def test_external_assets_kept():
+    assert (ROOT / "docs" / "REPAIR_AUDIT_V32.md").is_file()
+    assert (ROOT / "docs" / "interface-wireframe-v3.png").is_file()
+    workflow = REPO / ".github" / "workflows" / "windows-desktop.yml"
+    assert workflow.is_file()
+    text = workflow.read_text(encoding="utf-8")
+    assert "PyInstaller" in text
+    assert "working-directory: JARVIS-H-10.7.0" in text
+    # segunda tanda investigada: pyproject y requisitos de navegador ya
+    # coherentes; main.py adopta el arranque tolerante (doctor antes
+    # de cargar la config, --version con respaldo en el archivo VERSION)
+    assert (ROOT / "pyproject.toml").is_file()
+    assert (ROOT / "requirements-browser.txt").is_file()
+    main_py = (ROOT / "main.py").read_text(encoding="utf-8")
+    assert "El doctor se ejecuta antes de cargar config.yaml" in main_py
 
 ===== ARCHIVO: JARVIS-H-10.7.0/tests/test_67_toolbox_and_attachments.py =====
 import os
@@ -49511,6 +49624,43 @@ Se intentó abrir la referencia Pinterest `https://www.pinterest.com/pin/3307337
 - No se probó un proveedor LLM remoto ni hardware de voz.
 - No se compiló un EXE Windows.
 - No hay entrenamiento de pesos ni consciencia artificial.
+
+===== ARCHIVO: JARVIS-H-10.7.0/docs/REPAIR_AUDIT_V32.md =====
+> **Nota de integración (v36):** informe externo sobre la v32. Algunas cifras (776 pruebas) corresponden a aquella revisión; la suite verificada del proyecto se indica en `IA.md`. Se conserva como registro histórico.
+
+# Revisión técnica de JARVIS-H 10.7.0 — v32 reparada
+
+Fecha de revisión: 27 de diciembre de 2026.
+
+## Alcance
+
+Se inspeccionaron los módulos Python y JavaScript, configuración YAML, pruebas existentes, entrypoint de producción, diagnóstico, y el pipeline de voz XTTS/Piper/RVC. Se mantuvieron las funciones y las interfaces existentes; los cambios se centraron en validación, aislamiento de archivos, fallbacks y diagnóstico.
+
+## Cambios aplicados
+
+1. **Arranque y diagnóstico**
+   - El SDK `openai` se informa como dependencia opcional para el proveedor compatible. Su ausencia no bloquea el modo offline.
+   - `--doctor` soporta configuración ausente o YAML inválido y no depende de cargarla previamente en `main.py`.
+   - `--version` conserva una ruta de recuperación usando `VERSION`.
+   - Puertos, backups y tamaños de logs exigen enteros reales; valores fraccionarios no se truncarán silenciosamente.
+
+2. **Voz Mr. Puzzles**
+   - XTTS consume rutas locales configurables `JARVIS_XTTS_MODEL` y `JARVIS_XTTS_CONFIG`; no usa el nombre del registro que puede descargar pesos.
+   - Piper solo se considera listo si existen el ejecutable y el modelo ONNX.
+   - Si XTTS no está completo, se intenta el respaldo Piper. La resolución de modelos relativos respeta la raíz del proyecto.
+   - XTTS valida sus archivos locales y el WAV de referencia, rechaza modelos enlazados simbólicamente y convierte fallos de inferencia en errores recuperables para intentar Piper. RVC valida WAV RIFF/WAVE, entradas regulares y salidas no simbólicas.
+   - Los resultados se guardan dentro de `runtime/voice` (o el directorio privado configurado), mediante escritura atómica. Se rechazan rutas fuera del directorio, incluidos escapes mediante `..` o padres simbólicos.
+   - La GPU CUDA se utiliza cuando PyTorch confirma disponibilidad; en otro caso XTTS selecciona CPU. La conversión real con pesos RVC depende de la instalación del usuario.
+
+3. **Empaquetado y automatización**
+   - Se añadió `.github/workflows/ci.yml` para Python 3.11, 3.12 y 3.13, tests, smoke tests frontend y preflight.
+   - `.gitignore` y `.dockerignore` excluyen pesos privados, audios de referencia y salidas temporales.
+
+## Límites de esta validación
+
+La suite Python terminó con 776 pruebas aprobadas y 1 omitida. Las pruebas XTTS/Piper/RVC usan dobles de prueba para verificar contratos, rutas, argv, límites y manejo de errores. No se realizó inferencia con una GPU física, ni se verificó un `.pth`, `.index`, un modelo XTTS local o un modelo Piper del usuario, porque esos modelos y el motor externo RVC no vienen incluidos en el ZIP. Tampoco se construyó un ejecutable Windows ni se lanzó un navegador Chromium real.
+
+El éxito de pruebas automatizadas no garantiza que un modelo RVC externo sea compatible con la CLI instalada. Para esa última comprobación, JARVIS debe ejecutar la instalación concreta del usuario y el diagnóstico debe confirmar cada archivo requerido.
 
 ===== ARCHIVO: JARVIS-H-10.7.0/docs/SECURITY.md =====
 # Modelo de seguridad de JARVIS-H 7.0

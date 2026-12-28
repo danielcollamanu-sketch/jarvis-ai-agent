@@ -563,3 +563,27 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   `JARVIS-H-10.7.0/tests/test_141_v35_sprite_voice.py`. ZIP completo
   `JARVIS-H-10.7.0-v35-completo.zip` (343 archivos, 12,09 MB) con
   instalación limpia en Python verificada.
+- **v36 Layout según el boceto v3 + investigación del paquete externo**:
+  la navegación deja la columna izquierda y pasa a una barra
+  horizontal **HERRAMIENTAS** bajo el encabezado; el panel HISTORIAL
+  crece en la columna izquierda; una fila de **SUGERENCIAS** (6 chips)
+  se sienta sobre el puerto del prompt reutilizando el manejador
+  `data-objective`; el pie suma LAB VOZ / LAB JUEGOS junto a
+  AJUSTES. La rejilla de 4 columnas (historial → centro → TV →
+  aprender) ya existía del boceto original y se conserva. De los
+  paquetes de ChatGPT se integra lo verificable: auditoría v32 en
+  `docs/` (con nota), el boceto como referencia, el workflow de
+  Windows Desktop adaptado a la raíz del repo, `main.py` con
+  arranque tolerante (el doctor corre antes de cargar la config y
+  `--version` tiene respaldo en VERSION) y
+  `requirements-browser.txt`. Investigación sin cambios por
+  idénticos (mismo md5): action_engine, permissions,
+  emotion_voice, streaming, jarvis_lab, pyproject, requisitos de
+  voz/automation y docs de voz/seguridad/personalidad. No
+  integrados: manifiesto v33 ni changelog/readme con cifras no
+  verificables (776 pruebas / 190 herramientas frente a las
+  reales). Suite 780 passed; pruebas en
+  `tests/test_142_v36_wireframe.py` (test_136 ajustado: cuenta
+  héroe y sugerencias por separado). ZIP completo
+  `JARVIS-H-10.7.0-v36-completo.zip` (347 archivos, 12,13 MB) con
+  instalación limpia en Python verificada.
