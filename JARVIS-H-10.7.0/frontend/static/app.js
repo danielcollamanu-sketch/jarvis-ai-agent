@@ -2075,6 +2075,7 @@ $('btn-background-voice-stop')?.addEventListener('click', async () => {
 });
 // Observador en segundo plano (v40): aprende patrones con la ventana minimizada.
 // Solo anota la app activa en local; arranca solo con botón + confirmación.
+// v41: opciones en caliente + «guardar patrón como recuerdo» (solo con tu OK).
 let observerPoll = null;
 async function loadObserverStatus() {
   try {
@@ -2084,12 +2085,39 @@ async function loadObserverStatus() {
       const last = data.last_sample ? `\nÚltima muestra: ${data.last_sample.process} · ${new Date(data.last_sample.ts * 1000).toLocaleTimeString()}` : '';
       el.textContent = `Estado: ${String(data.state).toUpperCase()} · Configuración: ${data.enabled_by_config ? 'HABILITADA' : 'DESHABILITADA (config.yaml)'} · Muestras guardadas: ${data.observations}${last}${data.last_error ? `\n${data.last_error}` : ''}\nQué anota: solo la app activa · Pantalla: NO · Teclas: NO · Audio: NO · Red: NO`;
     }
+    // v41: rellena las opciones con los valores vigentes (sin pisar lo que escribas).
+    const rellena = (node, value) => { if (node && document.activeElement !== node) node.value = value; };
+    rellena($('opt-observer-interval'), data.interval_seconds ?? '');
+    rellena($('opt-observer-retention'), data.retention_days ?? '');
+    rellena($('opt-observer-maxrows'), data.max_rows ?? '');
+    const sysToggle = $('opt-observer-sysmetrics');
+    if (sysToggle && document.activeElement !== sysToggle) sysToggle.checked = Boolean(data.system_metrics_enabled);
     const insights = await api('/api/observer/insights');
     const box = $('observer-insights');
     if (box) {
+      const sys = insights.system && insights.system.avg_cpu_percent != null
+        ? `\nConsumo total del sistema (media): CPU ${insights.system.avg_cpu_percent}% · RAM ${insights.system.avg_mem_percent}%`
+        : '';
       box.textContent = insights.total
-        ? `Apps más usadas: ${insights.top_apps.map(a => `${a.process} (${a.samples})`).join(' · ')}\nMuestras: ${insights.total} · Datos solo en este equipo.`
+        ? `Apps más usadas: ${insights.top_apps.map(a => `${a.process} (${a.samples})`).join(' · ')}\nMuestras: ${insights.total} · Datos solo en este equipo.${sys}`
         : 'Sin datos todavía: enciende el observador y deja pasar un rato.';
+    }
+    // v41: el selector «guardar como recuerdo» se alimenta de los patrones reales.
+    const sel = $('observer-learn-select');
+    if (sel) {
+      const opciones = (insights.top_apps || []).map(a => ({
+        valor: a.process,
+        texto: `${a.process} — ${a.samples} muestras${a.avg_mem_mb ? ` · ~${a.avg_mem_mb} MB` : ''}`,
+      }));
+      if (insights.system && insights.system.samples) {
+        opciones.push({
+          valor: '',
+          texto: `Consumo del sistema — CPU media ${insights.system.avg_cpu_percent}% · RAM media ${insights.system.avg_mem_percent}% (${insights.system.samples} muestras)`,
+        });
+      }
+      sel.innerHTML = opciones.length
+        ? opciones.map(o => `<option value="${o.valor.replace(/"/g, '&quot;')}">${o.texto}</option>`).join('')
+        : '<option value="">Sin patrones todavía</option>';
     }
   } catch (error) { const el = $('observer-status'); if (el) el.textContent = error.message; }
 }
@@ -2103,6 +2131,37 @@ $('btn-observer-stop')?.addEventListener('click', async () => {
   catch (error) { $('observer-status').textContent = error.message; }
 });
 $('btn-observer-refresh')?.addEventListener('click', () => loadObserverStatus());
+// v41: opciones en caliente (intervalo, retención, máximo de muestras, métricas del sistema).
+$('btn-observer-options')?.addEventListener('click', async () => {
+  const lee = (node) => { const v = node?.value.trim(); return v === '' || v == null ? null : Number(v); };
+  const payload = {
+    interval_seconds: lee($('opt-observer-interval')),
+    retention_days: lee($('opt-observer-retention')),
+    max_rows: lee($('opt-observer-maxrows')),
+    system_metrics: Boolean($('opt-observer-sysmetrics')?.checked),
+  };
+  try {
+    const data = await api('/api/observer/options', { method: 'POST', body: JSON.stringify(payload) });
+    logActivity(`Opciones del observador aplicadas: cada ${data.interval_seconds} s · retención ${data.retention_days} días · máx. ${data.max_rows} muestras · consumo del sistema ${data.system_metrics_enabled ? 'SÍ' : 'NO'}.`);
+    loadObserverStatus();
+  } catch (error) { $('observer-status').textContent = error.message; logActivity(`No se pudieron aplicar las opciones: ${error.message}`, true); }
+});
+// v41: tu idea original con supervisión — un patrón observado se guarda como recuerdo
+// SOLO cuando tú pulsas el botón (POST /api/memory/facts, fuente «observador»).
+$('btn-observer-learn')?.addEventListener('click', async () => {
+  const status = $('observer-learn-status');
+  const proceso = $('observer-learn-select')?.value || '';
+  try {
+    const insights = await api('/api/observer/insights');
+    const top = (insights.top_apps || []).find(a => a.process === proceso);
+    const texto = top
+      ? `Patrón de uso observado: «${top.process}» es una de mis apps más usadas (${top.samples} muestras).`
+      : `Patrón de uso observado: consumo total del sistema con CPU media ${insights.system?.avg_cpu_percent ?? '?'}% y RAM media ${insights.system?.avg_mem_percent ?? '?'}% (${insights.system?.samples ?? 0} muestras).`;
+    const data = await api('/api/memory/facts', { method: 'POST', body: JSON.stringify({ fact: texto, source: 'observador', confidence: 0.9 }) });
+    if (status) status.textContent = `Recuerdo guardado en MEMORIA (fuente: observador). Puedes revisarlo o borrarlo allí cuando quieras.`;
+    logActivity('Patrón del observador guardado como recuerdo, con tu aprobación.');
+  } catch (error) { if (status) status.textContent = error.message; logActivity(`No se pudo guardar el recuerdo: ${error.message}`, true); }
+});
 $('btn-observer-purge')?.addEventListener('click', async () => {
   if (!confirm('¿Borrar TODAS las muestras del observador guardadas en este equipo? No se puede recuperar.')) return;
   try { await api('/api/observer/purge', { method: 'POST', body: '{}' }); logActivity('Datos del observador borrados de este equipo.'); loadObserverStatus(); }

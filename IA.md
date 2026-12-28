@@ -661,3 +661,31 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   `docs/BACKGROUND_OBSERVER_V40.md`. ZIP completo
   `JARVIS-H-10.7.0-v40-completo.zip` (355 archivos, 12,16 MB) con
   instalación limpia verificada.
+- **v41 — tu idea + supervisión: mejores opciones, procesamiento y
+  herramientas.** Pedido: juntar tu idea original con las opciones
+  supervisadas de la v40 y mejorar opciones, procesamiento de la IA
+  y todas las herramientas. (1) Procesamiento sin modelo ampliado
+  en `core/brain/offline_fallback.py`: porcentajes («15% de 200»,
+  «200 más el 10%», «qué porcentaje es 50 de 200»), días entre dos
+  fechas también escritas («del 1 de enero al 15 de enero de 2026»),
+  edad calculada y hora futura/pasada («dentro de 90 minutos»,
+  «hace 2 horas»), aritmética natural («6 x 7», «12 por 3 más 5»);
+  textos al día con el catálogo real (190 habilidades, 188 seguras;
+  fuera el «186» y el «(v28)»). (2) Opciones del observador en
+  caliente desde SISTEMA (`POST /api/observer/options`, CSRF):
+  intervalo 10–600 s, retención 0–365 días, máximo de muestras y,
+  como opción separada y apagada por defecto, el consumo total del
+  sistema (CPU/RAM vía psutil); al detenerlo con muestras, aviso en
+  NOTIFICACIONES. (3) Tu idea de «aprender de lo observado» con
+  supervisión: botón GUARDAR COMO RECUERDO que guarda un patrón
+  (app más usada o consumo del sistema) en MEMORIA con fuente
+  «observador» solo si tú lo pulsas — sin botón no hay aprendizaje
+  silencioso ni autoedición. (4) Barrido real de las 190
+  herramientas con su ejemplo: todas responden (186 directas,
+  monitor/tareas con dependencias reales y web_search degradando
+  con mensaje claro sin clave Brave). Suite **815 passed**; pruebas
+  en `tests/test_147_v41_processing_options.py`; guía en
+  `docs/PROCESSING_OPTIONS_V41.md`. ZIP completo
+  `JARVIS-H-10.7.0-v41-completo.zip` (357 archivos, 12,17 MB) con
+  instalación limpia verificada (la API sirve las 190 y el panel
+  v41 responde con CSRF).

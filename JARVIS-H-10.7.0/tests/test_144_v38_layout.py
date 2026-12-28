@@ -25,7 +25,7 @@ CSS = (ROOT / "frontend" / "static" / "style.css").read_text(encoding="utf-8")
 
 def test_nothing_deleted_dom_inventory_intact():
     ids = re.findall(r'id="([^"]+)"', HTML)
-    assert len(ids) == 474  # 468 (v38) + 6 del panel del observador (v40)
+    assert len(ids) == 483, ids  # 468 (v38) + 6 observador (v40) + 9 opciones/recuerdo (v41)
     assert len(ids) == len(set(ids)), "ids duplicados"
     assert len(re.findall(r"data-tool=", HTML)) >= 82
     assert len(re.findall(r"data-objective=", HTML)) == 12

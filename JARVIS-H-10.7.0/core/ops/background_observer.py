@@ -46,7 +46,9 @@ CREATE TABLE IF NOT EXISTS observations (
     ts REAL NOT NULL,
     process TEXT NOT NULL,
     cpu_percent REAL NOT NULL DEFAULT 0,
-    mem_mb REAL NOT NULL DEFAULT 0
+    mem_mb REAL NOT NULL DEFAULT 0,
+    system_cpu_percent REAL NOT NULL DEFAULT 0,
+    system_mem_percent REAL NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_obs_ts ON observations(ts);
 CREATE INDEX IF NOT EXISTS idx_obs_process ON observations(process);
@@ -71,26 +73,49 @@ class ObserverStore:
         conn = sqlite3.connect(str(self.db_path), timeout=10)
         conn.execute("PRAGMA journal_mode=WAL")
         conn.executescript(_SCHEMA)
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(observations)")}
+        if "system_cpu_percent" not in cols:  # migración v41 sobre bases v40
+            conn.execute("ALTER TABLE observations ADD COLUMN system_cpu_percent REAL NOT NULL DEFAULT 0")
+        if "system_mem_percent" not in cols:
+            conn.execute("ALTER TABLE observations ADD COLUMN system_mem_percent REAL NOT NULL DEFAULT 0")
+        conn.commit()
         return conn
+
+    @staticmethod
+    def _prune(conn: sqlite3.Connection, now: float, retention_days: int, max_rows: int) -> None:
+        if retention_days and retention_days > 0:
+            conn.execute("DELETE FROM observations WHERE ts < ?",
+                         (float(now) - retention_days * 86_400,))
+        if max_rows and max_rows > 0:
+            conn.execute(
+                "DELETE FROM observations WHERE id NOT IN "
+                "(SELECT id FROM observations ORDER BY id DESC LIMIT ?)",
+                (int(max_rows),),
+            )
+
+    def prune(self, *, retention_days: int = 30, max_rows: int = 5000,
+              now: float | None = None) -> int:
+        """Aplica la retención ya (al cambiar opciones en caliente)."""
+        with self._lock, self._connect() as conn:
+            self._prune(conn, float(now if now is not None else time.time()),
+                        retention_days, max_rows)
+            conn.commit()
+            return int(conn.execute("SELECT COUNT(*) FROM observations").fetchone()[0])
 
     def record(self, ts: float, process: str, cpu_percent: float = 0.0,
                mem_mb: float = 0.0, *, retention_days: int = 30,
-               max_rows: int = 5000) -> int:
+               max_rows: int = 5000, system_cpu_percent: float = 0.0,
+               system_mem_percent: float = 0.0) -> int:
         """Guarda una muestra y aplica la retención (días y filas)."""
         with self._lock, self._connect() as conn:
             conn.execute(
-                "INSERT INTO observations(ts, process, cpu_percent, mem_mb) VALUES (?, ?, ?, ?)",
-                (float(ts), _clean_process(process), float(cpu_percent or 0), float(mem_mb or 0)),
+                "INSERT INTO observations(ts, process, cpu_percent, mem_mb, "
+                "system_cpu_percent, system_mem_percent) VALUES (?, ?, ?, ?, ?, ?)",
+                (float(ts), _clean_process(process), float(cpu_percent or 0),
+                 float(mem_mb or 0), float(system_cpu_percent or 0),
+                 float(system_mem_percent or 0)),
             )
-            if retention_days and retention_days > 0:
-                conn.execute("DELETE FROM observations WHERE ts < ?",
-                             (float(ts) - retention_days * 86_400,))
-            if max_rows and max_rows > 0:
-                conn.execute(
-                    "DELETE FROM observations WHERE id NOT IN "
-                    "(SELECT id FROM observations ORDER BY id DESC LIMIT ?)",
-                    (int(max_rows),),
-                )
+            self._prune(conn, float(ts), retention_days, max_rows)
             conn.commit()
             return int(conn.execute("SELECT COUNT(*) FROM observations").fetchone()[0])
 
@@ -110,11 +135,11 @@ class ObserverStore:
     def insights(self, *, top_n: int = 8) -> dict[str, Any]:
         """Patrones agregados: apps más frecuentes, horas, rango de fechas."""
         if not self.db_path.exists():
-            return {"total": 0, "top_apps": [], "by_hour": [], "first_seen": None, "last_seen": None}
+            return {"total": 0, "top_apps": [], "by_hour": [], "first_seen": None, "last_seen": None, "system": {"samples": 0, "avg_cpu_percent": None, "avg_mem_percent": None}}
         with self._lock, self._connect() as conn:
             total = int(conn.execute("SELECT COUNT(*) FROM observations").fetchone()[0])
             if total == 0:
-                return {"total": 0, "top_apps": [], "by_hour": [], "first_seen": None, "last_seen": None}
+                return {"total": 0, "top_apps": [], "by_hour": [], "first_seen": None, "last_seen": None, "system": {"samples": 0, "avg_cpu_percent": None, "avg_mem_percent": None}}
             first_seen, last_seen = conn.execute(
                 "SELECT MIN(ts), MAX(ts) FROM observations").fetchone()
             top = conn.execute(
@@ -122,6 +147,9 @@ class ObserverStore:
                 "GROUP BY process ORDER BY COUNT(*) DESC LIMIT ?",
                 (int(top_n),),
             ).fetchall()
+            sys_row = conn.execute(
+                "SELECT COUNT(*), AVG(system_cpu_percent), AVG(system_mem_percent) "
+                "FROM observations WHERE system_cpu_percent > 0 OR system_mem_percent > 0").fetchone()
             by_hour_rows = conn.execute(
                 "SELECT CAST(strftime('%H', ts, 'unixepoch', 'localtime') AS INTEGER) AS h, COUNT(*) "
                 "FROM observations GROUP BY h ORDER BY h"
@@ -135,6 +163,11 @@ class ObserverStore:
             "by_hour": [{"hour": int(h), "samples": int(n)} for h, n in by_hour_rows],
             "first_seen": float(first_seen) if first_seen else None,
             "last_seen": float(last_seen) if last_seen else None,
+            "system": {
+                "samples": int(sys_row[0] or 0),
+                "avg_cpu_percent": round(float(sys_row[1]), 1) if sys_row[1] is not None else None,
+                "avg_mem_percent": round(float(sys_row[2]), 1) if sys_row[2] is not None else None,
+            },
         }
 
 
@@ -193,6 +226,17 @@ def _sample_process_fallback() -> dict[str, Any]:
     return sample
 
 
+def _system_sample() -> dict[str, float]:
+    """Consumo total del sistema (psutil); ceros si no está disponible."""
+    try:
+        import psutil
+
+        return {"system_cpu_percent": round(float(psutil.cpu_percent(interval=0.1)), 1),
+                "system_mem_percent": round(float(psutil.virtual_memory().percent), 1)}
+    except Exception:
+        return {"system_cpu_percent": 0.0, "system_mem_percent": 0.0}
+
+
 def default_sampler() -> dict[str, Any]:
     """Muestra actual: proceso en primer plano (Windows) o el más activo."""
     if os.name == "nt":
@@ -219,6 +263,7 @@ class BackgroundObserver:
         self.interval_seconds = max(10, min(int(cfg.get("interval_seconds", 30) or 30), 600))
         self.retention_days = max(0, min(int(cfg.get("retention_days", 30) or 0), 365))
         self.max_rows = max(100, min(int(cfg.get("max_rows", 5000) or 5000), 100_000))
+        self._system_metrics = cfg.get("system_metrics") is True  # v41, opcional
         self.store = ObserverStore(db_path)
         self._sampler = sampler or default_sampler
         self._thread: threading.Thread | None = None
@@ -240,6 +285,7 @@ class BackgroundObserver:
                 "interval_seconds": self.interval_seconds,
                 "retention_days": self.retention_days,
                 "max_rows": self.max_rows,
+                "system_metrics_enabled": self._system_metrics,
                 "observations": self.store.count(),
                 "started_at": self._started_at,
                 "last_sample": self._last_sample,
@@ -284,20 +330,45 @@ class BackgroundObserver:
         self._thread = None
         return self.status()
 
+    def update_options(self, *, interval_seconds: Any = None, retention_days: Any = None,
+                       max_rows: Any = None, system_metrics: Any = None) -> dict[str, Any]:
+        """Ajusta opciones en caliente (valen ya; al reiniciar manda config/config.yaml)."""
+        with self._lock:
+            if interval_seconds is not None:
+                self.interval_seconds = max(10, min(int(interval_seconds), 600))
+            if retention_days is not None:
+                self.retention_days = max(0, min(int(retention_days), 365))
+            if max_rows is not None:
+                self.max_rows = max(100, min(int(max_rows), 100_000))
+            if system_metrics is not None:
+                self._system_metrics = bool(system_metrics)
+        self.store.prune(retention_days=self.retention_days, max_rows=self.max_rows)
+        return self.status()
+
     # -- muestreo -------------------------------------------------------------
     def collect_once(self, ts: float | None = None) -> dict[str, Any]:
         """Una muestra inmediata (la usa el hilo y los tests)."""
         sample = self._sampler() or {}
+        system_cpu = sample.get("system_cpu_percent")
+        system_mem = sample.get("system_mem_percent")
+        if self._system_metrics and system_cpu is None:
+            measured = _system_sample()
+            system_cpu, system_mem = measured["system_cpu_percent"], measured["system_mem_percent"]
         when = float(ts if ts is not None else time.time())
         total = self.store.record(
             when, _clean_process(sample.get("process")),
             float(sample.get("cpu_percent") or 0), float(sample.get("mem_mb") or 0),
             retention_days=self.retention_days, max_rows=self.max_rows,
+            system_cpu_percent=float(system_cpu or 0),
+            system_mem_percent=float(system_mem or 0),
         )
         record = {
             "ts": when, "process": _clean_process(sample.get("process")),
             "cpu_percent": float(sample.get("cpu_percent") or 0),
-            "mem_mb": float(sample.get("mem_mb") or 0), "observations": total,
+            "mem_mb": float(sample.get("mem_mb") or 0),
+            "system_cpu_percent": float(system_cpu or 0),
+            "system_mem_percent": float(system_mem or 0),
+            "observations": total,
         }
         with self._lock:
             self._last_sample = record

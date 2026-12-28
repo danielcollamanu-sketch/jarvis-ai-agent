@@ -1,5 +1,5 @@
 ================================================================================
-  JARVIS-H 10.7.0 (VERSION v40) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
+  JARVIS-H 10.7.0 (VERSION v41) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
 ================================================================================
 Este archivo .txt contiene TODOS los archivos de texto del proyecto JARVIS-H
 (codigo Python/JS/HTML/CSS, pruebas, documentacion y configuracion), para que
@@ -12,7 +12,7 @@ Cada archivo del proyecto viene precedido por una linea separadora asi:
 seguido del contenido completo del archivo, tal cual esta en el proyecto.
 Los archivos estan ordenados: raiz, backend, core (cerebro y herramientas),
 frontend (interfaz), engine, tools, voice, config, assets de texto, tests
-y docs (historial de versiones v16 a v40).
+y docs (historial de versiones v16 a v41).
 
 QUE NO ESTA EN ESTE TEXTO (son archivos binarios, van en el ZIP/7z de GitHub)
 -----------------------------------------------------------------------------
@@ -33,7 +33,7 @@ navegador, estudios de creacion y modo online/offline. Incluye jarvis_lab.py (la
 plan/borrador/revision/final con memoria aprobada por el usuario) y
 tools/reconstruir_jarvis.py (reconstruye este proyecto desde este mismo
 documento). Incluye ademas las habilidades deep_task_scaffold y memory_recall_rank.
-808 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. v32: paleta de comandos Ctrl+K (labs, vistas y 186 habilidades), persistencia de vista/lab tras recargar, badge vivo del motor y Ctrl+Enter en el ejecutor; ZIP completo verificado con instalacion limpia en Python. v33: juego 2D Engine Lab jugable en el laboratorio de juegos y documentacion de personalidad, voz y seguridad integrada. v34: interfaz anti-glitch (movimiento suave, reduced-motion, iframe perezoso), sprites 640x640 con realce y juego con 3 niveles, dash, sonido, record y controles tactiles. v35: solo el sprite de Mr. Puzzles (sin cara CSS detras), voz integrada en el sprite con botones en el panel y segunda pasada anti-glitch (sin backdrop-filter, anillos estaticos, sondeos que duermen). v36: layout segun el boceto v3 (herramientas arriba, historial alto, sugerencias sobre el prompt, labs en el pie), workflow Windows y arranque tolerante de main.py. v37: voz Mr. Puzzles endurecida (WAV RIFF/WAVE validados, rutas confinadas y escritura atomica, XTTS estrictamente local). v38: interfaz reacomodada desde 0 sin borrar nada (misma pagina y mismas piezas, nuevo orden visual: bienvenida y protocolo arriba en el chat, historial primero a la izquierda, senales y registro bajo la TV del Showrunner, barra de pestanas fija con la pestana activa marcada); tanda de tests verificada por md5 (12 identicos ya integrados, 6 con la cifra falsa de 190 skills rechazados). v39: capacidades del entorno en tiempo de ejecucion (core/ops/runtime_capabilities: sonda CUDA/torch, navegador Playwright, informe de entorno y preflight de voz de solo lectura, sonda del LLM local solo loopback sin prompts ni redirecciones, integridad del proyecto con ast.parse sin ejecutar codigo) y sus 4 skills seguras en el Ejecutor — el catalogo pasa a 190 herramientas reales (188 seguras). v40: observador en segundo plano supervisado (aprende patrones de uso con la ventana minimizada: solo anota la app activa en local, opt-in doble con config + boton, sin pantallas/teclas/audio/red; la auto-mejora sigue exigiendo aprobacion y el control del PC zonas autorizadas): panel en SISTEMA con estado, patrones, borrado total y acceso a propuestas de mejora. Edicion Produccion: python main.py --doctor (preflight),
+815 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. v32: paleta de comandos Ctrl+K (labs, vistas y 186 habilidades), persistencia de vista/lab tras recargar, badge vivo del motor y Ctrl+Enter en el ejecutor; ZIP completo verificado con instalacion limpia en Python. v33: juego 2D Engine Lab jugable en el laboratorio de juegos y documentacion de personalidad, voz y seguridad integrada. v34: interfaz anti-glitch (movimiento suave, reduced-motion, iframe perezoso), sprites 640x640 con realce y juego con 3 niveles, dash, sonido, record y controles tactiles. v35: solo el sprite de Mr. Puzzles (sin cara CSS detras), voz integrada en el sprite con botones en el panel y segunda pasada anti-glitch (sin backdrop-filter, anillos estaticos, sondeos que duermen). v36: layout segun el boceto v3 (herramientas arriba, historial alto, sugerencias sobre el prompt, labs en el pie), workflow Windows y arranque tolerante de main.py. v37: voz Mr. Puzzles endurecida (WAV RIFF/WAVE validados, rutas confinadas y escritura atomica, XTTS estrictamente local). v38: interfaz reacomodada desde 0 sin borrar nada (misma pagina y mismas piezas, nuevo orden visual: bienvenida y protocolo arriba en el chat, historial primero a la izquierda, senales y registro bajo la TV del Showrunner, barra de pestanas fija con la pestana activa marcada); tanda de tests verificada por md5 (12 identicos ya integrados, 6 con la cifra falsa de 190 skills rechazados). v39: capacidades del entorno en tiempo de ejecucion (core/ops/runtime_capabilities: sonda CUDA/torch, navegador Playwright, informe de entorno y preflight de voz de solo lectura, sonda del LLM local solo loopback sin prompts ni redirecciones, integridad del proyecto con ast.parse sin ejecutar codigo) y sus 4 skills seguras en el Ejecutor — el catalogo pasa a 190 herramientas reales (188 seguras). v40: observador en segundo plano supervisado (aprende patrones de uso con la ventana minimizada: solo anota la app activa en local, opt-in doble con config + boton, sin pantallas/teclas/audio/red; la auto-mejora sigue exigiendo aprobacion y el control del PC zonas autorizadas): panel en SISTEMA con estado, patrones, borrado total y acceso a propuestas de mejora. v41: opciones en caliente del observador (intervalo, retencion, maximo de muestras y consumo total del sistema como opcion aparte), patrones guardados como recuerdo solo con tu boton (fuente observador, en MEMORIA para revisar o borrar), aviso en NOTIFICACIONES al detenerlo, procesamiento sin modelo ampliado (porcentajes, dias entre fechas escritas, edad, hora futura/pasada, aritmetica natural) y textos al dia con las 190 herramientas reales, verificadas una a una. Edicion Produccion: python main.py --doctor (preflight),
 logs rotativos, /healthz y /readyz, token de API opcional, Dockerfile,
 docker-compose.yml, servicio systemd y guia docs/PRODUCTION.md.
 
@@ -3056,6 +3056,14 @@ class BackgroundVoiceRequest(BaseModel):
     session_id: str = Field(default="background-voice", min_length=1, max_length=128)
 
 
+class ObserverOptionsRequest(BaseModel):
+    # v41: opciones en caliente del observador (validadas y acotadas en el servicio).
+    interval_seconds: int | None = None
+    retention_days: int | None = None
+    max_rows: int | None = None
+    system_metrics: bool | None = None
+
+
 class ProfileCreateRequest(BaseModel):
     name: str = Field(min_length=1, max_length=60)
 
@@ -3942,7 +3950,28 @@ async def start_observer(runtime: Runtime = Depends(require_csrf)):
 
 @app.post("/api/observer/stop")
 async def stop_observer(runtime: Runtime = Depends(require_csrf)):
-    return runtime.background_observer.stop()
+    result = runtime.background_observer.stop()
+    total = int(result.get("observations") or 0)
+    if total:
+        try:
+            runtime.notifications.create(
+                "Observador detenido",
+                f"JARVIS recopiló {total} muestras de patrones de uso en este equipo. "
+                "Revisa los patrones en SISTEMA antes de guardarlos como recuerdo.",
+                severity="info", category="observer", source_key=None)
+        except Exception:
+            logger.debug("No se pudo crear la notificación del observador.", exc_info=True)
+    return result
+
+
+@app.post("/api/observer/options")
+async def update_observer_options(req: ObserverOptionsRequest, runtime: Runtime = Depends(require_csrf)):
+    try:
+        return runtime.background_observer.update_options(
+            interval_seconds=req.interval_seconds, retention_days=req.retention_days,
+            max_rows=req.max_rows, system_metrics=req.system_metrics)
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.get("/api/observer/insights")
@@ -9313,7 +9342,9 @@ def _try_arithmetic(normalized: str) -> str | None:
         if text.startswith(prefix):
             text = text[len(prefix):]
             break
-    text = text.replace("×", "*").replace("÷", "/").replace("^", "**")
+    text = (text.replace("×", "*").replace("÷", "/").replace("^", "**")
+            .replace(" x ", " * ").replace(" por ", " * ")
+            .replace(" mas ", " + ").replace(" menos ", " - "))  # v41: lenguaje natural
     match = _MATH_CHARS_RE.fullmatch(text)
     if not match:
         return None
@@ -9463,6 +9494,125 @@ def _try_text_transform(raw: str, text: str) -> str | None:
     return None
 
 
+
+# ------------------------------------------------------------- v41: más local
+
+_NUM = r"(\d+(?:[.,]\d+)?)"
+
+
+def _num_value(text: str) -> float:
+    return float(text.replace(",", "."))
+
+
+def _fmt_pct(value: float) -> str:
+    return f"{value:.2f}".rstrip("0").rstrip(".") if abs(value - round(value, 2)) > 1e-9 else _format_number(value)
+
+
+def _try_percent(text: str) -> str | None:
+    """Porcentajes sin modelo: «el 15% de 200», «200 más el 10%», «qué porcentaje es 50 de 200»."""
+    match = re.search(r"(?:que porcentaje|que por ciento|que %)\s*(?:es\s+)?" + _NUM + r"\s+(?:de|del)\s+" + _NUM + r"\b", text)
+    if match:
+        part, whole = _num_value(match.group(1)), _num_value(match.group(2))
+        if whole:
+            return f"{_format_number(part)} es el {_fmt_pct(part / whole * 100)}% de {_format_number(whole)}."
+        return None
+    match = re.search(_NUM + r"\s+(mas|menos)\s+(?:el\s+)?" + _NUM + r"\s*(?:%|por ciento)(?!\w)", text)
+    if match:
+        base, pct = _num_value(match.group(1)), _num_value(match.group(3))
+        result = base + (base * pct / 100 if match.group(2) == "mas" else -base * pct / 100)
+        sign = "+" if match.group(2) == "mas" else "−"
+        return f"{_format_number(base)} {sign} el {_format_number(pct)}% = {_format_number(result)}."
+    match = re.search(_NUM + r"\s*(?:%|por ciento)\s+(?:de|del)\s+" + _NUM + r"\b", text)
+    if match:
+        pct, whole = _num_value(match.group(1)), _num_value(match.group(2))
+        return f"El {_format_number(pct)}% de {_format_number(whole)} es {_format_number(pct * whole / 100)}."
+    return None
+
+
+def _find_dates(text: str) -> list:
+    """Fechas escritas en el mensaje: ISO, dd/mm/aaaa o «5 de marzo de 1990»."""
+    from datetime import date as _date
+    found: list[tuple[int, _date]] = []
+
+    def add(start: int, year: int, month: int, day: int) -> None:
+        try:
+            found.append((start, _date(year, month, day)))
+        except ValueError:
+            pass
+
+    for m in re.finditer(r"\b(\d{4})-(\d{1,2})-(\d{1,2})\b", text):
+        add(m.start(), int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    for m in re.finditer(r"\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b", text):
+        add(m.start(), int(m.group(3)), int(m.group(2)), int(m.group(1)))
+    month_alt = "|".join(_MONTHS)
+    for m in re.finditer(r"\b(\d{1,2})\s+(?:de\s+)?(" + month_alt + r")(?:\s+de\s+|\s+)(\d{4})\b", text):
+        add(m.start(), int(m.group(3)), _MONTHS.index(m.group(2)) + 1, int(m.group(1)))
+    return [d for _pos, d in sorted(found)]
+
+
+def _try_days_between(text: str) -> str | None:
+    if "entre" not in text and "dias" not in text:
+        return None
+    from datetime import date as _date
+    shared = re.search(r"\b(\d{1,2})\s+de\s+(" + "|".join(_MONTHS) + r")\s+(?:y|al)\s+(?:el\s+)?(\d{1,2})\s+de\s+(" + "|".join(_MONTHS) + r")\s+de\s+(\d{4})\b", text)
+    if shared:
+        try:
+            year = int(shared.group(5))
+            first = _date(year, _MONTHS.index(shared.group(2)) + 1, int(shared.group(1)))
+            second = _date(year, _MONTHS.index(shared.group(4)) + 1, int(shared.group(3)))
+        except ValueError:
+            return None
+        return (f"Entre el {_date_phrase(first)} y el {_date_phrase(second)} "
+                f"hay {abs((second - first).days)} día(s).")
+    dates = _find_dates(text)
+    if len(dates) < 2:
+        return None
+    first, second = dates[0], dates[1]
+    return (f"Entre el {_date_phrase(first)} y el {_date_phrase(second)} "
+            f"hay {abs((second - first).days)} día(s).")
+
+
+def _try_age(text: str, now: datetime) -> str | None:
+    if not any(word in text for word in ("naci", "nacido", "nacio")):
+        return None
+    dates = _find_dates(text)
+    if not dates:
+        return None
+    birth = dates[0]
+    reference = dates[1] if len(dates) > 1 and ("tenia" in text or "cuando" in text) else now.date()
+    years = reference.year - birth.year - ((reference.month, reference.day) < (birth.month, birth.day))
+    if years < 0:
+        return None
+    if reference is not birth and len(dates) > 1 and reference is dates[1]:
+        return f"Cumplía {years} años el {_date_phrase(reference)} (nació el {_date_phrase(birth)})."
+    return f"Tienes {years} años (naciste el {_date_phrase(birth)})."
+
+
+_TIME_UNITS = {"segundos": "seconds", "segundo": "seconds", "minutos": "minutes",
+               "minuto": "minutes", "min": "minutes", "horas": "hours", "hora": "hours",
+               "dias": "days", "dia": "days"}
+_TIME_UNIT_RE = r"(segundos|segundo|minutos|minuto|min|horas|hora|dias|dia)"
+
+
+def _try_future_time(text: str, now: datetime) -> str | None:
+    """«¿qué hora será dentro de 90 minutos?» / «…hace 2 horas»."""
+    from datetime import timedelta
+    if "hora" not in text:
+        return None
+    match = re.search(r"(?:dentro de|en)\s+" + _NUM + r"\s*" + _TIME_UNIT_RE + r"\b", text)
+    if match:
+        delta = timedelta(**{_TIME_UNITS[match.group(2)]: _num_value(match.group(1))})
+        target = now + delta
+        verb = "Será la" if target.hour == 1 and target.minute == 0 else "Serán las"
+        return f"{verb} {target:%H:%M} del {_date_phrase(target)}."
+    match = re.search(r"\bhace\s+" + _NUM + r"\s*" + _TIME_UNIT_RE + r"\b", text)
+    if match:
+        delta = timedelta(**{_TIME_UNITS[match.group(2)]: _num_value(match.group(1))})
+        target = now - delta
+        return (f"Hace {_format_number(_num_value(match.group(1)))} {match.group(2)}, "
+                f"la hora era aproximadamente las {target:%H:%M} ({_date_phrase(target)}).")
+    return None
+
 _JOKES = (
     "¿Por qué los programadores confunden Halloween con Navidad? Porque OCT 31 == DEC 25.",
     "Hay solo dos cosas difíciles en informática: ponerles nombre a las cosas y los errores de off-by-one… off-by-one.",
@@ -9473,9 +9623,9 @@ _JOKES = (
 
 def _try_knowledge(text: str, model_name: str) -> str | None:
     if re.search(r"(que version|tu version|version de jarvis|que build|en que version)", text):
-        return "Soy JARVIS-H build 10.7.0, edición producción (v28). La interfaz y el doctor lo muestran siempre."
+        return "Soy JARVIS-H build 10.7.0, edición producción (v41). La interfaz y el doctor lo muestran siempre."
     if re.search(r"cuantas (herramientas|habilidades|skills)|cuantos skills", text):
-        return ("Tengo 186 habilidades registradas (184 seguras para el agente). "
+        return ("Tengo 190 habilidades registradas (188 seguras para el agente). "
                 "Las ves todas en el panel de herramientas: calculadora, fechas, "
                 "texto, archivos, voz, estudios creativos y más.")
     if "que es ollama" in text:
@@ -9515,6 +9665,14 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     text = _normalize(raw)
     now = datetime.now()
 
+    percent = _try_percent(text)
+    if percent:
+        return percent
+
+    future_time = _try_future_time(text, now)
+    if future_time:
+        return future_time
+
     arithmetic = _try_arithmetic(text)
     if arithmetic:
         return arithmetic
@@ -9532,6 +9690,14 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     units = _try_units(text)
     if units:
         return units
+
+    days_between = _try_days_between(text)
+    if days_between:
+        return days_between
+
+    age = _try_age(text, now)
+    if age:
+        return age
 
     transformed = _try_text_transform(raw, text)
     if transformed:
@@ -9570,7 +9736,7 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
                 "- Conversación completa con mi modelo de lenguaje: "
                 "preguntas, textos, código, planes y análisis (requiere "
                 "Ollama abierto con el modelo descargado).\n"
-                "- Herramientas locales del panel, sin modelo: las 186 "
+                "- Herramientas locales del panel, sin modelo: las 190 "
                 "habilidades del catálogo (cálculos, fechas, texto, "
                 "archivos del proyecto…) se ejecutan desde la interfaz.\n"
                 "Ahora mismo, sin modelo, también puedo saludarte, decirte "
@@ -13481,7 +13647,9 @@ CREATE TABLE IF NOT EXISTS observations (
     ts REAL NOT NULL,
     process TEXT NOT NULL,
     cpu_percent REAL NOT NULL DEFAULT 0,
-    mem_mb REAL NOT NULL DEFAULT 0
+    mem_mb REAL NOT NULL DEFAULT 0,
+    system_cpu_percent REAL NOT NULL DEFAULT 0,
+    system_mem_percent REAL NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_obs_ts ON observations(ts);
 CREATE INDEX IF NOT EXISTS idx_obs_process ON observations(process);
@@ -13506,26 +13674,49 @@ class ObserverStore:
         conn = sqlite3.connect(str(self.db_path), timeout=10)
         conn.execute("PRAGMA journal_mode=WAL")
         conn.executescript(_SCHEMA)
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(observations)")}
+        if "system_cpu_percent" not in cols:  # migración v41 sobre bases v40
+            conn.execute("ALTER TABLE observations ADD COLUMN system_cpu_percent REAL NOT NULL DEFAULT 0")
+        if "system_mem_percent" not in cols:
+            conn.execute("ALTER TABLE observations ADD COLUMN system_mem_percent REAL NOT NULL DEFAULT 0")
+        conn.commit()
         return conn
+
+    @staticmethod
+    def _prune(conn: sqlite3.Connection, now: float, retention_days: int, max_rows: int) -> None:
+        if retention_days and retention_days > 0:
+            conn.execute("DELETE FROM observations WHERE ts < ?",
+                         (float(now) - retention_days * 86_400,))
+        if max_rows and max_rows > 0:
+            conn.execute(
+                "DELETE FROM observations WHERE id NOT IN "
+                "(SELECT id FROM observations ORDER BY id DESC LIMIT ?)",
+                (int(max_rows),),
+            )
+
+    def prune(self, *, retention_days: int = 30, max_rows: int = 5000,
+              now: float | None = None) -> int:
+        """Aplica la retención ya (al cambiar opciones en caliente)."""
+        with self._lock, self._connect() as conn:
+            self._prune(conn, float(now if now is not None else time.time()),
+                        retention_days, max_rows)
+            conn.commit()
+            return int(conn.execute("SELECT COUNT(*) FROM observations").fetchone()[0])
 
     def record(self, ts: float, process: str, cpu_percent: float = 0.0,
                mem_mb: float = 0.0, *, retention_days: int = 30,
-               max_rows: int = 5000) -> int:
+               max_rows: int = 5000, system_cpu_percent: float = 0.0,
+               system_mem_percent: float = 0.0) -> int:
         """Guarda una muestra y aplica la retención (días y filas)."""
         with self._lock, self._connect() as conn:
             conn.execute(
-                "INSERT INTO observations(ts, process, cpu_percent, mem_mb) VALUES (?, ?, ?, ?)",
-                (float(ts), _clean_process(process), float(cpu_percent or 0), float(mem_mb or 0)),
+                "INSERT INTO observations(ts, process, cpu_percent, mem_mb, "
+                "system_cpu_percent, system_mem_percent) VALUES (?, ?, ?, ?, ?, ?)",
+                (float(ts), _clean_process(process), float(cpu_percent or 0),
+                 float(mem_mb or 0), float(system_cpu_percent or 0),
+                 float(system_mem_percent or 0)),
             )
-            if retention_days and retention_days > 0:
-                conn.execute("DELETE FROM observations WHERE ts < ?",
-                             (float(ts) - retention_days * 86_400,))
-            if max_rows and max_rows > 0:
-                conn.execute(
-                    "DELETE FROM observations WHERE id NOT IN "
-                    "(SELECT id FROM observations ORDER BY id DESC LIMIT ?)",
-                    (int(max_rows),),
-                )
+            self._prune(conn, float(ts), retention_days, max_rows)
             conn.commit()
             return int(conn.execute("SELECT COUNT(*) FROM observations").fetchone()[0])
 
@@ -13545,11 +13736,11 @@ class ObserverStore:
     def insights(self, *, top_n: int = 8) -> dict[str, Any]:
         """Patrones agregados: apps más frecuentes, horas, rango de fechas."""
         if not self.db_path.exists():
-            return {"total": 0, "top_apps": [], "by_hour": [], "first_seen": None, "last_seen": None}
+            return {"total": 0, "top_apps": [], "by_hour": [], "first_seen": None, "last_seen": None, "system": {"samples": 0, "avg_cpu_percent": None, "avg_mem_percent": None}}
         with self._lock, self._connect() as conn:
             total = int(conn.execute("SELECT COUNT(*) FROM observations").fetchone()[0])
             if total == 0:
-                return {"total": 0, "top_apps": [], "by_hour": [], "first_seen": None, "last_seen": None}
+                return {"total": 0, "top_apps": [], "by_hour": [], "first_seen": None, "last_seen": None, "system": {"samples": 0, "avg_cpu_percent": None, "avg_mem_percent": None}}
             first_seen, last_seen = conn.execute(
                 "SELECT MIN(ts), MAX(ts) FROM observations").fetchone()
             top = conn.execute(
@@ -13557,6 +13748,9 @@ class ObserverStore:
                 "GROUP BY process ORDER BY COUNT(*) DESC LIMIT ?",
                 (int(top_n),),
             ).fetchall()
+            sys_row = conn.execute(
+                "SELECT COUNT(*), AVG(system_cpu_percent), AVG(system_mem_percent) "
+                "FROM observations WHERE system_cpu_percent > 0 OR system_mem_percent > 0").fetchone()
             by_hour_rows = conn.execute(
                 "SELECT CAST(strftime('%H', ts, 'unixepoch', 'localtime') AS INTEGER) AS h, COUNT(*) "
                 "FROM observations GROUP BY h ORDER BY h"
@@ -13570,6 +13764,11 @@ class ObserverStore:
             "by_hour": [{"hour": int(h), "samples": int(n)} for h, n in by_hour_rows],
             "first_seen": float(first_seen) if first_seen else None,
             "last_seen": float(last_seen) if last_seen else None,
+            "system": {
+                "samples": int(sys_row[0] or 0),
+                "avg_cpu_percent": round(float(sys_row[1]), 1) if sys_row[1] is not None else None,
+                "avg_mem_percent": round(float(sys_row[2]), 1) if sys_row[2] is not None else None,
+            },
         }
 
 
@@ -13628,6 +13827,17 @@ def _sample_process_fallback() -> dict[str, Any]:
     return sample
 
 
+def _system_sample() -> dict[str, float]:
+    """Consumo total del sistema (psutil); ceros si no está disponible."""
+    try:
+        import psutil
+
+        return {"system_cpu_percent": round(float(psutil.cpu_percent(interval=0.1)), 1),
+                "system_mem_percent": round(float(psutil.virtual_memory().percent), 1)}
+    except Exception:
+        return {"system_cpu_percent": 0.0, "system_mem_percent": 0.0}
+
+
 def default_sampler() -> dict[str, Any]:
     """Muestra actual: proceso en primer plano (Windows) o el más activo."""
     if os.name == "nt":
@@ -13654,6 +13864,7 @@ class BackgroundObserver:
         self.interval_seconds = max(10, min(int(cfg.get("interval_seconds", 30) or 30), 600))
         self.retention_days = max(0, min(int(cfg.get("retention_days", 30) or 0), 365))
         self.max_rows = max(100, min(int(cfg.get("max_rows", 5000) or 5000), 100_000))
+        self._system_metrics = cfg.get("system_metrics") is True  # v41, opcional
         self.store = ObserverStore(db_path)
         self._sampler = sampler or default_sampler
         self._thread: threading.Thread | None = None
@@ -13675,6 +13886,7 @@ class BackgroundObserver:
                 "interval_seconds": self.interval_seconds,
                 "retention_days": self.retention_days,
                 "max_rows": self.max_rows,
+                "system_metrics_enabled": self._system_metrics,
                 "observations": self.store.count(),
                 "started_at": self._started_at,
                 "last_sample": self._last_sample,
@@ -13719,20 +13931,45 @@ class BackgroundObserver:
         self._thread = None
         return self.status()
 
+    def update_options(self, *, interval_seconds: Any = None, retention_days: Any = None,
+                       max_rows: Any = None, system_metrics: Any = None) -> dict[str, Any]:
+        """Ajusta opciones en caliente (valen ya; al reiniciar manda config/config.yaml)."""
+        with self._lock:
+            if interval_seconds is not None:
+                self.interval_seconds = max(10, min(int(interval_seconds), 600))
+            if retention_days is not None:
+                self.retention_days = max(0, min(int(retention_days), 365))
+            if max_rows is not None:
+                self.max_rows = max(100, min(int(max_rows), 100_000))
+            if system_metrics is not None:
+                self._system_metrics = bool(system_metrics)
+        self.store.prune(retention_days=self.retention_days, max_rows=self.max_rows)
+        return self.status()
+
     # -- muestreo -------------------------------------------------------------
     def collect_once(self, ts: float | None = None) -> dict[str, Any]:
         """Una muestra inmediata (la usa el hilo y los tests)."""
         sample = self._sampler() or {}
+        system_cpu = sample.get("system_cpu_percent")
+        system_mem = sample.get("system_mem_percent")
+        if self._system_metrics and system_cpu is None:
+            measured = _system_sample()
+            system_cpu, system_mem = measured["system_cpu_percent"], measured["system_mem_percent"]
         when = float(ts if ts is not None else time.time())
         total = self.store.record(
             when, _clean_process(sample.get("process")),
             float(sample.get("cpu_percent") or 0), float(sample.get("mem_mb") or 0),
             retention_days=self.retention_days, max_rows=self.max_rows,
+            system_cpu_percent=float(system_cpu or 0),
+            system_mem_percent=float(system_mem or 0),
         )
         record = {
             "ts": when, "process": _clean_process(sample.get("process")),
             "cpu_percent": float(sample.get("cpu_percent") or 0),
-            "mem_mb": float(sample.get("mem_mb") or 0), "observations": total,
+            "mem_mb": float(sample.get("mem_mb") or 0),
+            "system_cpu_percent": float(system_cpu or 0),
+            "system_mem_percent": float(system_mem or 0),
+            "observations": total,
         }
         with self._lock:
             self._last_sample = record
@@ -29671,6 +29908,7 @@ $('btn-background-voice-stop')?.addEventListener('click', async () => {
 });
 // Observador en segundo plano (v40): aprende patrones con la ventana minimizada.
 // Solo anota la app activa en local; arranca solo con botón + confirmación.
+// v41: opciones en caliente + «guardar patrón como recuerdo» (solo con tu OK).
 let observerPoll = null;
 async function loadObserverStatus() {
   try {
@@ -29680,12 +29918,39 @@ async function loadObserverStatus() {
       const last = data.last_sample ? `\nÚltima muestra: ${data.last_sample.process} · ${new Date(data.last_sample.ts * 1000).toLocaleTimeString()}` : '';
       el.textContent = `Estado: ${String(data.state).toUpperCase()} · Configuración: ${data.enabled_by_config ? 'HABILITADA' : 'DESHABILITADA (config.yaml)'} · Muestras guardadas: ${data.observations}${last}${data.last_error ? `\n${data.last_error}` : ''}\nQué anota: solo la app activa · Pantalla: NO · Teclas: NO · Audio: NO · Red: NO`;
     }
+    // v41: rellena las opciones con los valores vigentes (sin pisar lo que escribas).
+    const rellena = (node, value) => { if (node && document.activeElement !== node) node.value = value; };
+    rellena($('opt-observer-interval'), data.interval_seconds ?? '');
+    rellena($('opt-observer-retention'), data.retention_days ?? '');
+    rellena($('opt-observer-maxrows'), data.max_rows ?? '');
+    const sysToggle = $('opt-observer-sysmetrics');
+    if (sysToggle && document.activeElement !== sysToggle) sysToggle.checked = Boolean(data.system_metrics_enabled);
     const insights = await api('/api/observer/insights');
     const box = $('observer-insights');
     if (box) {
+      const sys = insights.system && insights.system.avg_cpu_percent != null
+        ? `\nConsumo total del sistema (media): CPU ${insights.system.avg_cpu_percent}% · RAM ${insights.system.avg_mem_percent}%`
+        : '';
       box.textContent = insights.total
-        ? `Apps más usadas: ${insights.top_apps.map(a => `${a.process} (${a.samples})`).join(' · ')}\nMuestras: ${insights.total} · Datos solo en este equipo.`
+        ? `Apps más usadas: ${insights.top_apps.map(a => `${a.process} (${a.samples})`).join(' · ')}\nMuestras: ${insights.total} · Datos solo en este equipo.${sys}`
         : 'Sin datos todavía: enciende el observador y deja pasar un rato.';
+    }
+    // v41: el selector «guardar como recuerdo» se alimenta de los patrones reales.
+    const sel = $('observer-learn-select');
+    if (sel) {
+      const opciones = (insights.top_apps || []).map(a => ({
+        valor: a.process,
+        texto: `${a.process} — ${a.samples} muestras${a.avg_mem_mb ? ` · ~${a.avg_mem_mb} MB` : ''}`,
+      }));
+      if (insights.system && insights.system.samples) {
+        opciones.push({
+          valor: '',
+          texto: `Consumo del sistema — CPU media ${insights.system.avg_cpu_percent}% · RAM media ${insights.system.avg_mem_percent}% (${insights.system.samples} muestras)`,
+        });
+      }
+      sel.innerHTML = opciones.length
+        ? opciones.map(o => `<option value="${o.valor.replace(/"/g, '&quot;')}">${o.texto}</option>`).join('')
+        : '<option value="">Sin patrones todavía</option>';
     }
   } catch (error) { const el = $('observer-status'); if (el) el.textContent = error.message; }
 }
@@ -29699,6 +29964,37 @@ $('btn-observer-stop')?.addEventListener('click', async () => {
   catch (error) { $('observer-status').textContent = error.message; }
 });
 $('btn-observer-refresh')?.addEventListener('click', () => loadObserverStatus());
+// v41: opciones en caliente (intervalo, retención, máximo de muestras, métricas del sistema).
+$('btn-observer-options')?.addEventListener('click', async () => {
+  const lee = (node) => { const v = node?.value.trim(); return v === '' || v == null ? null : Number(v); };
+  const payload = {
+    interval_seconds: lee($('opt-observer-interval')),
+    retention_days: lee($('opt-observer-retention')),
+    max_rows: lee($('opt-observer-maxrows')),
+    system_metrics: Boolean($('opt-observer-sysmetrics')?.checked),
+  };
+  try {
+    const data = await api('/api/observer/options', { method: 'POST', body: JSON.stringify(payload) });
+    logActivity(`Opciones del observador aplicadas: cada ${data.interval_seconds} s · retención ${data.retention_days} días · máx. ${data.max_rows} muestras · consumo del sistema ${data.system_metrics_enabled ? 'SÍ' : 'NO'}.`);
+    loadObserverStatus();
+  } catch (error) { $('observer-status').textContent = error.message; logActivity(`No se pudieron aplicar las opciones: ${error.message}`, true); }
+});
+// v41: tu idea original con supervisión — un patrón observado se guarda como recuerdo
+// SOLO cuando tú pulsas el botón (POST /api/memory/facts, fuente «observador»).
+$('btn-observer-learn')?.addEventListener('click', async () => {
+  const status = $('observer-learn-status');
+  const proceso = $('observer-learn-select')?.value || '';
+  try {
+    const insights = await api('/api/observer/insights');
+    const top = (insights.top_apps || []).find(a => a.process === proceso);
+    const texto = top
+      ? `Patrón de uso observado: «${top.process}» es una de mis apps más usadas (${top.samples} muestras).`
+      : `Patrón de uso observado: consumo total del sistema con CPU media ${insights.system?.avg_cpu_percent ?? '?'}% y RAM media ${insights.system?.avg_mem_percent ?? '?'}% (${insights.system?.samples ?? 0} muestras).`;
+    const data = await api('/api/memory/facts', { method: 'POST', body: JSON.stringify({ fact: texto, source: 'observador', confidence: 0.9 }) });
+    if (status) status.textContent = `Recuerdo guardado en MEMORIA (fuente: observador). Puedes revisarlo o borrarlo allí cuando quieras.`;
+    logActivity('Patrón del observador guardado como recuerdo, con tu aprobación.');
+  } catch (error) { if (status) status.textContent = error.message; logActivity(`No se pudo guardar el recuerdo: ${error.message}`, true); }
+});
 $('btn-observer-purge')?.addEventListener('click', async () => {
   if (!confirm('¿Borrar TODAS las muestras del observador guardadas en este equipo? No se puede recuperar.')) return;
   try { await api('/api/observer/purge', { method: 'POST', body: '{}' }); logActivity('Datos del observador borrados de este equipo.'); loadObserverStatus(); }
@@ -33438,7 +33734,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   <title>JARVIS-H | Intelligent Workspace</title>
   <link rel="icon" type="image/png" sizes="512x512" href="/static/jarvis_h_icon.png">
   <link rel="shortcut icon" href="/static/jarvis_h_icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=40">
+  <link rel="stylesheet" href="/static/style.css?v=41">
 </head>
 <body>
   <div class="app-shell">
@@ -34280,7 +34576,21 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
             <p class="field-hint">Minimiza la ventana y JARVIS sigue aprendiendo con tranquilidad: si lo enciendes, cada 30 segundos anota solo el nombre de la app que tienes en primer plano y su consumo, guardado en este equipo (data/background_observer.db). Sin capturas de pantalla, sin teclas, sin micrófono, sin títulos de ventanas y sin enviar nada a la red. Con esos datos aprende tus patrones (apps más usadas, horarios) y te los enseña aquí para que tú decidas qué guardar como recuerdo. Requiere <code>background_observer.enabled: true</code> en config/config.yaml y pulsar INICIAR: nunca arranca solo al abrir el programa. DETENER y BORRAR DATOS funcionan siempre.</p>
             <div class="approval-buttons"><button id="btn-observer-start" class="button primary-button">INICIAR OBSERVACIÓN</button><button id="btn-observer-stop" class="button danger-button">DETENER</button></div>
             <div id="observer-status" class="skill-output">Consultando estado del observador…</div>
+            <div class="panel-heading"><span>OPCIONES DEL OBSERVADOR</span><span class="tiny-mark">SE APLICAN AL MOMENTO</span></div>
+            <div class="region-form" id="observer-options">
+              <input id="opt-observer-interval" type="number" min="10" max="600" placeholder="Intervalo (s, 10-600)">
+              <input id="opt-observer-retention" type="number" min="0" max="365" placeholder="Retención (días, 0 = sin caducar)">
+              <input id="opt-observer-maxrows" type="number" min="100" max="100000" placeholder="Máx. muestras (100-100000)">
+              <label class="field-hint"><input id="opt-observer-sysmetrics" type="checkbox"> Anotar también el consumo total del sistema (CPU/RAM)</label>
+              <button id="btn-observer-options" class="button neutral-button">APLICAR OPCIONES</button>
+            </div>
             <div id="observer-insights" class="diagnostic-list">Sin datos todavía: enciende el observador y deja pasar un rato. <button id="btn-observer-refresh" class="text-button">ACTUALIZAR ↻</button></div>
+            <p class="field-hint">Lo observado se convierte en recuerdo solo si tú lo apruebas (tu idea original, con la supervisión de la v40): elige una app de tus patrones y guárdala; queda en MEMORIA con fuente «observador» y puedes borrarla cuando quieras.</p>
+            <div class="approval-buttons">
+              <select id="observer-learn-select" class="text-input"><option value="">Sin patrones todavía</option></select>
+              <button id="btn-observer-learn" class="button primary-button">GUARDAR COMO RECUERDO</button>
+            </div>
+            <div id="observer-learn-status" class="field-hint"></div>
             <div class="approval-buttons"><button id="btn-observer-purge" class="button danger-button">BORRAR TODOS LOS DATOS</button></div>
             <p class="field-hint">Auto-mejora con tu permiso: JARVIS puede <b>preparar</b> propuestas en AUTOEVOLUCIÓN, pero solo se aplican tras tu aprobación, con copia de seguridad y pruebas — nunca se reescribe solo. Control del PC: solo las zonas que autorices más abajo y solo cuando tú lo pidas, acción por acción.</p>
             <div class="approval-buttons"><button class="button neutral-button nav-tab" type="button" data-view="evolution-view">PREPARAR UNA PROPUESTA DE MEJORA</button></div>
@@ -34395,9 +34705,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
       <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
     </div>
   </div>
-  <script src="/static/emotion_voice.js?v=40" defer></script>
-  <script src="/static/face_expressions.js?v=40" defer></script>
-  <script src="/static/app.js?v=40" defer></script>
+  <script src="/static/emotion_voice.js?v=41" defer></script>
+  <script src="/static/face_expressions.js?v=41" defer></script>
+  <script src="/static/app.js?v=41" defer></script>
 </body>
 </html>
 
@@ -37679,11 +37989,14 @@ background_voice:
 # interval_seconds, en este equipo (data/background_observer.db). Sin
 # capturas de pantalla, sin teclas, sin micrófono y sin red. Además
 # del config, hay que pulsar INICIAR OBSERVACIÓN en SISTEMA.
+# v41: las opciones también se cambian en caliente desde SISTEMA
+# (intervalo, retención, máximo de muestras y consumo del sistema).
 background_observer:
   enabled: false
   interval_seconds: 30
   retention_days: 30
   max_rows: 5000
+  system_metrics: false # v41: CPU/RAM totales del equipo (opcional, se suma a la app activa)
 
 ===== ARCHIVO: JARVIS-H-10.7.0/config/model_profile.json =====
 {
@@ -43481,7 +43794,9 @@ def test_offline_time_identity_capabilities_and_status():
     identity = offline_response("¿quién eres?")
     assert identity is not None and "JARVIS-H" in identity and "No soy una persona" in identity
     caps = offline_response("¿qué puedes hacer?")
-    assert caps is not None and "186" in caps and "herramientas locales" in caps.lower()
+    assert caps is not None and "190" in caps and "herramientas locales" in caps.lower()
+    tools = offline_response("¿cuántas herramientas tienes?")
+    assert tools is not None and "190" in tools and "188 seguras" in tools  # v41: conteo real v39
     status = offline_response("¿por qué no respondes? Ollama parece caído")
     assert status is not None and "ollama pull" in status
     assert offline_response("gracias") is not None
@@ -44031,7 +44346,7 @@ def test_offline_self_knowledge():
     version = offline_response("que version eres")
     assert version is not None and "10.7.0" in version
     tools = offline_response("cuantas herramientas tienes")
-    assert tools is not None and "186" in tools
+    assert tools is not None and "190" in tools and "188 seguras" in tools  # v41: conteo real (antes 186/v28)
     ollama = offline_response("que es ollama")
     assert ollama is not None and "motor local" in ollama
     model = offline_response("que modelo usas", model_name="modelo-x:1b")
@@ -44295,7 +44610,7 @@ botones data-lab pero el app.js cacheado era anterior a v29 y solo
 cableaba data-prompt; sin `?v=` en las URLs, el navegador sirve
 JS/CSS viejos de forma indefinida tras cada actualización.
 
-Fijado aquí: las 4 URLs de assets llevan ?v=40, la página raíz se
+Fijado aquí: las 4 URLs de assets llevan ?v=41, la página raíz se
 sirve con Cache-Control: no-cache, y el cableado data-lab/data-tool
 permanece en app.js.
 """
@@ -44310,7 +44625,7 @@ MAIN = (ROOT / "backend" / "main.py").read_text(encoding="utf-8")
 
 def test_assets_are_versioned():
     for asset in ("style.css", "emotion_voice.js", "face_expressions.js", "app.js"):
-        assert f"/static/{asset}?v=40" in HTML, asset
+        assert f"/static/{asset}?v=41" in HTML, asset
 
 
 def test_root_page_is_not_cached():
@@ -44745,7 +45060,7 @@ CSS = (ROOT / "frontend" / "static" / "style.css").read_text(encoding="utf-8")
 
 def test_nothing_deleted_dom_inventory_intact():
     ids = re.findall(r'id="([^"]+)"', HTML)
-    assert len(ids) == 474  # 468 (v38) + 6 del panel del observador (v40)
+    assert len(ids) == 483, ids  # 468 (v38) + 6 observador (v40) + 9 opciones/recuerdo (v41)
     assert len(ids) == len(set(ids)), "ids duplicados"
     assert len(re.findall(r"data-tool=", HTML)) >= 82
     assert len(re.findall(r"data-objective=", HTML)) == 12
@@ -45134,6 +45449,136 @@ def test_observer_frontend_panel_wired_and_honest():
     assert "app que tengas en primer plano" in JS
     # la documentación de guardarraíles existe
     assert (ROOT / "docs" / "BACKGROUND_OBSERVER_V40.md").is_file()
+
+===== ARCHIVO: JARVIS-H-10.7.0/tests/test_147_v41_processing_options.py =====
+"""v41: tu idea + supervisión — opciones y procesamiento mejores.
+
+Pedido: «agarra mi idea + la tuya y mejora más las opciones, el
+procesamiento de la IA y todas las herramientas». Cambios:
+
+- Procesamiento sin modelo (offline): porcentajes, días entre dos
+  fechas (también escritas), edad calculada y hora futura/pasada;
+  aritmética en lenguaje natural («6 x 7», «12 por 3 más 5»).
+- Observador v41: opciones en caliente (intervalo, retención,
+  máximo de muestras, consumo total del sistema como opción
+  separada) y patrones guardados como RECUERDO solo con tu
+  aprobación (fuente «observador»); al detenerlo avisa en
+  NOTIFICACIONES si recopiló muestras.
+- Barrido real de las 190 herramientas: todas responden con su
+  ejemplo (186 directas + monitor/tareas con dependencias +
+  web_search degradando con mensaje claro sin clave).
+"""
+import re
+import time
+from datetime import date
+from pathlib import Path
+
+from core.brain.offline_fallback import offline_response
+from core.ops.background_observer import BackgroundObserver, ObserverStore
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML = (ROOT / "frontend" / "templates" / "index.html").read_text(encoding="utf-8")
+JS = (ROOT / "frontend" / "static" / "app.js").read_text(encoding="utf-8")
+
+
+# ------------------------------------------------------------------ offline
+
+def test_offline_percentages_without_model():
+    assert offline_response("cuánto es el 15% de 200") == "El 15% de 200 es 30."
+    assert offline_response("200 más el 10 por ciento") == "200 + el 10% = 220."
+    assert offline_response("200 menos el 10%") == "200 − el 10% = 180."
+    assert offline_response("qué porcentaje es 50 de 200") == "50 es el 25% de 200."
+
+
+def test_offline_days_between_dates():
+    iso = offline_response("cuántos días hay entre 2026-01-01 y 2026-01-15")
+    assert iso and "14 día(s)" in iso
+    written = offline_response("cuántos días hay entre el 1 de enero y el 15 de enero de 2026")
+    assert written and "14 día(s)" in written
+    assert offline_response("días entre el 5 de marzo de 1990 y el 6 de marzo de 1990") \
+        and "1 día(s)" in offline_response("días entre el 5 de marzo de 1990 y el 6 de marzo de 1990")
+
+
+def test_offline_age_and_future_time():
+    today = date.today()
+    born = date(1990, 3, 5)
+    years = today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+    reply = offline_response("cuántos años tengo si nací el 5 de marzo de 1990")
+    assert reply and f"Tienes {years} años" in reply
+    future = offline_response("qué hora será dentro de 90 minutos")
+    assert future and re.search(r"Serán las \d{2}:\d{2}", future)
+    past = offline_response("qué hora era hace 2 horas")
+    assert past and re.search(r"las \d{2}:\d{2}", past)
+
+
+def test_offline_natural_arithmetic_and_current_counts():
+    assert offline_response("cuánto es 6 x 7") == "6×7 = 42."
+    assert offline_response("cuánto es 6 por 7") == "6×7 = 42."
+    assert offline_response("calcula 12 por 3 más 5") == "12×3+5 = 41."
+    tools = offline_response("¿cuántas herramientas tienes?")
+    assert tools and "190 habilidades" in tools and "188 seguras" in tools
+    assert "186" not in tools and "(v28)" not in (tools or "")
+    version = offline_response("qué versión eres") or ""
+    assert "10.7.0" in version and "(v41)" in version and "(v28)" not in version
+
+
+# ----------------------------------------------------------------- observador
+
+def test_observer_system_metrics_and_hot_options(tmp_path):
+    store = ObserverStore(tmp_path / "obs.db")
+    now = time.time()
+    store.record(now, "code.exe", 10, 500, system_cpu_percent=40.0, system_mem_percent=55.0)
+    store.record(now + 30, "code.exe", 10, 500, system_cpu_percent=60.0, system_mem_percent=65.0)
+    insights = store.insights()
+    assert insights["system"]["samples"] == 2
+    assert insights["system"]["avg_cpu_percent"] == 50.0
+    assert insights["system"]["avg_mem_percent"] == 60.0
+
+    obs = BackgroundObserver({"background_observer": {"enabled": True, "interval_seconds": 30}},
+                             db_path=tmp_path / "o.db", sampler=lambda: {"process": "x.exe"})
+    status = obs.update_options(interval_seconds=5, retention_days=9999,
+                                max_rows=50, system_metrics=True)
+    assert status["interval_seconds"] == 10          # mínimo acotado
+    assert status["retention_days"] == 365           # máximo acotado
+    assert status["max_rows"] == 100                 # mínimo acotado
+    assert status["system_metrics_enabled"] is True
+    obs.update_options(system_metrics=False)
+    assert obs.status()["system_metrics_enabled"] is False  # apagar = no se anota más
+
+
+def test_observer_options_api_csrf_and_clamps():
+    from fastapi.testclient import TestClient
+    from backend.main import app
+    with TestClient(app, base_url="http://127.0.0.1") as client:
+        assert client.post("/api/observer/options", json={"interval_seconds": 45}).status_code == 403
+        page = client.get("/")
+        token = re.search(r'<meta name="jarvis-token" content="([^"]+)"', page.text).group(1)
+        headers = {"X-Jarvis-Token": token}
+        ok = client.post("/api/observer/options", headers=headers, json={
+            "interval_seconds": 45, "retention_days": 365, "max_rows": 100000,
+            "system_metrics": True})
+        assert ok.status_code == 200
+        body = ok.json()
+        assert body["interval_seconds"] == 45
+        assert body["system_metrics_enabled"] is True
+        # restaurar valores del config (los tests no deben alterar tu equipo)
+        client.post("/api/observer/options", headers=headers, json={
+            "interval_seconds": 30, "retention_days": 30, "max_rows": 5000,
+            "system_metrics": False})
+
+
+def test_observer_frontend_v41_wired():
+    assert 'id="observer-options"' in HTML  # contenedor (sin handler propio)
+    for element_id in ("opt-observer-interval", "opt-observer-retention",
+                       "opt-observer-maxrows", "opt-observer-sysmetrics", "btn-observer-options",
+                       "observer-learn-select", "btn-observer-learn", "observer-learn-status"):
+        assert f'id="{element_id}"' in HTML, element_id
+        assert f"$('{element_id}')" in JS, element_id
+    assert "/api/observer/options" in JS
+    # el recuerdo se guarda SOLO tras tu botón, con fuente «observador»
+    assert "/api/memory/facts" in JS and "source: 'observador'" in JS
+    assert "GUARDAR COMO RECUERDO" in HTML
+    assert "/api/memory/facts" in JS
 
 ===== ARCHIVO: JARVIS-H-10.7.0/tests/test_67_toolbox_and_attachments.py =====
 import os
@@ -50969,6 +51414,74 @@ JARVIS-H conserva una voz Puzzle Showrunner original durante las conversaciones:
 - Para sustituir el pack por las expresiones exactas, el usuario debe proporcionar una captura o los archivos que tenga derecho a utilizar. El importador de sprites del proyecto admite imágenes propias y les da prioridad sobre los retratos incluidos.
 
 La clasificación semántica y el director de expresiones sí se amplían en 10.7.0, pero eso no convierte el pack visual actual en los recursos de la referencia pendiente.
+
+===== ARCHIVO: JARVIS-H-10.7.0/docs/PROCESSING_OPTIONS_V41.md =====
+# v41 — Tu idea + supervisión: opciones, procesamiento y herramientas
+
+Pedido: «agarra mi idea + la tuya y mejora más las opciones, el
+procesamiento de la IA y todas las herramientas». Se mantiene lo
+decidido en la v40 (nada silencioso, nada sin tu OK) y se mejoran las
+tres cosas pedidas:
+
+## 1. Procesamiento sin modelo (más capaz offline)
+
+El fallback local (`core/brain/offline_fallback.py`) ahora resuelve
+también, sin Ollama y sin red:
+
+- **Porcentajes**: «¿cuánto es el 15% de 200?» → 30; «200 más el 10%»
+  → 220; «qué porcentaje es 50 de 200» → 25%.
+- **Días entre fechas**: ISO («2026-01-01»), con barra y escritas
+  («entre el 1 de enero y el 15 de enero de 2026», año compartido).
+- **Edad**: «¿cuántos años tengo si nací el 5 de marzo de 1990?»
+  (y edad en una fecha pasada si la indicas).
+- **Hora futura/pasada**: «¿qué hora será dentro de 90 minutos?»,
+  «¿qué hora era hace 2 horas?».
+- **Aritmética natural**: «6 x 7», «6 por 7», «12 por 3 más 5»,
+  «100 menos 15» (sin romper «quiero más texto…», que no calcula).
+- Cifras al día: el catálogo real es **190 habilidades (188 seguras)**
+  desde la v39; se borran los textos obsoletos de «186» y «(v28)».
+
+## 2. Opciones del observador (en caliente)
+
+En SISTEMA → OBSERVADOR EN SEGUNDO PLANO hay ahora un bloque
+**OPCIONES DEL OBSERVADOR** (botón APLICAR OPCIONES, con token CSRF,
+endpoint `POST /api/observer/options`):
+
+- Intervalo de muestreo (10–600 s), retención (0–365 días) y máximo
+  de muestras (100–100000), **acotados en el servidor** y aplicados
+  al momento (el hilo despierta con el nuevo intervalo; la retención
+  se purga ya). Al reiniciar manda `config/config.yaml`.
+- **Consumo total del sistema** (CPU/RAM del equipo, vía psutil)
+  como casilla aparte: apagado por defecto (`system_metrics: false`
+  en el config). Si lo enciendes, las muestras lo anotan y los
+  patrones muestran la media. Sigue sin pantallas, teclas, títulos,
+  audio ni red.
+- Al **detener** el observador con muestras recogidas, JARVIS deja
+  un aviso en **NOTIFICACIONES** («recopiló N muestras…») para que
+  revises los patrones antes de guardarlos.
+
+## 3. «Aprender» tus patrones, con tu aprobación (tu idea + la mía)
+
+Tu idea original: que lo observado le sirva para aprender y mejorar.
+Mi versión supervisada: botón **GUARDAR COMO RECUERDO** junto a tus
+patrones (app más usada o consumo del sistema). Solo si pulsas ese
+botón se guarda un hecho en MEMORIA con fuente «observador» (lo ves
+y lo borras ahí cuando quieras). Sin botón, JARVIS solo mira y
+propone; no aprende de ti en silencio ni se autoedita: las mejoras
+siguen el flujo de AUTOEVOLUCIÓN con aprobación, copia y pruebas.
+
+## 4. Barrido de herramientas (verificación, no promesas)
+
+Las **190 herramientas** se ejecutaron con su ejemplo en esta
+versión: 186 responden directamente, el monitor del sistema y el
+gestor de tareas responden con sus dependencias reales, y
+`web_search` degrada con un mensaje claro si no hay clave Brave
+configurada (nunca inventa resultados). Sin herramientas lentas
+(>3 s) en el barrido.
+
+Guardarraíles intactos: el observador sigue exigiendo
+`background_observer.enabled: true` **y** botón explícito con
+confirmación; nunca autoarranca al abrir el programa.
 
 ===== ARCHIVO: JARVIS-H-10.7.0/docs/PRODUCTION.md =====
 # JARVIS-H 10.7.0 — Edición Producción (v25)

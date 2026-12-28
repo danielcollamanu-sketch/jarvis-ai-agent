@@ -9,7 +9,7 @@
   <title>JARVIS-H | Intelligent Workspace</title>
   <link rel="icon" type="image/png" sizes="512x512" href="/static/jarvis_h_icon.png">
   <link rel="shortcut icon" href="/static/jarvis_h_icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=40">
+  <link rel="stylesheet" href="/static/style.css?v=41">
 </head>
 <body>
   <div class="app-shell">
@@ -851,7 +851,21 @@
             <p class="field-hint">Minimiza la ventana y JARVIS sigue aprendiendo con tranquilidad: si lo enciendes, cada 30 segundos anota solo el nombre de la app que tienes en primer plano y su consumo, guardado en este equipo (data/background_observer.db). Sin capturas de pantalla, sin teclas, sin micrófono, sin títulos de ventanas y sin enviar nada a la red. Con esos datos aprende tus patrones (apps más usadas, horarios) y te los enseña aquí para que tú decidas qué guardar como recuerdo. Requiere <code>background_observer.enabled: true</code> en config/config.yaml y pulsar INICIAR: nunca arranca solo al abrir el programa. DETENER y BORRAR DATOS funcionan siempre.</p>
             <div class="approval-buttons"><button id="btn-observer-start" class="button primary-button">INICIAR OBSERVACIÓN</button><button id="btn-observer-stop" class="button danger-button">DETENER</button></div>
             <div id="observer-status" class="skill-output">Consultando estado del observador…</div>
+            <div class="panel-heading"><span>OPCIONES DEL OBSERVADOR</span><span class="tiny-mark">SE APLICAN AL MOMENTO</span></div>
+            <div class="region-form" id="observer-options">
+              <input id="opt-observer-interval" type="number" min="10" max="600" placeholder="Intervalo (s, 10-600)">
+              <input id="opt-observer-retention" type="number" min="0" max="365" placeholder="Retención (días, 0 = sin caducar)">
+              <input id="opt-observer-maxrows" type="number" min="100" max="100000" placeholder="Máx. muestras (100-100000)">
+              <label class="field-hint"><input id="opt-observer-sysmetrics" type="checkbox"> Anotar también el consumo total del sistema (CPU/RAM)</label>
+              <button id="btn-observer-options" class="button neutral-button">APLICAR OPCIONES</button>
+            </div>
             <div id="observer-insights" class="diagnostic-list">Sin datos todavía: enciende el observador y deja pasar un rato. <button id="btn-observer-refresh" class="text-button">ACTUALIZAR ↻</button></div>
+            <p class="field-hint">Lo observado se convierte en recuerdo solo si tú lo apruebas (tu idea original, con la supervisión de la v40): elige una app de tus patrones y guárdala; queda en MEMORIA con fuente «observador» y puedes borrarla cuando quieras.</p>
+            <div class="approval-buttons">
+              <select id="observer-learn-select" class="text-input"><option value="">Sin patrones todavía</option></select>
+              <button id="btn-observer-learn" class="button primary-button">GUARDAR COMO RECUERDO</button>
+            </div>
+            <div id="observer-learn-status" class="field-hint"></div>
             <div class="approval-buttons"><button id="btn-observer-purge" class="button danger-button">BORRAR TODOS LOS DATOS</button></div>
             <p class="field-hint">Auto-mejora con tu permiso: JARVIS puede <b>preparar</b> propuestas en AUTOEVOLUCIÓN, pero solo se aplican tras tu aprobación, con copia de seguridad y pruebas — nunca se reescribe solo. Control del PC: solo las zonas que autorices más abajo y solo cuando tú lo pidas, acción por acción.</p>
             <div class="approval-buttons"><button class="button neutral-button nav-tab" type="button" data-view="evolution-view">PREPARAR UNA PROPUESTA DE MEJORA</button></div>
@@ -966,8 +980,8 @@
       <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
     </div>
   </div>
-  <script src="/static/emotion_voice.js?v=40" defer></script>
-  <script src="/static/face_expressions.js?v=40" defer></script>
-  <script src="/static/app.js?v=40" defer></script>
+  <script src="/static/emotion_voice.js?v=41" defer></script>
+  <script src="/static/face_expressions.js?v=41" defer></script>
+  <script src="/static/app.js?v=41" defer></script>
 </body>
 </html>

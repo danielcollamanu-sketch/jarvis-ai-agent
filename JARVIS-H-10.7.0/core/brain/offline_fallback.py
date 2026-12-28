@@ -102,7 +102,9 @@ def _try_arithmetic(normalized: str) -> str | None:
         if text.startswith(prefix):
             text = text[len(prefix):]
             break
-    text = text.replace("×", "*").replace("÷", "/").replace("^", "**")
+    text = (text.replace("×", "*").replace("÷", "/").replace("^", "**")
+            .replace(" x ", " * ").replace(" por ", " * ")
+            .replace(" mas ", " + ").replace(" menos ", " - "))  # v41: lenguaje natural
     match = _MATH_CHARS_RE.fullmatch(text)
     if not match:
         return None
@@ -252,6 +254,125 @@ def _try_text_transform(raw: str, text: str) -> str | None:
     return None
 
 
+
+# ------------------------------------------------------------- v41: más local
+
+_NUM = r"(\d+(?:[.,]\d+)?)"
+
+
+def _num_value(text: str) -> float:
+    return float(text.replace(",", "."))
+
+
+def _fmt_pct(value: float) -> str:
+    return f"{value:.2f}".rstrip("0").rstrip(".") if abs(value - round(value, 2)) > 1e-9 else _format_number(value)
+
+
+def _try_percent(text: str) -> str | None:
+    """Porcentajes sin modelo: «el 15% de 200», «200 más el 10%», «qué porcentaje es 50 de 200»."""
+    match = re.search(r"(?:que porcentaje|que por ciento|que %)\s*(?:es\s+)?" + _NUM + r"\s+(?:de|del)\s+" + _NUM + r"\b", text)
+    if match:
+        part, whole = _num_value(match.group(1)), _num_value(match.group(2))
+        if whole:
+            return f"{_format_number(part)} es el {_fmt_pct(part / whole * 100)}% de {_format_number(whole)}."
+        return None
+    match = re.search(_NUM + r"\s+(mas|menos)\s+(?:el\s+)?" + _NUM + r"\s*(?:%|por ciento)(?!\w)", text)
+    if match:
+        base, pct = _num_value(match.group(1)), _num_value(match.group(3))
+        result = base + (base * pct / 100 if match.group(2) == "mas" else -base * pct / 100)
+        sign = "+" if match.group(2) == "mas" else "−"
+        return f"{_format_number(base)} {sign} el {_format_number(pct)}% = {_format_number(result)}."
+    match = re.search(_NUM + r"\s*(?:%|por ciento)\s+(?:de|del)\s+" + _NUM + r"\b", text)
+    if match:
+        pct, whole = _num_value(match.group(1)), _num_value(match.group(2))
+        return f"El {_format_number(pct)}% de {_format_number(whole)} es {_format_number(pct * whole / 100)}."
+    return None
+
+
+def _find_dates(text: str) -> list:
+    """Fechas escritas en el mensaje: ISO, dd/mm/aaaa o «5 de marzo de 1990»."""
+    from datetime import date as _date
+    found: list[tuple[int, _date]] = []
+
+    def add(start: int, year: int, month: int, day: int) -> None:
+        try:
+            found.append((start, _date(year, month, day)))
+        except ValueError:
+            pass
+
+    for m in re.finditer(r"\b(\d{4})-(\d{1,2})-(\d{1,2})\b", text):
+        add(m.start(), int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    for m in re.finditer(r"\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b", text):
+        add(m.start(), int(m.group(3)), int(m.group(2)), int(m.group(1)))
+    month_alt = "|".join(_MONTHS)
+    for m in re.finditer(r"\b(\d{1,2})\s+(?:de\s+)?(" + month_alt + r")(?:\s+de\s+|\s+)(\d{4})\b", text):
+        add(m.start(), int(m.group(3)), _MONTHS.index(m.group(2)) + 1, int(m.group(1)))
+    return [d for _pos, d in sorted(found)]
+
+
+def _try_days_between(text: str) -> str | None:
+    if "entre" not in text and "dias" not in text:
+        return None
+    from datetime import date as _date
+    shared = re.search(r"\b(\d{1,2})\s+de\s+(" + "|".join(_MONTHS) + r")\s+(?:y|al)\s+(?:el\s+)?(\d{1,2})\s+de\s+(" + "|".join(_MONTHS) + r")\s+de\s+(\d{4})\b", text)
+    if shared:
+        try:
+            year = int(shared.group(5))
+            first = _date(year, _MONTHS.index(shared.group(2)) + 1, int(shared.group(1)))
+            second = _date(year, _MONTHS.index(shared.group(4)) + 1, int(shared.group(3)))
+        except ValueError:
+            return None
+        return (f"Entre el {_date_phrase(first)} y el {_date_phrase(second)} "
+                f"hay {abs((second - first).days)} día(s).")
+    dates = _find_dates(text)
+    if len(dates) < 2:
+        return None
+    first, second = dates[0], dates[1]
+    return (f"Entre el {_date_phrase(first)} y el {_date_phrase(second)} "
+            f"hay {abs((second - first).days)} día(s).")
+
+
+def _try_age(text: str, now: datetime) -> str | None:
+    if not any(word in text for word in ("naci", "nacido", "nacio")):
+        return None
+    dates = _find_dates(text)
+    if not dates:
+        return None
+    birth = dates[0]
+    reference = dates[1] if len(dates) > 1 and ("tenia" in text or "cuando" in text) else now.date()
+    years = reference.year - birth.year - ((reference.month, reference.day) < (birth.month, birth.day))
+    if years < 0:
+        return None
+    if reference is not birth and len(dates) > 1 and reference is dates[1]:
+        return f"Cumplía {years} años el {_date_phrase(reference)} (nació el {_date_phrase(birth)})."
+    return f"Tienes {years} años (naciste el {_date_phrase(birth)})."
+
+
+_TIME_UNITS = {"segundos": "seconds", "segundo": "seconds", "minutos": "minutes",
+               "minuto": "minutes", "min": "minutes", "horas": "hours", "hora": "hours",
+               "dias": "days", "dia": "days"}
+_TIME_UNIT_RE = r"(segundos|segundo|minutos|minuto|min|horas|hora|dias|dia)"
+
+
+def _try_future_time(text: str, now: datetime) -> str | None:
+    """«¿qué hora será dentro de 90 minutos?» / «…hace 2 horas»."""
+    from datetime import timedelta
+    if "hora" not in text:
+        return None
+    match = re.search(r"(?:dentro de|en)\s+" + _NUM + r"\s*" + _TIME_UNIT_RE + r"\b", text)
+    if match:
+        delta = timedelta(**{_TIME_UNITS[match.group(2)]: _num_value(match.group(1))})
+        target = now + delta
+        verb = "Será la" if target.hour == 1 and target.minute == 0 else "Serán las"
+        return f"{verb} {target:%H:%M} del {_date_phrase(target)}."
+    match = re.search(r"\bhace\s+" + _NUM + r"\s*" + _TIME_UNIT_RE + r"\b", text)
+    if match:
+        delta = timedelta(**{_TIME_UNITS[match.group(2)]: _num_value(match.group(1))})
+        target = now - delta
+        return (f"Hace {_format_number(_num_value(match.group(1)))} {match.group(2)}, "
+                f"la hora era aproximadamente las {target:%H:%M} ({_date_phrase(target)}).")
+    return None
+
 _JOKES = (
     "¿Por qué los programadores confunden Halloween con Navidad? Porque OCT 31 == DEC 25.",
     "Hay solo dos cosas difíciles en informática: ponerles nombre a las cosas y los errores de off-by-one… off-by-one.",
@@ -262,9 +383,9 @@ _JOKES = (
 
 def _try_knowledge(text: str, model_name: str) -> str | None:
     if re.search(r"(que version|tu version|version de jarvis|que build|en que version)", text):
-        return "Soy JARVIS-H build 10.7.0, edición producción (v28). La interfaz y el doctor lo muestran siempre."
+        return "Soy JARVIS-H build 10.7.0, edición producción (v41). La interfaz y el doctor lo muestran siempre."
     if re.search(r"cuantas (herramientas|habilidades|skills)|cuantos skills", text):
-        return ("Tengo 186 habilidades registradas (184 seguras para el agente). "
+        return ("Tengo 190 habilidades registradas (188 seguras para el agente). "
                 "Las ves todas en el panel de herramientas: calculadora, fechas, "
                 "texto, archivos, voz, estudios creativos y más.")
     if "que es ollama" in text:
@@ -304,6 +425,14 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     text = _normalize(raw)
     now = datetime.now()
 
+    percent = _try_percent(text)
+    if percent:
+        return percent
+
+    future_time = _try_future_time(text, now)
+    if future_time:
+        return future_time
+
     arithmetic = _try_arithmetic(text)
     if arithmetic:
         return arithmetic
@@ -321,6 +450,14 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     units = _try_units(text)
     if units:
         return units
+
+    days_between = _try_days_between(text)
+    if days_between:
+        return days_between
+
+    age = _try_age(text, now)
+    if age:
+        return age
 
     transformed = _try_text_transform(raw, text)
     if transformed:
@@ -359,7 +496,7 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
                 "- Conversación completa con mi modelo de lenguaje: "
                 "preguntas, textos, código, planes y análisis (requiere "
                 "Ollama abierto con el modelo descargado).\n"
-                "- Herramientas locales del panel, sin modelo: las 186 "
+                "- Herramientas locales del panel, sin modelo: las 190 "
                 "habilidades del catálogo (cálculos, fechas, texto, "
                 "archivos del proyecto…) se ejecutan desde la interfaz.\n"
                 "Ahora mismo, sin modelo, también puedo saludarte, decirte "

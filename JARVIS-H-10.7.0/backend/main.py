@@ -375,6 +375,14 @@ class BackgroundVoiceRequest(BaseModel):
     session_id: str = Field(default="background-voice", min_length=1, max_length=128)
 
 
+class ObserverOptionsRequest(BaseModel):
+    # v41: opciones en caliente del observador (validadas y acotadas en el servicio).
+    interval_seconds: int | None = None
+    retention_days: int | None = None
+    max_rows: int | None = None
+    system_metrics: bool | None = None
+
+
 class ProfileCreateRequest(BaseModel):
     name: str = Field(min_length=1, max_length=60)
 
@@ -1261,7 +1269,28 @@ async def start_observer(runtime: Runtime = Depends(require_csrf)):
 
 @app.post("/api/observer/stop")
 async def stop_observer(runtime: Runtime = Depends(require_csrf)):
-    return runtime.background_observer.stop()
+    result = runtime.background_observer.stop()
+    total = int(result.get("observations") or 0)
+    if total:
+        try:
+            runtime.notifications.create(
+                "Observador detenido",
+                f"JARVIS recopiló {total} muestras de patrones de uso en este equipo. "
+                "Revisa los patrones en SISTEMA antes de guardarlos como recuerdo.",
+                severity="info", category="observer", source_key=None)
+        except Exception:
+            logger.debug("No se pudo crear la notificación del observador.", exc_info=True)
+    return result
+
+
+@app.post("/api/observer/options")
+async def update_observer_options(req: ObserverOptionsRequest, runtime: Runtime = Depends(require_csrf)):
+    try:
+        return runtime.background_observer.update_options(
+            interval_seconds=req.interval_seconds, retention_days=req.retention_days,
+            max_rows=req.max_rows, system_metrics=req.system_metrics)
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.get("/api/observer/insights")
