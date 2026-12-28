@@ -9,7 +9,7 @@
   <title>JARVIS-H | Intelligent Workspace</title>
   <link rel="icon" type="image/png" sizes="512x512" href="/static/jarvis_h_icon.png">
   <link rel="shortcut icon" href="/static/jarvis_h_icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=32">
+  <link rel="stylesheet" href="/static/style.css?v=33">
 </head>
 <body>
   <div class="app-shell">
@@ -141,6 +141,11 @@
               <div class="lab-toolbar"><span id="lab-panel-desc" class="lab-desc">Elige una tarjeta para abrir su laboratorio.</span><button id="btn-lab-close" class="mini-button" type="button">CERRAR LAB</button></div>
 
               <div class="lab-view" id="lab-view-game" hidden>
+                <div class="lab-game-play">
+                  <div class="lab-actions"><strong>2D ENGINE LAB — JUEGO JUGABLE</strong><a class="button neutral-button" href="/static/game/index.html" target="_blank" rel="noopener">PANTALLA COMPLETA</a></div>
+                  <iframe class="lab-game-frame" src="/static/game/index.html" title="2D Engine Lab: recoge cristales, evita los drones y llega a la salida" loading="lazy" allowfullscreen></iframe>
+                  <span class="tiny-status">WASD / flechas para moverte · P pausa · F3 diagnóstico · Recoge los cristales, evita los drones y alcanza la salida verde.</span>
+                </div>
                 <div class="lab-grid">
                   <label>PLATAFORMA<input id="lab-game-platform" maxlength="100" placeholder="PC, navegador, Android, Windows…"></label>
                   <label>MOTOR / TECNOLOGÍA<input id="lab-game-engine" maxlength="100" placeholder="Godot, HTML Canvas, Pygame…"></label>
@@ -941,8 +946,8 @@
       <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
     </div>
   </div>
-  <script src="/static/emotion_voice.js?v=32" defer></script>
-  <script src="/static/face_expressions.js?v=32" defer></script>
-  <script src="/static/app.js?v=32" defer></script>
+  <script src="/static/emotion_voice.js?v=33" defer></script>
+  <script src="/static/face_expressions.js?v=33" defer></script>
+  <script src="/static/app.js?v=33" defer></script>
 </body>
 </html>

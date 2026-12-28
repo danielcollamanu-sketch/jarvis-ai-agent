@@ -512,6 +512,20 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   completo `JARVIS-H-10.7.0-v32-completo.zip` (332 archivos, 5,93 MB)
   verificado con instalacion limpia en Python (venv + `pip install
   -r requirements.txt` + arranque real).
+- **v33 Integración del paquete externo (juego + docs)**: el laboratorio
+  de juegos estrena el **2D Engine Lab** jugable (motor Canvas con
+  bucle fijo, entidades, cámara y diagnóstico F3) embebido con iframe
+  y pantalla completa, servido desde `/static/game/`. Se incorporan a
+  `docs/` la personalidad del Showrunner, la voz adaptativa, la guía
+  de clonación XTTS y el modelo de seguridad. El icono subido resultó
+  idéntico al favicon ya integrado (misma huella md5) y el facepack
+  «showrunner» ya existía con cortes de 320×320. No se integraron el
+  tokenizer Qwen sin pesos, la validación con cifras no verificables
+  (776) ni capturas de interfaces antiguas. Suite 766 passed + 7/7
+  `.cjs`; pruebas en
+  `JARVIS-H-10.7.0/tests/test_139_v33_integrations.py`. ZIP completo
+  `JARVIS-H-10.7.0-v33-completo.zip` (341 archivos, 5,96 MB) con
+  instalación limpia en Python verificada.
 
 
 
