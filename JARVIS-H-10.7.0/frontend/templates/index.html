@@ -9,7 +9,7 @@
   <title>JARVIS-H | Intelligent Workspace</title>
   <link rel="icon" type="image/png" sizes="512x512" href="/static/jarvis_h_icon.png">
   <link rel="shortcut icon" href="/static/jarvis_h_icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=39">
+  <link rel="stylesheet" href="/static/style.css?v=40">
 </head>
 <body>
   <div class="app-shell">
@@ -846,6 +846,16 @@
             <div id="desktop-scope-status" class="field-hint">Consultando permisos de escritorio…</div>
             <div id="desktop-region-list" class="region-list"></div>
           </div>
+          <div class="panel diagnostics-panel">
+            <div class="panel-heading"><span>OBSERVADOR EN SEGUNDO PLANO · APRENDIZAJE SUPERVISADO</span><span class="tiny-mark">OPT-IN · LOCAL</span></div>
+            <p class="field-hint">Minimiza la ventana y JARVIS sigue aprendiendo con tranquilidad: si lo enciendes, cada 30 segundos anota solo el nombre de la app que tienes en primer plano y su consumo, guardado en este equipo (data/background_observer.db). Sin capturas de pantalla, sin teclas, sin micrófono, sin títulos de ventanas y sin enviar nada a la red. Con esos datos aprende tus patrones (apps más usadas, horarios) y te los enseña aquí para que tú decidas qué guardar como recuerdo. Requiere <code>background_observer.enabled: true</code> en config/config.yaml y pulsar INICIAR: nunca arranca solo al abrir el programa. DETENER y BORRAR DATOS funcionan siempre.</p>
+            <div class="approval-buttons"><button id="btn-observer-start" class="button primary-button">INICIAR OBSERVACIÓN</button><button id="btn-observer-stop" class="button danger-button">DETENER</button></div>
+            <div id="observer-status" class="skill-output">Consultando estado del observador…</div>
+            <div id="observer-insights" class="diagnostic-list">Sin datos todavía: enciende el observador y deja pasar un rato. <button id="btn-observer-refresh" class="text-button">ACTUALIZAR ↻</button></div>
+            <div class="approval-buttons"><button id="btn-observer-purge" class="button danger-button">BORRAR TODOS LOS DATOS</button></div>
+            <p class="field-hint">Auto-mejora con tu permiso: JARVIS puede <b>preparar</b> propuestas en AUTOEVOLUCIÓN, pero solo se aplican tras tu aprobación, con copia de seguridad y pruebas — nunca se reescribe solo. Control del PC: solo las zonas que autorices más abajo y solo cuando tú lo pidas, acción por acción.</p>
+            <div class="approval-buttons"><button class="button neutral-button nav-tab" type="button" data-view="evolution-view">PREPARAR UNA PROPUESTA DE MEJORA</button></div>
+          </div>
           <div class="panel safety-note"><div class="note-icon">i</div><div><b>APRENDIZAJE CONTROLADO</b><p>JARVIS-H conserva recuerdos explícitos, correcciones y resultados. Puede proponer mejoras de código cuando se lo pidas; solo aplica una propuesta tras tu aprobación y nunca puede editar sus permisos, autenticación ni núcleo de seguridad.</p></div></div>
         </section>
       </section>
@@ -956,8 +966,8 @@
       <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
     </div>
   </div>
-  <script src="/static/emotion_voice.js?v=39" defer></script>
-  <script src="/static/face_expressions.js?v=39" defer></script>
-  <script src="/static/app.js?v=39" defer></script>
+  <script src="/static/emotion_voice.js?v=40" defer></script>
+  <script src="/static/face_expressions.js?v=40" defer></script>
+  <script src="/static/app.js?v=40" defer></script>
 </body>
 </html>

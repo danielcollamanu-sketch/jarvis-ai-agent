@@ -1583,7 +1583,7 @@ document.querySelectorAll('.nav-tab').forEach((button) => {
     if (button.dataset.view === 'automation-view') { loadReminders(); loadNotifications(); }
     if (button.dataset.view === 'knowledge-view') loadKnowledge();
     if (button.dataset.view === 'workflows-view') { loadWorkflows(); loadWorkflowRuns(); }
-    if (button.dataset.view === 'settings-view') { loadStatus(); loadDesktopRegions(); }
+    if (button.dataset.view === 'settings-view') { loadStatus(); loadDesktopRegions(); loadObserverStatus(); }
     if (button.dataset.view === 'evolution-view') loadEvolutionProposals();
   });
 });
@@ -2072,6 +2072,41 @@ $('btn-background-voice-start')?.addEventListener('click', async () => {
 $('btn-background-voice-stop')?.addEventListener('click', async () => {
   try { const data = await api('/api/voice/background/stop', { method: 'POST', body: '{}' }); $('background-voice-status').textContent = JSON.stringify(data, null, 2); if (backgroundVoicePoll) { clearInterval(backgroundVoicePoll); backgroundVoicePoll = null; } logActivity('Escucha de segundo plano detenida.'); }
   catch (error) { $('background-voice-status').textContent = error.message; }
+});
+// Observador en segundo plano (v40): aprende patrones con la ventana minimizada.
+// Solo anota la app activa en local; arranca solo con botón + confirmación.
+let observerPoll = null;
+async function loadObserverStatus() {
+  try {
+    const data = await api('/api/observer/status');
+    const el = $('observer-status');
+    if (el) {
+      const last = data.last_sample ? `\nÚltima muestra: ${data.last_sample.process} · ${new Date(data.last_sample.ts * 1000).toLocaleTimeString()}` : '';
+      el.textContent = `Estado: ${String(data.state).toUpperCase()} · Configuración: ${data.enabled_by_config ? 'HABILITADA' : 'DESHABILITADA (config.yaml)'} · Muestras guardadas: ${data.observations}${last}${data.last_error ? `\n${data.last_error}` : ''}\nQué anota: solo la app activa · Pantalla: NO · Teclas: NO · Audio: NO · Red: NO`;
+    }
+    const insights = await api('/api/observer/insights');
+    const box = $('observer-insights');
+    if (box) {
+      box.textContent = insights.total
+        ? `Apps más usadas: ${insights.top_apps.map(a => `${a.process} (${a.samples})`).join(' · ')}\nMuestras: ${insights.total} · Datos solo en este equipo.`
+        : 'Sin datos todavía: enciende el observador y deja pasar un rato.';
+    }
+  } catch (error) { const el = $('observer-status'); if (el) el.textContent = error.message; }
+}
+$('btn-observer-start')?.addEventListener('click', async () => {
+  if (!confirm('JARVIS anotará cada 30 segundos la app que tengas en primer plano (solo el nombre del proceso, en este equipo) hasta que pulses DETENER. Sin pantallas, teclas ni audio. ¿Continuar?')) return;
+  try { const data = await api('/api/observer/start', { method: 'POST', body: '{}' }); $('observer-status').textContent = JSON.stringify(data, null, 2); logActivity('Observador en segundo plano iniciado: aprende tus patrones de uso en local.'); if (!observerPoll) observerPoll = setInterval(() => { if (!document.hidden && document.querySelector('#settings-view.active-view')) loadObserverStatus(); }, 15000); }
+  catch (error) { $('observer-status').textContent = error.message; logActivity(`No se pudo iniciar el observador: ${error.message}`, true); }
+});
+$('btn-observer-stop')?.addEventListener('click', async () => {
+  try { const data = await api('/api/observer/stop', { method: 'POST', body: '{}' }); $('observer-status').textContent = JSON.stringify(data, null, 2); if (observerPoll) { clearInterval(observerPoll); observerPoll = null; } logActivity('Observador en segundo plano detenido.'); }
+  catch (error) { $('observer-status').textContent = error.message; }
+});
+$('btn-observer-refresh')?.addEventListener('click', () => loadObserverStatus());
+$('btn-observer-purge')?.addEventListener('click', async () => {
+  if (!confirm('¿Borrar TODAS las muestras del observador guardadas en este equipo? No se puede recuperar.')) return;
+  try { await api('/api/observer/purge', { method: 'POST', body: '{}' }); logActivity('Datos del observador borrados de este equipo.'); loadObserverStatus(); }
+  catch (error) { $('observer-status').textContent = error.message; }
 });
 $('btn-route-specialists')?.addEventListener('click', async () => {
   const objective = $('specialist-objective').value.trim(); if (!objective) return;

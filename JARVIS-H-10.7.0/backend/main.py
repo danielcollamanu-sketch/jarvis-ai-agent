@@ -69,6 +69,7 @@ from tools.app_control import AppControl, AppControlError
 from tools.media_processor import MediaProcessor, MediaError
 from tools.file_imports import FileImportService, FileImportError
 from core.brain.specialists import route_specialists, SPECIALISTS
+from core.ops.background_observer import BackgroundObserver
 from voice.background_listener import BackgroundVoiceListener
 from voice.mr_puzzles_pipeline import MrPuzzlesVoice, VoiceEngineError
 from backend.streaming import sse_event
@@ -146,6 +147,7 @@ class Runtime:
         self.media = MediaProcessor()
         self.file_imports = FileImportService()
         self.background_voice = BackgroundVoiceListener(self.config)
+        self.background_observer = BackgroundObserver(self.config)
         self.evolution = SelfImprovementEngine(self.llm)
         jobs_db = self.config.get("jobs", {}).get("db_path", "data/jobs.db")
         allowed = PersistentJobQueue.DEFAULT_SAFE_SKILLS.intersection(
@@ -247,6 +249,10 @@ async def lifespan(app: FastAPI):
                     runtime.background_voice.stop()
                 except Exception:
                     logger.exception("No se pudo detener la escucha de voz en segundo plano.")
+                try:
+                    runtime.background_observer.stop()
+                except Exception:
+                    logger.exception("No se pudo detener el observador en segundo plano.")
                 scheduler_stopped = runtime.reminder_scheduler.stop(timeout=5.0)
                 if not scheduler_stopped:
                     logger.error("El planificador no terminó; se evita cerrar su almacén de recordatorios en uso.")
@@ -907,6 +913,7 @@ async def system_capabilities(runtime: Runtime = Depends(get_runtime)):
         "media": runtime.media.status(),
         "pc_control_enabled": runtime.app_control.enabled,
         "background_voice": runtime.background_voice.status(),
+        "background_observer": runtime.background_observer.status(),
         "web_search_configured": bool(os.environ.get("BRAVE_SEARCH_API_KEY", "").strip()),
         "image_generation_configured": bool(os.environ.get("OPENAI_API_KEY", "").strip()),
         "voice_local": runtime.local_voice.status(),
@@ -1237,6 +1244,34 @@ async def start_background_voice(req: BackgroundVoiceRequest, runtime: Runtime =
 @app.post("/api/voice/background/stop")
 async def stop_background_voice(runtime: Runtime = Depends(require_csrf)):
     return runtime.background_voice.stop()
+
+
+# Observador en segundo plano (v40): opt-in doble (config + botón con CSRF).
+# Anota solo la app activa en local; sin capturas, teclas ni audio.
+@app.get("/api/observer/status")
+async def observer_status(runtime: Runtime = Depends(get_runtime)):
+    return runtime.background_observer.status()
+
+
+@app.post("/api/observer/start")
+async def start_observer(runtime: Runtime = Depends(require_csrf)):
+    try: return runtime.background_observer.start()
+    except RuntimeError as exc: raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/observer/stop")
+async def stop_observer(runtime: Runtime = Depends(require_csrf)):
+    return runtime.background_observer.stop()
+
+
+@app.get("/api/observer/insights")
+async def observer_insights(runtime: Runtime = Depends(get_runtime)):
+    return runtime.background_observer.insights()
+
+
+@app.post("/api/observer/purge")
+async def purge_observer(runtime: Runtime = Depends(require_csrf)):
+    return runtime.background_observer.purge()
 
 
 @app.get("/api/jobs")

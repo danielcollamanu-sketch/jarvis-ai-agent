@@ -641,3 +641,23 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   `tests/test_145_v39_runtime_capabilities.py`. ZIP completo
   `JARVIS-H-10.7.0-v39-completo.zip` (352 archivos, 12,15 MB) con
   instalación limpia verificada (la API sirve las 190).
+- **v40 — observador en segundo plano supervisado.** Pedido: aprender
+  con la ventana minimizada, auto-mejorarse y controlar la PC a
+  petición. Implementado con las reglas del proyecto: opt-in doble
+  (``background_observer.enabled`` en config + botón INICIAR con CSRF
+  y confirmación; nunca autoarranca), anota solo el nombre del proceso
+  en primer plano y su consumo cada 30 s en
+  ``data/background_observer.db`` (local, retención 30 días/5000
+  filas, borrado total desde el panel). Sin capturas de pantalla, sin
+  teclas, sin títulos de ventana, sin audio y sin red — fijado por
+  tests, incluida la revisión del código fuente. Con los datos aprende
+  patrones de uso (apps frecuentes, horarios) visibles en SISTEMA.
+  La auto-mejora **no** es autónoma: sigue el flujo existente
+  (propuesta → tu aprobación → backup → pruebas → aplicar o
+  restaurar) y el control del PC sigue limitado a zonas autorizadas
+  con confirmación por acción. Panel nuevo en SISTEMA con estado,
+  patrones y acceso a AUTOEVOLUCIÓN. Suite **808 passed**; pruebas en
+  `tests/test_146_v40_observer.py`; guía en
+  `docs/BACKGROUND_OBSERVER_V40.md`. ZIP completo
+  `JARVIS-H-10.7.0-v40-completo.zip` (355 archivos, 12,16 MB) con
+  instalación limpia verificada.

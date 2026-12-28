@@ -232,3 +232,13 @@ background_voice:
   silence_ms: 900
   energy_threshold: 550
   max_utterance_seconds: 18
+# Observador en segundo plano (v40): apagado por defecto. Si lo activas,
+# JARVIS solo anota el nombre del proceso en primer plano cada
+# interval_seconds, en este equipo (data/background_observer.db). Sin
+# capturas de pantalla, sin teclas, sin micrófono y sin red. Además
+# del config, hay que pulsar INICIAR OBSERVACIÓN en SISTEMA.
+background_observer:
+  enabled: false
+  interval_seconds: 30
+  retention_days: 30
+  max_rows: 5000
