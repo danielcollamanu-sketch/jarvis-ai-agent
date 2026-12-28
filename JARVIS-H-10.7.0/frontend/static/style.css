@@ -1068,3 +1068,38 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   .right-rail:before{grid-column:1/-1}
   .left-rail,.right-rail,.learn-rail{position:static;max-height:none}
 }
+/* ============================================================================
+   v49 — pulido estetico SOLO visual: mismo DOM, mismo orden. No toca el
+   reparto de posiciones ni la rejilla; sin desenfoque de fondo ni
+   animaciones genericas (anti-glitch v35). Las transiciones mueren con
+   prefers-reduced-motion (bloque global existente).
+   ============================================================================ */
+:root{
+  --ease-out:cubic-bezier(.22,.61,.36,1);
+  --gold-glow:rgba(240,198,126,.32);
+  --violet-glow:rgba(169,127,232,.25);
+  --panel-shadow:0 18px 44px rgba(2,0,10,.55),inset 0 1px 0 rgba(255,255,255,.07);
+}
+.panel{border-color:var(--line);border-radius:15px;box-shadow:var(--panel-shadow)}
+.panel:before{opacity:1}
+.brand-name{background:linear-gradient(92deg,var(--gold) 8%,#fff3da 48%,var(--gold) 92%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.view-heading h1{background:linear-gradient(92deg,#fff 30%,#e9ddff 62%,#f6e7c8);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-wrap:balance}
+.button{transition:transform .18s var(--ease-out),filter .18s var(--ease-out),border-color .18s var(--ease-out),box-shadow .18s var(--ease-out)}
+.button:hover{transform:translateY(-1px);border-color:var(--line-bright);box-shadow:0 10px 26px rgba(2,0,10,.5)}
+.button:active{transform:translateY(0)}
+.tool-launch-card,.chat-action-card{transition:transform .18s var(--ease-out),border-color .18s var(--ease-out),filter .18s var(--ease-out),box-shadow .18s var(--ease-out)}
+.tool-universe-card{transition:transform .18s var(--ease-out),border-color .18s var(--ease-out),box-shadow .18s var(--ease-out)}
+.suggestion-chip{transition:background .16s,color .16s,border-color .16s,transform .18s var(--ease-out),box-shadow .18s var(--ease-out)}
+.tool-launch-card:hover,.tool-universe-card:hover,.suggestion-chip:hover,.chat-action-card:hover{transform:translateY(-2px);border-color:var(--line-bright);box-shadow:0 14px 30px rgba(2,0,10,.5)}
+.chat-window{box-shadow:var(--shadow-soft),inset 0 1px rgba(255,255,255,.05),inset 0 -18px 26px -18px rgba(0,0,0,.65)}
+.message-bubble{background:linear-gradient(160deg,#211b31,#161221);border-radius:4px 15px 15px 15px}
+.message.user .message-bubble{background:linear-gradient(160deg,#2b2145,#1b1430);box-shadow:0 6px 20px rgba(0,0,0,.3),inset 2px 0 0 var(--violet)}
+.message.assistant .message-bubble{box-shadow:0 6px 20px rgba(0,0,0,.3),inset 2px 0 0 var(--gold-deep)}
+.message-avatar{box-shadow:0 0 0 2px var(--line-soft),0 4px 12px rgba(0,0,0,.4)}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--violet-glow)}
+*{scrollbar-width:thin;scrollbar-color:var(--line-bright) transparent}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line-bright);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:var(--violet)}
+

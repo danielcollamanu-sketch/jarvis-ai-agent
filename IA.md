@@ -852,3 +852,19 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   `docs/MEJORA_INTEGRAL_V48.md`. ZIP completo
   `JARVIS-H-10.7.0-v48-completo.zip` (376 entradas, 12,26 MB) con
   instalacion limpia verificada.
+- **v49 — pulido estetico sin cambiar el orden («mejora la interfaz mas
+  esteticamente, pero no cambies el orden»).** Solo acabado CSS al final
+  de style.css: sombras de panel en dos capas, marca y titulares en
+  degradado dorado/lila con clip de texto, hover con elevacion y easing
+  suave en botones/tarjetas/chips, burbujas de chat con degradado y
+  acento lateral (violeta usuario, dorado asistente), avatares con
+  anillo, halo de foco violeta mas visible y barras de desplazamiento
+  finas/redondeadas en toda la app. DOM identico (487 ids), orden visual
+  v38 intacto (fragmentos order:N fijados por test_144), ninguna
+  propiedad de layout en el bloque nuevo (vigilado por test_155), sin
+  blur de fondo ni transiciones genericas (anti-glitch v35) y todo
+  muere con prefers-reduced-motion. Assets ?v=49. Suite **883 passed**;
+  pruebas en `tests/test_155_v49_aesthetic_polish.py`; guia en
+  `docs/MEJORA_INTEGRAL_V49.md`. ZIP completo
+  `JARVIS-H-10.7.0-v49-completo.zip` (378 entradas, 12,26 MB) y TXT
+  (320 archivos) con instalacion limpia verificada.
