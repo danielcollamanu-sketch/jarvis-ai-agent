@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 import uvicorn
-from core.settings import get_config
+from core.settings import get_config, resolve_bind
 
 logger = logging.getLogger("jarvis.desktop")
 
@@ -158,7 +158,8 @@ def main() -> None:
     try:
         config = get_config()
         app_config = config.get("app", {})
-        port = int(app_config.get("port", 8000))
+        # v44: mismo puerto que el servidor web (JARVIS_PORT > config > 8000).
+        _host, port = resolve_bind(config)
         if not 1 <= port <= 65535:
             raise ValueError("El puerto debe estar entre 1 y 65535.")
     except (TypeError, ValueError, OSError) as exc:

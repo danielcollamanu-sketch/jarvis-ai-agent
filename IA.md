@@ -736,3 +736,25 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   `docs/SHOWRUNNER_V43.md`. ZIP completo
   `JARVIS-H-10.7.0-v43-completo.zip` (362 archivos, 12,19 MB) con
   instalación limpia verificada.
+- **v44 — endurecimiento tras auditoría externa.** Una revisión
+  externa de la v43 apuntó datos personales en el paquete, doctor
+  con dependencias duras, workflows/lock ausentes, puerto de
+  escritorio desunificado, `VALIDATION.txt` desactualizado y voz
+  no «llave en mano». Verificado contra el repo: el ZIP v43 **no**
+  llevaba bases de datos (contenido y md5 comprobados; las 13
+  SQLite aparecen cuando la app o el doctor se ejecutan y las
+  crean en local), pero se blindó igual: el build excluye por
+  extensión (`*.db*`, `*.sqlite*`) en cualquier nivel y la
+  telemetría de uso, con aserción al empaquetar. El `--doctor`
+  separa obligatorias (fastapi/uvicorn/yaml/pydantic = error) de
+  opcionales (openai/psutil = aviso con la consecuencia exacta).
+  `desktop_app.py` usa el mismo `resolve_bind()` que el servidor
+  (`JARVIS_PORT` manda en ambos). El preflight de voz nombra la
+  pieza que falta. El ZIP incluye `.github/workflows/` y el nuevo
+  `requirements-6.lock` con hashes SHA-256; `VALIDATION.txt` se
+  regenera con la cuenta real. Suite **836 passed**; pruebas en
+  `tests/test_150_v44_hardening.py`; guía en
+  `docs/HARDENING_V44.md`. ZIP completo
+  `JARVIS-H-10.7.0-v44-completo.zip` (367 entradas, 12,23 MB) con
+  instalación limpia verificada y cero archivos de datos (sin
+  `.db`/sqlite/telemetría, aserción del build superada).

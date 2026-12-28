@@ -1,12 +1,14 @@
-JARVIS-H 10.7.0 — VALIDATION REPORT
+JARVIS-H 10.7.0 — VALIDATION REPORT (actualizado en la v44, 2026-12-28)
 
-Python regression: 461 passed (pytest -q).
-Frontend checks: face expression routing, bundled/imported sprite priority, voice emotion and Canvas engine smoke passed.
+Python regression: 836 passed (pytest -q).
+Frontend checks: 7/7 .cjs passed (face expressions, emotion voice, request emotion, face autonomy, original assets, sheet pack, canvas engine).
 JavaScript syntax: frontend/static/app.js, frontend/static/face_expressions.js and frontend/static/emotion_voice.js passed node --check.
-Canvas smoke: menu -> running -> pause; render loop executed with mocked Canvas context.
-Python compilation: core, backend, tools, engine and voice passed compileall.
-Configuration: config/config.yaml and config/personalities.yaml parsed successfully with YAML; frontend index parsed with HTMLParser.
+Python compilation: core, backend, tools, engine and voice passed compileall; pyflakes clean on touched modules.
+Configuration: config/config.yaml and config/personalities.yaml parsed successfully with YAML; frontend index parsed with HTMLParser (485 unique ids, no duplicates).
+Installation: clean-room unzip + pip install -r requirements.txt + python main.py --doctor verified for this package. The package ships NO data/*.db or telemetry (build excludes data/ and any *.db/*.sqlite by extension, verified at packaging); database files are created locally on first run and are covered by .gitignore. .github/workflows (ci.yml, windows-desktop.yml) are included at the package root, and requirements-6.lock is generated with SHA-256 hashes (tools/compile_lockfile.py).
+Dependencies: --doctor requires fastapi, uvicorn, yaml and pydantic; openai and psutil are optional and produce a precise warning (what stops working) instead of a hard error.
+Skills: all 191 catalogued tools executed against their input hints (187 direct; system monitor/task manager with their real dependencies; web_search degrading with a clear message when BRAVE_SEARCH_API_KEY is absent). Catalog: 191 total / 189 agent-safe.
 
 Pinterest reference: exact pin 33073378510545528 was not retrievable in this environment. A related image search result was not treated as the requested original pack or substituted. Existing bundled portraits remain marked fan-made; user-imported sprites have priority.
 
-Limitations: no real Chromium browser run (blocked by environment policy), no live external LLM provider, no physical audio-device test, and no Windows executable build. No model weights were trained. No consciousness is claimed.
+Limitations: no real Chromium browser run (blocked by environment policy), no live external LLM provider, no physical audio-device test, no Windows executable build, no CUDA inference, no RVC weights (the user's own .pth/.index are required for the Mr. Puzzles voice; absent pieces are reported by name), and no live Playwright browsing test. No model weights were trained. No consciousness is claimed.

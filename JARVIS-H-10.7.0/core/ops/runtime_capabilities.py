@@ -164,13 +164,30 @@ def _voice_checks(voice: dict[str, Any]) -> list[dict[str, Any]]:
     labels = {"rvc": "Motor RVC (modelo .pth + índice .index)",
               "xtts": "XTTS local (modelo + config.json)",
               "piper": "Piper local (ejecutable + modelo ONNX)"}
+    # v44: el aviso nombra la pieza exacta que falta (y qué queda desactivado).
+    missing_pieces = {
+        "rvc": (("el modelo .pth", "model_present"), ("el índice .index", "index_present")),
+        "xtts": (("los pesos de XTTS", "model_present"), ("el config.json de XTTS", "config_present")),
+        "piper": (("el modelo ONNX de Piper", "model_present"),),
+    }
     checks = []
     for key, label in labels.items():
-        ready = bool((voice.get(key) or {}).get("ready"))
+        sub = voice.get(key) or {}
+        ready = bool(sub.get("ready"))
+        if ready:
+            detail = f"{label}: presente."
+        else:
+            missing = [name for name, flag in missing_pieces[key] if not sub.get(flag)]
+            if missing:
+                verb = "faltan" if len(missing) > 1 else "falta"
+                detail = (f"{label}: {verb} {' y '.join(missing)}; "
+                          "este motor queda desactivado (el resto de la voz sigue).")
+            else:
+                detail = f"{label}: no configurado; este motor queda desactivado."
         checks.append({
             "id": key,
             "status": "ok" if ready else "warn",
-            "detail": f"{label}: {'presente' if ready else 'no configurado o incompleto'}.",
+            "detail": detail,
         })
     return checks
 

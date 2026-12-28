@@ -1,5 +1,5 @@
 ================================================================================
-  JARVIS-H 10.7.0 (VERSION v43) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
+  JARVIS-H 10.7.0 (VERSION v44) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
 ================================================================================
 Este archivo .txt contiene TODOS los archivos de texto del proyecto JARVIS-H
 (codigo Python/JS/HTML/CSS, pruebas, documentacion y configuracion), para que
@@ -12,7 +12,7 @@ Cada archivo del proyecto viene precedido por una linea separadora asi:
 seguido del contenido completo del archivo, tal cual esta en el proyecto.
 Los archivos estan ordenados: raiz, backend, core (cerebro y herramientas),
 frontend (interfaz), engine, tools, voice, config, assets de texto, tests
-y docs (historial de versiones v16 a v43).
+y docs (historial de versiones v16 a v44).
 
 QUE NO ESTA EN ESTE TEXTO (son archivos binarios, van en el ZIP/7z de GitHub)
 -----------------------------------------------------------------------------
@@ -33,7 +33,7 @@ navegador, estudios de creacion y modo online/offline. Incluye jarvis_lab.py (la
 plan/borrador/revision/final con memoria aprobada por el usuario) y
 tools/reconstruir_jarvis.py (reconstruye este proyecto desde este mismo
 documento). Incluye ademas las habilidades deep_task_scaffold y memory_recall_rank.
-830 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. v32: paleta de comandos Ctrl+K (labs, vistas y 186 habilidades), persistencia de vista/lab tras recargar, badge vivo del motor y Ctrl+Enter en el ejecutor; ZIP completo verificado con instalacion limpia en Python. v33: juego 2D Engine Lab jugable en el laboratorio de juegos y documentacion de personalidad, voz y seguridad integrada. v34: interfaz anti-glitch (movimiento suave, reduced-motion, iframe perezoso), sprites 640x640 con realce y juego con 3 niveles, dash, sonido, record y controles tactiles. v35: solo el sprite de Mr. Puzzles (sin cara CSS detras), voz integrada en el sprite con botones en el panel y segunda pasada anti-glitch (sin backdrop-filter, anillos estaticos, sondeos que duermen). v36: layout segun el boceto v3 (herramientas arriba, historial alto, sugerencias sobre el prompt, labs en el pie), workflow Windows y arranque tolerante de main.py. v37: voz Mr. Puzzles endurecida (WAV RIFF/WAVE validados, rutas confinadas y escritura atomica, XTTS estrictamente local). v38: interfaz reacomodada desde 0 sin borrar nada (misma pagina y mismas piezas, nuevo orden visual: bienvenida y protocolo arriba en el chat, historial primero a la izquierda, senales y registro bajo la TV del Showrunner, barra de pestanas fija con la pestana activa marcada); tanda de tests verificada por md5 (12 identicos ya integrados, 6 con la cifra falsa de 190 skills rechazados). v39: capacidades del entorno en tiempo de ejecucion (core/ops/runtime_capabilities: sonda CUDA/torch, navegador Playwright, informe de entorno y preflight de voz de solo lectura, sonda del LLM local solo loopback sin prompts ni redirecciones, integridad del proyecto con ast.parse sin ejecutar codigo) y sus 4 skills seguras en el Ejecutor — el catalogo pasa a 190 herramientas reales (188 seguras). v40: observador en segundo plano supervisado (aprende patrones de uso con la ventana minimizada: solo anota la app activa en local, opt-in doble con config + boton, sin pantallas/teclas/audio/red; la auto-mejora sigue exigiendo aprobacion y el control del PC zonas autorizadas): panel en SISTEMA con estado, patrones, borrado total y acceso a propuestas de mejora. v41: opciones en caliente del observador (intervalo, retencion, maximo de muestras y consumo total del sistema como opcion aparte), patrones guardados como recuerdo solo con tu boton (fuente observador, en MEMORIA para revisar o borrar), aviso en NOTIFICACIONES al detenerlo, procesamiento sin modelo ampliado (porcentajes, dias entre fechas escritas, edad, hora futura/pasada, aritmetica natural) y textos al dia con las 190 herramientas reales, verificadas una a una. v42: autoconciencia honesta funcional (autoinforme en tiempo real en SISTEMA y la skill self_awareness: version, catalogo 191/189, uso real de herramientas, memoria y limites; sin conciencia real, sin fingir), procesamiento local ampliado (respuestas de autoconciencia, dia de la semana sin ano, gracias «por todo» y saludos expresivos rotativos), voz mas expresiva (emocion orgullosa, triggers autorreflexivos y prosodia modulada por la puntuacion) y errores corregidos (fechas sin ano, prompt compuesto que disparaba la rama de limites y un comentario JS que se comia el cierre del mapa de expresiones). v43: el mensaje de motor no disponible habla como anfitrion (prefijo exacto conservado porque el sistema lo usa para detectar la caida; cuerpo nuevo sin redundancias y pasos claros), charla de showrunner en modo local (color y comida favoritos, «te caigo bien», «tengo sueno», «estoy aburrido», datos curiosos y minihistorias rotativos, «feliz cumpleanos», «hasta manana»), manana que dia sera, cuentas atras exactas para Navidad y Ano Nuevo, personalidad por defecto mas teatral tipo showrunner con identidad original y voz con triggers de espectaculo (telon, redoble, damas y caballeros). Edicion Produccion: python main.py --doctor (preflight),
+836 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. v32: paleta de comandos Ctrl+K (labs, vistas y 186 habilidades), persistencia de vista/lab tras recargar, badge vivo del motor y Ctrl+Enter en el ejecutor; ZIP completo verificado con instalacion limpia en Python. v33: juego 2D Engine Lab jugable en el laboratorio de juegos y documentacion de personalidad, voz y seguridad integrada. v34: interfaz anti-glitch (movimiento suave, reduced-motion, iframe perezoso), sprites 640x640 con realce y juego con 3 niveles, dash, sonido, record y controles tactiles. v35: solo el sprite de Mr. Puzzles (sin cara CSS detras), voz integrada en el sprite con botones en el panel y segunda pasada anti-glitch (sin backdrop-filter, anillos estaticos, sondeos que duermen). v36: layout segun el boceto v3 (herramientas arriba, historial alto, sugerencias sobre el prompt, labs en el pie), workflow Windows y arranque tolerante de main.py. v37: voz Mr. Puzzles endurecida (WAV RIFF/WAVE validados, rutas confinadas y escritura atomica, XTTS estrictamente local). v38: interfaz reacomodada desde 0 sin borrar nada (misma pagina y mismas piezas, nuevo orden visual: bienvenida y protocolo arriba en el chat, historial primero a la izquierda, senales y registro bajo la TV del Showrunner, barra de pestanas fija con la pestana activa marcada); tanda de tests verificada por md5 (12 identicos ya integrados, 6 con la cifra falsa de 190 skills rechazados). v39: capacidades del entorno en tiempo de ejecucion (core/ops/runtime_capabilities: sonda CUDA/torch, navegador Playwright, informe de entorno y preflight de voz de solo lectura, sonda del LLM local solo loopback sin prompts ni redirecciones, integridad del proyecto con ast.parse sin ejecutar codigo) y sus 4 skills seguras en el Ejecutor — el catalogo pasa a 190 herramientas reales (188 seguras). v40: observador en segundo plano supervisado (aprende patrones de uso con la ventana minimizada: solo anota la app activa en local, opt-in doble con config + boton, sin pantallas/teclas/audio/red; la auto-mejora sigue exigiendo aprobacion y el control del PC zonas autorizadas): panel en SISTEMA con estado, patrones, borrado total y acceso a propuestas de mejora. v41: opciones en caliente del observador (intervalo, retencion, maximo de muestras y consumo total del sistema como opcion aparte), patrones guardados como recuerdo solo con tu boton (fuente observador, en MEMORIA para revisar o borrar), aviso en NOTIFICACIONES al detenerlo, procesamiento sin modelo ampliado (porcentajes, dias entre fechas escritas, edad, hora futura/pasada, aritmetica natural) y textos al dia con las 190 herramientas reales, verificadas una a una. v42: autoconciencia honesta funcional (autoinforme en tiempo real en SISTEMA y la skill self_awareness: version, catalogo 191/189, uso real de herramientas, memoria y limites; sin conciencia real, sin fingir), procesamiento local ampliado (respuestas de autoconciencia, dia de la semana sin ano, gracias «por todo» y saludos expresivos rotativos), voz mas expresiva (emocion orgullosa, triggers autorreflexivos y prosodia modulada por la puntuacion) y errores corregidos (fechas sin ano, prompt compuesto que disparaba la rama de limites y un comentario JS que se comia el cierre del mapa de expresiones). v43: el mensaje de motor no disponible habla como anfitrion (prefijo exacto conservado porque el sistema lo usa para detectar la caida; cuerpo nuevo sin redundancias y pasos claros), charla de showrunner en modo local (color y comida favoritos, «te caigo bien», «tengo sueno», «estoy aburrido», datos curiosos y minihistorias rotativos, «feliz cumpleanos», «hasta manana»), manana que dia sera, cuentas atras exactas para Navidad y Ano Nuevo, personalidad por defecto mas teatral tipo showrunner con identidad original y voz con triggers de espectaculo (telon, redoble, damas y caballeros). v44 (endurecimiento tras auditoria externa): el paquete se verifica sin bases de datos ni telemetria (exclusion por extension en cualquier nivel del build y asercion al empaquetar; data/*.db ya estaba en .gitignore), el doctor distingue dependencias obligatorias de opcionales con la consecuencia exacta (sin openai avisa y el modo local sigue; sin psutil se degrada el diagnostico), desktop_app.py usa el mismo resolve_bind que el servidor web (JARVIS_PORT manda en ambos), el preflight de voz nombra la pieza que falta (.pth, .index, config.json), el ZIP incluye .github/workflows y requirements-6.lock generado con hashes SHA-256, y VALIDATION.txt se regenera con la cuenta real de pruebas. Edicion Produccion: python main.py --doctor (preflight),
 logs rotativos, /healthz y /readyz, token de API opcional, Dockerfile,
 docker-compose.yml, servicio systemd y guia docs/PRODUCTION.md.
 
@@ -1412,18 +1412,20 @@ Límites que permanecen: no hay cuentas multiusuario ni sesiones de login, el TL
 La voz Mr. Puzzles es un pipeline local opt-in (`voice.mr_puzzles.enabled`, desactivado por defecto): TTS local (XTTS con WAV de referencia o Piper) → conversión con el modelo RVC del operador (`infer/cli.py`, argv fijo construido en código, `shell=False`, timeout acotado, cwd en la carpeta RVC). El endpoint de síntesis exige CSRF y tiene rate-limit propio (6/min por IP); el texto está acotado a 1000 caracteres y el audio se sirve solo desde el directorio de trabajo configurado (`runtime/voice`, fuera de git, con retención de 20 WAV). El repositorio no incluye ningún modelo `.pth`/`.index` —`vendor/`, `voice/models/`, `voice/reference/` y `runtime/voice/` están ignorados— y nada se descarga automáticamente al sintetizar. Obtener y usar un modelo de voz de un personaje/persona es responsabilidad del operador: se requiere tener derechos sobre esa voz; el .pth no demuestra permiso. La reproducción en el PC (`play_audio`) también está apagada por defecto.
 
 ===== ARCHIVO: JARVIS-H-10.7.0/VALIDATION.txt =====
-JARVIS-H 10.7.0 — VALIDATION REPORT
+JARVIS-H 10.7.0 — VALIDATION REPORT (actualizado en la v44, 2026-12-28)
 
-Python regression: 461 passed (pytest -q).
-Frontend checks: face expression routing, bundled/imported sprite priority, voice emotion and Canvas engine smoke passed.
+Python regression: 836 passed (pytest -q).
+Frontend checks: 7/7 .cjs passed (face expressions, emotion voice, request emotion, face autonomy, original assets, sheet pack, canvas engine).
 JavaScript syntax: frontend/static/app.js, frontend/static/face_expressions.js and frontend/static/emotion_voice.js passed node --check.
-Canvas smoke: menu -> running -> pause; render loop executed with mocked Canvas context.
-Python compilation: core, backend, tools, engine and voice passed compileall.
-Configuration: config/config.yaml and config/personalities.yaml parsed successfully with YAML; frontend index parsed with HTMLParser.
+Python compilation: core, backend, tools, engine and voice passed compileall; pyflakes clean on touched modules.
+Configuration: config/config.yaml and config/personalities.yaml parsed successfully with YAML; frontend index parsed with HTMLParser (485 unique ids, no duplicates).
+Installation: clean-room unzip + pip install -r requirements.txt + python main.py --doctor verified for this package. The package ships NO data/*.db or telemetry (build excludes data/ and any *.db/*.sqlite by extension, verified at packaging); database files are created locally on first run and are covered by .gitignore. .github/workflows (ci.yml, windows-desktop.yml) are included at the package root, and requirements-6.lock is generated with SHA-256 hashes (tools/compile_lockfile.py).
+Dependencies: --doctor requires fastapi, uvicorn, yaml and pydantic; openai and psutil are optional and produce a precise warning (what stops working) instead of a hard error.
+Skills: all 191 catalogued tools executed against their input hints (187 direct; system monitor/task manager with their real dependencies; web_search degrading with a clear message when BRAVE_SEARCH_API_KEY is absent). Catalog: 191 total / 189 agent-safe.
 
 Pinterest reference: exact pin 33073378510545528 was not retrievable in this environment. A related image search result was not treated as the requested original pack or substituted. Existing bundled portraits remain marked fan-made; user-imported sprites have priority.
 
-Limitations: no real Chromium browser run (blocked by environment policy), no live external LLM provider, no physical audio-device test, and no Windows executable build. No model weights were trained. No consciousness is claimed.
+Limitations: no real Chromium browser run (blocked by environment policy), no live external LLM provider, no physical audio-device test, no Windows executable build, no CUDA inference, no RVC weights (the user's own .pth/.index are required for the Mr. Puzzles voice; absent pieces are reported by name), and no live Playwright browsing test. No model weights were trained. No consciousness is claimed.
 
 ===== ARCHIVO: JARVIS-H-10.7.0/VERSION =====
 10.7.0
@@ -1815,7 +1817,7 @@ import json
 from pathlib import Path
 
 import uvicorn
-from core.settings import get_config
+from core.settings import get_config, resolve_bind
 
 logger = logging.getLogger("jarvis.desktop")
 
@@ -1963,7 +1965,8 @@ def main() -> None:
     try:
         config = get_config()
         app_config = config.get("app", {})
-        port = int(app_config.get("port", 8000))
+        # v44: mismo puerto que el servidor web (JARVIS_PORT > config > 8000).
+        _host, port = resolve_bind(config)
         if not 1 <= port <= 65535:
             raise ValueError("El puerto debe estar entre 1 y 65535.")
     except (TypeError, ValueError, OSError) as exc:
@@ -14279,7 +14282,13 @@ from core.settings import (
     validate_runtime_config,
 )
 
-_CORE_DEPS = ("fastapi", "uvicorn", "yaml", "pydantic", "openai", "psutil")
+# v44: obligatorias (sin ellas no arranca el servidor) vs opcionales
+# (degradan una función y lo dicen con precisión, sin tumbar el doctor).
+_REQUIRED_DEPS = ("fastapi", "uvicorn", "yaml", "pydantic")
+_OPTIONAL_DEPS = {
+    "openai": "sin él no hay chat con el modelo (Ollama); el modo local y las herramientas del panel sí funcionan",
+    "psutil": "sin él, el diagnóstico del sistema y el consumo del observador quedan degradados",
+}
 _MIN_PYTHON = (3, 11)
 _MIN_FREE_BYTES = 256 * 1024 * 1024
 
@@ -14365,11 +14374,17 @@ def run_doctor(
                              f"Python {version_tuple[0]}.{version_tuple[1]} es menor que "
                              f"{_MIN_PYTHON[0]}.{_MIN_PYTHON[1]}; actualiza el intérprete."))
 
-    missing = [name for name in _CORE_DEPS if importlib.util.find_spec(name) is None]
-    if missing:
+    missing_required = [name for name in _REQUIRED_DEPS if importlib.util.find_spec(name) is None]
+    missing_optional = [name for name in _OPTIONAL_DEPS if importlib.util.find_spec(name) is None]
+    if missing_required:
         checks.append(_check("dependencies", "Dependencias base", "error",
-                             "Faltan: " + ", ".join(missing) +
+                             "Faltan obligatorias: " + ", ".join(missing_required) +
                              ". Instala con: pip install -r requirements.txt"))
+    elif missing_optional:
+        detail_bits = [f"{name} ({_OPTIONAL_DEPS[name]})" for name in missing_optional]
+        checks.append(_check("dependencies", "Dependencias opcionales", "warn",
+                             "Faltan opcionales: " + "; ".join(detail_bits) +
+                             ". Instala con: pip install -r requirements.txt (opcional)."))
     else:
         checks.append(_check("dependencies", "Dependencias base", "ok",
                              "fastapi, uvicorn, yaml, pydantic, openai y psutil importables."))
@@ -14880,13 +14895,30 @@ def _voice_checks(voice: dict[str, Any]) -> list[dict[str, Any]]:
     labels = {"rvc": "Motor RVC (modelo .pth + índice .index)",
               "xtts": "XTTS local (modelo + config.json)",
               "piper": "Piper local (ejecutable + modelo ONNX)"}
+    # v44: el aviso nombra la pieza exacta que falta (y qué queda desactivado).
+    missing_pieces = {
+        "rvc": (("el modelo .pth", "model_present"), ("el índice .index", "index_present")),
+        "xtts": (("los pesos de XTTS", "model_present"), ("el config.json de XTTS", "config_present")),
+        "piper": (("el modelo ONNX de Piper", "model_present"),),
+    }
     checks = []
     for key, label in labels.items():
-        ready = bool((voice.get(key) or {}).get("ready"))
+        sub = voice.get(key) or {}
+        ready = bool(sub.get("ready"))
+        if ready:
+            detail = f"{label}: presente."
+        else:
+            missing = [name for name, flag in missing_pieces[key] if not sub.get(flag)]
+            if missing:
+                verb = "faltan" if len(missing) > 1 else "falta"
+                detail = (f"{label}: {verb} {' y '.join(missing)}; "
+                          "este motor queda desactivado (el resto de la voz sigue).")
+            else:
+                detail = f"{label}: no configurado; este motor queda desactivado."
         checks.append({
             "id": key,
             "status": "ok" if ready else "warn",
-            "detail": f"{label}: {'presente' if ready else 'no configurado o incompleto'}.",
+            "detail": detail,
         })
     return checks
 
@@ -46282,6 +46314,103 @@ def test_frontend_showrunner_triggers_and_assets():
         assert word in EMOTION_JS, word
     assert "emotion_voice.js?v=43" in HTML
 
+===== ARCHIVO: JARVIS-H-10.7.0/tests/test_150_v44_hardening.py =====
+"""v44: endurecimiento tras auditoría externa de la v43.
+
+Hallazgos verificados contra el repo (no todos eran ciertos tal cual):
+
+- Datos personales en el paquete: el ZIP v43 NO contenía `data/*.db`
+  (exclusión ya activa en el build; el revisor las generó al ejecutar
+  la app). Aun así, v44 añade doble candado: exclusión por extensión
+  en cualquier punto del árbol + telemetría fuera + verificación al
+  empaquetar, y esta guarda en la suite.
+- `--doctor` trataba `openai`/`psutil` como obligatorias (error duro).
+  Ahora: obligatorias (fastapi, uvicorn, yaml, pydantic) = error;
+  opcionales = aviso con la consecuencia exacta.
+- Faltaban en el ZIP `.github/workflows/*` y `requirements-6.lock`
+  (el instalador de Windows ya toleraba la ausencia). Ahora van en
+  el paquete; el lock se genera con hashes (pip-tools) y pasa la
+  verificación del propio generador.
+- `desktop_app.py` leía el puerto de config.yaml ignorando
+  `JARVIS_PORT`; ahora usa el mismo `resolve_bind()` que el servidor.
+- El preflight de voz decía «no configurado o incompleto» en
+  genérico; ahora nombra la pieza que falta.
+- `VALIDATION.txt` declaraba 461 pruebas (heredado); se regenera
+  con la cuenta real.
+"""
+import importlib.util
+import re
+from pathlib import Path
+
+from core.ops import doctor
+from core.ops.runtime_capabilities import build_voice_preflight
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = ROOT.parent
+
+
+def _deps_check(monkeypatch, tmp_path, missing_name):
+    real = importlib.util.find_spec
+
+    def fake(name, *args, **kwargs):
+        return None if name == missing_name else real(name, *args, **kwargs)
+
+    monkeypatch.setattr(importlib.util, "find_spec", fake)
+    report = doctor.run_doctor(project_root=tmp_path, config={}, environ={})
+    return next(c for c in report["checks"] if c["id"] == "dependencies")
+
+
+def test_doctor_optional_openai_warns_with_consequence(monkeypatch, tmp_path):
+    assert "openai" not in doctor._REQUIRED_DEPS
+    assert "openai" in doctor._OPTIONAL_DEPS and "psutil" in doctor._OPTIONAL_DEPS
+    check = _deps_check(monkeypatch, tmp_path, "openai")
+    assert check["status"] == "warn"
+    assert "modo local" in check["detail"]  # dice qué sigue funcionando
+
+
+def test_doctor_required_missing_is_error(monkeypatch, tmp_path):
+    check = _deps_check(monkeypatch, tmp_path, "fastapi")
+    assert check["status"] == "error"
+    assert "obligatorias" in check["detail"]
+
+
+def test_desktop_app_uses_shared_resolve_bind():
+    src = (ROOT / "desktop_app.py").read_text(encoding="utf-8")
+    assert "resolve_bind(config)" in src
+    assert 'app_config.get("port"' not in src  # ya no lee el puerto a mano
+
+
+def test_voice_preflight_names_missing_pieces(tmp_path):
+    report = build_voice_preflight(project_root=tmp_path, voice_status={
+        "enabled": True, "ready": False,
+        "model_present": False, "index_present": True,
+        "xtts_model_present": False, "xtts_config_present": False,
+        "piper_model_present": True, "piper_ready": True,
+    })
+    by_id = {c["id"]: c for c in report["checks"]}
+    assert by_id["rvc"]["status"] == "warn" and ".pth" in by_id["rvc"]["detail"]
+    assert "faltan" in by_id["xtts"]["detail"] and "config.json" in by_id["xtts"]["detail"]
+    assert by_id["piper"]["status"] == "ok" and "presente" in by_id["piper"]["detail"]
+
+
+def test_packaging_hygiene_gitignore_workflows_lock():
+    gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
+    assert "data/*.db" in gitignore
+    assert (REPO / ".github" / "workflows" / "windows-desktop.yml").is_file()
+    assert (REPO / ".github" / "workflows" / "ci.yml").is_file()
+    lock = ROOT / "requirements-6.lock"
+    assert lock.is_file()
+    text = lock.read_text(encoding="utf-8")
+    assert "--hash=sha256:" in text
+    assert "/home/user" not in text  # sin rutas absolutas del entorno de build
+
+
+def test_validation_report_is_current():
+    text = (ROOT / "VALIDATION.txt").read_text(encoding="utf-8")
+    assert "461 passed" not in text
+    match = re.search(r"(\d{3,}) passed", text)
+    assert match and int(match.group(1)) >= 830
+
 ===== ARCHIVO: JARVIS-H-10.7.0/tests/test_67_toolbox_and_attachments.py =====
 import os
 import re
@@ -51991,6 +52120,64 @@ Sin secretos: no hay `.env` y `config/config.yaml` no contiene claves.
 - Frontend: **6/6 `.cjs` verdes**.
 - `tests/test_117_v13_coder_tools.py`: nuevas herramientas, enmascaramientos,
   rechazos de inyección SQL y cableado de la autocrítica (solo nivel profundo).
+
+===== ARCHIVO: JARVIS-H-10.7.0/docs/HARDENING_V44.md =====
+# v44 — Endurecimiento tras auditoría externa
+
+Una revisión externa de la v43 señaló varios puntos. Se verificaron
+todos contra el repo antes de tocar código; esto es lo que había de
+cierto y lo que se corrigió:
+
+## Datos personales en el paquete — verificado y blindado
+
+La afirmación «el ZIP incluye 13 bases SQLite» **no era cierta para
+el ZIP distribuido**: se comprobó el contenido real (sin entradas
+`data/`, md5 idéntico entre raíz y `descargas/`) y el árbol del tag
+solo lleva `.gitignore`/`.gitkeep` en `data/`. Las 13 bases aparecen
+cuando la app o el `--doctor` se ejecutan (las crea/verifica en
+local): quien revisó probablemente inspeccionó el árbol tras
+ejecutarla. Aun así, la v44 añade doble candado para que ni por
+accidente salgan datos:
+
+- El build excluye **por extensión** (`*.db`, `*.db-wal`, `*.db-shm`,
+  `*.sqlite*`) en cualquier carpeta, además de `data/` en la raíz y
+  la telemetría `skill_evolution.json`, y **falla si alguna se cuela**.
+- `.gitignore` ya cubría `data/*.db`; queda fijado por test.
+- Si tu copia de la v43 tiene bases en `data/`, son las que la app
+  creó al ejecutarse en tu PC: puedes borrar esa carpeta y se
+  recrea limpio (o usa directamente el ZIP v44).
+
+## Diagnóstico de dependencias por niveles
+
+`--doctor` trataba `openai` y `psutil` como obligatorias (error
+duro). Ahora: **obligatorias** (`fastapi`, `uvicorn`, `yaml`,
+`pydantic`) → error; **opcionales** → aviso con la consecuencia
+exacta («sin openai no hay chat con el modelo; el modo local y las
+herramientas sí funcionan», «sin psutil se degrada el diagnóstico»).
+
+## Paquete completo y reproducible
+
+- `.github/workflows/ci.yml` y `windows-desktop.yml` ahora van en
+  el ZIP junto a la carpeta del proyecto (el árbol refleja el repo
+  y los tests de cableado los encuentran tras descomprimir).
+- **`requirements-6.lock` generado** con hashes SHA-256
+  (`tools/compile_lockfile.py`, verificado por el propio generador;
+  el instalador de Windows lo usa si existe).
+- `VALIDATION.txt` regenerado con la cuenta real: **836 passed**
+  (antes declaraba 461 heredados).
+
+## Escritorio y voz, precisos
+
+- `desktop_app.py` usa el mismo **`resolve_bind()`** que el servidor
+  web: `JARVIS_PORT` manda en ambos lados (antes el escritorio leía
+  el puerto solo de `config.yaml`).
+- El preflight de voz nombra la pieza que falta («falta el modelo
+  .pth; este motor queda desactivado») en vez de un genérico. La
+  voz Mr. Puzzles sigue necesitando tus pesos `.pth`/`.index` (y
+  FFmpeg para el pipeline): no se incluye ningún modelo en el ZIP
+  ni se simula que exista.
+
+Suite: **836 passed** (6 nuevos en `tests/test_150_v44_hardening.py`).
 
 ===== ARCHIVO: JARVIS-H-10.7.0/docs/INTERACTION_AND_TOOL_GUIDES_10.7.0.md =====
 # Interacción natural y guías de herramientas — 10.7.0
