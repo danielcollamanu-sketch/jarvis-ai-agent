@@ -1,5 +1,5 @@
 ================================================================================
-  JARVIS-H 10.7.0 (VERSION v38) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
+  JARVIS-H 10.7.0 (VERSION v39) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
 ================================================================================
 Este archivo .txt contiene TODOS los archivos de texto del proyecto JARVIS-H
 (codigo Python/JS/HTML/CSS, pruebas, documentacion y configuracion), para que
@@ -12,7 +12,7 @@ Cada archivo del proyecto viene precedido por una linea separadora asi:
 seguido del contenido completo del archivo, tal cual esta en el proyecto.
 Los archivos estan ordenados: raiz, backend, core (cerebro y herramientas),
 frontend (interfaz), engine, tools, voice, config, assets de texto, tests
-y docs (historial de versiones v16 a v38).
+y docs (historial de versiones v16 a v39).
 
 QUE NO ESTA EN ESTE TEXTO (son archivos binarios, van en el ZIP/7z de GitHub)
 -----------------------------------------------------------------------------
@@ -27,13 +27,13 @@ INSTALACION RESUMIDA (detalle completo en el LEEME_INSTALACION.txt del paquete)
 -------------------------------------------------------------------------------
   1. Carpeta JARVIS-H-10.7.0/  2. python -m venv .venv  3. pip install -r
   requirements.txt  4. python main.py  5. Abrir http://127.0.0.1:8000
-Resumen del sistema: asistente local con agente, 186 herramientas, cara
+Resumen del sistema: asistente local con agente, 190 herramientas, cara
 autonoma con emociones segun el pedido y el tono del usuario, voz en el
 navegador, estudios de creacion y modo online/offline. Incluye jarvis_lab.py (laboratorio local
 plan/borrador/revision/final con memoria aprobada por el usuario) y
 tools/reconstruir_jarvis.py (reconstruye este proyecto desde este mismo
 documento). Incluye ademas las habilidades deep_task_scaffold y memory_recall_rank.
-789 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. v32: paleta de comandos Ctrl+K (labs, vistas y 186 habilidades), persistencia de vista/lab tras recargar, badge vivo del motor y Ctrl+Enter en el ejecutor; ZIP completo verificado con instalacion limpia en Python. v33: juego 2D Engine Lab jugable en el laboratorio de juegos y documentacion de personalidad, voz y seguridad integrada. v34: interfaz anti-glitch (movimiento suave, reduced-motion, iframe perezoso), sprites 640x640 con realce y juego con 3 niveles, dash, sonido, record y controles tactiles. v35: solo el sprite de Mr. Puzzles (sin cara CSS detras), voz integrada en el sprite con botones en el panel y segunda pasada anti-glitch (sin backdrop-filter, anillos estaticos, sondeos que duermen). v36: layout segun el boceto v3 (herramientas arriba, historial alto, sugerencias sobre el prompt, labs en el pie), workflow Windows y arranque tolerante de main.py. v37: voz Mr. Puzzles endurecida (WAV RIFF/WAVE validados, rutas confinadas y escritura atomica, XTTS estrictamente local). v38: interfaz reacomodada desde 0 sin borrar nada (misma pagina y mismas piezas, nuevo orden visual: bienvenida y protocolo arriba en el chat, historial primero a la izquierda, senales y registro bajo la TV del Showrunner, barra de pestanas fija con la pestana activa marcada); tanda de tests verificada por md5 (12 identicos ya integrados, 6 con la cifra falsa de 190 skills rechazados). Edicion Produccion: python main.py --doctor (preflight),
+800 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. v32: paleta de comandos Ctrl+K (labs, vistas y 186 habilidades), persistencia de vista/lab tras recargar, badge vivo del motor y Ctrl+Enter en el ejecutor; ZIP completo verificado con instalacion limpia en Python. v33: juego 2D Engine Lab jugable en el laboratorio de juegos y documentacion de personalidad, voz y seguridad integrada. v34: interfaz anti-glitch (movimiento suave, reduced-motion, iframe perezoso), sprites 640x640 con realce y juego con 3 niveles, dash, sonido, record y controles tactiles. v35: solo el sprite de Mr. Puzzles (sin cara CSS detras), voz integrada en el sprite con botones en el panel y segunda pasada anti-glitch (sin backdrop-filter, anillos estaticos, sondeos que duermen). v36: layout segun el boceto v3 (herramientas arriba, historial alto, sugerencias sobre el prompt, labs en el pie), workflow Windows y arranque tolerante de main.py. v37: voz Mr. Puzzles endurecida (WAV RIFF/WAVE validados, rutas confinadas y escritura atomica, XTTS estrictamente local). v38: interfaz reacomodada desde 0 sin borrar nada (misma pagina y mismas piezas, nuevo orden visual: bienvenida y protocolo arriba en el chat, historial primero a la izquierda, senales y registro bajo la TV del Showrunner, barra de pestanas fija con la pestana activa marcada); tanda de tests verificada por md5 (12 identicos ya integrados, 6 con la cifra falsa de 190 skills rechazados). v39: capacidades del entorno en tiempo de ejecucion (core/ops/runtime_capabilities: sonda CUDA/torch, navegador Playwright, informe de entorno y preflight de voz de solo lectura, sonda del LLM local solo loopback sin prompts ni redirecciones, integridad del proyecto con ast.parse sin ejecutar codigo) y sus 4 skills seguras en el Ejecutor — el catalogo pasa a 190 herramientas reales (188 seguras). Edicion Produccion: python main.py --doctor (preflight),
 logs rotativos, /healthz y /readyz, token de API opcional, Dockerfile,
 docker-compose.yml, servicio systemd y guia docs/PRODUCTION.md.
 
@@ -10434,6 +10434,10 @@ SAFE_AGENT_SKILLS = frozenset({
     "emotion_analyze", "tone_rewrite", "speech_script",
     # v24 tools (reviewed: pure lab-method scaffolding/ranking, no I/O):
     "deep_task_scaffold", "memory_recall_rank",
+    # v39 runtime capabilities (reviewed: read-only probes; the LLM probe is
+    # loopback-only, sends no prompts and follows no redirects):
+    "runtime_capability_audit", "voice_stack_preflight", "local_llm_preflight",
+    "project_integrity_audit",
 })
 
 
@@ -13862,6 +13866,420 @@ class ApiTokenMiddleware:
             ],
         })
         await send({"type": "http.response.body", "body": body})
+
+===== ARCHIVO: JARVIS-H-10.7.0/core/ops/runtime_capabilities.py =====
+"""Capacidades del entorno en tiempo de ejecución (v39).
+
+Informes de **solo lectura** sobre el equipo donde corre JARVIS-H:
+host/hardware, GPU (CUDA vía torch si está), navegador (Playwright si
+está), pila de voz (RVC/XTTS/Piper de Mr. Puzzles), integridad del
+proyecto (sintaxis Python/YAML analizada con ``ast``, nunca ejecutada)
+y sonda del LLM local acotada a *loopback* (``GET /api/tags``, sin
+prompts y sin seguir redirecciones).
+
+Nada de esto descarga modelos ni modifica el proyecto: los informes
+no crean carpetas ni escriben archivos. Si falta una pieza opcional,
+el informe lo dice en ``warn`` con su detalle; nunca se inventa un
+resultado. Lo prueban ``tests/test_145_v39_runtime_capabilities.py``
+(adoptado de la tanda recibida, que describía este módulo).
+"""
+from __future__ import annotations
+
+import ast
+import importlib.util
+import json
+import os
+import platform
+import shutil
+from pathlib import Path
+from typing import Any
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlparse
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+_SKIP_DIRS = {".venv", "__pycache__", ".git", "node_modules", "dist",
+              "build", ".pytest_cache", "workspace", "data", "runtime"}
+_MAX_DETAIL = 220
+
+
+def _short(text: object) -> str:
+    return str(text)[:_MAX_DETAIL]
+
+
+def _summary(checks: list[dict[str, Any]]) -> dict[str, Any]:
+    return {
+        "check_count": len(checks),
+        "ok": sum(1 for c in checks if c.get("status") == "ok"),
+        "warn": sum(1 for c in checks if c.get("status") == "warn"),
+        "error": sum(1 for c in checks if c.get("status") == "error"),
+    }
+
+
+def _is_file_under(root: Path, raw: object) -> bool:
+    if not raw:
+        return False
+    candidate = Path(str(raw)).expanduser()
+    if not candidate.is_absolute():
+        candidate = root / candidate
+    return candidate.is_file()
+
+
+# --------------------------------------------------------------- GPU / CUDA
+
+def probe_cuda() -> dict[str, Any]:
+    """¿Hay torch y CUDA utilizables? Nunca lanza."""
+    spec = importlib.util.find_spec("torch")
+    if spec is None:
+        return {
+            "available": False, "torch_installed": False, "torch_version": None,
+            "devices": [], "detail": "PyTorch no está instalado; CUDA no disponible.",
+        }
+    try:
+        import torch  # type: ignore[import-not-found]
+
+        devices: list[str] = []
+        if torch.cuda.is_available():
+            devices = [str(torch.cuda.get_device_name(i))
+                       for i in range(torch.cuda.device_count())]
+        available = bool(devices)
+        return {
+            "available": available, "torch_installed": True,
+            "torch_version": str(getattr(torch, "__version__", "") or None),
+            "devices": devices,
+            "detail": (f"CUDA disponible con {len(devices)} dispositivo(s)."
+                       if available else "Torch instalado, pero CUDA no responde."),
+        }
+    except Exception as exc:  # torch roto a mitad de import: se informa, no se cae
+        return {
+            "available": False, "torch_installed": True, "torch_version": None,
+            "devices": [], "detail": _short(exc),
+        }
+
+
+# --------------------------------------------------------------- navegador
+
+def probe_browser(run_smoke_test: bool = False) -> dict[str, Any]:
+    """¿Está Playwright? La prueba de humo (abrir Chromium) es opcional."""
+    installed = importlib.util.find_spec("playwright") is not None
+    smoke = {"attempted": False, "passed": False, "detail": "No solicitado."}
+    if run_smoke_test:
+        if not installed:
+            smoke = {"attempted": True, "passed": False,
+                     "detail": "Playwright no está instalado."}
+        else:
+            smoke = _browser_smoke_test()
+    return {
+        "playwright_installed": installed,
+        "installed": installed,
+        "smoke_test": smoke,
+    }
+
+
+def _browser_smoke_test() -> dict[str, Any]:
+    try:
+        from playwright.sync_api import sync_playwright  # type: ignore[import-not-found]
+
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True)
+            try:
+                page = browser.new_page()
+                page.goto("about:blank", timeout=10_000)
+            finally:
+                browser.close()
+        return {"attempted": True, "passed": True, "detail": "Chromium abrió about:blank."}
+    except Exception as exc:
+        return {"attempted": True, "passed": False, "detail": _short(exc)}
+
+
+# ------------------------------------------------------------------- voz
+
+def _voice_report(project_root: Path, voice_status: Any) -> dict[str, Any]:
+    status = voice_status if isinstance(voice_status, dict) else {}
+    paths = status.get("paths") if isinstance(status.get("paths"), dict) else {}
+
+    def present(*keys: str) -> bool:
+        for key in keys:
+            if key in status:
+                return bool(status[key])
+        return False
+
+    model_ok = present("model_present") if "model_present" in status else _is_file_under(project_root, paths.get("model"))
+    index_ok = present("index_present") if "index_present" in status else _is_file_under(project_root, paths.get("index"))
+    xtts_model_ok = (present("xtts_model_present") if "xtts_model_present" in status
+                     else _is_file_under(project_root, paths.get("xtts_model")))
+    xtts_config_ok = (present("xtts_config_present") if "xtts_config_present" in status
+                      else _is_file_under(project_root, paths.get("xtts_config")))
+    piper_model_ok = (present("piper_model_present") if "piper_model_present" in status
+                      else _is_file_under(project_root, paths.get("piper_model")))
+    piper_ready = bool(status.get("piper_ready", piper_model_ok))
+    report: dict[str, Any] = {
+        "enabled": bool(status.get("enabled", False)),
+        "mr_puzzles_enabled": bool(status.get("enabled", status.get("mr_puzzles_enabled", False))),
+        "mr_puzzles_ready": bool(status.get("ready", status.get("mr_puzzles_ready", False))),
+        "ready": bool(status.get("ready", False)),
+        "device": status.get("device"),
+        "rvc": {"ready": bool(model_ok and index_ok),
+                "model_present": model_ok, "index_present": index_ok},
+        "xtts": {"ready": bool(xtts_model_ok and xtts_config_ok),
+                 "model_present": xtts_model_ok, "config_present": xtts_config_ok},
+        "piper": {"ready": piper_ready, "model_present": piper_model_ok},
+    }
+    if isinstance(status.get("missing"), list):
+        report["missing"] = [_short(item) for item in status["missing"][:12]]
+    return report
+
+
+def _voice_checks(voice: dict[str, Any]) -> list[dict[str, Any]]:
+    labels = {"rvc": "Motor RVC (modelo .pth + índice .index)",
+              "xtts": "XTTS local (modelo + config.json)",
+              "piper": "Piper local (ejecutable + modelo ONNX)"}
+    checks = []
+    for key, label in labels.items():
+        ready = bool((voice.get(key) or {}).get("ready"))
+        checks.append({
+            "id": key,
+            "status": "ok" if ready else "warn",
+            "detail": f"{label}: {'presente' if ready else 'no configurado o incompleto'}.",
+        })
+    return checks
+
+
+def build_voice_preflight(project_root: Any, voice_status: Any = None) -> dict[str, Any]:
+    """Preflight de voz: voz + CUDA + audio. Solo lectura, sin generar audio."""
+    root = Path(project_root)
+    voice = _voice_report(root, voice_status)
+    cuda = probe_cuda()
+    audio_ok = shutil.which("ffmpeg") is not None or shutil.which("ffprobe") is not None
+    checks = [{
+        "id": "cuda",
+        "status": "ok" if cuda["available"] else "warn",
+        "detail": cuda["detail"],
+    }]
+    checks.extend(_voice_checks(voice))
+    checks.append({
+        "id": "audio",
+        "status": "ok" if audio_ok else "warn",
+        "detail": "FFmpeg/ffprobe presente." if audio_ok else "FFmpeg no encontrado en el PATH.",
+    })
+    return {
+        "voice": voice,
+        "cuda": cuda,
+        "checks": checks,
+        "summary": _summary(checks),
+        "notes": ["Preflight de solo lectura: no descarga modelos ni genera audio."],
+    }
+
+
+# ------------------------------------------------------------ LLM local
+
+class _NoRedirectHandler(HTTPRedirectHandler):
+    """Una redirección 3xx se trata como fallo, nunca se sigue."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: D102
+        return None
+
+
+def probe_local_llm(config: Any = None) -> dict[str, Any]:
+    """Sonda Ollama acotada a loopback: GET /api/tags, sin prompts.
+
+    Si la URL configurada no es loopback (127.0.0.1/localhost/::1) ni
+    siquiera se abre la conexión: ``checked`` queda en False.
+    """
+    cfg = config if isinstance(config, dict) else {}
+    ollama = cfg.get("ollama") if isinstance(cfg.get("ollama"), dict) else {}
+    base_url = str(ollama.get("base_url") or "http://127.0.0.1:11434/v1")
+    host = (urlparse(base_url).hostname or "").lower()
+    if host not in _LOOPBACK_HOSTS:
+        return {
+            "checked": False, "reachable": False, "model_available": False,
+            "models": [], "http_status": None, "base_url": base_url,
+            "detail": "URL no-loopback rechazada sin tocar la red: la sonda solo "
+                      "acepta hosts loopback (127.0.0.1, localhost, ::1).",
+        }
+    tags_url = base_url.rstrip("/")
+    if tags_url.endswith("/v1"):
+        tags_url = tags_url[: -len("/v1")]
+    tags_url = tags_url + "/api/tags"
+    primary = ""
+    models_cfg = cfg.get("models") if isinstance(cfg.get("models"), dict) else {}
+    if isinstance(models_cfg.get("primary"), str):
+        primary = models_cfg["primary"]
+    opener = build_opener(_NoRedirectHandler())
+    request = Request(tags_url, method="GET", headers={"Accept": "application/json"})
+    try:
+        with opener.open(request, timeout=1.5) as response:
+            http_status = int(getattr(response, "status", 200) or 200)
+            payload = json.loads(response.read(262_144))
+    except HTTPError as exc:
+        return {
+            "checked": True, "reachable": False, "model_available": False,
+            "models": [], "http_status": int(exc.code), "base_url": base_url,
+            "detail": f"El servidor local respondió HTTP {exc.code}; no se siguen redirecciones.",
+        }
+    except (URLError, TimeoutError, OSError, ValueError) as exc:
+        return {
+            "checked": True, "reachable": False, "model_available": False,
+            "models": [], "http_status": None, "base_url": base_url,
+            "detail": _short(exc) or "Sin respuesta del LLM local.",
+        }
+    models = [str(m.get("name")) for m in (payload.get("models") or [])
+              if isinstance(m, dict) and m.get("name")]
+    return {
+        "checked": True, "reachable": True,
+        "model_available": bool(primary and primary in models) or bool(models),
+        "models": models, "http_status": http_status, "base_url": base_url,
+        "detail": f"Ollama local responde con {len(models)} modelo(s).",
+    }
+
+
+# -------------------------------------------------- integridad del proyecto
+
+def _iter_project_files(root: Path, suffixes: set[str]) -> list[Path]:
+    found: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in _SKIP_DIRS and not d.startswith(".")]
+        for name in filenames:
+            if Path(name).suffix.lower() in suffixes:
+                found.append(Path(dirpath) / name)
+    return sorted(found)
+
+
+def build_project_integrity_report(project_root: Any) -> dict[str, Any]:
+    """Sintaxis Python/YAML del proyecto sin ejecutar código (ast.parse).
+
+    ``ast.parse`` sobre los bytes no escribe ``__pycache__`` ni importa
+    los módulos: el código se lee, nunca se ejecuta.
+    """
+    root = Path(project_root)
+    py_errors: list[dict[str, Any]] = []
+    py_files = _iter_project_files(root, {".py"}) if root.is_dir() else []
+    for path in py_files:
+        try:
+            ast.parse(path.read_bytes())
+        except (SyntaxError, ValueError) as exc:
+            py_errors.append({"file": str(path.relative_to(root)), "detail": _short(exc)})
+
+    yaml_files = _iter_project_files(root, {".yml", ".yaml"}) if root.is_dir() else []
+    yaml_errors: list[dict[str, Any]] = []
+    yaml_available = importlib.util.find_spec("yaml") is not None
+    if yaml_available:
+        import yaml  # noqa: PLC0415  (opcional: solo para validar sintaxis)
+
+        for path in yaml_files:
+            try:
+                yaml.safe_load(path.read_text(encoding="utf-8", errors="replace"))
+            except Exception as exc:  # yaml.YAMLError y afines
+                yaml_errors.append({"file": str(path.relative_to(root)), "detail": _short(exc)})
+
+    checks = [{
+        "id": "python_syntax",
+        "status": "error" if py_errors else "ok",
+        "detail": f"{len(py_files)} archivos Python, {len(py_errors)} con errores de sintaxis.",
+    }, {
+        "id": "yaml_syntax",
+        "status": "error" if yaml_errors else ("ok" if yaml_available else "warn"),
+        "detail": (f"{len(yaml_files)} archivos YAML, {len(yaml_errors)} con errores."
+                   if yaml_available else "PyYAML no disponible; YAML sin comprobar."),
+    }]
+    return {
+        "root": str(root),
+        "python_files": len(py_files),
+        "python_errors": len(py_errors),
+        "yaml_files": len(yaml_files),
+        "yaml_errors": len(yaml_errors),
+        "errors": (py_errors + yaml_errors)[:40],
+        "checks": checks,
+        "summary": _summary(checks),
+        "notes": ["Análisis estático (ast.parse / yaml.safe_load): el código del proyecto "
+                  "nunca se ejecuta y no se escribe bytecode."],
+    }
+
+
+# ----------------------------------------------------------- informe completo
+
+def _read_version() -> str:
+    version_file = Path(__file__).resolve().parents[2] / "VERSION"
+    try:
+        return version_file.read_text(encoding="utf-8").strip() or "unknown"
+    except OSError:
+        return "unknown"
+
+
+def build_environment_report(
+    project_root: Any,
+    voice_status: Any = None,
+    config: Any = None,
+    probe_llm: bool = False,
+    project_audit: bool = False,
+) -> dict[str, Any]:
+    """Informe del entorno (solo lectura) con checks ok/warn/error."""
+    root = Path(project_root)
+    voice = _voice_report(root, voice_status)
+    cuda = probe_cuda()
+    browser = probe_browser()
+
+    memory_gb = None
+    try:
+        import psutil  # type: ignore[import-not-found]
+
+        memory_gb = round(psutil.virtual_memory().total / (1024 ** 3), 1)
+    except Exception:
+        memory_gb = None
+
+    checks: list[dict[str, Any]] = [{
+        "id": "cuda",
+        "status": "ok" if cuda["available"] else "warn",
+        "detail": cuda["detail"],
+    }, {
+        "id": "browser",
+        "status": "ok" if browser["installed"] else "warn",
+        "detail": "Playwright instalado." if browser["installed"] else "Playwright no instalado.",
+    }]
+    checks.extend(_voice_checks(voice))
+
+    report: dict[str, Any] = {
+        "host": {
+            "system": platform.system(),
+            "release": platform.release(),
+            "machine": platform.machine(),
+            "hostname": platform.node(),
+            "python_version": platform.python_version(),
+        },
+        "hardware": {
+            "cpu_count": os.cpu_count() or 0,
+            "processor": platform.processor() or platform.machine(),
+            "memory_gb": memory_gb,
+            "cuda": cuda,
+        },
+        "voice": voice,
+        "browser": browser,
+        "build": {"version": _read_version()},
+        "checks": checks,
+        "summary": _summary(checks),
+        "notes": ["Informe de solo lectura: no crea carpetas (data/, runtime/) ni modifica el proyecto."],
+    }
+
+    if probe_llm:
+        llm = probe_local_llm(config)
+        report["local_llm"] = llm
+        checks.append({
+            "id": "local_llm",
+            "status": "ok" if llm.get("reachable") else "warn",
+            "detail": llm.get("detail", ""),
+        })
+    if project_audit:
+        integrity = build_project_integrity_report(root)
+        report["project_integrity"] = integrity
+        checks.append({
+            "id": "project_python_syntax",
+            "status": "error" if integrity["python_errors"] else "ok",
+            "detail": (f"{integrity['python_files']} archivos Python, "
+                       f"{integrity['python_errors']} errores de sintaxis."),
+        })
+
+    report["summary"] = _summary(checks)
+    return report
 
 ===== ARCHIVO: JARVIS-H-10.7.0/core/personality/__init__.py =====
 
@@ -19663,6 +20081,7 @@ from core.skills import v18_tools
 from core.skills import v19_tools
 from core.skills import v20_tools
 from core.skills import v22_tools
+from core.skills import runtime_tools
 from core.skills import v24_tools
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlencode, urlsplit
@@ -20017,6 +20436,12 @@ class SkillRegistry:
             ))
         # v24 toolset: 2 skills (see v24_tools).
         for skill_id, name, category, description, hint, executor in v24_tools.V24_SKILL_SPECS:
+            self._register(Skill(
+                skill_id, name, category, description,
+                json.dumps(hint, ensure_ascii=False), executor,
+            ))
+        # v39 toolset: 4 runtime capability skills (see runtime_tools).
+        for skill_id, name, category, description, hint, executor in runtime_tools.RUNTIME_SKILL_SPECS:
             self._register(Skill(
                 skill_id, name, category, description,
                 json.dumps(hint, ensure_ascii=False), executor,
@@ -21302,6 +21727,91 @@ class SkillRegistry:
         if re.match(r"(?i)^(?:jarvis[, ]*)?(?:muestra|lista|consulta) mis tareas\??$", text):
             return "task_list", {"status": "pending", "limit": 20}
         return None
+
+===== ARCHIVO: JARVIS-H-10.7.0/core/skills/runtime_tools.py =====
+"""v39 toolset: capacidades del entorno como skills seguras.
+
+Cuatro ejecutores de solo lectura sobre ``core.ops.runtime_capabilities``:
+
+- ``runtime_capability_audit``: informe del entorno (host, hardware,
+  CUDA, navegador, voz, build) con checks ok/warn/error.
+- ``voice_stack_preflight``: estado de la pila de voz Mr. Puzzles
+  (RVC/XTTS/Piper) + CUDA + audio, sin generar nada.
+- ``local_llm_preflight``: sonda del LLM local acotada a loopback
+  (``GET /api/tags``; nunca sale a la red ni envía prompts).
+- ``project_integrity_audit``: sintaxis Python/YAML del proyecto
+  analizada con ``ast`` (el código nunca se ejecuta).
+
+Revisadas para ``SAFE_AGENT_SKILLS``: ningún ejecutor escribe en disco,
+descarga modelos o ejecuta código del proyecto.
+"""
+from __future__ import annotations
+
+import shutil
+from typing import Any
+
+from core.ops.runtime_capabilities import (
+    build_environment_report,
+    build_project_integrity_report,
+    build_voice_preflight,
+    probe_local_llm,
+)
+from core.settings import PROJECT_ROOT
+
+
+def _voice_status() -> dict[str, Any]:
+    """Estado real de Mr. Puzzles si se puede consultar; {} si no."""
+    try:
+        from voice.rvc_config import mr_puzzles_status
+
+        status = mr_puzzles_status(project_root=PROJECT_ROOT)
+        return status if isinstance(status, dict) else {}
+    except Exception:
+        return {}
+
+
+def runtime_capability_audit(args: dict[str, Any]) -> dict[str, Any]:
+    return build_environment_report(PROJECT_ROOT, voice_status=_voice_status())
+
+
+def voice_stack_preflight(args: dict[str, Any]) -> dict[str, Any]:
+    return build_voice_preflight(PROJECT_ROOT, voice_status=_voice_status())
+
+
+def local_llm_preflight(args: dict[str, Any]) -> dict[str, Any]:
+    config = args.get("config") if isinstance(args.get("config"), dict) else None
+    if config is None:
+        base_url = str(args.get("base_url") or "http://127.0.0.1:11434/v1")
+        model = str(args.get("model") or "llama3:8b")
+        config = {"ollama": {"base_url": base_url}, "models": {"primary": model}}
+    return probe_local_llm(config)
+
+
+def project_integrity_audit(args: dict[str, Any]) -> dict[str, Any]:
+    report = build_project_integrity_report(PROJECT_ROOT)
+    if args.get("node_check"):
+        report["node"] = shutil.which("node")
+    return report
+
+
+RUNTIME_SKILL_SPECS = (
+    ("runtime_capability_audit", "Auditoría de capacidades del entorno", "Sistema",
+     "Informe de solo lectura del equipo: host, hardware, CUDA, navegador, "
+     "pila de voz y build, con checks ok/warn/error y su detalle.",
+     {}, runtime_capability_audit),
+    ("voice_stack_preflight", "Preflight de la pila de voz", "Sistema",
+     "Comprueba la voz Mr. Puzzles (RVC, XTTS, Piper), la GPU/CUDA y el "
+     "audio disponible, sin descargar modelos ni generar audio.",
+     {}, voice_stack_preflight),
+    ("local_llm_preflight", "Preflight del LLM local", "Sistema",
+     "Sonda Ollama acotada a loopback (127.0.0.1/localhost): GET /api/tags "
+     "con timeout corto; nunca sale a la red ni envía prompts.",
+     {"model": "llama3:8b"}, local_llm_preflight),
+    ("project_integrity_audit", "Auditoría de integridad del proyecto", "Sistema",
+     "Analiza la sintaxis de los archivos Python (ast) y YAML del proyecto "
+     "sin ejecutarlos; cuenta archivos y errores con su detalle.",
+     {"node_check": False}, project_integrity_audit),
+)
 
 ===== ARCHIVO: JARVIS-H-10.7.0/core/skills/v14_tools.py =====
 """v14 toolset: 12 more deterministic, side-effect-free skills.
@@ -32531,7 +33041,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   <title>JARVIS-H | Intelligent Workspace</title>
   <link rel="icon" type="image/png" sizes="512x512" href="/static/jarvis_h_icon.png">
   <link rel="shortcut icon" href="/static/jarvis_h_icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=38">
+  <link rel="stylesheet" href="/static/style.css?v=39">
 </head>
 <body>
   <div class="app-shell">
@@ -32578,7 +33088,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
           <div class="panel-heading"><span>CAPACIDADES</span><span class="tiny-mark">02</span></div>
           <div class="capability"><span class="cap-icon">◈</span><div><b>RAZONAMIENTO</b><small>Modelos enrutados por tipo de tarea</small></div></div>
           <div class="capability"><span class="cap-icon">⌂</span><div><b>MEMORIA</b><small>Recuerdos relevantes y correcciones</small></div></div>
-          <div class="capability"><span class="cap-icon">⌘</span><div><b>HABILIDADES</b><small>186 herramientas adaptativas y verificables</small></div></div>
+          <div class="capability"><span class="cap-icon">⌘</span><div><b>HABILIDADES</b><small>190 herramientas adaptativas y verificables</small></div></div>
           <div class="capability"><span class="cap-icon">◇</span><div><b>ESTRATEGIA</b><small>Planificación, prioridades y riesgos</small></div></div>
           <div class="capability"><span class="cap-icon">♫</span><div><b>VOZ</b><small>Activación manual · navegador o local</small></div></div>
         </section>
@@ -33104,7 +33614,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
               </div>
             </section>
             <section class="panel skill-directory" aria-label="Biblioteca de herramientas">
-            <div class="panel-heading"><span>BUSCADOR DE HERRAMIENTAS</span><span class="tiny-mark">186 SKILLS</span></div>
+            <div class="panel-heading"><span>BUSCADOR DE HERRAMIENTAS</span><span class="tiny-mark">190 SKILLS</span></div>
             <div class="skill-directory-controls"><input id="skill-search" type="search" maxlength="120" placeholder="Busca por nombre o tarea: oleadas, logros, API, sonoridad, exportación…" aria-label="Buscar herramienta" title="Atajo de teclado: Ctrl+K"><select id="skill-category-filter" aria-label="Filtrar por categoría"><option value="">TODAS LAS CATEGORÍAS</option></select><span id="skill-directory-count">Cargando herramientas…</span></div>
             <div id="skill-directory-list" class="skill-directory-list" aria-live="polite"><p class="field-hint">Cargando biblioteca local de herramientas…</p></div>
             <pre id="skill-directory-output" class="skill-output">Selecciona «Probar ejemplo» o prepara una herramienta en el chat.</pre>
@@ -33478,9 +33988,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
       <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
     </div>
   </div>
-  <script src="/static/emotion_voice.js?v=38" defer></script>
-  <script src="/static/face_expressions.js?v=38" defer></script>
-  <script src="/static/app.js?v=38" defer></script>
+  <script src="/static/emotion_voice.js?v=39" defer></script>
+  <script src="/static/face_expressions.js?v=39" defer></script>
+  <script src="/static/app.js?v=39" defer></script>
 </body>
 </html>
 
@@ -37268,7 +37778,7 @@ def _registry(tmp_path, monkeypatch):
 def test_all_registered_skill_examples_are_valid_json_and_registry_matches_allowlist(tmp_path, monkeypatch):
     registry = _registry(tmp_path, monkeypatch)
     skills = registry.list_skills()
-    assert len(skills) == 186
+    assert len(skills) == 190
     registered = {item["id"] for item in skills}
     assert SAFE_AGENT_SKILLS <= registered
     assert {"task_create", "secure_token"} <= registered - SAFE_AGENT_SKILLS
@@ -37437,7 +37947,7 @@ def test_registry_exposes_new_advanced_skills_with_json_examples(registry):
     }
     assert expected <= ids
     assert SAFE_AGENT_SKILLS <= ids
-    assert len(ids) == 186
+    assert len(ids) == 190
     for item in items:
         assert isinstance(json.loads(item["input_hint"]), dict), item["id"]
 
@@ -37725,7 +38235,7 @@ def run(registry, skill, args):
 def test_catalog_has_172_skills_and_all_examples_are_strict_json(tmp_path, monkeypatch):
     registry = make_registry(tmp_path, monkeypatch)
     items = registry.list_skills()
-    assert len(items) == 186
+    assert len(items) == 190
     ids = {item["id"] for item in items}
     assert NEW_CREATOR_SKILLS <= ids
     assert NEW_CREATOR_SKILLS <= SAFE_AGENT_SKILLS
@@ -37895,7 +38405,7 @@ def test_skill_directory_displays_input_fields_and_example_details():
     root = Path(__file__).resolve().parents[1]
     html = (root / "frontend" / "templates" / "index.html").read_text(encoding="utf-8")
     js = (root / "frontend" / "static" / "app.js").read_text(encoding="utf-8")
-    assert "186 SKILLS" in html
+    assert "190 SKILLS" in html
     assert "DATOS QUE NECESITA" in js
     assert "VER EJEMPLO DE USO" in js
     assert "CONTINUAR EN CHAT" not in js or "Preparar" in js
@@ -38155,8 +38665,8 @@ def test_all_reasoning_skill_examples_are_strict_json(tmp_path, monkeypatch):
     assert {"evidence_ledger_builder", "decision_sensitivity_audit", "assumption_register_builder", "test_strategy_builder",
             "dependency_graph_audit", "requirements_conflict_audit", "confidence_calibration_report"} <= ids
     assert all(isinstance(json.loads(item["input_hint"]), dict) for item in registry.list_skills())
-    assert len(ids) == 186
-    assert len(SAFE_AGENT_SKILLS) == 184
+    assert len(ids) == 190
+    assert len(SAFE_AGENT_SKILLS) == 188
 
 
 def test_context_configuration_allows_more_retrieved_evidence_than_legacy_cap():
@@ -39797,7 +40307,7 @@ def _run(registry, skill_id, args):
 def test_all_expansion_skills_registered_and_agent_safe() -> None:
     registry = SkillRegistry()
     ids = {s["id"] for s in registry.list_skills()}
-    assert len(ids) == 186
+    assert len(ids) == 190
     for spec in expansion_tools.EXPANSION_SKILL_SPECS:
         assert spec[0] in ids
         assert spec[0] in SAFE_AGENT_SKILLS
@@ -39991,7 +40501,7 @@ class _LLM:
 def test_v13_skills_registered_safe_and_hints_run() -> None:
     registry = SkillRegistry()
     by_id = {s["id"]: s for s in registry.list_skills()}
-    assert len(by_id) == 186
+    assert len(by_id) == 190
     for skill_id in V13_IDS:
         assert skill_id in by_id and skill_id in SAFE_AGENT_SKILLS
         result = _run(registry, skill_id, json.loads(by_id[skill_id]["input_hint"]))
@@ -40112,7 +40622,7 @@ def _run(registry, skill_id, args):
 def test_v14_skills_registered_safe_and_hints_run() -> None:
     registry = SkillRegistry()
     by_id = {s["id"]: s for s in registry.list_skills()}
-    assert len(by_id) == 186
+    assert len(by_id) == 190
     for skill_id in V14_IDS:
         assert skill_id in by_id and skill_id in SAFE_AGENT_SKILLS
         result = _run(registry, skill_id, json.loads(by_id[skill_id]["input_hint"]))
@@ -40279,7 +40789,7 @@ def _run(registry, skill_id, args):
 def test_v15_skills_registered_safe_and_hints_run() -> None:
     registry = SkillRegistry()
     by_id = {s["id"]: s for s in registry.list_skills()}
-    assert len(by_id) == 186
+    assert len(by_id) == 190
     for skill_id in V15_IDS:
         assert skill_id in by_id and skill_id in SAFE_AGENT_SKILLS
         result = _run(registry, skill_id, json.loads(by_id[skill_id]["input_hint"]))
@@ -40717,7 +41227,7 @@ def _run(registry, skill_id, args):
 def test_v17_skills_registered_safe_and_hints_run() -> None:
     registry = SkillRegistry()
     by_id = {s["id"]: s for s in registry.list_skills()}
-    assert len(by_id) == 186
+    assert len(by_id) == 190
     for skill_id in V17_IDS:
         assert skill_id in by_id and skill_id in SAFE_AGENT_SKILLS
         result = _run(registry, skill_id, json.loads(by_id[skill_id]["input_hint"]))
@@ -41591,9 +42101,9 @@ def registry():
 
 # ---------------------------------------------------------------- counts/tools
 
-def test_counts_184_182(registry):
-    assert len(registry.list_skills()) == 186
-    assert len(SAFE_AGENT_SKILLS) == 184
+def test_counts_190_188(registry):
+    assert len(registry.list_skills()) == 190
+    assert len(SAFE_AGENT_SKILLS) == 188
     for skill_id in ("emotion_analyze", "tone_rewrite", "speech_script"):
         assert skill_id in SAFE_AGENT_SKILLS
 
@@ -41738,7 +42248,7 @@ def test_app_wires_last_user_message_everywhere():
 
 
 def test_html_v22_cards_and_counts():
-    assert "186 SKILLS" in HTML
+    assert "190 SKILLS" in HTML
     assert "EMOCIÓN Y VOZ · V22" in HTML
     # v30: las tarjetas abren la herramienta (data-tool), no un prompt.
     assert 'data-tool="emotion_analyze"' in HTML
@@ -41955,7 +42465,7 @@ def test_lab_safety_invariants_in_source():
 """v24: metodo de laboratorio integrado como habilidades puras
 (deep_task_scaffold, memory_recall_rank), directiva de criterios de
 aceptacion/evidencia en prompt_craft para tareas multiparte, y modo
---check (dry-run) del reconstructor. Conteos: 186 total / 184 seguras."""
+--check (dry-run) del reconstructor. Conteos: 190 total / 188 seguras."""
 import json
 import subprocess
 import sys
@@ -41980,9 +42490,9 @@ def registry():
 
 # ---------------------------------------------------------------- counts/tools
 
-def test_counts_186_184(registry):
-    assert len(registry.list_skills()) == 186
-    assert len(SAFE_AGENT_SKILLS) == 184
+def test_counts_190_188(registry):
+    assert len(registry.list_skills()) == 190
+    assert len(SAFE_AGENT_SKILLS) == 188
     for skill_id in ("deep_task_scaffold", "memory_recall_rank"):
         assert skill_id in SAFE_AGENT_SKILLS
 
@@ -42118,7 +42628,7 @@ def test_reconstructor_check_mode_writes_nothing(tmp_path):
 # --------------------------------------------------------------------- frontend
 
 def test_html_v24_cards_and_counts():
-    assert "186 SKILLS" in HTML
+    assert "190 SKILLS" in HTML
     assert "LABORATORIO · V24" in HTML
     # v30: las tarjetas abren la herramienta (data-tool), no un prompt.
     assert 'data-tool="deep_task_scaffold"' in HTML
@@ -43368,7 +43878,7 @@ botones data-lab pero el app.js cacheado era anterior a v29 y solo
 cableaba data-prompt; sin `?v=` en las URLs, el navegador sirve
 JS/CSS viejos de forma indefinida tras cada actualización.
 
-Fijado aquí: las 4 URLs de assets llevan ?v=38, la página raíz se
+Fijado aquí: las 4 URLs de assets llevan ?v=39, la página raíz se
 sirve con Cache-Control: no-cache, y el cableado data-lab/data-tool
 permanece en app.js.
 """
@@ -43383,7 +43893,7 @@ MAIN = (ROOT / "backend" / "main.py").read_text(encoding="utf-8")
 
 def test_assets_are_versioned():
     for asset in ("style.css", "emotion_voice.js", "face_expressions.js", "app.js"):
-        assert f"/static/{asset}?v=38" in HTML, asset
+        assert f"/static/{asset}?v=39" in HTML, asset
 
 
 def test_root_page_is_not_cached():
@@ -43877,7 +44387,176 @@ def test_received_test_batch_already_present():
                  "test_90_advanced_cognitive.py"):
         assert (ROOT / "tests" / name).is_file(), name
     # y el catálogo real sigue siendo 186 (las copias de 190 no entraron)
-    assert "186 SKILLS" in HTML
+    assert "190 SKILLS" in HTML
+
+===== ARCHIVO: JARVIS-H-10.7.0/tests/test_145_v39_runtime_capabilities.py =====
+"""v39: capacidades del entorno en tiempo de ejecución.
+
+Adoptado de la tanda recibida (``test_105_runtime_capabilities.py`` del
+paquete externo): en nuestro árbol ese módulo no existía, así que se
+implementó de verdad (`core/ops/runtime_capabilities.py` + las 4 skills
+de `core/skills/runtime_tools.py`) en vez de copiar el test a ciegas.
+Con ello el catálogo pasa de 186 a 190 skills *reales*; las copias de
+190 de test_116/117/118/119/122 coinciden ahora en la cifra, pero se
+conservan nuestras copias con el resto de aserciones verificadas.
+
+Contrato fijado: probes acotados (CUDA/torch, Playwright), informe de
+entorno y preflight de voz de solo lectura, sonda del LLM local solo
+contra loopback sin prompts ni redirecciones, e integridad del
+proyecto con ast.parse (nunca se ejecuta el código).
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from core.ops import runtime_capabilities as runtime_caps
+from core.ops.runtime_capabilities import (
+    build_environment_report,
+    build_project_integrity_report,
+    build_voice_preflight,
+    probe_browser,
+    probe_cuda,
+    probe_local_llm,
+)
+
+
+def test_probe_cuda_returns_bounded_shape():
+    result = probe_cuda()
+    assert set(result) >= {"available", "torch_installed", "torch_version", "devices", "detail"}
+    assert isinstance(result["available"], bool)
+    assert isinstance(result["devices"], list)
+    assert isinstance(result["detail"], str)
+
+
+def test_probe_browser_does_not_run_smoke_test_by_default():
+    result = probe_browser(run_smoke_test=False)
+    assert isinstance(result["playwright_installed"], bool)
+    assert isinstance(result["installed"], bool)
+    assert result["smoke_test"] == {
+        "attempted": False, "passed": False, "detail": "No solicitado."
+    }
+
+
+def test_environment_report_is_read_only_and_has_expected_sections(tmp_path: Path):
+    report = build_environment_report(project_root=tmp_path, voice_status={})
+    assert {"host", "hardware", "voice", "browser", "build", "checks", "summary", "notes"} <= set(report)
+    assert report["summary"]["check_count"] == len(report["checks"])
+    assert all(item["status"] in {"ok", "warn", "error"} for item in report["checks"])
+    assert not (tmp_path / "data").exists()
+    assert not (tmp_path / "runtime").exists()
+
+
+def test_voice_preflight_contains_only_voice_and_gpu_checks(tmp_path: Path):
+    report = build_voice_preflight(project_root=tmp_path, voice_status={})
+    assert set(report) == {"voice", "cuda", "checks", "summary", "notes"}
+    assert {item["id"] for item in report["checks"]} <= {"cuda", "rvc", "xtts", "piper", "audio"}
+
+
+def test_report_handles_broken_optional_environment_without_raising(tmp_path: Path):
+    status = {
+        "enabled": True,
+        "ready": False,
+        "device": "cuda",
+        "paths": {
+            "rvc_root": "vendor/RVC",
+            "model": "voice/model.pth",
+            "index": "voice/model.index",
+            "xtts_model": "models/xtts/model.pth",
+            "xtts_config": "models/xtts/config.json",
+            "piper_model": "models/piper/model.onnx",
+        },
+    }
+    report = build_environment_report(project_root=tmp_path, voice_status=status)
+    assert report["voice"]["mr_puzzles_enabled"] is True
+    assert report["voice"]["mr_puzzles_ready"] is False
+    assert report["voice"]["rvc"]["ready"] is False
+    assert report["voice"]["xtts"]["ready"] is False
+    assert report["voice"]["piper"]["ready"] is False
+
+
+def test_capability_auditor_skills_are_registered_and_agent_safe():
+    from core.brain.tools import SAFE_AGENT_SKILLS
+    from core.skills.registry import SkillRegistry
+
+    registry = SkillRegistry()
+    skill_ids = {item["id"] for item in registry.list_skills()}
+    expected = {"runtime_capability_audit", "voice_stack_preflight", "local_llm_preflight", "project_integrity_audit"}
+    assert expected <= skill_ids
+    assert expected <= SAFE_AGENT_SKILLS
+    voice = registry.run("voice_stack_preflight", {})
+    payload = voice.get("result", voice)
+    assert "voice" in payload and "cuda" in payload and "checks" in payload
+    llm = registry.run("local_llm_preflight", {})
+    assert "reachable" in llm.get("result", llm)
+    project = registry.run("project_integrity_audit", {"node_check": False})
+    assert "python_files" in project.get("result", project)
+
+
+def test_local_llm_probe_refuses_remote_hosts_without_network(monkeypatch):
+    def fail_if_called(*args, **kwargs):
+        raise AssertionError("No debe salir a la red")
+    monkeypatch.setattr(runtime_caps, "build_opener", fail_if_called)
+    result = probe_local_llm({"ollama": {"base_url": "https://example.com/v1"}, "models": {"primary": "llama3:8b"}})
+    assert result["checked"] is False
+    assert result["reachable"] is False
+    assert "loopback" in result["detail"]
+
+
+def test_local_llm_probe_lists_models_without_sending_prompts(monkeypatch):
+    class FakeResponse:
+        status = 200
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def read(self, limit):
+            return json.dumps({"models": [{"name": "llama3:8b"}]}).encode()
+    calls = []
+    class FakeOpener:
+        def open(self, request, timeout):
+            calls.append((request.full_url, request.get_method(), timeout))
+            return FakeResponse()
+    monkeypatch.setattr(runtime_caps, "build_opener", lambda handler: FakeOpener())
+    result = probe_local_llm({"ollama": {"base_url": "http://127.0.0.1:11434/v1"}, "models": {"primary": "llama3:8b"}})
+    assert result["reachable"] is True and result["model_available"] is True
+    assert calls == [("http://127.0.0.1:11434/api/tags", "GET", 1.5)]
+
+
+def test_project_integrity_report_finds_syntax_errors_without_executing(tmp_path: Path):
+    (tmp_path / "core").mkdir()
+    (tmp_path / "core" / "good.py").write_text("VALUE = 42\n", encoding="utf-8")
+    (tmp_path / "core" / "bad.py").write_text("def broken(:\n", encoding="utf-8")
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "config.yaml").write_text("app:\n  port: 8000\n", encoding="utf-8")
+    report = build_project_integrity_report(tmp_path)
+    assert report["python_files"] == 2
+    assert report["python_errors"] == 1
+    assert report["yaml_files"] == 1
+    assert report["yaml_errors"] == 0
+    assert any(item["id"] == "python_syntax" and item["status"] == "error" for item in report["checks"])
+    assert not (tmp_path / "__pycache__").exists()
+
+
+def test_environment_report_can_add_opt_in_local_llm_and_project_audit(tmp_path: Path):
+    report = build_environment_report(
+        project_root=tmp_path,
+        config={"ollama": {"base_url": "http://example.com/v1"}},
+        voice_status={}, probe_llm=True, project_audit=True,
+    )
+    assert report["local_llm"]["checked"] is False
+    assert report["project_integrity"] is not None
+    ids = {item["id"] for item in report["checks"]}
+    assert "local_llm" in ids and "project_python_syntax" in ids
+
+
+def test_local_llm_probe_does_not_follow_redirects(monkeypatch):
+    from urllib.error import HTTPError
+    class FakeOpener:
+        def open(self, request, timeout):
+            raise HTTPError(request.full_url, 302, "redirect blocked", {}, None)
+    monkeypatch.setattr(runtime_caps, "build_opener", lambda handler: FakeOpener())
+    result = probe_local_llm({"ollama": {"base_url": "http://localhost:11434/v1"}, "models": {"primary": "llama3:8b"}})
+    assert result["reachable"] is False
+    assert result["http_status"] == 302
 
 ===== ARCHIVO: JARVIS-H-10.7.0/tests/test_67_toolbox_and_attachments.py =====
 import os
@@ -44568,7 +45247,7 @@ def test_three_recovered_74_skills_are_registered_and_operational():
     assert keywords['result']['keywords'][0]['term'] == 'datos'
 
 def test_skill_registry_total_is_172():
-    assert len(SkillRegistry().list_skills()) == 186
+    assert len(SkillRegistry().list_skills()) == 190
 
 ===== ARCHIVO: JARVIS-H-10.7.0/tests/test_80_adaptive_evolution.py =====
 from __future__ import annotations
@@ -44721,7 +45400,7 @@ def test_adaptation_summary_is_transparent_about_limits(tmp_path, monkeypatch):
     registry = make_registry(tmp_path, monkeypatch)
     registry.run("calculator", {"expression": "1+1"})
     summary = registry.evolution_summary()
-    assert summary["registered_skills"] == 186
+    assert summary["registered_skills"] == 190
     assert summary["uses"] == 1
     assert summary["code_mutation"] is False
     assert summary["permissions_mutation"] is False
@@ -45680,7 +46359,7 @@ def test_game_project_audit_is_bounded_and_ignores_symlink_files(tmp_path):
 
 def test_game_audit_is_registered_and_explicitly_allowlisted():
     registry = SkillRegistry()
-    assert len(registry.list_skills()) == 186
+    assert len(registry.list_skills()) == 190
     assert "game_code_audit" in SAFE_AGENT_SKILLS
     result = registry.run("game_code_audit", {
         "source": 'const canvas=document.querySelector("canvas"); function loop(dt){ requestAnimationFrame(loop); }',
@@ -46370,7 +47049,7 @@ def test_runtime_status_and_memory_learning_endpoints():
 
         skills = client.get("/api/skills")
         assert skills.status_code == 200
-        assert skills.json()["count"] == 186
+        assert skills.json()["count"] == 190
         assert {"calculator", "text_diff", "hash_text", "base64_codec", "csv_to_json", "json_diff", "url_inspector"}.issubset({item["id"] for item in skills.json()["skills"]})
 
         insights = client.get("/api/memory/learning-insights")

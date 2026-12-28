@@ -27,6 +27,7 @@ from core.skills import v18_tools
 from core.skills import v19_tools
 from core.skills import v20_tools
 from core.skills import v22_tools
+from core.skills import runtime_tools
 from core.skills import v24_tools
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlencode, urlsplit
@@ -381,6 +382,12 @@ class SkillRegistry:
             ))
         # v24 toolset: 2 skills (see v24_tools).
         for skill_id, name, category, description, hint, executor in v24_tools.V24_SKILL_SPECS:
+            self._register(Skill(
+                skill_id, name, category, description,
+                json.dumps(hint, ensure_ascii=False), executor,
+            ))
+        # v39 toolset: 4 runtime capability skills (see runtime_tools).
+        for skill_id, name, category, description, hint, executor in runtime_tools.RUNTIME_SKILL_SPECS:
             self._register(Skill(
                 skill_id, name, category, description,
                 json.dumps(hint, ensure_ascii=False), executor,

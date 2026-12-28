@@ -624,3 +624,20 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   cifra falsa de 190 skills frente a las 186 reales y no se adoptaron.
   ZIP completo `JARVIS-H-10.7.0-v38-completo.zip` (349 archivos,
   12,14 MB) con instalación limpia verificada.
+- **v39 — capacidades del entorno (el «190» ahora es real).** La tanda
+  recibida (test_104…122) se verificó por md5/diff: 10 idénticos ya
+  integrados; 8 obsoletos/inflados rechazados (sprites 320 en
+  test_106/111, layout pre-v38 en test_109, conteo 190 sin
+  fundamento en test_116/117/118/119/122). El único archivo nuevo,
+  `test_105_runtime_capabilities.py`, probaba un módulo y 4 skills
+  que no existían en nuestro árbol: se implementaron de verdad
+  (`core/ops/runtime_capabilities.py` + `core/skills/runtime_tools.py`):
+  sonda CUDA/torch, navegador Playwright, informe de entorno y
+  preflight de voz de solo lectura, sonda del LLM local solo-loopback
+  (GET /api/tags, sin prompts ni redirecciones) e integridad del
+  proyecto con ast.parse sin ejecutar código. Catálogo: **190 skills
+  / 188 seguras** (las cifras 186/184 de 16 archivos de tests y del
+  HTML se actualizaron). Suite **800 passed**; pruebas adoptadas en
+  `tests/test_145_v39_runtime_capabilities.py`. ZIP completo
+  `JARVIS-H-10.7.0-v39-completo.zip` (352 archivos, 12,15 MB) con
+  instalación limpia verificada (la API sirve las 190).

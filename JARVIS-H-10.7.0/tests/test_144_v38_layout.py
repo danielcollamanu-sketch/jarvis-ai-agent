@@ -84,4 +84,4 @@ def test_received_test_batch_already_present():
                  "test_90_advanced_cognitive.py"):
         assert (ROOT / "tests" / name).is_file(), name
     # y el catálogo real sigue siendo 186 (las copias de 190 no entraron)
-    assert "186 SKILLS" in HTML
+    assert "190 SKILLS" in HTML

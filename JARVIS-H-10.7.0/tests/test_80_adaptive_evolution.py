@@ -148,7 +148,7 @@ def test_adaptation_summary_is_transparent_about_limits(tmp_path, monkeypatch):
     registry = make_registry(tmp_path, monkeypatch)
     registry.run("calculator", {"expression": "1+1"})
     summary = registry.evolution_summary()
-    assert summary["registered_skills"] == 186
+    assert summary["registered_skills"] == 190
     assert summary["uses"] == 1
     assert summary["code_mutation"] is False
     assert summary["permissions_mutation"] is False

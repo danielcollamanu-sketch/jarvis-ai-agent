@@ -65,6 +65,10 @@ SAFE_AGENT_SKILLS = frozenset({
     "emotion_analyze", "tone_rewrite", "speech_script",
     # v24 tools (reviewed: pure lab-method scaffolding/ranking, no I/O):
     "deep_task_scaffold", "memory_recall_rank",
+    # v39 runtime capabilities (reviewed: read-only probes; the LLM probe is
+    # loopback-only, sends no prompts and follows no redirects):
+    "runtime_capability_audit", "voice_stack_preflight", "local_llm_preflight",
+    "project_integrity_audit",
 })
 
 
