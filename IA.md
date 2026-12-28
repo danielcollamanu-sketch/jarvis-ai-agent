@@ -868,3 +868,24 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   `docs/MEJORA_INTEGRAL_V49.md`. ZIP completo
   `JARVIS-H-10.7.0-v49-completo.zip` (378 entradas, 12,26 MB) y TXT
   (320 archivos) con instalacion limpia verificada.
+- **v50 — segunda capa estetica, mismo orden (orden repetida).** Nueva
+  pasada de acabado solo de pintura tras el bloque v49: halos radiales
+  ambientales en la carcasa, seleccion de texto violeta, resplandor
+  dorado en la marca (drop-shadow sobre el degradado recortado) y en el
+  emblema, linea superior de panel violeta→dorado y cabeceras con
+  lavado violeta, aura interior del escenario de llegada, vineta
+  profunda con filo luminoso en la pantalla del personaje, borde en
+  degradado de doble capa (padding-box/border-box) en las tarjetas del
+  lanzador que se intensifica al hover, brillo en iconos, pestana
+  activa dorada con subrayado, campos hundidos con sombra interior mas
+  el halo de foco, mini botones y boton de peligro con elevacion y
+  resplandores propios, primario de tres paradas, marco del juego y de
+  la paleta Ctrl+K con sombra profunda y foco visible dorado global.
+  DOM intacto (487 ids), orden v38 intacto, capa v49 conservada, sin
+  propiedades de layout en ninguno de los dos bloques (test_155 y
+  test_156), sin blur ni transiciones genericas, todo bajo el kill
+  switch global de prefers-reduced-motion. Assets ?v=50. Suite **888
+  passed**; guia en `docs/MEJORA_INTEGRAL_V50.md`; MANIFEST repara la
+  doc v49 omitida (230 entradas). ZIP completo
+  `JARVIS-H-10.7.0-v50-completo.zip` (380 entradas, 12,27 MB) y TXT
+  (322 archivos) con instalacion limpia verificada.

@@ -1103,3 +1103,36 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--violet-glow)}
 ::-webkit-scrollbar-thumb{background:var(--line-bright);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
 ::-webkit-scrollbar-thumb:hover{background:var(--violet)}
 
+/* ============================================================================
+   v50 — segunda capa de acabado visual, mismo DOM y mismo orden. Solo
+   pintura (fondos, sombras, bordes, filtros); ninguna propiedad de
+   reparto ni de posicion. Sin desenfoque de fondo ni animaciones
+   genericas (anti-glitch v35); todo muere con el bloque global de
+   prefers-reduced-motion ya existente.
+   ============================================================================ */
+::selection{background:rgba(88,56,150,.55);color:#fff6e0}
+.app-shell{background-image:radial-gradient(ellipse at 50% -8%,rgba(88,56,150,.16),transparent 55%),radial-gradient(ellipse at 96% 100%,rgba(240,198,126,.07),transparent 45%)}
+.brand-name{filter:drop-shadow(0 0 14px rgba(240,198,126,.28))}
+.brand-mark{box-shadow:0 0 34px rgba(169,127,232,.5),inset 0 0 16px rgba(169,127,232,.15)}
+.panel:before{background:linear-gradient(90deg,var(--violet),var(--gold) 72%,transparent)}
+.panel-heading{background:linear-gradient(90deg,rgba(88,56,150,.16),transparent 72%)}
+.arrival-stage{box-shadow:0 20px 55px rgba(5,4,13,.55),inset 0 1px rgba(255,255,255,.08),inset 0 0 70px rgba(88,56,150,.14)}
+.face-screen{box-shadow:inset 0 0 0 1px rgba(169,127,232,.16),inset 0 -26px 42px -18px rgba(0,0,0,.6)}
+.tool-launch-card{border:1px solid transparent;background:linear-gradient(155deg,#1e1729,#130e20) padding-box,linear-gradient(140deg,rgba(169,127,232,.55),rgba(240,198,126,.4)) border-box}
+.tool-launch-card:hover{background:linear-gradient(155deg,#261c3a,#171126) padding-box,linear-gradient(140deg,var(--violet),var(--gold)) border-box}
+.tool-launch-icon,.cap-icon{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 8px rgba(0,0,0,.35)}
+.tools-bar .nav-tab.active{box-shadow:0 4px 14px rgba(0,0,0,.35),0 0 16px rgba(240,198,126,.22),inset 0 -2px 0 var(--gold)}
+input,select,textarea{box-shadow:inset 0 2px 10px rgba(0,0,0,.4)}
+input:focus,select:focus,textarea:focus{box-shadow:inset 0 2px 10px rgba(0,0,0,.4),0 0 0 3px var(--violet-glow)}
+.mini-button{transition:transform .16s var(--ease-out),border-color .16s,background .16s,box-shadow .16s}
+.mini-button:hover{transform:translateY(-1px);border-color:var(--violet-soft);box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.danger-button{transition:transform .16s var(--ease-out),border-color .16s,background .16s,box-shadow .16s}
+.danger-button:hover{border-color:#e06575;box-shadow:0 0 18px rgba(224,49,49,.35)}
+.primary-button{background:linear-gradient(130deg,#6d4bb0,#4a3676 55%,#5b4370);box-shadow:0 8px 22px rgba(109,75,176,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+.primary-button:hover{filter:brightness(1.15) saturate(1.1)}
+.cognition-meter i{filter:brightness(1.15)}
+.lab-game-frame{box-shadow:0 18px 44px rgba(2,0,10,.6),0 0 0 1px var(--line-soft)}
+.command-palette-box{box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 1px var(--line-bright),inset 0 1px 0 rgba(255,255,255,.08)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+
