@@ -8,192 +8,192 @@
       "label": "Neutral",
       "file": "neutral.png",
       "sheet_cell": "r11c8",
-      "sha256": "b3a601dce1515b079196c382c1a1c017364fa6c71717742524de4f0ab1275bf1",
-      "size_bytes": 50129
+      "sha256": "442f3b219eb86267dfefaf4f3ed791fb2e4fd21e772d06e468eeea12268e858a",
+      "size_bytes": 133467
     },
     "thinking": {
       "url": "/static/facepacks/imported/thinking.png",
       "label": "Pensando",
       "file": "thinking.png",
       "sheet_cell": "r3c2",
-      "sha256": "16e1d32b7624db0362f0009a3a355df257b704328ace83290e277a525d5d789f",
-      "size_bytes": 69112
+      "sha256": "2227f21e327cd178937d80f2c015595d6c07e3a71c8973f6ef0cbdfd45a964f3",
+      "size_bytes": 203656
     },
     "curious": {
       "url": "/static/facepacks/imported/curious.png",
       "label": "Curioso",
       "file": "curious.png",
       "sheet_cell": "r12c11",
-      "sha256": "dd34b0affa87bfc2e4576d73da29eb1fbbebf8d19220b99be19add31f8dcb017",
-      "size_bytes": 87521
+      "sha256": "0cf1b3167630e3f897a8a611ee66ff6848bef345ab4e36c62d186bb5dc30fe27",
+      "size_bytes": 285402
     },
     "playful": {
       "url": "/static/facepacks/imported/playful.png",
       "label": "Travieso",
       "file": "playful.png",
       "sheet_cell": "r7c0",
-      "sha256": "09abcbf313b4118b684efa326cfd5ce1c376d63f344686061f26a1734722343b",
-      "size_bytes": 72786
+      "sha256": "2ce87a8f2f26b309729a3919a958221c35343d402002858fd0fff0bf7d836ccf",
+      "size_bytes": 211382
     },
     "smug": {
       "url": "/static/facepacks/imported/smug.png",
       "label": "Presumido",
       "file": "smug.png",
       "sheet_cell": "r2c11",
-      "sha256": "75c35dcb47858da681cad302f29523dcb92e93cc417c9b3310d95aa5bb8651c8",
-      "size_bytes": 83037
+      "sha256": "99b5cbbece3cbc7ff5ebb0249514b41c31cf0defae25349856d076d7e7e678cd",
+      "size_bytes": 261307
     },
     "happy": {
       "url": "/static/facepacks/imported/happy.png",
       "label": "Feliz",
       "file": "happy.png",
       "sheet_cell": "r3c12",
-      "sha256": "ca636dfa53c90f47fb90a42493c56e6399189695676eb5a7296373e1b2dd7f51",
-      "size_bytes": 74089
+      "sha256": "c4251eca306307644543528daa35ab41c7f9ca578f22b955d04872830bf485d0",
+      "size_bytes": 224429
     },
     "surprised": {
       "url": "/static/facepacks/imported/surprised.png",
       "label": "Sorprendido",
       "file": "surprised.png",
       "sheet_cell": "r2c10",
-      "sha256": "0b9f0825e62a6be23596d5126967513577604ab5fd167aed764b84e03f7d4f7d",
-      "size_bytes": 63546
+      "sha256": "026825030f3f47e2366051ca482f32231f971a84ba58c9a37ef8544acb7c0bda",
+      "size_bytes": 180736
     },
     "concerned": {
       "url": "/static/facepacks/imported/concerned.png",
       "label": "Preocupado",
       "file": "concerned.png",
       "sheet_cell": "r10c16",
-      "sha256": "efd6d0b79b03cd2981977466d17db8051b2432dc0d9bb311cbddf1e5437ebed4",
-      "size_bytes": 73386
+      "sha256": "0eca501e349a69b301a21f20954ef52e913dfdc2e845eb1c41eb954c6b6cc569",
+      "size_bytes": 222003
     },
     "confident": {
       "url": "/static/facepacks/imported/confident.png",
       "label": "Seguro",
       "file": "confident.png",
       "sheet_cell": "r3c4",
-      "sha256": "a2871e2c9e53df3ead025e4e9df78b2e3ab36d16c2e6a481d95a1a8604792b57",
-      "size_bytes": 57974
+      "sha256": "95b3b1985d714c0266acabe51790f6c51aaa6862b75a83c1fdcd02a9977f79b0",
+      "size_bytes": 169159
     },
     "triumphant": {
       "url": "/static/facepacks/imported/triumphant.png",
       "label": "Triunfal",
       "file": "triumphant.png",
       "sheet_cell": "r3c15",
-      "sha256": "ae17e18a111f872e347d83163c47692b483fe2a35e6e1c95c00ad8a685ebf2ab",
-      "size_bytes": 75527
+      "sha256": "388382eabe08e6a8356abaf76128af786ff622e9826aa2fe82471837968b2a6f",
+      "size_bytes": 228647
     },
     "skeptical": {
       "url": "/static/facepacks/imported/skeptical.png",
       "label": "Escéptico",
       "file": "skeptical.png",
       "sheet_cell": "r2c15",
-      "sha256": "9d7b240a8ada7829fc96fb07ec50bdb374cc02c09e4c2c8c16def2c1d3ba7b0f",
-      "size_bytes": 61223
+      "sha256": "47e6c8c026d3da832a3889a247e18ede02104fa268cd4f81aff1ebb565988e10",
+      "size_bytes": 181307
     },
     "laughing": {
       "url": "/static/facepacks/imported/laughing.png",
       "label": "Riendo",
       "file": "laughing.png",
       "sheet_cell": "r9c13",
-      "sha256": "9fdc6f84bc7973d3635074df36ea37283d6055f0c7199fe0dd03de6e7e4ffc23",
-      "size_bytes": 77497
+      "sha256": "6fb4b169511493a5af169991ebf16a4b90b37e67156256015adcb6eba4d47902",
+      "size_bytes": 235761
     },
     "irritated": {
       "url": "/static/facepacks/imported/irritated.png",
       "label": "Molesto",
       "file": "irritated.png",
       "sheet_cell": "r6c2",
-      "sha256": "329d1a564b306f7ca4fe5cb3b99ed681a67b2a720322caa1efae276f594078e8",
-      "size_bytes": 95365
+      "sha256": "3b2c55936258a36d6cf5066c848802ab37f3efaf7ea1e414b1b88b0bc3d84d4b",
+      "size_bytes": 308401
     },
     "scheming": {
       "url": "/static/facepacks/imported/scheming.png",
       "label": "Calculador",
       "file": "scheming.png",
       "sheet_cell": "r3c16",
-      "sha256": "933f80eefbf87a83e21bac59e35195ee4c54717ea61898c02af24712b40313eb",
-      "size_bytes": 75250
+      "sha256": "970894c371e55a512be606316642a158b9c57b170e4501cede889bed69f8763b",
+      "size_bytes": 242542
     },
     "wink": {
       "url": "/static/facepacks/imported/wink.png",
       "label": "Guiño",
       "file": "wink.png",
       "sheet_cell": "r2c3",
-      "sha256": "4e2438aafc3791de1653aa53a2800374b8238ca63019c0180bd1f8418355146a",
-      "size_bytes": 88248
+      "sha256": "7e681737c36ed6189c8a75a3d1e8fccab8a947ab450c84fe314c5bb45965d514",
+      "size_bytes": 283663
     },
     "disappointed": {
       "url": "/static/facepacks/imported/disappointed.png",
       "label": "Decepcionado",
       "file": "disappointed.png",
       "sheet_cell": "r6c4",
-      "sha256": "ea50c8c28a372b682aebe691ad3644699e23eebdbcbc642b22e0d2a96c1617ce",
-      "size_bytes": 73156
+      "sha256": "7c8be9373150e536207e6b61ccdea180fabd3e63be042381f47d9bda25aaf5e5",
+      "size_bytes": 222559
     },
     "maniacal": {
       "url": "/static/facepacks/imported/maniacal.png",
       "label": "Maníaco",
       "file": "maniacal.png",
       "sheet_cell": "r0c5",
-      "sha256": "08faa0e0f592d23c576bb719cb8c9d6a595f748eb63d71341e64709e33db29ee",
-      "size_bytes": 87656
+      "sha256": "2de3e701a5f04ee287d43d0932052825cb736a3589f301f9c6c316f3929b78e0",
+      "size_bytes": 277767
     },
     "narcissistic": {
       "url": "/static/facepacks/imported/narcissistic.png",
       "label": "Vanidoso",
       "file": "narcissistic.png",
       "sheet_cell": "r10c3",
-      "sha256": "85696a11b99b7a71691c4c0e3a0a52d46b15f4c5707e13143f016b87f323987f",
-      "size_bytes": 81361
+      "sha256": "5d5b5ff3395cff52dc794d1335ca737a711d4408397c839d860cbe19ad2fb665",
+      "size_bytes": 245768
     },
     "sadistic": {
       "url": "/static/facepacks/imported/sadistic.png",
       "label": "Villanesco",
       "file": "sadistic.png",
       "sheet_cell": "r9c11",
-      "sha256": "715e2308b2467ac937828b23da339feadd6a6bd73380a618eccfa4dd50f15c37",
-      "size_bytes": 78053
+      "sha256": "92fe8f4c94bcf1afc180be5f65bb42ee1bbb23e5b0f8d712c38df68b4dc51c16",
+      "size_bytes": 242617
     },
     "shocked": {
       "url": "/static/facepacks/imported/shocked.png",
       "label": "Atónito",
       "file": "shocked.png",
       "sheet_cell": "r6c12",
-      "sha256": "bba77ba1aa26aeb53cc4516569716ae15df37ccc0b3625d54e860ca3eb3465c6",
-      "size_bytes": 72087
+      "sha256": "10f58606de4c45c2516e6fff5a93bc4551b28b6f126aac6c6aa3ebc931efa4b9",
+      "size_bytes": 223583
     },
     "clenched": {
       "url": "/static/facepacks/imported/clenched.png",
       "label": "Dientes apretados",
       "file": "clenched.png",
       "sheet_cell": "r12c16",
-      "sha256": "4473cf44f3e84972c86fa8d294b09c5fd35ce97383e6f51d8d5a885e1f375842",
-      "size_bytes": 88780
+      "sha256": "fcc4ea168d90cb130c8a0f808697f241f37e2a9a297029c79e2f7c46038d918b",
+      "size_bytes": 283818
     },
     "insane": {
       "url": "/static/facepacks/imported/insane.png",
       "label": "Caótico",
       "file": "insane.png",
       "sheet_cell": "r2c13",
-      "sha256": "18a253586a459cb0de5986964c3fd5123d2bee537474f2758eb9e2d657ee2a40",
-      "size_bytes": 84166
+      "sha256": "b2f6355d51fdc6dd76668a48fda9575f777ffd6e17dc60958d2875d4351c65fc",
+      "size_bytes": 259032
     },
     "blushing": {
       "url": "/static/facepacks/imported/blushing.png",
       "label": "Sonrojado",
       "file": "blushing.png",
       "sheet_cell": "r10c0",
-      "sha256": "d319eddecaedec775ae10d96d10cb7e41bcc82e532ef4a90030e5396868b451d",
-      "size_bytes": 78711
+      "sha256": "ec3ffd0289761fe6470b77381896e7ca83956bc54d9bd1aa98cb5c8cbb485887",
+      "size_bytes": 239847
     },
     "proud": {
       "url": "/static/facepacks/imported/proud.png",
       "label": "Orgulloso",
       "file": "proud.png",
       "sheet_cell": "r9c14",
-      "sha256": "39b7a01666986da2006b0c2f1a1cdc258a027ade6a2033ba59b10748d34b0995",
-      "size_bytes": 84420
+      "sha256": "e5ee34cde5838acd7ba562bef040041fed45c8a57a07b4f7a884a615ef53e360",
+      "size_bytes": 259791
     }
   },
   "state_map": {

@@ -1,5 +1,5 @@
 ================================================================================
-  JARVIS-H 10.7.0 (VERSION v33) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
+  JARVIS-H 10.7.0 (VERSION v34) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
 ================================================================================
 Este archivo .txt contiene TODOS los archivos de texto del proyecto JARVIS-H
 (codigo Python/JS/HTML/CSS, pruebas, documentacion y configuracion), para que
@@ -12,7 +12,7 @@ Cada archivo del proyecto viene precedido por una linea separadora asi:
 seguido del contenido completo del archivo, tal cual esta en el proyecto.
 Los archivos estan ordenados: raiz, backend, core (cerebro y herramientas),
 frontend (interfaz), engine, tools, voice, config, assets de texto, tests
-y docs (historial de versiones v16 a v33).
+y docs (historial de versiones v16 a v34).
 
 QUE NO ESTA EN ESTE TEXTO (son archivos binarios, van en el ZIP/7z de GitHub)
 -----------------------------------------------------------------------------
@@ -33,7 +33,7 @@ navegador, estudios de creacion y modo online/offline. Incluye jarvis_lab.py (la
 plan/borrador/revision/final con memoria aprobada por el usuario) y
 tools/reconstruir_jarvis.py (reconstruye este proyecto desde este mismo
 documento). Incluye ademas las habilidades deep_task_scaffold y memory_recall_rank.
-766 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. v32: paleta de comandos Ctrl+K (labs, vistas y 186 habilidades), persistencia de vista/lab tras recargar, badge vivo del motor y Ctrl+Enter en el ejecutor; ZIP completo verificado con instalacion limpia en Python. v33: juego 2D Engine Lab jugable en el laboratorio de juegos y documentacion de personalidad, voz y seguridad integrada. Edicion Produccion: python main.py --doctor (preflight),
+771 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. v32: paleta de comandos Ctrl+K (labs, vistas y 186 habilidades), persistencia de vista/lab tras recargar, badge vivo del motor y Ctrl+Enter en el ejecutor; ZIP completo verificado con instalacion limpia en Python. v33: juego 2D Engine Lab jugable en el laboratorio de juegos y documentacion de personalidad, voz y seguridad integrada. v34: interfaz anti-glitch (movimiento suave, reduced-motion, iframe perezoso), sprites 640x640 con realce y juego con 3 niveles, dash, sonido, record y controles tactiles. Edicion Produccion: python main.py --doctor (preflight),
 logs rotativos, /healthz y /readyz, token de API opcional, Dockerfile,
 docker-compose.yml, servicio systemd y guia docs/PRODUCTION.md.
 
@@ -27518,8 +27518,23 @@ function openLab(id, opts = {}) {
   else if (id === 'pc_control') loadLabPc();
   else if (id === 'voice') loadLabVoice();
   else if (id === 'projects') loadLabProjects();
+  if (id === 'game') ensureGameFrameLoaded(false);
   logActivity(`Laboratorio abierto: ${info.title}.`);
 }
+function ensureGameFrameLoaded(forceReload) {
+  const frame = document.getElementById('lab-game-frame');
+  if (!frame || !frame.dataset || !frame.dataset.src) return;
+  if (forceReload) {
+    frame.src = `${frame.dataset.src}?v=${Date.now()}`;
+    frame.dataset.loaded = '1';
+    return;
+  }
+  if (!frame.dataset.loaded) {
+    frame.src = frame.dataset.src;
+    frame.dataset.loaded = '1';
+  }
+}
+document.getElementById('lab-game-reload')?.addEventListener('click', () => ensureGameFrameLoaded(true));
 document.querySelectorAll('[data-lab]').forEach((button) => {
   button.addEventListener('click', () => openLab(button.dataset.lab));
 });
@@ -30177,6 +30192,9 @@ refreshFaceAssetManager();
   function clearPreview() {
     if (previewTimer !== null) { global.clearTimeout(previewTimer); previewTimer = null; }
   }
+  function preloadSprite(url) {
+    try { const im = new global.Image(); im.decoding = 'async'; im.src = url; } catch (_) { /* no-op */ }
+  }
   function renderOriginalSprite(refs, state) {
     if (!refs.face) return;
     // Imported user textures are facial/screen assets. The bundled pack contains full avatar portraits.
@@ -30252,6 +30270,12 @@ refreshFaceAssetManager();
       : sheetCount ? `${sheetCount} SPRITES DE TU HOJA · ${bundledCount} DE BASE · PRIORIDAD A LOS IMPORTADOS`
       : bundledCount ? `${bundledCount} EXPRESIONES INCLUIDAS · LISTAS DESDE EL PRIMER INICIO`
       : 'SIN PAQUETE VISUAL · FALLBACK CSS ACTIVO';
+    for (const asset of [...Object.values(bundledAssets), ...Object.values(sheetAssets), ...Object.values(originalAssets)]) {
+      if (asset && typeof asset.url === 'string') {
+        const rev = String(asset.sha256 || asset.size_bytes || 'v1').slice(0, 20);
+        preloadSprite(`${asset.url}?v=${encodeURIComponent(rev)}`);
+      }
+    }
     renderOriginalSprite(refs, current);
     return { available: importedCount + bundledCount + sheetCount > 0, count: importedCount + bundledCount + sheetCount,
       imported_count: importedCount, bundled_count: bundledCount, sheet_imported_count: sheetCount, manifest: userManifest || sheetManifest || bundledManifest };
@@ -30486,7 +30510,7 @@ refreshFaceAssetManager();
       const refs = elements();
       if (!refs.face || !['neutral','thinking','curious','confident'].includes(current)) return;
       refs.face.dataset.blink = 'true';
-      global.setTimeout(() => { if (refs.face) refs.face.removeAttribute('data-blink'); }, 135);
+      global.setTimeout(() => { if (refs.face) refs.face.removeAttribute('data-blink'); }, 240);
     }, 5200);
   }
   // ---- Autonomy: the avatar acts on its own while speaking / on idle ----
@@ -30618,192 +30642,192 @@ refreshFaceAssetManager();
       "label": "Neutral",
       "file": "neutral.png",
       "sheet_cell": "r11c8",
-      "sha256": "b3a601dce1515b079196c382c1a1c017364fa6c71717742524de4f0ab1275bf1",
-      "size_bytes": 50129
+      "sha256": "442f3b219eb86267dfefaf4f3ed791fb2e4fd21e772d06e468eeea12268e858a",
+      "size_bytes": 133467
     },
     "thinking": {
       "url": "/static/facepacks/imported/thinking.png",
       "label": "Pensando",
       "file": "thinking.png",
       "sheet_cell": "r3c2",
-      "sha256": "16e1d32b7624db0362f0009a3a355df257b704328ace83290e277a525d5d789f",
-      "size_bytes": 69112
+      "sha256": "2227f21e327cd178937d80f2c015595d6c07e3a71c8973f6ef0cbdfd45a964f3",
+      "size_bytes": 203656
     },
     "curious": {
       "url": "/static/facepacks/imported/curious.png",
       "label": "Curioso",
       "file": "curious.png",
       "sheet_cell": "r12c11",
-      "sha256": "dd34b0affa87bfc2e4576d73da29eb1fbbebf8d19220b99be19add31f8dcb017",
-      "size_bytes": 87521
+      "sha256": "0cf1b3167630e3f897a8a611ee66ff6848bef345ab4e36c62d186bb5dc30fe27",
+      "size_bytes": 285402
     },
     "playful": {
       "url": "/static/facepacks/imported/playful.png",
       "label": "Travieso",
       "file": "playful.png",
       "sheet_cell": "r7c0",
-      "sha256": "09abcbf313b4118b684efa326cfd5ce1c376d63f344686061f26a1734722343b",
-      "size_bytes": 72786
+      "sha256": "2ce87a8f2f26b309729a3919a958221c35343d402002858fd0fff0bf7d836ccf",
+      "size_bytes": 211382
     },
     "smug": {
       "url": "/static/facepacks/imported/smug.png",
       "label": "Presumido",
       "file": "smug.png",
       "sheet_cell": "r2c11",
-      "sha256": "75c35dcb47858da681cad302f29523dcb92e93cc417c9b3310d95aa5bb8651c8",
-      "size_bytes": 83037
+      "sha256": "99b5cbbece3cbc7ff5ebb0249514b41c31cf0defae25349856d076d7e7e678cd",
+      "size_bytes": 261307
     },
     "happy": {
       "url": "/static/facepacks/imported/happy.png",
       "label": "Feliz",
       "file": "happy.png",
       "sheet_cell": "r3c12",
-      "sha256": "ca636dfa53c90f47fb90a42493c56e6399189695676eb5a7296373e1b2dd7f51",
-      "size_bytes": 74089
+      "sha256": "c4251eca306307644543528daa35ab41c7f9ca578f22b955d04872830bf485d0",
+      "size_bytes": 224429
     },
     "surprised": {
       "url": "/static/facepacks/imported/surprised.png",
       "label": "Sorprendido",
       "file": "surprised.png",
       "sheet_cell": "r2c10",
-      "sha256": "0b9f0825e62a6be23596d5126967513577604ab5fd167aed764b84e03f7d4f7d",
-      "size_bytes": 63546
+      "sha256": "026825030f3f47e2366051ca482f32231f971a84ba58c9a37ef8544acb7c0bda",
+      "size_bytes": 180736
     },
     "concerned": {
       "url": "/static/facepacks/imported/concerned.png",
       "label": "Preocupado",
       "file": "concerned.png",
       "sheet_cell": "r10c16",
-      "sha256": "efd6d0b79b03cd2981977466d17db8051b2432dc0d9bb311cbddf1e5437ebed4",
-      "size_bytes": 73386
+      "sha256": "0eca501e349a69b301a21f20954ef52e913dfdc2e845eb1c41eb954c6b6cc569",
+      "size_bytes": 222003
     },
     "confident": {
       "url": "/static/facepacks/imported/confident.png",
       "label": "Seguro",
       "file": "confident.png",
       "sheet_cell": "r3c4",
-      "sha256": "a2871e2c9e53df3ead025e4e9df78b2e3ab36d16c2e6a481d95a1a8604792b57",
-      "size_bytes": 57974
+      "sha256": "95b3b1985d714c0266acabe51790f6c51aaa6862b75a83c1fdcd02a9977f79b0",
+      "size_bytes": 169159
     },
     "triumphant": {
       "url": "/static/facepacks/imported/triumphant.png",
       "label": "Triunfal",
       "file": "triumphant.png",
       "sheet_cell": "r3c15",
-      "sha256": "ae17e18a111f872e347d83163c47692b483fe2a35e6e1c95c00ad8a685ebf2ab",
-      "size_bytes": 75527
+      "sha256": "388382eabe08e6a8356abaf76128af786ff622e9826aa2fe82471837968b2a6f",
+      "size_bytes": 228647
     },
     "skeptical": {
       "url": "/static/facepacks/imported/skeptical.png",
       "label": "Escéptico",
       "file": "skeptical.png",
       "sheet_cell": "r2c15",
-      "sha256": "9d7b240a8ada7829fc96fb07ec50bdb374cc02c09e4c2c8c16def2c1d3ba7b0f",
-      "size_bytes": 61223
+      "sha256": "47e6c8c026d3da832a3889a247e18ede02104fa268cd4f81aff1ebb565988e10",
+      "size_bytes": 181307
     },
     "laughing": {
       "url": "/static/facepacks/imported/laughing.png",
       "label": "Riendo",
       "file": "laughing.png",
       "sheet_cell": "r9c13",
-      "sha256": "9fdc6f84bc7973d3635074df36ea37283d6055f0c7199fe0dd03de6e7e4ffc23",
-      "size_bytes": 77497
+      "sha256": "6fb4b169511493a5af169991ebf16a4b90b37e67156256015adcb6eba4d47902",
+      "size_bytes": 235761
     },
     "irritated": {
       "url": "/static/facepacks/imported/irritated.png",
       "label": "Molesto",
       "file": "irritated.png",
       "sheet_cell": "r6c2",
-      "sha256": "329d1a564b306f7ca4fe5cb3b99ed681a67b2a720322caa1efae276f594078e8",
-      "size_bytes": 95365
+      "sha256": "3b2c55936258a36d6cf5066c848802ab37f3efaf7ea1e414b1b88b0bc3d84d4b",
+      "size_bytes": 308401
     },
     "scheming": {
       "url": "/static/facepacks/imported/scheming.png",
       "label": "Calculador",
       "file": "scheming.png",
       "sheet_cell": "r3c16",
-      "sha256": "933f80eefbf87a83e21bac59e35195ee4c54717ea61898c02af24712b40313eb",
-      "size_bytes": 75250
+      "sha256": "970894c371e55a512be606316642a158b9c57b170e4501cede889bed69f8763b",
+      "size_bytes": 242542
     },
     "wink": {
       "url": "/static/facepacks/imported/wink.png",
       "label": "Guiño",
       "file": "wink.png",
       "sheet_cell": "r2c3",
-      "sha256": "4e2438aafc3791de1653aa53a2800374b8238ca63019c0180bd1f8418355146a",
-      "size_bytes": 88248
+      "sha256": "7e681737c36ed6189c8a75a3d1e8fccab8a947ab450c84fe314c5bb45965d514",
+      "size_bytes": 283663
     },
     "disappointed": {
       "url": "/static/facepacks/imported/disappointed.png",
       "label": "Decepcionado",
       "file": "disappointed.png",
       "sheet_cell": "r6c4",
-      "sha256": "ea50c8c28a372b682aebe691ad3644699e23eebdbcbc642b22e0d2a96c1617ce",
-      "size_bytes": 73156
+      "sha256": "7c8be9373150e536207e6b61ccdea180fabd3e63be042381f47d9bda25aaf5e5",
+      "size_bytes": 222559
     },
     "maniacal": {
       "url": "/static/facepacks/imported/maniacal.png",
       "label": "Maníaco",
       "file": "maniacal.png",
       "sheet_cell": "r0c5",
-      "sha256": "08faa0e0f592d23c576bb719cb8c9d6a595f748eb63d71341e64709e33db29ee",
-      "size_bytes": 87656
+      "sha256": "2de3e701a5f04ee287d43d0932052825cb736a3589f301f9c6c316f3929b78e0",
+      "size_bytes": 277767
     },
     "narcissistic": {
       "url": "/static/facepacks/imported/narcissistic.png",
       "label": "Vanidoso",
       "file": "narcissistic.png",
       "sheet_cell": "r10c3",
-      "sha256": "85696a11b99b7a71691c4c0e3a0a52d46b15f4c5707e13143f016b87f323987f",
-      "size_bytes": 81361
+      "sha256": "5d5b5ff3395cff52dc794d1335ca737a711d4408397c839d860cbe19ad2fb665",
+      "size_bytes": 245768
     },
     "sadistic": {
       "url": "/static/facepacks/imported/sadistic.png",
       "label": "Villanesco",
       "file": "sadistic.png",
       "sheet_cell": "r9c11",
-      "sha256": "715e2308b2467ac937828b23da339feadd6a6bd73380a618eccfa4dd50f15c37",
-      "size_bytes": 78053
+      "sha256": "92fe8f4c94bcf1afc180be5f65bb42ee1bbb23e5b0f8d712c38df68b4dc51c16",
+      "size_bytes": 242617
     },
     "shocked": {
       "url": "/static/facepacks/imported/shocked.png",
       "label": "Atónito",
       "file": "shocked.png",
       "sheet_cell": "r6c12",
-      "sha256": "bba77ba1aa26aeb53cc4516569716ae15df37ccc0b3625d54e860ca3eb3465c6",
-      "size_bytes": 72087
+      "sha256": "10f58606de4c45c2516e6fff5a93bc4551b28b6f126aac6c6aa3ebc931efa4b9",
+      "size_bytes": 223583
     },
     "clenched": {
       "url": "/static/facepacks/imported/clenched.png",
       "label": "Dientes apretados",
       "file": "clenched.png",
       "sheet_cell": "r12c16",
-      "sha256": "4473cf44f3e84972c86fa8d294b09c5fd35ce97383e6f51d8d5a885e1f375842",
-      "size_bytes": 88780
+      "sha256": "fcc4ea168d90cb130c8a0f808697f241f37e2a9a297029c79e2f7c46038d918b",
+      "size_bytes": 283818
     },
     "insane": {
       "url": "/static/facepacks/imported/insane.png",
       "label": "Caótico",
       "file": "insane.png",
       "sheet_cell": "r2c13",
-      "sha256": "18a253586a459cb0de5986964c3fd5123d2bee537474f2758eb9e2d657ee2a40",
-      "size_bytes": 84166
+      "sha256": "b2f6355d51fdc6dd76668a48fda9575f777ffd6e17dc60958d2875d4351c65fc",
+      "size_bytes": 259032
     },
     "blushing": {
       "url": "/static/facepacks/imported/blushing.png",
       "label": "Sonrojado",
       "file": "blushing.png",
       "sheet_cell": "r10c0",
-      "sha256": "d319eddecaedec775ae10d96d10cb7e41bcc82e532ef4a90030e5396868b451d",
-      "size_bytes": 78711
+      "sha256": "ec3ffd0289761fe6470b77381896e7ca83956bc54d9bd1aa98cb5c8cbb485887",
+      "size_bytes": 239847
     },
     "proud": {
       "url": "/static/facepacks/imported/proud.png",
       "label": "Orgulloso",
       "file": "proud.png",
       "sheet_cell": "r9c14",
-      "sha256": "39b7a01666986da2006b0c2f1a1cdc258a027ade6a2033ba59b10748d34b0995",
-      "size_bytes": 84420
+      "sha256": "e5ee34cde5838acd7ba562bef040041fed45c8a57a07b4f7a884a615ef53e360",
+      "size_bytes": 259791
     }
   },
   "state_map": {
@@ -30844,128 +30868,128 @@ refreshFaceAssetManager();
       "url": "/static/facepacks/showrunner/normal.png",
       "label": "Neutral",
       "file": "normal.png",
-      "sha256": "0fbee6faa6eb93473880a9c730b9049b2cdc192aef74d9b7d656aa90554e233d",
-      "size_bytes": 59170,
+      "sha256": "442f3b219eb86267dfefaf4f3ed791fb2e4fd21e772d06e468eeea12268e858a",
+      "size_bytes": 133467,
       "source_state": "neutral"
     },
     "curious": {
       "url": "/static/facepacks/showrunner/curious.png",
       "label": "Curious",
       "file": "curious.png",
-      "sha256": "5e98670026aa717a4083461fafca2371714b4af334181d6f326da7d5231f115b",
-      "size_bytes": 101437,
+      "sha256": "0cf1b3167630e3f897a8a611ee66ff6848bef345ab4e36c62d186bb5dc30fe27",
+      "size_bytes": 285402,
       "source_state": "curious"
     },
     "confused": {
       "url": "/static/facepacks/showrunner/confused.png",
       "label": "Thinking",
       "file": "confused.png",
-      "sha256": "f17603c4128378474bd4efcc80ab559060b64d8745e01f270df398a697ea46d3",
-      "size_bytes": 81448,
+      "sha256": "2227f21e327cd178937d80f2c015595d6c07e3a71c8973f6ef0cbdfd45a964f3",
+      "size_bytes": 203656,
       "source_state": "thinking"
     },
     "narcissistic": {
       "url": "/static/facepacks/showrunner/narcissistic.png",
       "label": "Smug",
       "file": "narcissistic.png",
-      "sha256": "25b3a1c76aea944ead31a4281e11e5c32f26fc56c6c86ac67f0562c90ab5449d",
-      "size_bytes": 95805,
+      "sha256": "5d5b5ff3395cff52dc794d1335ca737a711d4408397c839d860cbe19ad2fb665",
+      "size_bytes": 245768,
       "source_state": "narcissistic"
     },
     "happy_normal": {
       "url": "/static/facepacks/showrunner/happy_normal.png",
       "label": "Happy",
       "file": "happy_normal.png",
-      "sha256": "48045a5820f37c3e66b320474ad7fac4ec66f30df39fe5b46b88c4c4920480a6",
-      "size_bytes": 86361,
+      "sha256": "c4251eca306307644543528daa35ab41c7f9ca578f22b955d04872830bf485d0",
+      "size_bytes": 224429,
       "source_state": "happy"
     },
     "laughing": {
       "url": "/static/facepacks/showrunner/laughing.png",
       "label": "Laughing",
       "file": "laughing.png",
-      "sha256": "292a4e243bf69accab567d5b8bd104235f962886162e788c433a5191217060c5",
-      "size_bytes": 90478,
+      "sha256": "6fb4b169511493a5af169991ebf16a4b90b37e67156256015adcb6eba4d47902",
+      "size_bytes": 235761,
       "source_state": "laughing"
     },
     "shocked": {
       "url": "/static/facepacks/showrunner/shocked.png",
       "label": "Surprised",
       "file": "shocked.png",
-      "sha256": "cb01484af2e8e2973325e36d23286323b14dbf43ee198bdd29b34212e6a87d27",
-      "size_bytes": 84288,
+      "sha256": "10f58606de4c45c2516e6fff5a93bc4551b28b6f126aac6c6aa3ebc931efa4b9",
+      "size_bytes": 223583,
       "source_state": "shocked"
     },
     "what": {
       "url": "/static/facepacks/showrunner/what.png",
       "label": "Astonished",
       "file": "what.png",
-      "sha256": "0164d8f1163c219bf0e195e91010e60d11fc1059aaef41cd26c094d5bcee3b73",
-      "size_bytes": 74499,
+      "sha256": "026825030f3f47e2366051ca482f32231f971a84ba58c9a37ef8544acb7c0bda",
+      "size_bytes": 180736,
       "source_state": "surprised"
     },
     "annoyed": {
       "url": "/static/facepacks/showrunner/annoyed.png",
       "label": "Skeptical",
       "file": "annoyed.png",
-      "sha256": "b0d17b6bd9ec795c67021802cc6e0486e64cb53a567c2af128cdb06c52041fbb",
-      "size_bytes": 110400,
+      "sha256": "3b2c55936258a36d6cf5066c848802ab37f3efaf7ea1e414b1b88b0bc3d84d4b",
+      "size_bytes": 308401,
       "source_state": "irritated"
     },
     "clenched": {
       "url": "/static/facepacks/showrunner/clenched.png",
       "label": "Angry",
       "file": "clenched.png",
-      "sha256": "10f9a970eb4cf9559e51bee2eaa1217bf3058352070966ae03ff10860130cace",
-      "size_bytes": 103076,
+      "sha256": "fcc4ea168d90cb130c8a0f808697f241f37e2a9a297029c79e2f7c46038d918b",
+      "size_bytes": 283818,
       "source_state": "clenched"
     },
     "worried": {
       "url": "/static/facepacks/showrunner/worried.png",
       "label": "Worried",
       "file": "worried.png",
-      "sha256": "67b60c2d0c48ff0478cf3037aa0a9d17d2e029aefbfe74cd1ca0fe4d1aedf5dd",
-      "size_bytes": 86229,
+      "sha256": "0eca501e349a69b301a21f20954ef52e913dfdc2e845eb1c41eb954c6b6cc569",
+      "size_bytes": 222003,
       "source_state": "concerned"
     },
     "sad": {
       "url": "/static/facepacks/showrunner/sad.png",
       "label": "Sad",
       "file": "sad.png",
-      "sha256": "b55299430ec35e247b573a27271c65395e080542c731884a8be3dd6c674a9023",
-      "size_bytes": 85664,
+      "sha256": "7c8be9373150e536207e6b61ccdea180fabd3e63be042381f47d9bda25aaf5e5",
+      "size_bytes": 222559,
       "source_state": "disappointed"
     },
     "maniacal": {
       "url": "/static/facepacks/showrunner/maniacal.png",
       "label": "Maniacal grin",
       "file": "maniacal.png",
-      "sha256": "6d80a0fcec9847564f1bcf8e89843999c8d906b7db35cb2ba6f7fc45324ed6fe",
-      "size_bytes": 101411,
+      "sha256": "2de3e701a5f04ee287d43d0932052825cb736a3589f301f9c6c316f3929b78e0",
+      "size_bytes": 277767,
       "source_state": "maniacal"
     },
     "wink": {
       "url": "/static/facepacks/showrunner/wink.png",
       "label": "Wink",
       "file": "wink.png",
-      "sha256": "325c4c4b86386dac9606d3e7878b0224fac8c879c7af16cc64e24c94285c301e",
-      "size_bytes": 102317,
+      "sha256": "7e681737c36ed6189c8a75a3d1e8fccab8a947ab450c84fe314c5bb45965d514",
+      "size_bytes": 283663,
       "source_state": "wink"
     },
     "evil_smile": {
       "url": "/static/facepacks/showrunner/evil_smile.png",
       "label": "Scheming smile",
       "file": "evil_smile.png",
-      "sha256": "42a2e47437fab8aad62430bd71ba218162ba12cec974b7ab880926773a36d629",
-      "size_bytes": 85124,
+      "sha256": "970894c371e55a512be606316642a158b9c57b170e4501cede889bed69f8763b",
+      "size_bytes": 242542,
       "source_state": "scheming"
     },
     "blushing": {
       "url": "/static/facepacks/showrunner/blushing.png",
       "label": "Blushing",
       "file": "blushing.png",
-      "sha256": "ff881114b29b68b5c91a2352132a90f494644f3a1ae5db2bb3d84116ff723d36",
-      "size_bytes": 92654,
+      "sha256": "ec3ffd0289761fe6470b77381896e7ca83956bc54d9bd1aa98cb5c8cbb485887",
+      "size_bytes": 239847,
       "source_state": "blushing"
     }
   },
@@ -31081,51 +31105,251 @@ refreshFaceAssetManager();
 })();
 
 ===== ARCHIVO: JARVIS-H-10.7.0/frontend/static/game/game.js =====
-/* Example game demonstrating how to use the 2D Engine Lab abstractions. */
+/* 2D Engine Lab — juego de ejemplo sobre el motor JH2D.
+   v34: 3 niveles (layouts espejados), dash con cooldown (Shift o ⚡),
+   sonido sintetizado con WebAudio, récord en localStorage, controles
+   táctiles y pausa automática al ocultar la pestaña. */
 'use strict';
 (() => {
   const {Engine,Scene,Entity,TileMap,aabb}=globalThis.JH2D;
   const canvas=document.querySelector('#game');if(!canvas)return;
-  const ui={state:document.querySelector('#hud-state'),health:document.querySelector('#hud-health'),score:document.querySelector('#hud-score'),fps:document.querySelector('#hud-fps'),overlay:document.querySelector('#overlay'),title:document.querySelector('#overlay-title'),copy:document.querySelector('#overlay-copy')};
+  const ui={
+    state:document.querySelector('#hud-state'),health:document.querySelector('#hud-health'),
+    score:document.querySelector('#hud-score'),fps:document.querySelector('#hud-fps'),
+    level:document.querySelector('#hud-level'),record:document.querySelector('#hud-record'),
+    dash:document.querySelector('#hud-dash'),
+    overlay:document.querySelector('#overlay'),title:document.querySelector('#overlay-title'),
+    copy:document.querySelector('#overlay-copy')
+  };
+  // ---------- sonido sintetizado (sin archivos) ----------
+  const SoundFX=(()=>{
+    let ctx=null;
+    let on=true;
+    try{on=localStorage.getItem('jh2d-sound')!=='off';}catch(e){}
+    function persist(){try{localStorage.setItem('jh2d-sound',on?'on':'off');}catch(e){}}
+    function unlock(){
+      if(!ctx){try{ctx=new (globalThis.AudioContext||globalThis.webkitAudioContext)();}catch(e){ctx=null;}}
+      if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{});
+    }
+    function tone(f0,f1,dur,type='sine',gain=.12,delay=0){
+      if(!on)return;unlock();if(!ctx)return;
+      const t=ctx.currentTime+delay;
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type=type;o.frequency.setValueAtTime(f0,t);
+      o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
+      g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+      o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur+.03);
+    }
+    return {
+      coin(){tone(880,1320,.12,'sine',.10);},
+      hurt(){tone(220,90,.18,'sawtooth',.12);},
+      dash(){tone(280,920,.14,'square',.05);},
+      level(){tone(523,523,.12,'triangle',.11);tone(784,784,.20,'triangle',.11,.12);},
+      win(){[523,659,784,1046].forEach((f,i)=>tone(f,f,.17,'triangle',.11,i*.13));},
+      isOn:()=>on,
+      toggle(){on=!on;persist();if(on)unlock();return on;},
+      unlock
+    };
+  })();
+  // ---------- récord persistente ----------
+  const store={
+    get(k,f){try{const v=localStorage.getItem(k);return v===null?f:v;}catch(e){return f;}},
+    set(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  };
+  let bestScore=Number(store.get('jh2d-record','0'))||0;
+  // ---------- niveles: el base probado + espejos (misma topología) ----------
+  const BASE=[
+    '###############################',
+    '#S....C.......#.............X##',
+    '#.######.####.#.######.####...#',
+    '#......#......#......#....#...#',
+    '###.##.########.####.#.##.#.###',
+    '#...##......C...#....#....#...#',
+    '#.##########.####.##########..#',
+    '#......E.....#......C........##',
+    '###############################'
+  ];
+  const mirrorH=rows=>rows.map(r=>[...r].reverse().join(''));
+  const mirrorV=rows=>[...rows].reverse();
+  const LEVELS=[BASE,mirrorH(BASE),mirrorV(mirrorH(BASE))];
+  const tile=32;
   const engine=new Engine(canvas,{width:960,height:540,fps:60,maxSubSteps:6,debug:true});
-  const rows=['###############################','#S....C.......#.............X##','#.######.####.#.######.####...#','#......#......#......#....#...#','###.##.########.####.#.##.#.###','#...##......C...#....#....#...#','#.##########.####.##########..#','#......E.....#......C........##','###############################'];
-  const tile=32,map=new TileMap(rows,{tileSize:tile,solid:'#'}),scene=new Scene('nivel_01');scene.map=map;
-  const startCell=rows.flatMap((r,y)=>[...r].map((c,x)=>c==='S'?{x,y}:null).filter(Boolean))[0]||{x:1,y:1};
-  const player=new Entity({x:startCell.x*tile+5,y:startCell.y*tile+5,w:22,h:22,color:'#6de4ed',tag:'player',layer:3});player.speed=190;player.health=100;player.invuln=0;scene.add(player);engine.camera.bounds={x:0,y:0,w:map.width*tile,h:map.height*tile};engine.camera.follow(player);
-  const coins=[],enemies=[];let score=0,mode='ready',time=0;
-  const exitCell=rows.flatMap((row,y)=>[...row].map((ch,x)=>ch==='X'?{x:x*tile,y:y*tile,w:tile,h:tile}:null).filter(Boolean))[0]||null;
-  rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='C'){const c=new Entity({x:x*tile+10,y:y*tile+10,w:12,h:12,color:'#f3d178',tag:'coin',layer:2});scene.add(c);coins.push(c);}if(ch==='E'){const e=new Entity({x:x*tile+5,y:y*tile+5,w:22,h:22,color:'#e27d99',tag:'enemy',layer:3});e.speed=65;scene.add(e);enemies.push(e);}}));
-  function updateHud(){ui.state.textContent=({ready:'MENÚ',run:'EN CURSO',pause:'PAUSA',won:'VICTORIA',lost:'FIN'})[mode];ui.health.textContent=String(player.health);ui.score.textContent=String(score);ui.fps.textContent=engine.stats.fps||'—';}
-  function showOverlay(title,copy){ui.title.textContent=title;ui.copy.textContent=copy;ui.overlay.classList.remove('hidden');}function hideOverlay(){ui.overlay.classList.add('hidden');}
-  function finish(next){mode=next;showOverlay(next==='won'?'NIVEL COMPLETADO':'FIN DE PARTIDA',next==='won'?`¡Buen trabajo! Cristales: ${score}.`:`Cristales: ${score}. Reinicia para volver a intentarlo.`);updateHud();}
-  scene.addSystem((dt,eng)=>{if(mode!=='run')return;time+=dt;player.invuln=Math.max(0,player.invuln-dt);const input=eng.input;let dx=Number(input.held('d','arrowright'))-Number(input.held('a','arrowleft')),dy=Number(input.held('s','arrowdown'))-Number(input.held('w','arrowup'));const len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;
-    const oldX=player.x;player.x+=dx*player.speed*dt;if(map.collides(player.bounds()))player.x=oldX;const oldY=player.y;player.y+=dy*player.speed*dt;if(map.collides(player.bounds()))player.y=oldY;
-    for(const c of coins)if(c.active&&aabb(player.bounds(),c.bounds())){c.active=false;score++;eng.particles.burst(c.x+6,c.y+6,{count:16,color:'#f4d37b',speed:95,life:.35});}
-    for(const e of enemies){if(!e.active)continue;const vx=player.x-e.x,vy=player.y-e.y,d=Math.hypot(vx,vy)||1;if(d>24){const ox=e.x,oy=e.y;e.x+=vx/d*e.speed*dt;if(map.collides(e.bounds()))e.x=ox;e.y+=vy/d*e.speed*dt;if(map.collides(e.bounds()))e.y=oy;}if(player.invuln<=0&&aabb(player.bounds(),e.bounds())){player.health=Math.max(0,player.health-20);player.invuln=1;eng.particles.burst(player.x+11,player.y+11,{count:12,color:'#e27d99',speed:110});if(player.health===0)finish('lost');}}
-    if(exitCell&&aabb(player.bounds(),exitCell)&&coins.every(c=>!c.active))finish('won');updateHud();});
-  scene.addSystem((dt,eng)=>{if(eng.input.tapped('f3'))eng.debugEnabled=!eng.debugEnabled;if(eng.input.tapped('p','escape')&&mode==='run'){mode='pause';showOverlay('PAUSA','Pulsa continuar o P para reanudar.');updateHud();}else if(eng.input.tapped('p','escape')&&mode==='pause'){mode='run';hideOverlay();updateHud();}});
-  const renderBase=scene.render.bind(scene);scene.render=(ctx,eng)=>{ctx.save();ctx.fillStyle='#0a1628';ctx.fillRect(0,0,map.width*tile,map.height*tile);map.draw(ctx);ctx.restore();renderBase(ctx,eng);};
+  const scene=new Scene('nivel_1');
+  let map=null,coins=[],enemies=[],exitCell=null;
+  let level=1,score=0,mode='ready',time=0;
+  const player=new Entity({x:0,y:0,w:22,h:22,color:'#6de4ed',tag:'player',layer:3});
+  player.speed=190;player.health=100;player.invuln=0;player.dashCd=0;player.dashT=0;
   player.draw=ctx=>{ctx.fillStyle=player.invuln>0&&Math.floor(player.invuln*12)%2===0?'#fff':player.color;ctx.fillRect(player.x,player.y,player.w,player.h);ctx.fillStyle='#0c2535';ctx.fillRect(player.x+14,player.y+5,4,4);};
-  coins.forEach(c=>c.draw=ctx=>{ctx.fillStyle=c.color;ctx.beginPath();ctx.arc(c.x+6,c.y+6,5+Math.sin(time*5)*1.2,0,Math.PI*2);ctx.fill();});
-  enemies.forEach(e=>e.draw=ctx=>{ctx.fillStyle=e.color;ctx.beginPath();ctx.arc(e.x+11,e.y+11,11,0,Math.PI*2);ctx.fill();ctx.fillStyle='#301725';ctx.fillRect(e.x+5,e.y+7,4,4);ctx.fillRect(e.x+13,e.y+7,4,4);});
+  function cellOf(rows,ch){for(let y=0;y<rows.length;y++){const x=rows[y].indexOf(ch);if(x>=0)return{x,y};}return null;}
+  function buildLevel(n){
+    level=n;
+    const rows=LEVELS[n-1];
+    scene.entities.length=0;scene.pendingAdd.length=0;scene.pendingRemove.clear();
+    coins=[];enemies=[];
+    map=new TileMap(rows,{tileSize:tile,solid:'#'});scene.map=map;scene.name='nivel_'+n;
+    const s=cellOf(rows,'S')||{x:1,y:1};
+    player.x=s.x*tile+5;player.y=s.y*tile+5;
+    player.invuln=0;player.dashCd=0;player.dashT=0;player.active=true;
+    scene.add(player);
+    rows.forEach((row,y)=>[...row].forEach((ch,x)=>{
+      if(ch==='C'){
+        const c=new Entity({x:x*tile+10,y:y*tile+10,w:12,h:12,color:'#f3d178',tag:'coin',layer:2});
+        c.draw=ctx=>{ctx.fillStyle=c.color;ctx.beginPath();ctx.arc(c.x+6,c.y+6,5+Math.sin(time*5)*1.2,0,Math.PI*2);ctx.fill();};
+        scene.add(c);coins.push(c);
+      }
+      if(ch==='E'){
+        const e=new Entity({x:x*tile+5,y:y*tile+5,w:22,h:22,color:'#e27d99',tag:'enemy',layer:3});
+        e.speed=(60+(n-1)*15);
+        e.draw=ctx=>{ctx.fillStyle='#e27d99';ctx.fillRect(e.x,e.y,e.w,e.h);ctx.fillStyle='#301725';ctx.fillRect(e.x+5,e.y+7,4,4);ctx.fillRect(e.x+13,e.y+7,4,4);};
+        scene.add(e);enemies.push(e);
+      }
+    }));
+    const ex=cellOf(rows,'X');
+    exitCell=ex?{x:ex.x*tile,y:ex.y*tile,w:tile,h:tile}:null;
+    engine.camera.bounds={x:0,y:0,w:map.width*tile,h:map.height*tile};
+    engine.camera.follow(player);
+  }
+  function updateHud(){
+    ui.state.textContent=({ready:'MENÚ',run:'EN CURSO',pause:'PAUSA',transition:'NIVEL OK',won:'VICTORIA',lost:'FIN'})[mode]||mode;
+    ui.health.textContent=String(player.health);
+    ui.score.textContent=String(score);
+    ui.fps.textContent=engine.stats.fps||'—';
+    if(ui.level)ui.level.textContent=`${level}/3`;
+    if(ui.record)ui.record.textContent=String(bestScore);
+    if(ui.dash)ui.dash.textContent=player.dashCd<=0?'LISTO ⚡':'···';
+  }
+  function showOverlay(title,copy){ui.title.textContent=title;ui.copy.textContent=copy;ui.overlay.classList.remove('hidden');}
+  function hideOverlay(){ui.overlay.classList.add('hidden');}
+  function finish(next){
+    mode=next;
+    if(score>bestScore){bestScore=score;store.set('jh2d-record',String(bestScore));}
+    if(next==='won'){SoundFX.win();showOverlay('VICTORIA TOTAL',`¡Completaste los 3 niveles! Cristales: ${score} · Récord: ${bestScore}.`);}
+    else{showOverlay('FIN DE PARTIDA',`Cristales: ${score} · Récord: ${bestScore}. Reinicia para volver a intentarlo.`);}
+    updateHud();
+  }
+  function completeLevel(){
+    if(level<3){
+      mode='transition';
+      SoundFX.level();
+      showOverlay(`NIVEL ${level} COMPLETADO`,`Cristales: ${score}. Preparando el nivel ${level+1}…`);
+      updateHud();
+      globalThis.setTimeout(()=>{
+        if(mode!=='transition')return;
+        buildLevel(level+1);
+        player.health=Math.min(100,player.health+40);
+        mode='run';hideOverlay();updateHud();
+      },1500);
+    }else{
+      finish('won');
+    }
+  }
+  // ---------- controles táctiles ----------
+  const touch={left:false,right:false,up:false,down:false};
+  let touchDash=false;
+  document.querySelectorAll('[data-touch-dir]').forEach(btn=>{
+    const dir=btn.dataset.touchDir;
+    const on=e=>{e.preventDefault();touch[dir]=true;try{canvas.focus({preventScroll:true});}catch(err){}};
+    const off=()=>{touch[dir]=false;};
+    btn.addEventListener('pointerdown',on);
+    btn.addEventListener('pointerup',off);
+    btn.addEventListener('pointerleave',off);
+    btn.addEventListener('pointercancel',off);
+  });
+  const dashBtn=document.querySelector('[data-touch-dash]');
+  if(dashBtn)dashBtn.addEventListener('pointerdown',e=>{e.preventDefault();touchDash=true;});
+  // ---------- sistemas ----------
+  const renderBase=scene.render.bind(scene);
+  scene.render=(ctx,eng)=>{ctx.save();ctx.fillStyle='#0a1628';ctx.fillRect(0,0,map.width*tile,map.height*tile);map.draw(ctx);ctx.restore();renderBase(ctx,eng);};
+  scene.addSystem((dt,eng)=>{
+    if(mode!=='run')return;
+    time+=dt;
+    player.invuln=Math.max(0,player.invuln-dt);
+    player.dashCd=Math.max(0,player.dashCd-dt);
+    player.dashT=Math.max(0,player.dashT-dt);
+    const input=eng.input;
+    let dx=Number(input.held('d','arrowright'))-Number(input.held('a','arrowleft'))+(touch.right?1:0)-(touch.left?1:0);
+    let dy=Number(input.held('s','arrowdown'))-Number(input.held('w','arrowup'))+(touch.down?1:0)-(touch.up?1:0);
+    const len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;
+    const moving=dx!==0||dy!==0;
+    if((input.held('shift')||touchDash)&&player.dashCd<=0&&moving){
+      player.dashT=.18;player.dashCd=1.4;SoundFX.dash();
+      eng.particles.burst(player.x+11,player.y+11,{count:12,color:'#9be8ff',speed:120,life:.3});
+    }
+    touchDash=false;
+    const spd=player.speed*(player.dashT>0?2.6:1);
+    const oldX=player.x;player.x+=dx*spd*dt;if(map.collides(player.bounds()))player.x=oldX;
+    const oldY=player.y;player.y+=dy*spd*dt;if(map.collides(player.bounds()))player.y=oldY;
+    for(const c of coins)if(c.active&&aabb(player.bounds(),c.bounds())){c.active=false;score++;SoundFX.coin();eng.particles.burst(c.x+6,c.y+6,{count:16,color:'#f4d37b',speed:95,life:.35});}
+    for(const e of enemies){
+      if(!e.active)continue;
+      const vx=player.x-e.x,vy=player.y-e.y,d=Math.hypot(vx,vy)||1;
+      if(d>24){const ox=e.x,oy=e.y;e.x+=vx/d*e.speed*dt;if(map.collides(e.bounds()))e.x=ox;e.y+=vy/d*e.speed*dt;if(map.collides(e.bounds()))e.y=oy;}
+      if(player.dashT<=0&&player.invuln<=0&&aabb(player.bounds(),e.bounds())){
+        player.health=Math.max(0,player.health-20);player.invuln=1;SoundFX.hurt();
+        eng.particles.burst(player.x+11,player.y+11,{count:12,color:'#e27d99',speed:110});
+        if(player.health===0)finish('lost');
+      }
+    }
+    if(mode==='run'&&exitCell&&aabb(player.bounds(),exitCell)&&coins.every(c=>!c.active))completeLevel();
+    updateHud();
+  });
+  scene.addSystem((dt,eng)=>{
+    if(eng.input.tapped('f3'))eng.debugEnabled=!eng.debugEnabled;
+    if(eng.input.tapped('p','escape')&&mode==='run'){mode='pause';showOverlay('PAUSA','Pulsa continuar o P para reanudar.');updateHud();}
+    else if(eng.input.tapped('p','escape')&&mode==='pause'){mode='run';hideOverlay();updateHud();}
+  });
+  // ---------- botones y visibilidad ----------
+  const soundBtn=document.querySelector('#sound-toggle');
+  function refreshSoundBtn(){if(soundBtn)soundBtn.textContent=SoundFX.isOn()?'SONIDO: ON':'SONIDO: OFF';}
+  if(soundBtn)soundBtn.addEventListener('click',()=>{SoundFX.toggle();refreshSoundBtn();});
+  refreshSoundBtn();
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden&&mode==='run'){mode='pause';showOverlay('PAUSA','La pestaña quedó oculta. Pulsa continuar o P para reanudar.');updateHud();}
+  });
+  buildLevel(1);
   engine.setScene(scene);engine.start();
-  document.querySelector('#start').addEventListener('click',()=>{if(mode==='pause'){mode='run';hideOverlay();}else if(mode==='ready'){mode='run';hideOverlay();}else{location.reload();}updateHud();});
-  document.querySelector('#pause').addEventListener('click',()=>{if(mode==='run'){mode='pause';showOverlay('PAUSA','Pulsa continuar o P para reanudar.');}else if(mode==='pause'){mode='run';hideOverlay();}updateHud();});
-  document.querySelector('#restart').addEventListener('click',()=>location.reload());window.addEventListener('pagehide',()=>engine.stop(),{once:true});updateHud();
+  document.querySelector('#start').addEventListener('click',()=>{
+    SoundFX.unlock();
+    if(mode==='pause'){mode='run';hideOverlay();}
+    else if(mode==='ready'){mode='run';hideOverlay();}
+    else if(mode==='transition'){}
+    else{location.reload();}
+    updateHud();
+  });
+  document.querySelector('#pause').addEventListener('click',()=>{
+    if(mode==='run'){mode='pause';showOverlay('PAUSA','Pulsa continuar o P para reanudar.');}
+    else if(mode==='pause'){mode='run';hideOverlay();}
+    updateHud();
+  });
+  document.querySelector('#restart').addEventListener('click',()=>location.reload());
+  window.addEventListener('pagehide',()=>engine.stop(),{once:true});
+  updateHud();
 })();
 
 ===== ARCHIVO: JARVIS-H-10.7.0/frontend/static/game/index.html =====
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1020"><title>2D Engine Lab</title><link rel="stylesheet" href="style.css"></head>
 <body><main class="shell"><header><p class="eyebrow">GAME STUDIO · MOTOR 2D DIDÁCTICO</p><h1>2D ENGINE <span>LAB</span></h1><p>Un motor modular para aprender y construir, no solo una demo.</p></header>
-<section class="hud"><div><small>ESTADO</small><b id="hud-state">MENÚ</b></div><div><small>VIDA</small><b id="hud-health">100</b></div><div><small>CRISTALES</small><b id="hud-score">0</b></div><div><small>FPS</small><b id="hud-fps">—</b></div></section>
-<div class="stage"><canvas id="game" width="960" height="540" tabindex="0" aria-label="Juego 2D. Usa WASD o flechas para moverte; F3 activa el diagnóstico."></canvas><div id="overlay" class="overlay"><h2 id="overlay-title">EL TABLERO TE ESPERA</h2><p id="overlay-copy">Recoge los cristales, evita los drones y alcanza la salida verde.</p><button id="start">INICIAR</button></div></div>
-<nav class="actions"><button id="pause">PAUSAR</button><button id="restart">REINICIAR</button><span>WASD / FLECHAS · P: PAUSA · F3: DEBUG</span></nav>
+<section class="hud"><div><small>ESTADO</small><b id="hud-state">MENÚ</b></div><div><small>VIDA</small><b id="hud-health">100</b></div><div><small>CRISTALES</small><b id="hud-score">0</b></div><div><small>FPS</small><b id="hud-fps">—</b></div><div><small>NIVEL</small><b id="hud-level">1/3</b></div><div><small>RÉCORD</small><b id="hud-record">0</b></div><div><small>DASH</small><b id="hud-dash">LISTO</b></div></section>
+<div class="stage"><canvas id="game" width="960" height="540" tabindex="0" aria-label="Juego 2D. Usa WASD o flechas para moverte; F3 activa el diagnóstico."></canvas><div id="overlay" class="overlay"><h2 id="overlay-title">EL TABLERO TE ESPERA</h2><p id="overlay-copy">Recoge los cristales, evita los drones y alcanza la salida verde. Shift = dash (atraviesa drones sin daño).</p><button id="start">INICIAR</button></div></div>
+<nav class="actions"><button id="sound-toggle">SONIDO: ON</button><button id="pause">PAUSAR</button><button id="restart">REINICIAR</button><span>WASD / FLECHAS · SHIFT: DASH · P: PAUSA · F3: DEBUG</span></nav>
 <section class="lesson"><h2>Cómo está construido este motor</h2><div class="lesson-grid"><article><b>01 · BUCLE FIJO</b><p>La simulación avanza en pasos de 1/60 s. El render puede variar de FPS sin cambiar la velocidad lógica.</p></article><article><b>02 · ENTIDADES</b><p>Jugador, enemigos y objetos son entidades. Sus componentes separan movimiento, estado y comportamiento.</p></article><article><b>03 · ESCENAS</b><p>La escena administra entidades y sistemas. Así puedes cambiar de menú a nivel sin mezclar todo el código.</p></article><article><b>04 · COLISIONES</b><p>El motor usa rectángulos AABB para comprobar solapamientos y resolver el movimiento contra paredes.</p></article><article><b>05 · CÁMARA</b><p>La cámara sigue al jugador con suavizado y convierte coordenadas del mundo a coordenadas de pantalla.</p></article><article><b>06 · DIAGNÓSTICO</b><p>Pulsa F3 para ver FPS, entidades y pasos de simulación. Usa esas cifras para buscar cuellos de botella.</p></article></div></section>
+<div class="touch-pad" aria-label="Controles táctiles">
+<button data-touch-dir="left" aria-label="Izquierda">◀</button>
+<div class="touch-mid"><button data-touch-dir="up" aria-label="Arriba">▲</button><button data-touch-dash aria-label="Dash">⚡</button><button data-touch-dir="down" aria-label="Abajo">▼</button></div>
+<button data-touch-dir="right" aria-label="Derecha">▶</button>
+</div>
 <p id="status" class="sr-only" aria-live="polite">Motor preparado.</p><footer>HTML5 CANVAS · FIXED TIMESTEP · ECS-LITE · TILEMAP · AABB · CAMERA · DEBUG HUD</footer></main><script src="engine.js" defer></script><script src="game.js" defer></script></body></html>
 
 ===== ARCHIVO: JARVIS-H-10.7.0/frontend/static/game/style.css =====
 *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:22px;background:radial-gradient(circle at 50% -20%,#273b64 0,transparent 45%),#080d18;color:#eaf0ff;font:15px/1.5 system-ui,sans-serif}.shell{width:min(1120px,100%);margin:auto}.eyebrow,footer{font:10px ui-monospace,monospace;letter-spacing:.15em;color:#8fa6d4}header{text-align:center;margin-bottom:18px}h1{font-size:clamp(30px,6vw,55px);letter-spacing:.1em;margin:5px}h1 span{color:#77e0df}header p:last-child{color:#a8b7d4}.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:9px}.hud div,.lesson article{border:1px solid #2b3c58;border-radius:9px;background:#111c2e;padding:10px 13px}.hud small{display:block;color:#8196bb;font:9px ui-monospace,monospace}.hud b{font:700 18px ui-monospace,monospace;color:#f3d68b}.stage{position:relative;overflow:hidden;border:1px solid #52688e;border-radius:14px;background:#091322;box-shadow:0 18px 50px #0008}.stage canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;outline:none;touch-action:none}.overlay{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;background:#071020db;backdrop-filter:blur(5px)}.overlay.hidden{display:none}.overlay h2{margin:0;color:#f4d88e;font-size:clamp(24px,4vw,42px);letter-spacing:.06em}.overlay p{color:#c0cde2}.overlay button,.actions button{border:1px solid #71e0df;border-radius:8px;padding:10px 17px;background:linear-gradient(140deg,#236675,#183a4a);color:#fff;font-weight:800;cursor:pointer}.actions{display:flex;align-items:center;gap:8px;margin:10px 0 24px}.actions button{font-size:11px;padding:8px 13px}.actions span{margin-left:auto;color:#8696b6;font:9px ui-monospace,monospace}.lesson{border-top:1px solid #293955;padding-top:12px}.lesson h2{font-size:17px;color:#d7e5fb}.lesson-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lesson article b{color:#8fe5e0;font:10px ui-monospace,monospace}.lesson article p{margin:6px 0 0;color:#afbdd3;font-size:12px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}footer{text-align:center;margin:18px 0;color:#6d80a5}@media(max-width:700px){body{padding:12px}.lesson-grid{grid-template-columns:1fr 1fr}.actions span{font-size:8px}}@media(max-width:460px){.lesson-grid{grid-template-columns:1fr}.hud b{font-size:14px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* v34: HUD adaptable, controles táctiles y foco nítido */
+.hud{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+.touch-pad{display:none;gap:10px;justify-content:space-between;align-items:center;margin:4px 0 16px}
+.touch-pad button{width:58px;height:58px;border-radius:14px;border:1px solid #71e0df;background:#13273c;color:#eaf0ff;font-size:22px;cursor:pointer;touch-action:none}
+.touch-mid{display:grid;grid-template-columns:repeat(3,58px);gap:8px;justify-items:center}
+@media(pointer:coarse){.touch-pad{display:flex}}
 
 ===== ARCHIVO: JARVIS-H-10.7.0/frontend/static/style.css =====
 /* ============================================================================
@@ -32095,6 +32319,19 @@ input,select,textarea{font-family:var(--sans)}
 .lab-game-play{margin-bottom:20px}
 .lab-game-frame{width:100%;height:560px;border:1px solid #33334d;border-radius:12px;background:#0b1020;display:block}
 
+/* v34: anti-glitch — animaciones suaves y cortas, juego en 16/9, respeto a reduced-motion */
+.ring-one{animation-duration:42s}
+.ring-two{animation-duration:34s}
+#showrunner-face[data-speaking="true"] .face-tv-shell{animation:jh-face-speak 1.1s ease-in-out infinite alternate}
+@keyframes jh-face-speak{from{transform:scale(1)}to{transform:scale(1.012)}}
+.panel-flash{animation:panelFlash .55s ease-out 1}
+.view.active-view{animation-duration:.22s}
+.lab-game-frame{height:auto;aspect-ratio:16/9;max-height:600px}
+#showrunner-face img{image-rendering:auto}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
 ===== ARCHIVO: JARVIS-H-10.7.0/frontend/templates/index.html =====
 <!DOCTYPE html>
 <html lang="es">
@@ -32107,7 +32344,7 @@ input,select,textarea{font-family:var(--sans)}
   <title>JARVIS-H | Intelligent Workspace</title>
   <link rel="icon" type="image/png" sizes="512x512" href="/static/jarvis_h_icon.png">
   <link rel="shortcut icon" href="/static/jarvis_h_icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=33">
+  <link rel="stylesheet" href="/static/style.css?v=34">
 </head>
 <body>
   <div class="app-shell">
@@ -32240,8 +32477,8 @@ input,select,textarea{font-family:var(--sans)}
 
               <div class="lab-view" id="lab-view-game" hidden>
                 <div class="lab-game-play">
-                  <div class="lab-actions"><strong>2D ENGINE LAB — JUEGO JUGABLE</strong><a class="button neutral-button" href="/static/game/index.html" target="_blank" rel="noopener">PANTALLA COMPLETA</a></div>
-                  <iframe class="lab-game-frame" src="/static/game/index.html" title="2D Engine Lab: recoge cristales, evita los drones y llega a la salida" loading="lazy" allowfullscreen></iframe>
+                  <div class="lab-actions"><strong>2D ENGINE LAB — JUEGO JUGABLE</strong><a class="button neutral-button" href="/static/game/index.html" target="_blank" rel="noopener">PANTALLA COMPLETA</a><button id="lab-game-reload" class="button neutral-button" type="button">RECARGAR JUEGO</button></div>
+                  <iframe class="lab-game-frame" data-src="/static/game/index.html" title="2D Engine Lab: recoge cristales, evita los drones y llega a la salida" loading="lazy" allowfullscreen></iframe>
                   <span class="tiny-status">WASD / flechas para moverte · P pausa · F3 diagnóstico · Recoge los cristales, evita los drones y alcanza la salida verde.</span>
                 </div>
                 <div class="lab-grid">
@@ -33044,9 +33281,9 @@ input,select,textarea{font-family:var(--sans)}
       <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
     </div>
   </div>
-  <script src="/static/emotion_voice.js?v=33" defer></script>
-  <script src="/static/face_expressions.js?v=33" defer></script>
-  <script src="/static/app.js?v=33" defer></script>
+  <script src="/static/emotion_voice.js?v=34" defer></script>
+  <script src="/static/face_expressions.js?v=34" defer></script>
+  <script src="/static/app.js?v=34" defer></script>
 </body>
 </html>
 
@@ -38198,7 +38435,7 @@ def test_bundled_showrunner_face_pack_contains_sixteen_valid_portraits_and_maps_
         assert path.is_file()
         with Image.open(path) as image:
             assert image.format == "PNG"
-            assert image.size == (320, 320)
+            assert image.size == (640, 640)
             assert image.mode == "RGBA"
         assert asset["url"] == f"/static/facepacks/showrunner/{key}.png"
     assert all(value in manifest["assets"] for value in manifest["state_map"].values())
@@ -38852,7 +39089,7 @@ def test_bundled_portraits_replaced_by_user_sheet_tiles():
     for asset, state in ASSET_TO_STATE.items():
         with Image.open(SHOWRUNNER / f"{asset}.png") as bundled_img, \
                 Image.open(IMPORTED / f"{state}.png") as tile:
-            assert bundled_img.format == "PNG" and bundled_img.size == (320, 320)
+            assert bundled_img.format == "PNG" and bundled_img.size == (640, 640)
             assert bundled_img.mode == "RGBA"
             assert bundled_img.convert("RGBA").tobytes() == tile.convert("RGBA").tobytes()
         assert manifest["assets"][asset]["source_state"] == state
@@ -42781,7 +43018,7 @@ botones data-lab pero el app.js cacheado era anterior a v29 y solo
 cableaba data-prompt; sin `?v=` en las URLs, el navegador sirve
 JS/CSS viejos de forma indefinida tras cada actualización.
 
-Fijado aquí: las 4 URLs de assets llevan ?v=33, la página raíz se
+Fijado aquí: las 4 URLs de assets llevan ?v=34, la página raíz se
 sirve con Cache-Control: no-cache, y el cableado data-lab/data-tool
 permanece en app.js.
 """
@@ -42796,7 +43033,7 @@ MAIN = (ROOT / "backend" / "main.py").read_text(encoding="utf-8")
 
 def test_assets_are_versioned():
     for asset in ("style.css", "emotion_voice.js", "face_expressions.js", "app.js"):
-        assert f"/static/{asset}?v=33" in HTML, asset
+        assert f"/static/{asset}?v=34" in HTML, asset
 
 
 def test_root_page_is_not_cached():
@@ -42936,6 +43173,71 @@ def test_icon_integrated_as_favicon():
     assert (ROOT / "frontend" / "static" / "jarvis_h_icon.png").is_file()
     assert 'rel="icon"' in HTML
     assert 'href="/static/jarvis_h_icon.png"' in HTML
+
+===== ARCHIVO: JARVIS-H-10.7.0/tests/test_140_v34_antiglitch_game.py =====
+"""v34: arreglos anti-glitch, sprites de calidad y mas juego.
+
+- CSS: animaciones suavizadas (anillos lentos, destello unico, cara
+  que habla casi estatica), marco del juego 16/9 y bloque
+  prefers-reduced-motion que apaga el movimiento.
+- Sprites del Showrunner e importados a 640x640 con realce.
+- face_expressions precarga los sprites (sin parpadeo al cambiar).
+- app.js carga el iframe del juego solo al abrir el laboratorio
+  (data-src + ensureGameFrameLoaded) y boton RECARGAR JUEGO.
+- Juego: 3 niveles, dash (Shift/tactil) con cooldown, sonido
+  sintetizado con toggle, record en localStorage, controles
+  tactiles y pausa al ocultar la pestana.
+"""
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML = (ROOT / "frontend" / "templates" / "index.html").read_text(encoding="utf-8")
+CSS = (ROOT / "frontend" / "static" / "style.css").read_text(encoding="utf-8")
+APPJS = (ROOT / "frontend" / "static" / "app.js").read_text(encoding="utf-8")
+FACEJS = (ROOT / "frontend" / "static" / "face_expressions.js").read_text(encoding="utf-8")
+GAME = ROOT / "frontend" / "static" / "game"
+GAME_HTML = (GAME / "index.html").read_text(encoding="utf-8")
+GAME_JS = (GAME / "game.js").read_text(encoding="utf-8")
+GAME_CSS = (GAME / "style.css").read_text(encoding="utf-8")
+
+
+def test_css_antiglitch():
+    assert "@media (prefers-reduced-motion: reduce)" in CSS
+    assert "jh-face-speak" in CSS
+    assert "animation:panelFlash .55s ease-out 1" in CSS
+    assert "aspect-ratio:16/9" in CSS
+
+
+def test_sprites_hd():
+    for pack in ("showrunner", "imported"):
+        for png in (ROOT / "frontend" / "static" / "facepacks" / pack).glob("*.png"):
+            assert Image.open(png).size == (640, 640), png.name
+
+
+def test_face_preload():
+    assert "function preloadSprite" in FACEJS
+    assert "new global.Image()" in FACEJS
+    assert "preloadSprite(`${asset.url}" in FACEJS
+
+
+def test_game_iframe_lazy():
+    assert 'data-src="/static/game/index.html"' in HTML
+    assert '<iframe class="lab-game-frame" data-src=' in HTML
+    assert 'lab-game-frame" src=' not in HTML
+    assert 'id="lab-game-reload"' in HTML
+    assert "ensureGameFrameLoaded" in APPJS
+    assert "frame.dataset.loaded" in APPJS
+
+
+def test_game_more_features():
+    for marker in ("hud-level", "hud-record", "hud-dash", "sound-toggle", "data-touch-dir", "data-touch-dash"):
+        assert marker in GAME_HTML, marker
+    for marker in ("dashCd", "SoundFX", "jh2d-record", "jh2d-sound", "visibilitychange", "buildLevel", "LEVELS"):
+        assert marker in GAME_JS, marker
+    assert "touch-pad" in GAME_CSS
+    assert "pointer:coarse" in GAME_CSS
 
 ===== ARCHIVO: JARVIS-H-10.7.0/tests/test_67_toolbox_and_attachments.py =====
 import os

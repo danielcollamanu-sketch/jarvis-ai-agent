@@ -526,6 +526,21 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   `JARVIS-H-10.7.0/tests/test_139_v33_integrations.py`. ZIP completo
   `JARVIS-H-10.7.0-v33-completo.zip` (341 archivos, 5,96 MB) con
   instalación limpia en Python verificada.
+- **v34 Anti-glitch, sprites HD y más juego**: se suavizan las
+  animaciones infinitas (anillos orbitales lentos, destello de panel
+  único y corto, escala de la cara al hablar casi imperceptible),
+  bloque `prefers-reduced-motion` que apaga el movimiento, precarga
+  de sprites para cambiar de expresión sin parpadeos y el iframe del
+  juego ya no corre oculto: carga solo al abrir el lab (con botón
+  RECARGAR). Sprites del Showrunner e importados de 320×320 a
+  **640×640** con realce de nitidez y color (manifiestos
+  regenerados). El 2D Engine Lab crece: 3 niveles, dash (Shift/⚡)
+  que atraviesa drones sin daño, sonido sintetizado conmutable,
+  récord persistente, controles táctiles y pausa al ocultar la
+  pestaña. Suite 771 passed + 7/7 `.cjs`; pruebas en
+  `JARVIS-H-10.7.0/tests/test_140_v34_antiglitch_game.py`. ZIP
+  completo `JARVIS-H-10.7.0-v34-completo.zip` (342 archivos,
+  12,09 MB) con instalación limpia en Python verificada.
 
 
 

@@ -964,3 +964,16 @@ input,select,textarea{font-family:var(--sans)}
 /* v33: juego 2D Engine Lab dentro del laboratorio de juegos */
 .lab-game-play{margin-bottom:20px}
 .lab-game-frame{width:100%;height:560px;border:1px solid #33334d;border-radius:12px;background:#0b1020;display:block}
+
+/* v34: anti-glitch — animaciones suaves y cortas, juego en 16/9, respeto a reduced-motion */
+.ring-one{animation-duration:42s}
+.ring-two{animation-duration:34s}
+#showrunner-face[data-speaking="true"] .face-tv-shell{animation:jh-face-speak 1.1s ease-in-out infinite alternate}
+@keyframes jh-face-speak{from{transform:scale(1)}to{transform:scale(1.012)}}
+.panel-flash{animation:panelFlash .55s ease-out 1}
+.view.active-view{animation-duration:.22s}
+.lab-game-frame{height:auto;aspect-ratio:16/9;max-height:600px}
+#showrunner-face img{image-rendering:auto}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

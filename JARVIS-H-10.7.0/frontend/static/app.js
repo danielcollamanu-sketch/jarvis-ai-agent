@@ -816,8 +816,23 @@ function openLab(id, opts = {}) {
   else if (id === 'pc_control') loadLabPc();
   else if (id === 'voice') loadLabVoice();
   else if (id === 'projects') loadLabProjects();
+  if (id === 'game') ensureGameFrameLoaded(false);
   logActivity(`Laboratorio abierto: ${info.title}.`);
 }
+function ensureGameFrameLoaded(forceReload) {
+  const frame = document.getElementById('lab-game-frame');
+  if (!frame || !frame.dataset || !frame.dataset.src) return;
+  if (forceReload) {
+    frame.src = `${frame.dataset.src}?v=${Date.now()}`;
+    frame.dataset.loaded = '1';
+    return;
+  }
+  if (!frame.dataset.loaded) {
+    frame.src = frame.dataset.src;
+    frame.dataset.loaded = '1';
+  }
+}
+document.getElementById('lab-game-reload')?.addEventListener('click', () => ensureGameFrameLoaded(true));
 document.querySelectorAll('[data-lab]').forEach((button) => {
   button.addEventListener('click', () => openLab(button.dataset.lab));
 });

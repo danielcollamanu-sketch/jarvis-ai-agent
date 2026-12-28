@@ -22,7 +22,7 @@ def test_bundled_showrunner_face_pack_contains_sixteen_valid_portraits_and_maps_
         assert path.is_file()
         with Image.open(path) as image:
             assert image.format == "PNG"
-            assert image.size == (320, 320)
+            assert image.size == (640, 640)
             assert image.mode == "RGBA"
         assert asset["url"] == f"/static/facepacks/showrunner/{key}.png"
     assert all(value in manifest["assets"] for value in manifest["state_map"].values())

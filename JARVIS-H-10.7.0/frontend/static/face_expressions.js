@@ -92,6 +92,9 @@
   function clearPreview() {
     if (previewTimer !== null) { global.clearTimeout(previewTimer); previewTimer = null; }
   }
+  function preloadSprite(url) {
+    try { const im = new global.Image(); im.decoding = 'async'; im.src = url; } catch (_) { /* no-op */ }
+  }
   function renderOriginalSprite(refs, state) {
     if (!refs.face) return;
     // Imported user textures are facial/screen assets. The bundled pack contains full avatar portraits.
@@ -167,6 +170,12 @@
       : sheetCount ? `${sheetCount} SPRITES DE TU HOJA · ${bundledCount} DE BASE · PRIORIDAD A LOS IMPORTADOS`
       : bundledCount ? `${bundledCount} EXPRESIONES INCLUIDAS · LISTAS DESDE EL PRIMER INICIO`
       : 'SIN PAQUETE VISUAL · FALLBACK CSS ACTIVO';
+    for (const asset of [...Object.values(bundledAssets), ...Object.values(sheetAssets), ...Object.values(originalAssets)]) {
+      if (asset && typeof asset.url === 'string') {
+        const rev = String(asset.sha256 || asset.size_bytes || 'v1').slice(0, 20);
+        preloadSprite(`${asset.url}?v=${encodeURIComponent(rev)}`);
+      }
+    }
     renderOriginalSprite(refs, current);
     return { available: importedCount + bundledCount + sheetCount > 0, count: importedCount + bundledCount + sheetCount,
       imported_count: importedCount, bundled_count: bundledCount, sheet_imported_count: sheetCount, manifest: userManifest || sheetManifest || bundledManifest };
@@ -401,7 +410,7 @@
       const refs = elements();
       if (!refs.face || !['neutral','thinking','curious','confident'].includes(current)) return;
       refs.face.dataset.blink = 'true';
-      global.setTimeout(() => { if (refs.face) refs.face.removeAttribute('data-blink'); }, 135);
+      global.setTimeout(() => { if (refs.face) refs.face.removeAttribute('data-blink'); }, 240);
     }, 5200);
   }
   // ---- Autonomy: the avatar acts on its own while speaking / on idle ----

@@ -37,7 +37,7 @@ def test_bundled_portraits_replaced_by_user_sheet_tiles():
     for asset, state in ASSET_TO_STATE.items():
         with Image.open(SHOWRUNNER / f"{asset}.png") as bundled_img, \
                 Image.open(IMPORTED / f"{state}.png") as tile:
-            assert bundled_img.format == "PNG" and bundled_img.size == (320, 320)
+            assert bundled_img.format == "PNG" and bundled_img.size == (640, 640)
             assert bundled_img.mode == "RGBA"
             assert bundled_img.convert("RGBA").tobytes() == tile.convert("RGBA").tobytes()
         assert manifest["assets"][asset]["source_state"] == state
