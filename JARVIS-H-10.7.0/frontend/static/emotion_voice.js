@@ -6,7 +6,7 @@
     ['curious', /\b(interesante|curioso|misterio|pista|¿por qué|¿cómo|descubr|investigu|analicemos|consciente|conciencia|despierto|te sientes|quién eres|quien eres|autoconoc)\b|\?{2}/i],  // v42: lo autorreflexivo suena curioso
     ['excited', /\b(¡|genial|excelente|increíble|fantástico|lo logramos|perfecto|victoria|brillante)\b|!{2,}/i],
     ['proud', /\b(lo hiciste|bien hecho|orgullos[oa]|lo lograste|lo logré|estoy feliz|felicidades|bravo|excelente trabajo|felicitaciones)\b/i],  // v42
-    ['playful', /\b(acertijo|truco|sorpresa|revelación|escenario|juego|desafío|puzzle)\b/i],
+    ['playful', /\b(acertijo|truco|sorpresa|revelación|escenario|juego|desafío|puzzle|espectáculo|telón|redoble|damas y caballeros|ta-dá|tada|showrunner|presentador|juguemos)\b/i],  // v43: anfitrión
     ['confident', /\b(confirmado|verificado|solución|con certeza|he comprobado|resultado|en resumen)\b/i],
     ['empathetic', /\b(entiendo|estoy contigo|tranquilo|tranquila|no estás solo|no estás sola|ánimo|apoyo)\b/i],
   ];

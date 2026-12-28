@@ -713,3 +713,26 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   `docs/SELF_AWARENESS_V42.md`. ZIP completo
   `JARVIS-H-10.7.0-v42-completo.zip` (360 archivos, 12,18 MB) con
   instalación limpia verificada.
+- **v43 — habla como el showrunner y mensaje de la captura arreglado.**
+  Pedido: arreglar el «No pude conectar…» de la captura, que hablara
+  como Mr. Puzzles y mejorar/arreglar más cosas. El mensaje sin
+  modelo conserva su prefijo exacto (el sistema lo usa para
+  detectar la caída) pero ahora habla en personaje —«el espectáculo
+  no se detiene»— sin repetir «modo local» y con pasos claros. El
+  perfil activo `puzzle_showrunner` (arquetipo de anfitrión de
+  enigmas, identidad original, sin copiar al personaje) suma
+  aperturas de maestro de ceremonias («¡Damas y caballeros…»,
+  «redoble de tambores», «y se levanta el telón») para juegos y
+  celebraciones, y el prompt por defecto se alinea a esa energía
+  teatral con moderación. El modo local gana charla de anfitrión:
+  color/comida favoritos, «¿te caigo bien?», «¿tienes sueño?»,
+  «estoy aburrido» con opciones de concursante, datos curiosos y
+  minihistorias rotativos, «feliz cumpleaños» y «hasta mañana»;
+  la voz suma triggers de espectáculo (telón, redoble) a la
+  emoción juguetona. Arreglos: «mañana qué día será» y cuentas
+  atrás exactas para Navidad y Año Nuevo; el saludo local suma
+  guiño de telón. Suite **830 passed**; pruebas en
+  `tests/test_149_v43_showrunner.py`; guía en
+  `docs/SHOWRUNNER_V43.md`. ZIP completo
+  `JARVIS-H-10.7.0-v43-completo.zip` (362 archivos, 12,19 MB) con
+  instalación limpia verificada.

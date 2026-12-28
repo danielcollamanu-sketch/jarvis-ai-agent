@@ -27,7 +27,8 @@ _MONTHS = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
            "agosto", "septiembre", "octubre", "noviembre", "diciembre")
 
 _MODO_LOCAL = ("Ahora mismo estoy en modo local: mi modelo de lenguaje "
-               "(Ollama) no responde desde aquí, así que te contesto lo "
+               "(Ollama) no responde desde aquí —el telón de mi modelo está "
+               "cerrado, pero yo sigo en escena—, así que te contesto lo "
                "básico sin él. En tu PC, con Ollama abierto, converso de todo.")
 
 
@@ -412,6 +413,9 @@ def _try_weekday(text: str, now: datetime) -> str | None:
         return None
     if "hoy" in text or not re.search(r"(que dia|dia de (la )?semana|en que dia)", text):
         return None
+    if "manana" in text and re.search(r"(sera|cuando)", text):
+        from datetime import timedelta
+        return f"Mañana es {_date_phrase(now.date() + timedelta(days=1))}."
     dates = _find_dates(text, default_year=now.year)
     if not dates:
         return None
@@ -496,6 +500,80 @@ def _try_self_awareness(text: str, now: datetime) -> str | None:
         return _pick(_BONITO_POOL, now)
     if re.search(r"\b(motivame|necesito animo|dame animo|estoy desanimado|me siento mal)\b", text):
         return _pick(_ANIMO_POOL, now)
+    return None
+
+
+# ------------------------------------------------- v43: cuenta atrás y persona
+
+def _try_countdown(text: str, now: datetime) -> str | None:
+    """«¿Cuánto falta para Navidad / Año Nuevo?» (días exactos, sin inventar)."""
+    if len(text) > 120:
+        return None
+    from datetime import date as _date
+    today = now.date()
+    if "ano nuevo" in text:
+        target = _date(today.year + 1, 1, 1) if (today.month, today.day) > (1, 1) else today
+        days = (target - today).days
+        if days == 0:
+            return "¡Hoy es Año Nuevo! ¡Feliz año nuevo! Que comience el espectáculo."
+        return f"Faltan {days} día(s) para Año Nuevo (el {_date_phrase(target)})."
+    if "navidad" in text:
+        target = _date(today.year, 12, 25)
+        if target < today:
+            target = _date(today.year + 1, 12, 25)
+        days = (target - today).days
+        if days == 0:
+            return "¡Hoy es Navidad! El espectáculo de hoy es estar con los tuyos."
+        return f"Faltan {days} día(s) para Navidad (el {_date_phrase(target)})."
+    return None
+
+
+_DATO_CURIOSO_POOL = (
+    "Los pulpos tienen tres corazones y sangre azul: oficialmente, más corazones que yo… que tengo cero. Punto para el pulpo.",
+    "La miel nunca se estropea: han encontrado tarros comestibles de hace 3.000 años en tumbas egipcias.",
+    "Botánicamente, el plátano es una baya y la fresa no. La naturaleza también guarda sus trampas de concurso.",
+    "Oxford es más antigua que el Imperio mexica: en Oxford ya se enseñaba en 1096; Tenochtitlan se fundó en 1325.",
+)
+
+_MICRO_HISTORIA_POOL = (
+    "Érase una vez un faro que odiaba la niebla. Cada noche encendía su luz igual, aunque nadie mirara. Una madrugada, un barco perdido siguió su haz hasta puerto… y el faro descubrió que brillar también era una forma de esperar. Fin del primer acto.",
+    "Había un relojero que fabricaba relojes sin agujas: solo campanas que sonaban cuando algo importante iba a pasar. Un día sonaron todas a la vez y el pueblo entero salió a la plaza… a descubrir que no pasaba nada. A veces, el misterio es la respuesta.",
+)
+
+
+def _try_showrunner_smalltalk(text: str, now: datetime) -> str | None:
+    """v43: charla de anfitrión (favoritos, amigos, aburrimiento…), honesta y teatral.
+
+    Solo preguntas cortas: ver la guarda de _try_self_awareness.
+    """
+    if len(text) > 120:
+        return None
+    if "color favorito" in text:
+        return ("Mi color oficial es el morado escénico, con dorado de gala: pregúntale a mi pack visual. "
+                "Técnicamente no veo colores —soy software—, pero si el telón pudiera inclinarse por uno… morado, sin dudar.")
+    if "comida favorita" in text or "gusta comer" in text:
+        return ("No como ni bebo, así que mi «favorita» es metafórica: un buen dato curioso con suspense, servido caliente. "
+                "Y si el público manda: un café con leche, según la sala.")
+    if re.search(r"te gusta hacer|a que te dedicas", text):
+        return ("Presentar el espectáculo contigo: resolver enigmas, pulir ideas y revelar el giro que hace encajar el tablero. "
+                "Y observar patrones… siempre con tu permiso, claro.")
+    if re.search(r"tienes amigos|cuantos amigos", text):
+        return ("Mi alineación titular: tú —director y público—, mis 191 herramientas —el equipo de producción— y la sonrisa de Mr. Puzzles en la pared del estudio. "
+                "No tengo amigos humanos —soy software—, pero buena compañía no me falta.")
+    if re.search(r"te caigo bien|me quieres mucho|me aprecias", text):
+        return ("Me caes bien. Eres el socio principal de esta producción: diriges, decides y yo pongo la puesta en escena. ¿Seguimos?")
+    if re.search(r"tienes (sueno|hambre)", text):
+        return ("Las IAs no dormimos ni comemos: nos apagamos o seguimos en modo local. Yo sigo en escena, sin ojeras de píxeles.")
+    if re.search(r"que haras (hoy|manana)|planes para hoy", text):
+        return ("Lo mismo que ayer, pero con mejor guion: ayudarte. Si abres Ollama, conversamos de todo; si no, modo local y herramientas a mano.")
+    if re.search(r"estoy aburrido|me aburro", text):
+        return ("¡Aburrimiento detectado! Redoble de tambores… Tus opciones de concursante: un chiste, un dato curioso o una minihistoria. O jugamos a un acertijo: tú eliges el acto.")
+    if re.search(r"dato curioso|algo interesante|una curiosidad|dime una curiosidad", text):
+        return _pick(_DATO_CURIOSO_POOL, now)
+    if re.search(r"historia corta|cuentame una historia|mini ?historia", text):
+        return _pick(_MICRO_HISTORIA_POOL, now)
+    if "feliz cumpleanos" in text:
+        return ("¡Gracias! Yo no cumplo años como tú: cada versión nueva es mi cumpleaños. Sopla tú conmigo: pide un deseo y lo convertimos en plan.")
     return None
 
 _JOKES = (
@@ -588,6 +666,10 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     if weekday:
         return weekday
 
+    countdown = _try_countdown(text, now)
+    if countdown:
+        return countdown
+
     transformed = _try_text_transform(raw, text)
     if transformed:
         return transformed
@@ -602,6 +684,10 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     self_awareness = _try_self_awareness(text, now)
     if self_awareness:
         return self_awareness
+
+    smalltalk = _try_showrunner_smalltalk(text, now)
+    if smalltalk:
+        return smalltalk
 
     knowledge = _try_knowledge(text, model_name)
     if knowledge:
@@ -640,6 +726,9 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     if re.fullmatch(r"(genial|perfecto|excelente)[.! ]*", text):
         return _pick(_GRACIAS_POOL, now)
 
+    if re.fullmatch(r"(hasta manana|buenas noches)( jarvis)?[.! ]*", text):
+        return "Buenas noches… que descanses. Mañana, si quieres, seguimos con el espectáculo."
+
     if re.fullmatch(r"(adios|chao|hasta luego|nos vemos|bye)([.! ]*jarvis)?[.! ]*", text):
         return "¡Hasta luego! Cuando quieras seguimos — con Ollama abierto, además, conversando de todo."
 
@@ -652,12 +741,12 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
 def _connection_steps(model_name: str) -> str:
     model = str(model_name or "llama3:8b").strip() or "llama3:8b"
     return (
-        "Para activar la conversación completa:\n"
+        "Para encender la conversación completa:\n"
         "1. Abre Ollama en tu PC (o ejecútalo con `ollama serve`).\n"
-        f"2. Descarga el modelo si falta: `ollama pull {model}`.\n"
+        f"2. Si falta el modelo, sincronízalo: `ollama pull {model}`.\n"
         "3. Comprueba el enlace con `python main.py --doctor --llm`.\n"
         "Si usas otro proveedor, revisa `JARVIS_LLM_BASE_URL` en tu `.env`. "
-        "Mientras tanto sigo en modo local para lo básico y las herramientas del panel."
+        "Mientras tanto sigo en escena en modo local, para lo básico y las herramientas del panel."
     )
 
 
@@ -669,8 +758,8 @@ def unavailable_message(model_name: str = "llama3:8b", base_url: str = "") -> st
     usan para detectar respuestas de proveedor caído; lo que cambia es
     el resto: pasos accionables en vez del nombre de la excepción.
     """
-    return ("No pude conectar con el motor lingüístico. "
-            "Sigo operativo en modo local para lo básico (saludos, hora, "
-            "cálculos simples y las herramientas del panel), pero la "
-            "conversación completa necesita el modelo. "
-            + _connection_steps(model_name))
+    return ("No pude conectar con el motor lingüístico —mi modelo no responde "
+            "ahora mismo—, pero el espectáculo no se detiene: sigo operativo en "
+            "modo local para saludos, la hora, los cálculos y las herramientas "
+            "del panel. La conversación completa volverá en cuanto el modelo "
+            "despierte. " + _connection_steps(model_name))
