@@ -140,7 +140,7 @@ def test_speech_script_wpm_validation_overflow_safe():
 # ------------------------------------------------------------------------ layout
 
 def test_wider_rails_and_centered_writing_bar():
-    assert "grid-template-columns:252px minmax(0,1fr) 336px 288px" in CSS
+    assert "grid-template-columns:264px minmax(0,1fr) 344px 292px" in CSS
     assert "grid-template-columns:244px minmax(0,1fr) 232px!important" in CSS
     assert "205px" not in CSS  # ninguna rejilla quedó estrecha
     # Barra de escritura centrada en su columna (880px, márgenes automáticos).
@@ -148,8 +148,8 @@ def test_wider_rails_and_centered_writing_bar():
     chat_rule = CSS.split("#chat-view .chat-window{", 1)[1].split("}", 1)[0]
     assert "width:min(880px,100%)" in chat_rule
     assert "margin-inline:auto" in chat_rule
-    # El orden del boceto sigue intacto.
-    assert "#chat-view .composer-wrap{order:4}" in CSS
+    # El orden v38: el prompt cierra el chat (order:7).
+    assert "#chat-view .composer-wrap{order:7}" in CSS
 
 
 # ------------------------------------------------------------------ JS wiring

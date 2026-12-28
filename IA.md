@@ -608,3 +608,19 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   pruebas en `tests/test_143_v37_voice_hardening.py`. ZIP completo
   `JARVIS-H-10.7.0-v37-completo.zip` (348 archivos, 12,14 MB) con
   instalación limpia en Python verificada.
+- **v38 — interfaz reacomodada desde 0, sin borrar nada.** El DOM no
+  cambia (468 ids únicos, mismas tarjetas y vistas); solo cambia el
+  orden visual por CSS: en el chat la bienvenida y el protocolo del
+  Showrunner suben arriba (antes quedaban debajo del prompt), siguen
+  los labs, la consola cognitiva, la guía, la conversación y el prompt
+  cierra fijo; a la izquierda el HISTORIAL va primero (alto), luego
+  ESTADO y CAPACIDADES; a la derecha, bajo la TV, van SEÑALES y
+  REGISTRO. La barra HERRAMIENTAS queda fija bajo la superior y la
+  pestaña activa por fin se marca (desde v36 no tenía estilo). Suite
+  **789 passed**; pruebas en `tests/test_144_v38_layout.py`. La tanda
+  de tests recibida se verificó por md5: 12 archivos idénticos ya
+  integrados (los 7 `.cjs` de frontend OK con node y
+  test_67/68/70/81/90); 6 copias (test_75/80/91/102/103) traían la
+  cifra falsa de 190 skills frente a las 186 reales y no se adoptaron.
+  ZIP completo `JARVIS-H-10.7.0-v38-completo.zip` (349 archivos,
+  12,14 MB) con instalación limpia verificada.

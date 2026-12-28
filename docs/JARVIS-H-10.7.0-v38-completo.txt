@@ -1,5 +1,5 @@
 ================================================================================
-  JARVIS-H 10.7.0 (VERSION v37) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
+  JARVIS-H 10.7.0 (VERSION v38) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
 ================================================================================
 Este archivo .txt contiene TODOS los archivos de texto del proyecto JARVIS-H
 (codigo Python/JS/HTML/CSS, pruebas, documentacion y configuracion), para que
@@ -12,7 +12,7 @@ Cada archivo del proyecto viene precedido por una linea separadora asi:
 seguido del contenido completo del archivo, tal cual esta en el proyecto.
 Los archivos estan ordenados: raiz, backend, core (cerebro y herramientas),
 frontend (interfaz), engine, tools, voice, config, assets de texto, tests
-y docs (historial de versiones v16 a v37).
+y docs (historial de versiones v16 a v38).
 
 QUE NO ESTA EN ESTE TEXTO (son archivos binarios, van en el ZIP/7z de GitHub)
 -----------------------------------------------------------------------------
@@ -33,7 +33,7 @@ navegador, estudios de creacion y modo online/offline. Incluye jarvis_lab.py (la
 plan/borrador/revision/final con memoria aprobada por el usuario) y
 tools/reconstruir_jarvis.py (reconstruye este proyecto desde este mismo
 documento). Incluye ademas las habilidades deep_task_scaffold y memory_recall_rank.
-784 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. v32: paleta de comandos Ctrl+K (labs, vistas y 186 habilidades), persistencia de vista/lab tras recargar, badge vivo del motor y Ctrl+Enter en el ejecutor; ZIP completo verificado con instalacion limpia en Python. v33: juego 2D Engine Lab jugable en el laboratorio de juegos y documentacion de personalidad, voz y seguridad integrada. v34: interfaz anti-glitch (movimiento suave, reduced-motion, iframe perezoso), sprites 640x640 con realce y juego con 3 niveles, dash, sonido, record y controles tactiles. v35: solo el sprite de Mr. Puzzles (sin cara CSS detras), voz integrada en el sprite con botones en el panel y segunda pasada anti-glitch (sin backdrop-filter, anillos estaticos, sondeos que duermen). v36: layout segun el boceto v3 (herramientas arriba, historial alto, sugerencias sobre el prompt, labs en el pie), workflow Windows y arranque tolerante de main.py. v37: voz Mr. Puzzles endurecida (WAV RIFF/WAVE validados, rutas confinadas y escritura atomica, XTTS estrictamente local). Edicion Produccion: python main.py --doctor (preflight),
+789 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. v32: paleta de comandos Ctrl+K (labs, vistas y 186 habilidades), persistencia de vista/lab tras recargar, badge vivo del motor y Ctrl+Enter en el ejecutor; ZIP completo verificado con instalacion limpia en Python. v33: juego 2D Engine Lab jugable en el laboratorio de juegos y documentacion de personalidad, voz y seguridad integrada. v34: interfaz anti-glitch (movimiento suave, reduced-motion, iframe perezoso), sprites 640x640 con realce y juego con 3 niveles, dash, sonido, record y controles tactiles. v35: solo el sprite de Mr. Puzzles (sin cara CSS detras), voz integrada en el sprite con botones en el panel y segunda pasada anti-glitch (sin backdrop-filter, anillos estaticos, sondeos que duermen). v36: layout segun el boceto v3 (herramientas arriba, historial alto, sugerencias sobre el prompt, labs en el pie), workflow Windows y arranque tolerante de main.py. v37: voz Mr. Puzzles endurecida (WAV RIFF/WAVE validados, rutas confinadas y escritura atomica, XTTS estrictamente local). v38: interfaz reacomodada desde 0 sin borrar nada (misma pagina y mismas piezas, nuevo orden visual: bienvenida y protocolo arriba en el chat, historial primero a la izquierda, senales y registro bajo la TV del Showrunner, barra de pestanas fija con la pestana activa marcada); tanda de tests verificada por md5 (12 identicos ya integrados, 6 con la cifra falsa de 190 skills rechazados). Edicion Produccion: python main.py --doctor (preflight),
 logs rotativos, /healthz y /readyz, token de API opcional, Dockerfile,
 docker-compose.yml, servicio systemd y guia docs/PRODUCTION.md.
 
@@ -32448,6 +32448,77 @@ input,select,textarea{font-family:var(--sans)}
 .suggestion-chip{border:1px solid var(--line-bright);background:#171228;color:var(--text);border-radius:999px;padding:6px 12px;font:700 11px var(--sans);cursor:pointer}
 .suggestion-chip:hover{border-color:var(--gold);color:var(--gold)}
 
+/* ============================================================================
+   v38 — Reacomodo total desde 0 (sin borrar nada): nueva jerarquía visual.
+   El DOM no cambia (mismos ids, clases y orden del documento); solo se
+   reordena lo visible por CSS y se compacta el escenario central:
+     · Barra HERRAMIENTAS fija bajo la superior, con la pestaña activa
+       marcada (desde v36 las pestañas de arriba no tenían estilo propio).
+     · Riel izquierdo: HISTORIAL primero (alto), luego ESTADO y CAPACIDADES.
+     · Riel derecho: la TV del Showrunner, SEÑALES y REGISTRO justo debajo;
+       SESIÓN ACTIVA y EVOLUCIÓN después.
+     · Chat: bienvenida y protocolo del Showrunner suben ARRIBA (antes
+       quedaban debajo del prompt); siguen los labs, la consola cognitiva,
+       la guía rápida, la conversación y el prompt fijo al final.
+     · Rejilla algo más ancha en los rieles y rieles fijos bajo la barra.
+   ============================================================================ */
+.workspace{grid-template-columns:264px minmax(0,1fr) 344px 292px;gap:14px}
+.tools-bar{position:sticky;top:76px;z-index:35}
+.tools-bar .nav-tab{
+  border:1px solid transparent;border-radius:999px;padding:7px 13px;background:transparent;
+  color:var(--muted);font:800 9px var(--mono);letter-spacing:.8px;cursor:pointer;
+  transition:background-color .16s,border-color .16s,color .16s;
+}
+.tools-bar .nav-tab:hover{background:#241a3d;color:#f1e6ff}
+.tools-bar .nav-tab.active{border-color:var(--gold);background:#2b1d47;color:var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.left-rail,.right-rail,.learn-rail{top:128px;max-height:calc(100vh - 144px)}
+.left-rail:before,.right-rail:before{
+  content:"";display:block;padding:10px 12px;border:1px solid var(--line-bright);border-radius:12px;
+  background:linear-gradient(135deg,#2b1d47,#17112b);color:var(--gold);font-size:9px;font-weight:800;
+  letter-spacing:.14em;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.4);
+}
+.left-rail:before{content:"HISTORIAL · ESTADO · CAPACIDADES"}
+.right-rail:before{content:"SHOWRUNNER · SEÑALES · REGISTRO"}
+/* Orden visual de los rieles (el documento queda intacto) */
+.left-rail .historial-panel{order:1}
+.left-rail .status-panel{order:2}
+.left-rail .quick-panel{order:3}
+.left-rail .rail-foot{order:4}
+.right-rail .showrunner-face-panel{order:1}
+.right-rail .decision-panel{order:2}
+.right-rail .activity-panel{order:3}
+.right-rail .active-panel{order:4}
+.right-rail .evolution-mini-panel{order:5}
+.right-rail .right-rail-foot{order:6}
+/* Chat: bienvenida → protocolo → labs → cognición → guía → conversación → prompt */
+#chat-view .arrival-stage{order:1}
+#chat-view .executive-deck{order:2}
+#chat-view .tool-launcher{order:3}
+#chat-view .cognition-console{order:4}
+#chat-view .quick-guide{order:5}
+#chat-view .chat-window{order:6;flex:1 1 auto;min-height:340px}
+#chat-view .composer-wrap{order:7}
+/* Escenario central más compacto: la conversación se alcanza sin bajar una pantalla entera */
+.arrival-stage{min-height:0;padding:20px 22px}
+.arrival-copy h2{font-size:clamp(28px,3vw,40px)}
+.executive-identity{padding:15px 18px 12px}
+.executive-controls{padding:13px 16px}
+.quick-guide-grid article{padding:11px 12px}
+/* Sugerencias en una sola fila desplazable sobre el prompt */
+.suggestions-bar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
+.suggestion-chip{flex:none}
+.suggestion-chip:hover{transform:translateY(-1px)}
+/* Workspace: paneles a su altura natural, sin estirar filas */
+.workspace-7-grid{align-items:start}
+/* Foco visible claro para teclado (sin tocar los estados de foco existentes) */
+button:focus-visible,a:focus-visible,.tool-launch-card:focus-visible,.signature-studio:focus-visible,.tool-universe-card:focus-visible,.suggestion-chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+@media(max-width:760px){
+  .tools-bar{top:60px}
+  .right-rail:before{grid-column:1/-1}
+  .left-rail,.right-rail,.learn-rail{position:static;max-height:none}
+}
+
 ===== ARCHIVO: JARVIS-H-10.7.0/frontend/templates/index.html =====
 <!DOCTYPE html>
 <html lang="es">
@@ -32460,7 +32531,7 @@ input,select,textarea{font-family:var(--sans)}
   <title>JARVIS-H | Intelligent Workspace</title>
   <link rel="icon" type="image/png" sizes="512x512" href="/static/jarvis_h_icon.png">
   <link rel="shortcut icon" href="/static/jarvis_h_icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=37">
+  <link rel="stylesheet" href="/static/style.css?v=38">
 </head>
 <body>
   <div class="app-shell">
@@ -33407,9 +33478,9 @@ input,select,textarea{font-family:var(--sans)}
       <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
     </div>
   </div>
-  <script src="/static/emotion_voice.js?v=37" defer></script>
-  <script src="/static/face_expressions.js?v=37" defer></script>
-  <script src="/static/app.js?v=37" defer></script>
+  <script src="/static/emotion_voice.js?v=38" defer></script>
+  <script src="/static/face_expressions.js?v=38" defer></script>
+  <script src="/static/app.js?v=38" defer></script>
 </body>
 </html>
 
@@ -39054,8 +39125,8 @@ def test_goto_buttons_reuse_nav():
 
 def test_wireframe_css_layout():
     assert ".learn-rail" in CSS
-    assert "grid-template-columns:252px minmax(0,1fr) 336px 288px" in CSS
-    assert "#chat-view .composer-wrap{order:4}" in CSS
+    assert "grid-template-columns:264px minmax(0,1fr) 344px 292px" in CSS
+    assert "#chat-view .composer-wrap{order:7}" in CSS
 
 
 def test_imported_sprite_pack_exists():
@@ -41635,7 +41706,7 @@ def test_speech_script_wpm_validation_overflow_safe():
 # ------------------------------------------------------------------------ layout
 
 def test_wider_rails_and_centered_writing_bar():
-    assert "grid-template-columns:252px minmax(0,1fr) 336px 288px" in CSS
+    assert "grid-template-columns:264px minmax(0,1fr) 344px 292px" in CSS
     assert "grid-template-columns:244px minmax(0,1fr) 232px!important" in CSS
     assert "205px" not in CSS  # ninguna rejilla quedó estrecha
     # Barra de escritura centrada en su columna (880px, márgenes automáticos).
@@ -41643,8 +41714,8 @@ def test_wider_rails_and_centered_writing_bar():
     chat_rule = CSS.split("#chat-view .chat-window{", 1)[1].split("}", 1)[0]
     assert "width:min(880px,100%)" in chat_rule
     assert "margin-inline:auto" in chat_rule
-    # El orden del boceto sigue intacto.
-    assert "#chat-view .composer-wrap{order:4}" in CSS
+    # El orden v38: el prompt cierra el chat (order:7).
+    assert "#chat-view .composer-wrap{order:7}" in CSS
 
 
 # ------------------------------------------------------------------ JS wiring
@@ -43297,7 +43368,7 @@ botones data-lab pero el app.js cacheado era anterior a v29 y solo
 cableaba data-prompt; sin `?v=` en las URLs, el navegador sirve
 JS/CSS viejos de forma indefinida tras cada actualización.
 
-Fijado aquí: las 4 URLs de assets llevan ?v=37, la página raíz se
+Fijado aquí: las 4 URLs de assets llevan ?v=38, la página raíz se
 sirve con Cache-Control: no-cache, y el cableado data-lab/data-tool
 permanece en app.js.
 """
@@ -43312,7 +43383,7 @@ MAIN = (ROOT / "backend" / "main.py").read_text(encoding="utf-8")
 
 def test_assets_are_versioned():
     for asset in ("style.css", "emotion_voice.js", "face_expressions.js", "app.js"):
-        assert f"/static/{asset}?v=37" in HTML, asset
+        assert f"/static/{asset}?v=38" in HTML, asset
 
 
 def test_root_page_is_not_cached():
@@ -43718,6 +43789,95 @@ def test_wave_signature_checks_present():
         assert "RIFF" in text and "WAVE" in text, rel
     config_text = (ROOT / "voice" / "rvc_config.py").read_text(encoding="utf-8")
     assert "JARVIS_XTTS_MODEL" in config_text
+
+===== ARCHIVO: JARVIS-H-10.7.0/tests/test_144_v38_layout.py =====
+"""v38: reacomodo total de la interfaz desde 0, sin borrar nada.
+
+- El DOM no cambia: mismos ids (468, únicos), mismas tarjetas, mismas
+  vistas; el orden del documento se conserva (otros tests lo fijan).
+  Lo que cambia es el orden VISUAL por CSS:
+  · Chat: bienvenida (arrival) y protocolo (executive) suben arriba;
+    luego labs, cognición, guía, conversación y el prompt cierra (7).
+    Antes la bienvenida y el protocolo quedaban DEBAJO del prompt.
+  · Riel izquierdo: HISTORIAL primero, luego ESTADO y CAPACIDADES.
+  · Riel derecho: TV del Showrunner, SEÑALES y REGISTRO; después
+    SESIÓN ACTIVA y EVOLUCIÓN.
+  · La barra HERRAMIENTAS queda fija bajo la superior y la pestaña
+    activa se marca (desde v36 no tenía estilo propio).
+- Tanda de tests recibida: los 7 .cjs de frontend y test_67/68/70/81/90
+  llegaron idénticos (mismo md5); test_75/80/91/102/103 traían la cifra
+  inflada de 190 skills frente a las 186 reales y no se adoptaron.
+"""
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML = (ROOT / "frontend" / "templates" / "index.html").read_text(encoding="utf-8")
+CSS = (ROOT / "frontend" / "static" / "style.css").read_text(encoding="utf-8")
+
+
+def test_nothing_deleted_dom_inventory_intact():
+    ids = re.findall(r'id="([^"]+)"', HTML)
+    assert len(ids) == 468
+    assert len(ids) == len(set(ids)), "ids duplicados"
+    assert len(re.findall(r"data-tool=", HTML)) >= 82
+    assert len(re.findall(r"data-objective=", HTML)) == 12
+    assert len(re.findall(r'data-lab="', HTML)) >= 13
+    # orden del documento intacto: izquierdo < centro < derecho
+    assert HTML.index('<aside class="left-rail">') < HTML.index('<section class="main-stage">') < HTML.index('<aside class="right-rail">')
+
+
+def test_chat_visual_order_hero_first_prompt_last():
+    for fragment, order in (
+        ("#chat-view .arrival-stage{order:1}", 1),
+        ("#chat-view .executive-deck{order:2}", 2),
+        ("#chat-view .tool-launcher{order:3}", 3),
+        ("#chat-view .cognition-console{order:4}", 4),
+        ("#chat-view .quick-guide{order:5}", 5),
+        ("#chat-view .chat-window{order:6;", 6),
+        ("#chat-view .composer-wrap{order:7}", 7),
+    ):
+        assert fragment in CSS, fragment
+
+
+def test_rails_visual_order():
+    assert ".left-rail .historial-panel{order:1}" in CSS
+    assert ".left-rail .status-panel{order:2}" in CSS
+    assert ".left-rail .quick-panel{order:3}" in CSS
+    assert ".right-rail .showrunner-face-panel{order:1}" in CSS
+    assert ".right-rail .decision-panel{order:2}" in CSS
+    assert ".right-rail .activity-panel{order:3}" in CSS
+    assert ".right-rail .active-panel{order:4}" in CSS
+    assert ".right-rail .evolution-mini-panel{order:5}" in CSS
+    # etiquetas de zona de cada riel
+    assert "HISTORIAL · ESTADO · CAPACIDADES" in CSS
+    assert "SHOWRUNNER · SEÑALES · REGISTRO" in CSS
+
+
+def test_tools_bar_sticky_with_active_tab():
+    assert ".tools-bar{position:sticky;top:76px;z-index:35}" in CSS
+    assert ".tools-bar .nav-tab.active{" in CSS
+    assert ".tools-bar .nav-tab{" in CSS
+    # la rejilla de 4 zonas v38
+    assert "grid-template-columns:264px minmax(0,1fr) 344px 292px" in CSS
+    # foco visible para teclado
+    assert ":focus-visible" in CSS
+
+
+def test_received_test_batch_already_present():
+    # la tanda recibida ya estaba integrada e idéntica (verificado por md5)
+    frontend = ROOT / "tests" / "frontend"
+    for name in ("test_emotion_voice.cjs", "test_engine_canvas.cjs",
+                 "test_face_autonomy.cjs", "test_face_expressions.cjs",
+                 "test_face_original_assets.cjs", "test_face_request_emotion.cjs",
+                 "test_face_sheet_pack.cjs"):
+        assert (frontend / name).is_file(), name
+    for name in ("test_67_toolbox_and_attachments.py", "test_68_tool_launcher.py",
+                 "test_70_workspace.py", "test_81_complex_work.py",
+                 "test_90_advanced_cognitive.py"):
+        assert (ROOT / "tests" / name).is_file(), name
+    # y el catálogo real sigue siendo 186 (las copias de 190 no entraron)
+    assert "186 SKILLS" in HTML
 
 ===== ARCHIVO: JARVIS-H-10.7.0/tests/test_67_toolbox_and_attachments.py =====
 import os

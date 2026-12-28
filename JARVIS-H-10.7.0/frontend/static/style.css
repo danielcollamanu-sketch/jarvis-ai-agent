@@ -994,3 +994,74 @@ input,select,textarea{font-family:var(--sans)}
 .suggestions-label{color:var(--gold);font:800 9px var(--mono);letter-spacing:.16em}
 .suggestion-chip{border:1px solid var(--line-bright);background:#171228;color:var(--text);border-radius:999px;padding:6px 12px;font:700 11px var(--sans);cursor:pointer}
 .suggestion-chip:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ============================================================================
+   v38 — Reacomodo total desde 0 (sin borrar nada): nueva jerarquía visual.
+   El DOM no cambia (mismos ids, clases y orden del documento); solo se
+   reordena lo visible por CSS y se compacta el escenario central:
+     · Barra HERRAMIENTAS fija bajo la superior, con la pestaña activa
+       marcada (desde v36 las pestañas de arriba no tenían estilo propio).
+     · Riel izquierdo: HISTORIAL primero (alto), luego ESTADO y CAPACIDADES.
+     · Riel derecho: la TV del Showrunner, SEÑALES y REGISTRO justo debajo;
+       SESIÓN ACTIVA y EVOLUCIÓN después.
+     · Chat: bienvenida y protocolo del Showrunner suben ARRIBA (antes
+       quedaban debajo del prompt); siguen los labs, la consola cognitiva,
+       la guía rápida, la conversación y el prompt fijo al final.
+     · Rejilla algo más ancha en los rieles y rieles fijos bajo la barra.
+   ============================================================================ */
+.workspace{grid-template-columns:264px minmax(0,1fr) 344px 292px;gap:14px}
+.tools-bar{position:sticky;top:76px;z-index:35}
+.tools-bar .nav-tab{
+  border:1px solid transparent;border-radius:999px;padding:7px 13px;background:transparent;
+  color:var(--muted);font:800 9px var(--mono);letter-spacing:.8px;cursor:pointer;
+  transition:background-color .16s,border-color .16s,color .16s;
+}
+.tools-bar .nav-tab:hover{background:#241a3d;color:#f1e6ff}
+.tools-bar .nav-tab.active{border-color:var(--gold);background:#2b1d47;color:var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.left-rail,.right-rail,.learn-rail{top:128px;max-height:calc(100vh - 144px)}
+.left-rail:before,.right-rail:before{
+  content:"";display:block;padding:10px 12px;border:1px solid var(--line-bright);border-radius:12px;
+  background:linear-gradient(135deg,#2b1d47,#17112b);color:var(--gold);font-size:9px;font-weight:800;
+  letter-spacing:.14em;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.4);
+}
+.left-rail:before{content:"HISTORIAL · ESTADO · CAPACIDADES"}
+.right-rail:before{content:"SHOWRUNNER · SEÑALES · REGISTRO"}
+/* Orden visual de los rieles (el documento queda intacto) */
+.left-rail .historial-panel{order:1}
+.left-rail .status-panel{order:2}
+.left-rail .quick-panel{order:3}
+.left-rail .rail-foot{order:4}
+.right-rail .showrunner-face-panel{order:1}
+.right-rail .decision-panel{order:2}
+.right-rail .activity-panel{order:3}
+.right-rail .active-panel{order:4}
+.right-rail .evolution-mini-panel{order:5}
+.right-rail .right-rail-foot{order:6}
+/* Chat: bienvenida → protocolo → labs → cognición → guía → conversación → prompt */
+#chat-view .arrival-stage{order:1}
+#chat-view .executive-deck{order:2}
+#chat-view .tool-launcher{order:3}
+#chat-view .cognition-console{order:4}
+#chat-view .quick-guide{order:5}
+#chat-view .chat-window{order:6;flex:1 1 auto;min-height:340px}
+#chat-view .composer-wrap{order:7}
+/* Escenario central más compacto: la conversación se alcanza sin bajar una pantalla entera */
+.arrival-stage{min-height:0;padding:20px 22px}
+.arrival-copy h2{font-size:clamp(28px,3vw,40px)}
+.executive-identity{padding:15px 18px 12px}
+.executive-controls{padding:13px 16px}
+.quick-guide-grid article{padding:11px 12px}
+/* Sugerencias en una sola fila desplazable sobre el prompt */
+.suggestions-bar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
+.suggestion-chip{flex:none}
+.suggestion-chip:hover{transform:translateY(-1px)}
+/* Workspace: paneles a su altura natural, sin estirar filas */
+.workspace-7-grid{align-items:start}
+/* Foco visible claro para teclado (sin tocar los estados de foco existentes) */
+button:focus-visible,a:focus-visible,.tool-launch-card:focus-visible,.signature-studio:focus-visible,.tool-universe-card:focus-visible,.suggestion-chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+@media(max-width:760px){
+  .tools-bar{top:60px}
+  .right-rail:before{grid-column:1/-1}
+  .left-rail,.right-rail,.learn-rail{position:static;max-height:none}
+}

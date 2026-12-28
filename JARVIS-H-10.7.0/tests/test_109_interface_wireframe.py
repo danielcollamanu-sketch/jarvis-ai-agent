@@ -37,8 +37,8 @@ def test_goto_buttons_reuse_nav():
 
 def test_wireframe_css_layout():
     assert ".learn-rail" in CSS
-    assert "grid-template-columns:252px minmax(0,1fr) 336px 288px" in CSS
-    assert "#chat-view .composer-wrap{order:4}" in CSS
+    assert "grid-template-columns:264px minmax(0,1fr) 344px 292px" in CSS
+    assert "#chat-view .composer-wrap{order:7}" in CSS
 
 
 def test_imported_sprite_pack_exists():
