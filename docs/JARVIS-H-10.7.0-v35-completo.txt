@@ -1,5 +1,5 @@
 ================================================================================
-  JARVIS-H 10.7.0 (VERSION v34) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
+  JARVIS-H 10.7.0 (VERSION v35) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
 ================================================================================
 Este archivo .txt contiene TODOS los archivos de texto del proyecto JARVIS-H
 (codigo Python/JS/HTML/CSS, pruebas, documentacion y configuracion), para que
@@ -12,7 +12,7 @@ Cada archivo del proyecto viene precedido por una linea separadora asi:
 seguido del contenido completo del archivo, tal cual esta en el proyecto.
 Los archivos estan ordenados: raiz, backend, core (cerebro y herramientas),
 frontend (interfaz), engine, tools, voice, config, assets de texto, tests
-y docs (historial de versiones v16 a v34).
+y docs (historial de versiones v16 a v35).
 
 QUE NO ESTA EN ESTE TEXTO (son archivos binarios, van en el ZIP/7z de GitHub)
 -----------------------------------------------------------------------------
@@ -33,7 +33,7 @@ navegador, estudios de creacion y modo online/offline. Incluye jarvis_lab.py (la
 plan/borrador/revision/final con memoria aprobada por el usuario) y
 tools/reconstruir_jarvis.py (reconstruye este proyecto desde este mismo
 documento). Incluye ademas las habilidades deep_task_scaffold y memory_recall_rank.
-771 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. v32: paleta de comandos Ctrl+K (labs, vistas y 186 habilidades), persistencia de vista/lab tras recargar, badge vivo del motor y Ctrl+Enter en el ejecutor; ZIP completo verificado con instalacion limpia en Python. v33: juego 2D Engine Lab jugable en el laboratorio de juegos y documentacion de personalidad, voz y seguridad integrada. v34: interfaz anti-glitch (movimiento suave, reduced-motion, iframe perezoso), sprites 640x640 con realce y juego con 3 niveles, dash, sonido, record y controles tactiles. Edicion Produccion: python main.py --doctor (preflight),
+775 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. v32: paleta de comandos Ctrl+K (labs, vistas y 186 habilidades), persistencia de vista/lab tras recargar, badge vivo del motor y Ctrl+Enter en el ejecutor; ZIP completo verificado con instalacion limpia en Python. v33: juego 2D Engine Lab jugable en el laboratorio de juegos y documentacion de personalidad, voz y seguridad integrada. v34: interfaz anti-glitch (movimiento suave, reduced-motion, iframe perezoso), sprites 640x640 con realce y juego con 3 niveles, dash, sonido, record y controles tactiles. v35: solo el sprite de Mr. Puzzles (sin cara CSS detras), voz integrada en el sprite con botones en el panel y segunda pasada anti-glitch (sin backdrop-filter, anillos estaticos, sondeos que duermen). Edicion Produccion: python main.py --doctor (preflight),
 logs rotativos, /healthz y /readyz, token de API opcional, Dockerfile,
 docker-compose.yml, servicio systemd y guia docs/PRODUCTION.md.
 
@@ -27379,6 +27379,7 @@ async function speakText(text) {
       if (window.JHFace && window.JHFace.setSpeaking) window.JHFace.setSpeaking(true);
       if (window.JHFace && window.JHFace.expressSweep) window.JHFace.expressSweep(text, { requestText: lastUserMessage });
       $('voice-state').textContent = 'VOZ: JARVIS-H HABLANDO (LOCAL)';
+      if (window.JHFace && window.JHFace.startTalkMeter) window.JHFace.startTalkMeter(audio);
       await audio.play();
       return;
     } catch (error) {
@@ -27510,7 +27511,7 @@ function openLab(id, opts = {}) {
   labSet('lab-panel-desc', info.desc);
   const panel = $('lab-panel'); if (!panel) return;
   panel.hidden = false;
-  if (!opts.silent) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!opts.silent) panel.scrollIntoView({ behavior: 'auto', block: 'nearest' });
   if (info.studio) loadLabStudio(info.prefix);
   else if (id === 'office') loadLabOfficeProjects();
   else if (id === 'audio' || id === 'video') loadLabMedia(id);
@@ -27535,6 +27536,13 @@ function ensureGameFrameLoaded(forceReload) {
   }
 }
 document.getElementById('lab-game-reload')?.addEventListener('click', () => ensureGameFrameLoaded(true));
+document.getElementById('face-voice-test')?.addEventListener('click', () => {
+  speakText('Hola, soy JARVIS-H. Esta es mi voz integrada en el sprite. ¿En qué te ayudo hoy?');
+});
+document.getElementById('face-voice-stop')?.addEventListener('click', () => {
+  stopSpeech();
+  if (window.JHFace && window.JHFace.setSpeaking) window.JHFace.setSpeaking(false);
+});
 document.querySelectorAll('[data-lab]').forEach((button) => {
   button.addEventListener('click', () => openLab(button.dataset.lab));
 });
@@ -28091,6 +28099,7 @@ document.addEventListener('keydown', (event) => {
 });
 // Badge vivo del motor de lenguaje: refleja Ollama/conectividad real (v32)
 async function refreshBackendBadge() {
+  if (document.hidden) return;
   const badge = $('backend-badge'); if (!badge) return;
   try {
     const data = await api('/api/connectivity');
@@ -28906,6 +28915,7 @@ $('btn-export-training')?.addEventListener('click', async () => {
 });
 
 async function refreshConnectivityBadge() {
+  if (document.hidden) return;
   const badge = $('connectivity-badge');
   if (!badge) return;
   try {
@@ -29290,6 +29300,7 @@ $('user-input')?.addEventListener('input', () => {
 });
 
 async function loadStatus() {
+  if (document.hidden) return;
   try {
     try { const health = await fetch('/api/health', { credentials: 'same-origin' }).then(r => r.json()); const bg = $('background-status'); if (bg) bg.textContent = `Backend ${health.status || 'desconocido'} · versión ${health.version || '—'} · PID ${health.pid || 'no informado'}.`; } catch { const bg = $('background-status'); if (bg) bg.textContent = 'No se pudo consultar el estado del servicio.'; }
     const data = await api('/api/status').then(async (payload) => {
@@ -30170,6 +30181,69 @@ refreshFaceAssetManager();
     return 0;
   }
   let lastInteractionAt = nowMs();
+  // ---- v35: la voz mueve el sprite (medidor real o pulso suave) ----
+  let talkLevel = 0;
+  let talkTimer = null;
+  let meterRaf = 0;
+  let meterCtx = null;
+  let meterRunning = false;
+  function applyTalkLevel(value) {
+    talkLevel = Math.max(0, Math.min(1, value));
+    const refs = elements();
+    if (refs.face && refs.face.style && typeof refs.face.style.setProperty === 'function') {
+      refs.face.style.setProperty('--talk', talkLevel.toFixed(3));
+    }
+  }
+  function stopTalkPulse() {
+    if (talkTimer !== null) { global.clearInterval(talkTimer); talkTimer = null; }
+  }
+  function startTalkPulse() {
+    if (typeof global.setInterval !== 'function') return;
+    stopTalkPulse();
+    talkTimer = global.setInterval(() => {
+      if (meterRunning) return;
+      const target = speaking ? 0.3 + Math.random() * 0.55 : 0;
+      applyTalkLevel(talkLevel + (target - talkLevel) * 0.4);
+      if (!speaking && talkLevel < 0.02) { applyTalkLevel(0); stopTalkPulse(); }
+    }, 110);
+  }
+  function stopTalkMeter() {
+    meterRunning = false;
+    if (meterRaf && typeof global.cancelAnimationFrame === 'function') { global.cancelAnimationFrame(meterRaf); meterRaf = 0; }
+    if (meterCtx) { try { meterCtx.close(); } catch (_) { /* no-op */ } meterCtx = null; }
+    applyTalkLevel(0);
+  }
+  function startTalkMeter(audioEl) {
+    try {
+      const AC = global.AudioContext || global.webkitAudioContext;
+      if (!audioEl || !AC || typeof global.requestAnimationFrame !== 'function') return false;
+      meterCtx = new AC();
+      const source = meterCtx.createMediaElementSource(audioEl);
+      const analyser = meterCtx.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+      analyser.connect(meterCtx.destination);
+      const buffer = new Uint8Array(analyser.frequencyBinCount);
+      meterRunning = true;
+      const cleanup = () => stopTalkMeter();
+      audioEl.addEventListener('ended', cleanup, { once: true });
+      audioEl.addEventListener('error', cleanup, { once: true });
+      const step = () => {
+        if (!meterRunning) return;
+        analyser.getByteTimeDomainData(buffer);
+        let sum = 0;
+        for (let i = 0; i < buffer.length; i += 2) { const v = (buffer[i] - 128) / 128; sum += v * v; }
+        const rms = Math.sqrt(sum / Math.max(1, buffer.length / 2));
+        applyTalkLevel(talkLevel + (Math.min(1, rms * 2.4) - talkLevel) * 0.5);
+        meterRaf = global.requestAnimationFrame(step);
+      };
+      meterRaf = global.requestAnimationFrame(step);
+      return true;
+    } catch (_) {
+      meterRunning = false;
+      return false;
+    }
+  }
   let originalAssets = {};
   let originalStateMap = {};
   let bundledAssets = {};
@@ -30524,6 +30598,8 @@ refreshFaceAssetManager();
     const next = Boolean(on);
     if (next && !speaking) requestSeeded = false;
     speaking = next;
+    if (!speaking) stopTalkMeter();
+    startTalkPulse();
     if (!speaking) stopExpressSweep();
     const refs = elements();
     if (refs.face && refs.face.dataset) {
@@ -30614,7 +30690,7 @@ refreshFaceAssetManager();
     // replaying on return keeps the face in sync with what is being said).
     if (!global.document || typeof global.document.addEventListener !== 'function') return;
     global.document.addEventListener('visibilitychange', () => {
-      if (global.document.hidden) { stopExpressSweep(); return; }
+      if (global.document.hidden) { stopExpressSweep(); stopTalkPulse(); applyTalkLevel(0); return; }
       if (speaking && lastSweepText) expressSweep(lastSweepText, lastSweepOptions || undefined);
     });
   }
@@ -30625,6 +30701,7 @@ refreshFaceAssetManager();
   startIdleAutonomy();
   global.JHFace = Object.freeze({ expressions, detect, set, fromText, fromConversation, fromVoiceEmotion, phase, reset, loadOriginalAssets,
     speakingText, setSpeaking, idleTick, expressSweep, stopExpressSweep,
+    startTalkMeter, stopTalkMeter, setTalkLevel: applyTalkLevel,
     deliveryCues, requestEmotion, onRequest,
     get assetCounts() { return { imported: Object.keys(originalAssets).length, bundled: Object.keys(bundledAssets).length, sheet_imported: Object.keys(sheetAssets).length }; },
     get current() { return current; }, get blinkTimerActive() { return blinkTimer !== null; },
@@ -31415,7 +31492,7 @@ button{font-family:inherit}
   position:sticky;top:0;z-index:40;height:76px;display:flex;align-items:center;justify-content:space-between;
   gap:16px;padding:0 24px;border-bottom:1px solid var(--line);
   background:linear-gradient(100deg,rgba(12,10,22,.97),rgba(24,17,42,.93) 52%,rgba(12,10,22,.97));
-  backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.45);
+  box-shadow:0 10px 30px rgba(0,0,0,.45);
 }
 .brand-wrap{display:flex;align-items:center;gap:13px;min-width:240px}
 .brand-mark{
@@ -31746,7 +31823,7 @@ input,select,textarea{font-family:var(--sans)}
 .composer-wrap{
   width:min(880px,100%);margin-inline:auto;
   position:sticky;bottom:12px;z-index:9;padding:13px 14px 10px;border:1px solid var(--line-bright);border-radius:17px;
-  background:linear-gradient(145deg,#171228,#0d0a18);box-shadow:0 16px 38px rgba(0,0,0,.55);backdrop-filter:blur(14px);
+  background:linear-gradient(145deg,#171228,#0d0a18);box-shadow:0 16px 38px rgba(0,0,0,.55);
 }
 .composer-tools{display:flex;justify-content:space-between;gap:10px;font:800 8px var(--mono);letter-spacing:1px;color:var(--muted)}
 #voice-state{color:var(--gold)}
@@ -31757,7 +31834,7 @@ input,select,textarea{font-family:var(--sans)}
 .command-chips:before{content:"SUGERENCIAS ·";align-self:center;color:var(--gold);font-size:9px;font-weight:800;letter-spacing:.14em;white-space:nowrap}
 .command-chips button{
   border:1px solid #4a3670;border-radius:999px;padding:7px 12px;background:#1d1633;color:#d9c9f5;
-  font:800 8px var(--mono);letter-spacing:.5px;cursor:pointer;transition:all .16s;
+  font:800 8px var(--mono);letter-spacing:.5px;cursor:pointer;transition:background-color .16s,border-color .16s,color .16s;
 }
 .command-chips button:hover{border-color:var(--gold);background:#2b1d47;color:#ffe9bd;transform:translateY(-1px)}
 .attachment-row{display:flex;align-items:center;gap:10px;margin:8px 0 2px;flex-wrap:wrap}
@@ -31818,15 +31895,15 @@ input,select,textarea{font-family:var(--sans)}
 .face-original-image{z-index:10;background:radial-gradient(ellipse at 50% 40%,rgba(58,38,92,.9),rgba(16,12,30,.96))}
 .face-bundled-image{z-index:12;background:transparent}
 .face-original-image[hidden],.face-bundled-image[hidden]{display:none!important}
-.face-brows{position:absolute;top:44px;left:0;right:0;z-index:9;display:flex;justify-content:space-between;padding:0 34px}
-.face-brows i{display:block;width:34px;height:7px;border-radius:5px;background:#e9e2f7;transition:transform .25s}
-.face-eyes{position:absolute;top:66px;left:0;right:0;z-index:9;display:flex;justify-content:space-between;padding:0 36px}
-.face-eyes span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f6f1ff;box-shadow:inset 0 -3px 6px rgba(80,50,140,.35)}
-.face-eyes span i{display:block;width:13px;height:15px;border-radius:50%;background:#241636;transition:transform .25s}
-.face-nose{position:absolute;top:96px;left:50%;z-index:9;width:12px;height:18px;transform:translateX(-50%);border-right:3px solid rgba(233,226,247,.8);border-radius:0 6px 6px 0}
-.face-mouth{position:absolute;top:118px;left:50%;z-index:9;transform:translateX(-50%);width:44px;height:16px}
-.face-mouth i{display:block;width:100%;height:100%;border-bottom:4px solid #e9e2f7;border-radius:0 0 30px 30px;transition:transform .25s,border-radius .25s}
-.face-cheek{position:absolute;top:104px;z-index:8;width:20px;height:10px;border-radius:50%;background:rgba(240,150,180,.0);transition:background .25s}
+
+
+
+
+
+
+
+
+
 .cheek-left{left:30px}
 .cheek-right{right:30px}
 .face-tv-side{position:absolute;top:14px;right:-13px;width:10px;display:grid;gap:7px}
@@ -31842,76 +31919,71 @@ input,select,textarea{font-family:var(--sans)}
 #showrunner-face[data-face-source="bundled"] .face-tv-shell,
 #showrunner-face[data-face-source="bundled"] .face-bowtie,
 #showrunner-face[data-face-source="bundled"] .face-suit-collar{visibility:hidden!important}
-#showrunner-face[data-face-source="original"] .face-brows,
-#showrunner-face[data-face-source="original"] .face-eyes,
-#showrunner-face[data-face-source="original"] .face-nose,
-#showrunner-face[data-face-source="original"] .face-mouth,
-#showrunner-face[data-face-source="original"] .face-cheek,
-#showrunner-face[data-face-source="original"] .face-test-pattern{display:none!important}
+#showrunner-face[data-face-source="original"] 
 #showrunner-face[data-speaking="true"] .face-tv-shell{animation:face-speak .45s ease-in-out infinite alternate}
 @keyframes face-speak{from{transform:scale(1)}to{transform:scale(1.025)}}
 /* Las 24 expresiones del director facial (fallback CSS; el sprite manda cuando hay imagen) */
-#showrunner-face[data-expression="neutral"] .face-mouth i{transform:none}
-#showrunner-face[data-expression="thinking"] .face-brows i:first-child{transform:translateY(3px) rotate(8deg)}
-#showrunner-face[data-expression="thinking"] .face-eyes span i{transform:translate(-3px,-3px)}
-#showrunner-face[data-expression="thinking"] .face-mouth i{border-bottom:0;border-top:4px solid #e9e2f7;border-radius:30px 30px 0 0;transform:translateY(8px)}
-#showrunner-face[data-expression="curious"] .face-brows i{transform:translateY(-6px)}
-#showrunner-face[data-expression="curious"] .face-eyes span i{transform:scale(1.25)}
-#showrunner-face[data-expression="playful"] .face-mouth i{transform:rotate(-6deg) translateY(-2px);border-radius:0 0 40px 40px}
-#showrunner-face[data-expression="playful"] .face-eyes span:last-child i{transform:scaleY(.15)}
-#showrunner-face[data-expression="smug"] .face-brows i:first-child{transform:rotate(12deg)}
-#showrunner-face[data-expression="smug"] .face-brows i:last-child{transform:rotate(-12deg) translateY(3px)}
-#showrunner-face[data-expression="smug"] .face-mouth i{transform:translateX(8px) rotate(-5deg)}
-#showrunner-face[data-expression="happy"] .face-cheek{background:rgba(240,150,180,.45)}
-#showrunner-face[data-expression="happy"] .face-mouth i{border-radius:0 0 44px 44px;height:120%}
-#showrunner-face[data-expression="surprised"] .face-brows i{transform:translateY(-8px)}
-#showrunner-face[data-expression="surprised"] .face-eyes span i{transform:scale(1.3)}
-#showrunner-face[data-expression="surprised"] .face-mouth i{width:16px;height:16px;margin:auto;border:4px solid #e9e2f7;border-radius:50%}
-#showrunner-face[data-expression="concerned"] .face-brows i:first-child{transform:rotate(-14deg) translateY(2px)}
-#showrunner-face[data-expression="concerned"] .face-brows i:last-child{transform:rotate(14deg) translateY(2px)}
-#showrunner-face[data-expression="concerned"] .face-mouth i{border-bottom:0;border-top:4px solid #e9e2f7;border-radius:30px 30px 0 0}
-#showrunner-face[data-expression="confident"] .face-brows i{transform:translateY(2px)}
-#showrunner-face[data-expression="confident"] .face-mouth i{transform:translateX(4px);border-radius:0 0 40px 40px}
-#showrunner-face[data-expression="triumphant"] .face-brows i{transform:translateY(-7px) rotate(6deg)}
-#showrunner-face[data-expression="triumphant"] .face-eyes span i{transform:translateY(-3px) scale(1.1)}
-#showrunner-face[data-expression="triumphant"] .face-mouth i{border-radius:0 0 48px 48px;height:130%}
-#showrunner-face[data-expression="skeptical"] .face-brows i:first-child{transform:rotate(16deg)}
-#showrunner-face[data-expression="skeptical"] .face-eyes span:last-child i{transform:translateX(3px)}
-#showrunner-face[data-expression="skeptical"] .face-mouth i{transform:translateX(-8px) rotate(4deg)}
-#showrunner-face[data-expression="laughing"] .face-eyes span i{transform:scaleY(.2)}
-#showrunner-face[data-expression="laughing"] .face-mouth i{border-radius:0 0 48px 48px;height:150%;border-bottom-width:5px}
-#showrunner-face[data-expression="irritated"] .face-brows i:first-child{transform:rotate(18deg) translateY(2px)}
-#showrunner-face[data-expression="irritated"] .face-brows i:last-child{transform:rotate(-18deg) translateY(2px)}
-#showrunner-face[data-expression="irritated"] .face-mouth i{transform:rotate(3deg);border-radius:30px 30px 0 0;border-bottom:0;border-top:4px solid #e9e2f7}
-#showrunner-face[data-expression="scheming"] .face-eyes span i{transform:translate(3px,2px)}
-#showrunner-face[data-expression="scheming"] .face-mouth i{transform:translateX(10px) rotate(-8deg)}
-#showrunner-face[data-expression="wink"] .face-eyes span:first-child i{transform:scaleY(.12)}
-#showrunner-face[data-expression="wink"] .face-mouth i{transform:translateX(6px);border-radius:0 0 40px 40px}
-#showrunner-face[data-expression="disappointed"] .face-brows i{transform:translateY(3px)}
-#showrunner-face[data-expression="disappointed"] .face-mouth i{border-bottom:0;border-top:4px solid #e9e2f7;border-radius:30px 30px 0 0;transform:translateY(6px)}
-#showrunner-face[data-expression="maniacal"] .face-brows i{transform:translateY(-5px) rotate(10deg)}
-#showrunner-face[data-expression="maniacal"] .face-eyes span i{transform:scale(1.35)}
-#showrunner-face[data-expression="maniacal"] .face-mouth i{border-radius:0 0 48px 48px;height:160%}
-#showrunner-face[data-expression="narcissistic"] .face-brows i:first-child{transform:rotate(10deg) translateY(-2px)}
-#showrunner-face[data-expression="narcissistic"] .face-mouth i{transform:translateX(10px) rotate(-6deg)}
-#showrunner-face[data-expression="sadistic"] .face-brows i:first-child{transform:rotate(16deg) translateY(1px)}
-#showrunner-face[data-expression="sadistic"] .face-brows i:last-child{transform:rotate(-16deg) translateY(1px)}
-#showrunner-face[data-expression="sadistic"] .face-mouth i{border-radius:0 0 44px 44px;height:130%}
-#showrunner-face[data-expression="shocked"] .face-brows i{transform:translateY(-9px)}
-#showrunner-face[data-expression="shocked"] .face-eyes span i{transform:scale(1.45)}
-#showrunner-face[data-expression="shocked"] .face-mouth i{width:18px;height:18px;margin:auto;border:4px solid #e9e2f7;border-radius:50%}
-#showrunner-face[data-expression="clenched"] .face-brows i:first-child{transform:rotate(14deg)}
-#showrunner-face[data-expression="clenched"] .face-brows i:last-child{transform:rotate(-14deg)}
-#showrunner-face[data-expression="clenched"] .face-mouth i{height:8px;border:3px solid #e9e2f7;border-radius:4px;background:repeating-linear-gradient(90deg,#e9e2f7 0 4px,transparent 4px 8px)}
-#showrunner-face[data-expression="insane"] .face-brows i:first-child{transform:rotate(22deg) translateY(-3px)}
-#showrunner-face[data-expression="insane"] .face-brows i:last-child{transform:rotate(-22deg) translateY(-3px)}
-#showrunner-face[data-expression="insane"] .face-eyes span i{transform:scale(1.4) rotate(12deg)}
-#showrunner-face[data-expression="insane"] .face-mouth i{border-radius:0 0 48px 48px;height:160%;transform:rotate(-4deg)}
-#showrunner-face[data-expression="blushing"] .face-cheek{background:rgba(240,120,160,.65)}
-#showrunner-face[data-expression="blushing"] .face-mouth i{transform:translateY(2px);border-radius:0 0 36px 36px}
-#showrunner-face[data-expression="proud"] .face-brows i{transform:translateY(-4px)}
-#showrunner-face[data-expression="proud"] .face-eyes span i{transform:translateY(-2px)}
-#showrunner-face[data-expression="proud"] .face-mouth i{transform:translateX(5px) rotate(-4deg);border-radius:0 0 40px 40px}
+#showrunner-face[data-expression="neutral"] 
+#showrunner-face[data-expression="thinking"] 
+#showrunner-face[data-expression="thinking"] 
+#showrunner-face[data-expression="thinking"] 
+#showrunner-face[data-expression="curious"] 
+#showrunner-face[data-expression="curious"] 
+#showrunner-face[data-expression="playful"] 
+#showrunner-face[data-expression="playful"] 
+#showrunner-face[data-expression="smug"] 
+#showrunner-face[data-expression="smug"] 
+#showrunner-face[data-expression="smug"] 
+#showrunner-face[data-expression="happy"] 
+#showrunner-face[data-expression="happy"] 
+#showrunner-face[data-expression="surprised"] 
+#showrunner-face[data-expression="surprised"] 
+#showrunner-face[data-expression="surprised"] 
+#showrunner-face[data-expression="concerned"] 
+#showrunner-face[data-expression="concerned"] 
+#showrunner-face[data-expression="concerned"] 
+#showrunner-face[data-expression="confident"] 
+#showrunner-face[data-expression="confident"] 
+#showrunner-face[data-expression="triumphant"] 
+#showrunner-face[data-expression="triumphant"] 
+#showrunner-face[data-expression="triumphant"] 
+#showrunner-face[data-expression="skeptical"] 
+#showrunner-face[data-expression="skeptical"] 
+#showrunner-face[data-expression="skeptical"] 
+#showrunner-face[data-expression="laughing"] 
+#showrunner-face[data-expression="laughing"] 
+#showrunner-face[data-expression="irritated"] 
+#showrunner-face[data-expression="irritated"] 
+#showrunner-face[data-expression="irritated"] 
+#showrunner-face[data-expression="scheming"] 
+#showrunner-face[data-expression="scheming"] 
+#showrunner-face[data-expression="wink"] 
+#showrunner-face[data-expression="wink"] 
+#showrunner-face[data-expression="disappointed"] 
+#showrunner-face[data-expression="disappointed"] 
+#showrunner-face[data-expression="maniacal"] 
+#showrunner-face[data-expression="maniacal"] 
+#showrunner-face[data-expression="maniacal"] 
+#showrunner-face[data-expression="narcissistic"] 
+#showrunner-face[data-expression="narcissistic"] 
+#showrunner-face[data-expression="sadistic"] 
+#showrunner-face[data-expression="sadistic"] 
+#showrunner-face[data-expression="sadistic"] 
+#showrunner-face[data-expression="shocked"] 
+#showrunner-face[data-expression="shocked"] 
+#showrunner-face[data-expression="shocked"] 
+#showrunner-face[data-expression="clenched"] 
+#showrunner-face[data-expression="clenched"] 
+#showrunner-face[data-expression="clenched"] 
+#showrunner-face[data-expression="insane"] 
+#showrunner-face[data-expression="insane"] 
+#showrunner-face[data-expression="insane"] 
+#showrunner-face[data-expression="insane"] 
+#showrunner-face[data-expression="blushing"] 
+#showrunner-face[data-expression="blushing"] 
+#showrunner-face[data-expression="proud"] 
+#showrunner-face[data-expression="proud"] 
+#showrunner-face[data-expression="proud"] 
 .face-expression-meta{text-align:center;padding:2px 10px 4px}
 .face-expression-meta b{display:block;font:800 11px var(--mono);letter-spacing:2px;color:var(--gold)}
 .face-expression-meta small{display:block;margin-top:4px;color:var(--muted);font:9px var(--mono);letter-spacing:.6px}
@@ -32300,7 +32372,7 @@ input,select,textarea{font-family:var(--sans)}
 
 
 /* ---------- Paleta de comandos y badge vivo (v32) ---------- */
-.command-palette{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:rgba(6,4,14,.72);backdrop-filter:blur(6px)}
+.command-palette{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:rgba(6,4,14,.72);background:rgba(6,4,14,.78)}
 .command-palette[hidden]{display:none!important}
 .command-palette-box{width:min(640px,100%);border:1px solid var(--line-bright);border-radius:16px;background:linear-gradient(160deg,#1e1738,#0f0c1d);box-shadow:0 30px 80px rgba(0,0,0,.6);padding:14px}
 .command-palette-box input{width:100%;padding:12px 14px;font-size:13px}
@@ -32332,6 +32404,17 @@ input,select,textarea{font-family:var(--sans)}
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 
+/* v35: solo el sprite de Mr. Puzzles, voz integrada en el sprite y anti-glitch profundo */
+#showrunner-face{--talk:0}
+.face-screen img:not([hidden]),.face-bundled-image:not([hidden]){animation:jh-face-in .18s ease-out;transform:translateY(calc(var(--talk,0) * -3px)) scale(calc(1 + var(--talk,0) * .015));transition:transform .06s linear}
+@keyframes jh-face-in{from{opacity:.35}to{opacity:1}}
+.face-voice-row{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.ring-one,.ring-two{animation:none}
+.session-orb{animation:none}
+.session-orb:after{animation:none}
+.panel-flash{animation:none}
+#clock{font-variant-numeric:tabular-nums;display:inline-block;min-width:78px;text-align:right}
+
 ===== ARCHIVO: JARVIS-H-10.7.0/frontend/templates/index.html =====
 <!DOCTYPE html>
 <html lang="es">
@@ -32344,7 +32427,7 @@ input,select,textarea{font-family:var(--sans)}
   <title>JARVIS-H | Intelligent Workspace</title>
   <link rel="icon" type="image/png" sizes="512x512" href="/static/jarvis_h_icon.png">
   <link rel="shortcut icon" href="/static/jarvis_h_icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=34">
+  <link rel="stylesheet" href="/static/style.css?v=35">
 </head>
 <body>
   <div class="app-shell">
@@ -33186,11 +33269,7 @@ input,select,textarea{font-family:var(--sans)}
                 <div class="face-screen">
                   <img id="showrunner-original-face" class="face-original-image" alt="" aria-hidden="true" hidden>
                   <span class="face-screen-glint"></span><span class="face-test-pattern" aria-hidden="true"></span>
-                  <div class="face-brows"><i></i><i></i></div>
-                  <div class="face-eyes"><span><i></i></span><span><i></i></span></div>
-                  <span class="face-nose"></span>
-                  <div class="face-mouth"><i></i></div>
-                  <span class="face-cheek cheek-left"></span><span class="face-cheek cheek-right"></span>
+                  
                 </div>
                 <div class="face-tv-side"><i></i><i></i><i></i></div>
               </div>
@@ -33200,6 +33279,10 @@ input,select,textarea{font-family:var(--sans)}
             </div>
             <div class="face-expression-meta"><b id="face-expression-name">NEUTRAL</b><small id="face-expression-context">EN ESPERA · MIRADA AL FRENTE</small><span id="face-auto-badge" class="face-auto-badge" hidden>AUTÓNOMO</span></div>
             <small class="face-caption">Expresión según su emoción y personalidad: cambia sola al hablar, escribir y esperar.</small>
+            <div class="face-voice-row">
+              <button id="face-voice-test" type="button" class="mini-button">🔊 PROBAR VOZ</button>
+              <button id="face-voice-stop" type="button" class="mini-button">⏹ DETENER</button>
+            </div>
           </div>
           <div class="face-cast-strip" aria-hidden="true"><img src="/static/facepacks/imported/neutral.png" alt=""><img src="/static/facepacks/imported/happy.png" alt=""><img src="/static/facepacks/imported/laughing.png" alt=""><img src="/static/facepacks/imported/shocked.png" alt=""><img src="/static/facepacks/imported/blushing.png" alt=""><img src="/static/facepacks/imported/maniacal.png" alt=""><img src="/static/facepacks/imported/wink.png" alt=""><img src="/static/facepacks/imported/proud.png" alt=""></div>
           <div class="face-preview-list" aria-label="Previsualizar expresiones">
@@ -33281,9 +33364,9 @@ input,select,textarea{font-family:var(--sans)}
       <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
     </div>
   </div>
-  <script src="/static/emotion_voice.js?v=34" defer></script>
-  <script src="/static/face_expressions.js?v=34" defer></script>
-  <script src="/static/app.js?v=34" defer></script>
+  <script src="/static/emotion_voice.js?v=35" defer></script>
+  <script src="/static/face_expressions.js?v=35" defer></script>
+  <script src="/static/app.js?v=35" defer></script>
 </body>
 </html>
 
@@ -43018,7 +43101,7 @@ botones data-lab pero el app.js cacheado era anterior a v29 y solo
 cableaba data-prompt; sin `?v=` en las URLs, el navegador sirve
 JS/CSS viejos de forma indefinida tras cada actualización.
 
-Fijado aquí: las 4 URLs de assets llevan ?v=34, la página raíz se
+Fijado aquí: las 4 URLs de assets llevan ?v=35, la página raíz se
 sirve con Cache-Control: no-cache, y el cableado data-lab/data-tool
 permanece en app.js.
 """
@@ -43033,7 +43116,7 @@ MAIN = (ROOT / "backend" / "main.py").read_text(encoding="utf-8")
 
 def test_assets_are_versioned():
     for asset in ("style.css", "emotion_voice.js", "face_expressions.js", "app.js"):
-        assert f"/static/{asset}?v=34" in HTML, asset
+        assert f"/static/{asset}?v=35" in HTML, asset
 
 
 def test_root_page_is_not_cached():
@@ -43238,6 +43321,62 @@ def test_game_more_features():
         assert marker in GAME_JS, marker
     assert "touch-pad" in GAME_CSS
     assert "pointer:coarse" in GAME_CSS
+
+===== ARCHIVO: JARVIS-H-10.7.0/tests/test_141_v35_sprite_voice.py =====
+"""v35: solo el sprite de Mr. Puzzles, voz integrada y anti-glitch 2.
+
+- La cara CSS (cejas/ojos/nariz/boca/mejillas) se elimina del HTML y
+  del CSS: detras del sprite ya no hay una segunda cara de IA.
+- La voz mueve el sprite: JHFace.startTalkMeter analiza el audio
+  real (WebAudio) y alimenta la variable --talk; con sintesis del
+  navegador un pulso suave hace el mismo trabajo. Botones
+  PROBAR VOZ / DETENER en el panel de la cara.
+- Anti-glitch profundo: sin backdrop-filter, sin transition:all,
+  anillos orbitales y orbe estaticos, sin destello de panel, reloj
+  con cifras tabulares, pollers que duermen con la pestana oculta
+  y apertura de labs sin desplazamiento animado.
+"""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML = (ROOT / "frontend" / "templates" / "index.html").read_text(encoding="utf-8")
+CSS = (ROOT / "frontend" / "static" / "style.css").read_text(encoding="utf-8")
+APPJS = (ROOT / "frontend" / "static" / "app.js").read_text(encoding="utf-8")
+FACEJS = (ROOT / "frontend" / "static" / "face_expressions.js").read_text(encoding="utf-8")
+
+
+def test_css_face_removed():
+    for frag in ("face-brows", "face-eyes", "face-nose", "face-mouth", "face-cheek"):
+        assert frag not in HTML, frag
+        assert frag not in CSS, frag
+    assert 'id="showrunner-original-face"' in HTML
+    assert 'id="showrunner-bundled-face"' in HTML
+
+
+def test_voice_in_sprite():
+    assert "function startTalkMeter" in FACEJS
+    assert "createMediaElementSource" in FACEJS
+    assert "setProperty('--talk'" in FACEJS
+    assert "startTalkPulse" in FACEJS
+    assert "--talk" in CSS and ".face-voice-row" in CSS
+    assert "JHFace.startTalkMeter(audio)" in APPJS
+
+
+def test_voice_buttons():
+    assert 'id="face-voice-test"' in HTML
+    assert 'id="face-voice-stop"' in HTML
+    assert "getElementById('face-voice-test')" in APPJS
+    assert "stopSpeech()" in APPJS
+
+
+def test_antiglitch_deep():
+    assert "backdrop-filter" not in CSS
+    assert "transition:all" not in CSS
+    assert ".ring-one,.ring-two{animation:none}" in CSS
+    assert ".panel-flash{animation:none}" in CSS
+    assert "font-variant-numeric:tabular-nums" in CSS
+    assert APPJS.count("if (document.hidden) return;") >= 3
+    assert "panel.scrollIntoView({ behavior: 'auto', block: 'nearest' })" in APPJS
 
 ===== ARCHIVO: JARVIS-H-10.7.0/tests/test_67_toolbox_and_attachments.py =====
 import os

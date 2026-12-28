@@ -547,3 +547,19 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
 
 
 
+- **v35 Solo el sprite, voz integrada y anti-glitch profundo**: se
+  elimina la cara CSS (cejas, ojos, nariz, boca y mejillas; 71
+  reglas) que vivía detrás del sprite: en la pantalla de la TV solo
+  queda Mr. Puzzles. La voz se integra en el sprite: un medidor
+  WebAudio sigue el volumen real del audio y mueve el sprite al
+  hablar (con síntesis del navegador, pulso suave generado), y el
+  panel gana los botones PROBAR VOZ / DETENER. Segunda pasada
+  anti-glitch: fuera `backdrop-filter` y `transition:all`, anillos
+  orbitales y orbe estáticos, destello de panel eliminado, reloj
+  con cifras tabulares sin saltos, fundido suave al cambiar de
+  expresión, los sondeos duermen con la pestaña oculta y los labs
+  abren sin desplazamiento animado. Suite 775 passed + 7/7 `.cjs`
+  de la cara; pruebas en
+  `JARVIS-H-10.7.0/tests/test_141_v35_sprite_voice.py`. ZIP completo
+  `JARVIS-H-10.7.0-v35-completo.zip` (343 archivos, 12,09 MB) con
+  instalación limpia en Python verificada.

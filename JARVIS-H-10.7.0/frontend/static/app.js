@@ -677,6 +677,7 @@ async function speakText(text) {
       if (window.JHFace && window.JHFace.setSpeaking) window.JHFace.setSpeaking(true);
       if (window.JHFace && window.JHFace.expressSweep) window.JHFace.expressSweep(text, { requestText: lastUserMessage });
       $('voice-state').textContent = 'VOZ: JARVIS-H HABLANDO (LOCAL)';
+      if (window.JHFace && window.JHFace.startTalkMeter) window.JHFace.startTalkMeter(audio);
       await audio.play();
       return;
     } catch (error) {
@@ -808,7 +809,7 @@ function openLab(id, opts = {}) {
   labSet('lab-panel-desc', info.desc);
   const panel = $('lab-panel'); if (!panel) return;
   panel.hidden = false;
-  if (!opts.silent) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!opts.silent) panel.scrollIntoView({ behavior: 'auto', block: 'nearest' });
   if (info.studio) loadLabStudio(info.prefix);
   else if (id === 'office') loadLabOfficeProjects();
   else if (id === 'audio' || id === 'video') loadLabMedia(id);
@@ -833,6 +834,13 @@ function ensureGameFrameLoaded(forceReload) {
   }
 }
 document.getElementById('lab-game-reload')?.addEventListener('click', () => ensureGameFrameLoaded(true));
+document.getElementById('face-voice-test')?.addEventListener('click', () => {
+  speakText('Hola, soy JARVIS-H. Esta es mi voz integrada en el sprite. ¿En qué te ayudo hoy?');
+});
+document.getElementById('face-voice-stop')?.addEventListener('click', () => {
+  stopSpeech();
+  if (window.JHFace && window.JHFace.setSpeaking) window.JHFace.setSpeaking(false);
+});
 document.querySelectorAll('[data-lab]').forEach((button) => {
   button.addEventListener('click', () => openLab(button.dataset.lab));
 });
@@ -1389,6 +1397,7 @@ document.addEventListener('keydown', (event) => {
 });
 // Badge vivo del motor de lenguaje: refleja Ollama/conectividad real (v32)
 async function refreshBackendBadge() {
+  if (document.hidden) return;
   const badge = $('backend-badge'); if (!badge) return;
   try {
     const data = await api('/api/connectivity');
@@ -2204,6 +2213,7 @@ $('btn-export-training')?.addEventListener('click', async () => {
 });
 
 async function refreshConnectivityBadge() {
+  if (document.hidden) return;
   const badge = $('connectivity-badge');
   if (!badge) return;
   try {
@@ -2588,6 +2598,7 @@ $('user-input')?.addEventListener('input', () => {
 });
 
 async function loadStatus() {
+  if (document.hidden) return;
   try {
     try { const health = await fetch('/api/health', { credentials: 'same-origin' }).then(r => r.json()); const bg = $('background-status'); if (bg) bg.textContent = `Backend ${health.status || 'desconocido'} · versión ${health.version || '—'} · PID ${health.pid || 'no informado'}.`; } catch { const bg = $('background-status'); if (bg) bg.textContent = 'No se pudo consultar el estado del servicio.'; }
     const data = await api('/api/status').then(async (payload) => {

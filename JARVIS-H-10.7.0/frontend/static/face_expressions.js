@@ -70,6 +70,69 @@
     return 0;
   }
   let lastInteractionAt = nowMs();
+  // ---- v35: la voz mueve el sprite (medidor real o pulso suave) ----
+  let talkLevel = 0;
+  let talkTimer = null;
+  let meterRaf = 0;
+  let meterCtx = null;
+  let meterRunning = false;
+  function applyTalkLevel(value) {
+    talkLevel = Math.max(0, Math.min(1, value));
+    const refs = elements();
+    if (refs.face && refs.face.style && typeof refs.face.style.setProperty === 'function') {
+      refs.face.style.setProperty('--talk', talkLevel.toFixed(3));
+    }
+  }
+  function stopTalkPulse() {
+    if (talkTimer !== null) { global.clearInterval(talkTimer); talkTimer = null; }
+  }
+  function startTalkPulse() {
+    if (typeof global.setInterval !== 'function') return;
+    stopTalkPulse();
+    talkTimer = global.setInterval(() => {
+      if (meterRunning) return;
+      const target = speaking ? 0.3 + Math.random() * 0.55 : 0;
+      applyTalkLevel(talkLevel + (target - talkLevel) * 0.4);
+      if (!speaking && talkLevel < 0.02) { applyTalkLevel(0); stopTalkPulse(); }
+    }, 110);
+  }
+  function stopTalkMeter() {
+    meterRunning = false;
+    if (meterRaf && typeof global.cancelAnimationFrame === 'function') { global.cancelAnimationFrame(meterRaf); meterRaf = 0; }
+    if (meterCtx) { try { meterCtx.close(); } catch (_) { /* no-op */ } meterCtx = null; }
+    applyTalkLevel(0);
+  }
+  function startTalkMeter(audioEl) {
+    try {
+      const AC = global.AudioContext || global.webkitAudioContext;
+      if (!audioEl || !AC || typeof global.requestAnimationFrame !== 'function') return false;
+      meterCtx = new AC();
+      const source = meterCtx.createMediaElementSource(audioEl);
+      const analyser = meterCtx.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+      analyser.connect(meterCtx.destination);
+      const buffer = new Uint8Array(analyser.frequencyBinCount);
+      meterRunning = true;
+      const cleanup = () => stopTalkMeter();
+      audioEl.addEventListener('ended', cleanup, { once: true });
+      audioEl.addEventListener('error', cleanup, { once: true });
+      const step = () => {
+        if (!meterRunning) return;
+        analyser.getByteTimeDomainData(buffer);
+        let sum = 0;
+        for (let i = 0; i < buffer.length; i += 2) { const v = (buffer[i] - 128) / 128; sum += v * v; }
+        const rms = Math.sqrt(sum / Math.max(1, buffer.length / 2));
+        applyTalkLevel(talkLevel + (Math.min(1, rms * 2.4) - talkLevel) * 0.5);
+        meterRaf = global.requestAnimationFrame(step);
+      };
+      meterRaf = global.requestAnimationFrame(step);
+      return true;
+    } catch (_) {
+      meterRunning = false;
+      return false;
+    }
+  }
   let originalAssets = {};
   let originalStateMap = {};
   let bundledAssets = {};
@@ -424,6 +487,8 @@
     const next = Boolean(on);
     if (next && !speaking) requestSeeded = false;
     speaking = next;
+    if (!speaking) stopTalkMeter();
+    startTalkPulse();
     if (!speaking) stopExpressSweep();
     const refs = elements();
     if (refs.face && refs.face.dataset) {
@@ -514,7 +579,7 @@
     // replaying on return keeps the face in sync with what is being said).
     if (!global.document || typeof global.document.addEventListener !== 'function') return;
     global.document.addEventListener('visibilitychange', () => {
-      if (global.document.hidden) { stopExpressSweep(); return; }
+      if (global.document.hidden) { stopExpressSweep(); stopTalkPulse(); applyTalkLevel(0); return; }
       if (speaking && lastSweepText) expressSweep(lastSweepText, lastSweepOptions || undefined);
     });
   }
@@ -525,6 +590,7 @@
   startIdleAutonomy();
   global.JHFace = Object.freeze({ expressions, detect, set, fromText, fromConversation, fromVoiceEmotion, phase, reset, loadOriginalAssets,
     speakingText, setSpeaking, idleTick, expressSweep, stopExpressSweep,
+    startTalkMeter, stopTalkMeter, setTalkLevel: applyTalkLevel,
     deliveryCues, requestEmotion, onRequest,
     get assetCounts() { return { imported: Object.keys(originalAssets).length, bundled: Object.keys(bundledAssets).length, sheet_imported: Object.keys(sheetAssets).length }; },
     get current() { return current; }, get blinkTimerActive() { return blinkTimer !== null; },

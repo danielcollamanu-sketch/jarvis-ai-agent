@@ -61,7 +61,7 @@ button{font-family:inherit}
   position:sticky;top:0;z-index:40;height:76px;display:flex;align-items:center;justify-content:space-between;
   gap:16px;padding:0 24px;border-bottom:1px solid var(--line);
   background:linear-gradient(100deg,rgba(12,10,22,.97),rgba(24,17,42,.93) 52%,rgba(12,10,22,.97));
-  backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.45);
+  box-shadow:0 10px 30px rgba(0,0,0,.45);
 }
 .brand-wrap{display:flex;align-items:center;gap:13px;min-width:240px}
 .brand-mark{
@@ -392,7 +392,7 @@ input,select,textarea{font-family:var(--sans)}
 .composer-wrap{
   width:min(880px,100%);margin-inline:auto;
   position:sticky;bottom:12px;z-index:9;padding:13px 14px 10px;border:1px solid var(--line-bright);border-radius:17px;
-  background:linear-gradient(145deg,#171228,#0d0a18);box-shadow:0 16px 38px rgba(0,0,0,.55);backdrop-filter:blur(14px);
+  background:linear-gradient(145deg,#171228,#0d0a18);box-shadow:0 16px 38px rgba(0,0,0,.55);
 }
 .composer-tools{display:flex;justify-content:space-between;gap:10px;font:800 8px var(--mono);letter-spacing:1px;color:var(--muted)}
 #voice-state{color:var(--gold)}
@@ -403,7 +403,7 @@ input,select,textarea{font-family:var(--sans)}
 .command-chips:before{content:"SUGERENCIAS ·";align-self:center;color:var(--gold);font-size:9px;font-weight:800;letter-spacing:.14em;white-space:nowrap}
 .command-chips button{
   border:1px solid #4a3670;border-radius:999px;padding:7px 12px;background:#1d1633;color:#d9c9f5;
-  font:800 8px var(--mono);letter-spacing:.5px;cursor:pointer;transition:all .16s;
+  font:800 8px var(--mono);letter-spacing:.5px;cursor:pointer;transition:background-color .16s,border-color .16s,color .16s;
 }
 .command-chips button:hover{border-color:var(--gold);background:#2b1d47;color:#ffe9bd;transform:translateY(-1px)}
 .attachment-row{display:flex;align-items:center;gap:10px;margin:8px 0 2px;flex-wrap:wrap}
@@ -464,15 +464,15 @@ input,select,textarea{font-family:var(--sans)}
 .face-original-image{z-index:10;background:radial-gradient(ellipse at 50% 40%,rgba(58,38,92,.9),rgba(16,12,30,.96))}
 .face-bundled-image{z-index:12;background:transparent}
 .face-original-image[hidden],.face-bundled-image[hidden]{display:none!important}
-.face-brows{position:absolute;top:44px;left:0;right:0;z-index:9;display:flex;justify-content:space-between;padding:0 34px}
-.face-brows i{display:block;width:34px;height:7px;border-radius:5px;background:#e9e2f7;transition:transform .25s}
-.face-eyes{position:absolute;top:66px;left:0;right:0;z-index:9;display:flex;justify-content:space-between;padding:0 36px}
-.face-eyes span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f6f1ff;box-shadow:inset 0 -3px 6px rgba(80,50,140,.35)}
-.face-eyes span i{display:block;width:13px;height:15px;border-radius:50%;background:#241636;transition:transform .25s}
-.face-nose{position:absolute;top:96px;left:50%;z-index:9;width:12px;height:18px;transform:translateX(-50%);border-right:3px solid rgba(233,226,247,.8);border-radius:0 6px 6px 0}
-.face-mouth{position:absolute;top:118px;left:50%;z-index:9;transform:translateX(-50%);width:44px;height:16px}
-.face-mouth i{display:block;width:100%;height:100%;border-bottom:4px solid #e9e2f7;border-radius:0 0 30px 30px;transition:transform .25s,border-radius .25s}
-.face-cheek{position:absolute;top:104px;z-index:8;width:20px;height:10px;border-radius:50%;background:rgba(240,150,180,.0);transition:background .25s}
+
+
+
+
+
+
+
+
+
 .cheek-left{left:30px}
 .cheek-right{right:30px}
 .face-tv-side{position:absolute;top:14px;right:-13px;width:10px;display:grid;gap:7px}
@@ -488,76 +488,71 @@ input,select,textarea{font-family:var(--sans)}
 #showrunner-face[data-face-source="bundled"] .face-tv-shell,
 #showrunner-face[data-face-source="bundled"] .face-bowtie,
 #showrunner-face[data-face-source="bundled"] .face-suit-collar{visibility:hidden!important}
-#showrunner-face[data-face-source="original"] .face-brows,
-#showrunner-face[data-face-source="original"] .face-eyes,
-#showrunner-face[data-face-source="original"] .face-nose,
-#showrunner-face[data-face-source="original"] .face-mouth,
-#showrunner-face[data-face-source="original"] .face-cheek,
-#showrunner-face[data-face-source="original"] .face-test-pattern{display:none!important}
+#showrunner-face[data-face-source="original"] 
 #showrunner-face[data-speaking="true"] .face-tv-shell{animation:face-speak .45s ease-in-out infinite alternate}
 @keyframes face-speak{from{transform:scale(1)}to{transform:scale(1.025)}}
 /* Las 24 expresiones del director facial (fallback CSS; el sprite manda cuando hay imagen) */
-#showrunner-face[data-expression="neutral"] .face-mouth i{transform:none}
-#showrunner-face[data-expression="thinking"] .face-brows i:first-child{transform:translateY(3px) rotate(8deg)}
-#showrunner-face[data-expression="thinking"] .face-eyes span i{transform:translate(-3px,-3px)}
-#showrunner-face[data-expression="thinking"] .face-mouth i{border-bottom:0;border-top:4px solid #e9e2f7;border-radius:30px 30px 0 0;transform:translateY(8px)}
-#showrunner-face[data-expression="curious"] .face-brows i{transform:translateY(-6px)}
-#showrunner-face[data-expression="curious"] .face-eyes span i{transform:scale(1.25)}
-#showrunner-face[data-expression="playful"] .face-mouth i{transform:rotate(-6deg) translateY(-2px);border-radius:0 0 40px 40px}
-#showrunner-face[data-expression="playful"] .face-eyes span:last-child i{transform:scaleY(.15)}
-#showrunner-face[data-expression="smug"] .face-brows i:first-child{transform:rotate(12deg)}
-#showrunner-face[data-expression="smug"] .face-brows i:last-child{transform:rotate(-12deg) translateY(3px)}
-#showrunner-face[data-expression="smug"] .face-mouth i{transform:translateX(8px) rotate(-5deg)}
-#showrunner-face[data-expression="happy"] .face-cheek{background:rgba(240,150,180,.45)}
-#showrunner-face[data-expression="happy"] .face-mouth i{border-radius:0 0 44px 44px;height:120%}
-#showrunner-face[data-expression="surprised"] .face-brows i{transform:translateY(-8px)}
-#showrunner-face[data-expression="surprised"] .face-eyes span i{transform:scale(1.3)}
-#showrunner-face[data-expression="surprised"] .face-mouth i{width:16px;height:16px;margin:auto;border:4px solid #e9e2f7;border-radius:50%}
-#showrunner-face[data-expression="concerned"] .face-brows i:first-child{transform:rotate(-14deg) translateY(2px)}
-#showrunner-face[data-expression="concerned"] .face-brows i:last-child{transform:rotate(14deg) translateY(2px)}
-#showrunner-face[data-expression="concerned"] .face-mouth i{border-bottom:0;border-top:4px solid #e9e2f7;border-radius:30px 30px 0 0}
-#showrunner-face[data-expression="confident"] .face-brows i{transform:translateY(2px)}
-#showrunner-face[data-expression="confident"] .face-mouth i{transform:translateX(4px);border-radius:0 0 40px 40px}
-#showrunner-face[data-expression="triumphant"] .face-brows i{transform:translateY(-7px) rotate(6deg)}
-#showrunner-face[data-expression="triumphant"] .face-eyes span i{transform:translateY(-3px) scale(1.1)}
-#showrunner-face[data-expression="triumphant"] .face-mouth i{border-radius:0 0 48px 48px;height:130%}
-#showrunner-face[data-expression="skeptical"] .face-brows i:first-child{transform:rotate(16deg)}
-#showrunner-face[data-expression="skeptical"] .face-eyes span:last-child i{transform:translateX(3px)}
-#showrunner-face[data-expression="skeptical"] .face-mouth i{transform:translateX(-8px) rotate(4deg)}
-#showrunner-face[data-expression="laughing"] .face-eyes span i{transform:scaleY(.2)}
-#showrunner-face[data-expression="laughing"] .face-mouth i{border-radius:0 0 48px 48px;height:150%;border-bottom-width:5px}
-#showrunner-face[data-expression="irritated"] .face-brows i:first-child{transform:rotate(18deg) translateY(2px)}
-#showrunner-face[data-expression="irritated"] .face-brows i:last-child{transform:rotate(-18deg) translateY(2px)}
-#showrunner-face[data-expression="irritated"] .face-mouth i{transform:rotate(3deg);border-radius:30px 30px 0 0;border-bottom:0;border-top:4px solid #e9e2f7}
-#showrunner-face[data-expression="scheming"] .face-eyes span i{transform:translate(3px,2px)}
-#showrunner-face[data-expression="scheming"] .face-mouth i{transform:translateX(10px) rotate(-8deg)}
-#showrunner-face[data-expression="wink"] .face-eyes span:first-child i{transform:scaleY(.12)}
-#showrunner-face[data-expression="wink"] .face-mouth i{transform:translateX(6px);border-radius:0 0 40px 40px}
-#showrunner-face[data-expression="disappointed"] .face-brows i{transform:translateY(3px)}
-#showrunner-face[data-expression="disappointed"] .face-mouth i{border-bottom:0;border-top:4px solid #e9e2f7;border-radius:30px 30px 0 0;transform:translateY(6px)}
-#showrunner-face[data-expression="maniacal"] .face-brows i{transform:translateY(-5px) rotate(10deg)}
-#showrunner-face[data-expression="maniacal"] .face-eyes span i{transform:scale(1.35)}
-#showrunner-face[data-expression="maniacal"] .face-mouth i{border-radius:0 0 48px 48px;height:160%}
-#showrunner-face[data-expression="narcissistic"] .face-brows i:first-child{transform:rotate(10deg) translateY(-2px)}
-#showrunner-face[data-expression="narcissistic"] .face-mouth i{transform:translateX(10px) rotate(-6deg)}
-#showrunner-face[data-expression="sadistic"] .face-brows i:first-child{transform:rotate(16deg) translateY(1px)}
-#showrunner-face[data-expression="sadistic"] .face-brows i:last-child{transform:rotate(-16deg) translateY(1px)}
-#showrunner-face[data-expression="sadistic"] .face-mouth i{border-radius:0 0 44px 44px;height:130%}
-#showrunner-face[data-expression="shocked"] .face-brows i{transform:translateY(-9px)}
-#showrunner-face[data-expression="shocked"] .face-eyes span i{transform:scale(1.45)}
-#showrunner-face[data-expression="shocked"] .face-mouth i{width:18px;height:18px;margin:auto;border:4px solid #e9e2f7;border-radius:50%}
-#showrunner-face[data-expression="clenched"] .face-brows i:first-child{transform:rotate(14deg)}
-#showrunner-face[data-expression="clenched"] .face-brows i:last-child{transform:rotate(-14deg)}
-#showrunner-face[data-expression="clenched"] .face-mouth i{height:8px;border:3px solid #e9e2f7;border-radius:4px;background:repeating-linear-gradient(90deg,#e9e2f7 0 4px,transparent 4px 8px)}
-#showrunner-face[data-expression="insane"] .face-brows i:first-child{transform:rotate(22deg) translateY(-3px)}
-#showrunner-face[data-expression="insane"] .face-brows i:last-child{transform:rotate(-22deg) translateY(-3px)}
-#showrunner-face[data-expression="insane"] .face-eyes span i{transform:scale(1.4) rotate(12deg)}
-#showrunner-face[data-expression="insane"] .face-mouth i{border-radius:0 0 48px 48px;height:160%;transform:rotate(-4deg)}
-#showrunner-face[data-expression="blushing"] .face-cheek{background:rgba(240,120,160,.65)}
-#showrunner-face[data-expression="blushing"] .face-mouth i{transform:translateY(2px);border-radius:0 0 36px 36px}
-#showrunner-face[data-expression="proud"] .face-brows i{transform:translateY(-4px)}
-#showrunner-face[data-expression="proud"] .face-eyes span i{transform:translateY(-2px)}
-#showrunner-face[data-expression="proud"] .face-mouth i{transform:translateX(5px) rotate(-4deg);border-radius:0 0 40px 40px}
+#showrunner-face[data-expression="neutral"] 
+#showrunner-face[data-expression="thinking"] 
+#showrunner-face[data-expression="thinking"] 
+#showrunner-face[data-expression="thinking"] 
+#showrunner-face[data-expression="curious"] 
+#showrunner-face[data-expression="curious"] 
+#showrunner-face[data-expression="playful"] 
+#showrunner-face[data-expression="playful"] 
+#showrunner-face[data-expression="smug"] 
+#showrunner-face[data-expression="smug"] 
+#showrunner-face[data-expression="smug"] 
+#showrunner-face[data-expression="happy"] 
+#showrunner-face[data-expression="happy"] 
+#showrunner-face[data-expression="surprised"] 
+#showrunner-face[data-expression="surprised"] 
+#showrunner-face[data-expression="surprised"] 
+#showrunner-face[data-expression="concerned"] 
+#showrunner-face[data-expression="concerned"] 
+#showrunner-face[data-expression="concerned"] 
+#showrunner-face[data-expression="confident"] 
+#showrunner-face[data-expression="confident"] 
+#showrunner-face[data-expression="triumphant"] 
+#showrunner-face[data-expression="triumphant"] 
+#showrunner-face[data-expression="triumphant"] 
+#showrunner-face[data-expression="skeptical"] 
+#showrunner-face[data-expression="skeptical"] 
+#showrunner-face[data-expression="skeptical"] 
+#showrunner-face[data-expression="laughing"] 
+#showrunner-face[data-expression="laughing"] 
+#showrunner-face[data-expression="irritated"] 
+#showrunner-face[data-expression="irritated"] 
+#showrunner-face[data-expression="irritated"] 
+#showrunner-face[data-expression="scheming"] 
+#showrunner-face[data-expression="scheming"] 
+#showrunner-face[data-expression="wink"] 
+#showrunner-face[data-expression="wink"] 
+#showrunner-face[data-expression="disappointed"] 
+#showrunner-face[data-expression="disappointed"] 
+#showrunner-face[data-expression="maniacal"] 
+#showrunner-face[data-expression="maniacal"] 
+#showrunner-face[data-expression="maniacal"] 
+#showrunner-face[data-expression="narcissistic"] 
+#showrunner-face[data-expression="narcissistic"] 
+#showrunner-face[data-expression="sadistic"] 
+#showrunner-face[data-expression="sadistic"] 
+#showrunner-face[data-expression="sadistic"] 
+#showrunner-face[data-expression="shocked"] 
+#showrunner-face[data-expression="shocked"] 
+#showrunner-face[data-expression="shocked"] 
+#showrunner-face[data-expression="clenched"] 
+#showrunner-face[data-expression="clenched"] 
+#showrunner-face[data-expression="clenched"] 
+#showrunner-face[data-expression="insane"] 
+#showrunner-face[data-expression="insane"] 
+#showrunner-face[data-expression="insane"] 
+#showrunner-face[data-expression="insane"] 
+#showrunner-face[data-expression="blushing"] 
+#showrunner-face[data-expression="blushing"] 
+#showrunner-face[data-expression="proud"] 
+#showrunner-face[data-expression="proud"] 
+#showrunner-face[data-expression="proud"] 
 .face-expression-meta{text-align:center;padding:2px 10px 4px}
 .face-expression-meta b{display:block;font:800 11px var(--mono);letter-spacing:2px;color:var(--gold)}
 .face-expression-meta small{display:block;margin-top:4px;color:var(--muted);font:9px var(--mono);letter-spacing:.6px}
@@ -946,7 +941,7 @@ input,select,textarea{font-family:var(--sans)}
 
 
 /* ---------- Paleta de comandos y badge vivo (v32) ---------- */
-.command-palette{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:rgba(6,4,14,.72);backdrop-filter:blur(6px)}
+.command-palette{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:rgba(6,4,14,.72);background:rgba(6,4,14,.78)}
 .command-palette[hidden]{display:none!important}
 .command-palette-box{width:min(640px,100%);border:1px solid var(--line-bright);border-radius:16px;background:linear-gradient(160deg,#1e1738,#0f0c1d);box-shadow:0 30px 80px rgba(0,0,0,.6);padding:14px}
 .command-palette-box input{width:100%;padding:12px 14px;font-size:13px}
@@ -977,3 +972,14 @@ input,select,textarea{font-family:var(--sans)}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* v35: solo el sprite de Mr. Puzzles, voz integrada en el sprite y anti-glitch profundo */
+#showrunner-face{--talk:0}
+.face-screen img:not([hidden]),.face-bundled-image:not([hidden]){animation:jh-face-in .18s ease-out;transform:translateY(calc(var(--talk,0) * -3px)) scale(calc(1 + var(--talk,0) * .015));transition:transform .06s linear}
+@keyframes jh-face-in{from{opacity:.35}to{opacity:1}}
+.face-voice-row{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.ring-one,.ring-two{animation:none}
+.session-orb{animation:none}
+.session-orb:after{animation:none}
+.panel-flash{animation:none}
+#clock{font-variant-numeric:tabular-nums;display:inline-block;min-width:78px;text-align:right}

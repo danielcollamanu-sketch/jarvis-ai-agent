@@ -9,7 +9,7 @@
   <title>JARVIS-H | Intelligent Workspace</title>
   <link rel="icon" type="image/png" sizes="512x512" href="/static/jarvis_h_icon.png">
   <link rel="shortcut icon" href="/static/jarvis_h_icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=34">
+  <link rel="stylesheet" href="/static/style.css?v=35">
 </head>
 <body>
   <div class="app-shell">
@@ -851,11 +851,7 @@
                 <div class="face-screen">
                   <img id="showrunner-original-face" class="face-original-image" alt="" aria-hidden="true" hidden>
                   <span class="face-screen-glint"></span><span class="face-test-pattern" aria-hidden="true"></span>
-                  <div class="face-brows"><i></i><i></i></div>
-                  <div class="face-eyes"><span><i></i></span><span><i></i></span></div>
-                  <span class="face-nose"></span>
-                  <div class="face-mouth"><i></i></div>
-                  <span class="face-cheek cheek-left"></span><span class="face-cheek cheek-right"></span>
+                  
                 </div>
                 <div class="face-tv-side"><i></i><i></i><i></i></div>
               </div>
@@ -865,6 +861,10 @@
             </div>
             <div class="face-expression-meta"><b id="face-expression-name">NEUTRAL</b><small id="face-expression-context">EN ESPERA · MIRADA AL FRENTE</small><span id="face-auto-badge" class="face-auto-badge" hidden>AUTÓNOMO</span></div>
             <small class="face-caption">Expresión según su emoción y personalidad: cambia sola al hablar, escribir y esperar.</small>
+            <div class="face-voice-row">
+              <button id="face-voice-test" type="button" class="mini-button">🔊 PROBAR VOZ</button>
+              <button id="face-voice-stop" type="button" class="mini-button">⏹ DETENER</button>
+            </div>
           </div>
           <div class="face-cast-strip" aria-hidden="true"><img src="/static/facepacks/imported/neutral.png" alt=""><img src="/static/facepacks/imported/happy.png" alt=""><img src="/static/facepacks/imported/laughing.png" alt=""><img src="/static/facepacks/imported/shocked.png" alt=""><img src="/static/facepacks/imported/blushing.png" alt=""><img src="/static/facepacks/imported/maniacal.png" alt=""><img src="/static/facepacks/imported/wink.png" alt=""><img src="/static/facepacks/imported/proud.png" alt=""></div>
           <div class="face-preview-list" aria-label="Previsualizar expresiones">
@@ -946,8 +946,8 @@
       <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
     </div>
   </div>
-  <script src="/static/emotion_voice.js?v=34" defer></script>
-  <script src="/static/face_expressions.js?v=34" defer></script>
-  <script src="/static/app.js?v=34" defer></script>
+  <script src="/static/emotion_voice.js?v=35" defer></script>
+  <script src="/static/face_expressions.js?v=35" defer></script>
+  <script src="/static/app.js?v=35" defer></script>
 </body>
 </html>
