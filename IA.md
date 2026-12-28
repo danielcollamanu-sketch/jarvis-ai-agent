@@ -836,3 +836,19 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   `JARVIS-H-10.7.0-v47-completo.zip` (374 entradas, 12,26 MB) con
   instalacion limpia verificada (191 herramientas, catalogo 191/189,
   cero archivos de datos, MANIFEST con hashes reales).
+- **v48 — correccion de errores («mejoralo y corrige errores»).** Caza de
+  errores ejecutando todo el proyecto: barrido de las 191 herramientas
+  (187 directas, 3 con monitor/gestor reales, web_search degradada con
+  honestidad sin clave: 191/191 dignas), cruce automatico de ids JS↔HTML
+  que destapo un bug real — el laboratorio de juegos nunca cargaba porque
+  ensureGameFrameLoaded busca el iframe por id="lab-game-frame" y al HTML
+  le faltaba (solo la clase; silencio total) — corregido y con red de
+  regresion que exige todo id estatico de app.js presente en el DOM
+  (487 ids); el verificador ignoraba los fences inline sin salto de linea
+  tras la etiqueta (python/json) y ahora los audita; la edad con
+  nacimiento futuro se explica («aun no ha llegado»); fuzz hostil del
+  modo local sin crashes y bordes de memoria correctos. Suite **878
+  passed**; pruebas en `tests/test_154_v48_error_hunt.py`; guia en
+  `docs/MEJORA_INTEGRAL_V48.md`. ZIP completo
+  `JARVIS-H-10.7.0-v48-completo.zip` (376 entradas, 12,26 MB) con
+  instalacion limpia verificada.

@@ -93,7 +93,7 @@ class ResponseVerifier:
     @staticmethod
     def _python_fences_invalid(answer: str) -> bool:
         """Parsea (sin ejecutar) los bloques ```python; True si alguno no compila."""
-        for block in re.findall(r"```python\s*\n(.*?)```", answer, flags=re.I | re.S):
+        for block in re.findall(r"```python\s*(.*?)```", answer, flags=re.I | re.S):  # v48: inline también
             try:
                 ast.parse(block)
             except (SyntaxError, ValueError, RecursionError, MemoryError):
@@ -103,7 +103,7 @@ class ResponseVerifier:
     @classmethod
     def _json_fences_invalid(cls, answer: str) -> bool:
         """Valida (sin ejecutar) los bloques ```json con las mismas reglas estrictas."""
-        for block in re.findall(r"```json\s*\n(.*?)```", answer, flags=re.I | re.S):
+        for block in re.findall(r"```json\s*(.*?)```", answer, flags=re.I | re.S):  # v48: inline también
             if not cls._is_valid_json(block):
                 return True
         return False

@@ -411,6 +411,8 @@ def _try_age(text: str, now: datetime) -> str | None:
     reference = dates[1] if len(dates) > 1 and ("tenia" in text or "cuando" in text) else now.date()
     years = reference.year - birth.year - ((reference.month, reference.day) < (birth.month, birth.day))
     if years < 0:
+        if reference == now.date():  # v48: nacer en el futuro no es silencio, es imposible
+            return f"Esa fecha ({_date_phrase(birth)}) aún no ha llegado: nadie nace en el futuro."
         return None
     if reference is not birth and len(dates) > 1 and reference is dates[1]:
         return f"Cumplía {years} años el {_date_phrase(reference)} (nació el {_date_phrase(birth)})."
