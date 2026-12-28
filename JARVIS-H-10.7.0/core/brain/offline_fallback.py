@@ -140,6 +140,112 @@ def _try_arithmetic(normalized: str) -> str | None:
             return f"La raíz cúbica de {_format_number(base)} es {_format_number(value)}."
         except (ValueError, OverflowError):
             return None
+    # v51: media/promedio de una lista («la media de 4, 6 y 8»).
+    _NP = r"-?\d+(?:[.,]\d+)?"
+    media_m = re.fullmatch(
+        r"(?:cual es )?(?:la )?(?:media|promedio)(?: aritmetica)? de ("
+        + _NP + r"(?:(?:\s*,\s*|\s+y\s+|\s+e\s+)" + _NP + r")+)", text)
+    if media_m:
+        vals = [float(x.replace(",", ".")) for x in re.findall(_NP, media_m.group(1))]
+        if len(vals) >= 2:
+            return (f"La media de {', '.join(_format_number(v) for v in vals)} "
+                    f"es {_format_number(sum(vals) / len(vals))}.")
+    # v51: suma de un rango («suma de los números del 1 al 10»).
+    suma_m = re.fullmatch(r"(?:la )?suma(?: de los numeros)? del (\d+) al (\d+)", text)
+    if suma_m:
+        lo, hi = sorted((int(suma_m.group(1)), int(suma_m.group(2))))
+        total = (lo + hi) * (hi - lo + 1) // 2
+        return f"La suma de los números del {lo} al {hi} es {total}."
+    # v51: máximo común divisor y mínimo común múltiplo.
+    mcd_m = re.fullmatch(r"(?:maximo comun divisor|mcd) de (\d+) y (\d+)", text)
+    if mcd_m:
+        a, b = int(mcd_m.group(1)), int(mcd_m.group(2))
+        return f"El máximo común divisor de {a} y {b} es {math.gcd(a, b)}."
+    mcm_m = re.fullmatch(r"(?:minimo comun multiplo|mcm) de (\d+) y (\d+)", text)
+    if mcm_m:
+        a, b = int(mcm_m.group(1)), int(mcm_m.group(2))
+        return f"El mínimo común múltiplo de {a} y {b} es {math.lcm(a, b)}."
+    # v51: raíz enésima con ordinal («raíz cuarta de 16», «raíz 5 de 32»).
+    _ROOTN = {"cuarta": 4, "quinta": 5, "sexta": 6, "septima": 7,
+              "octava": 8, "novena": 9, "decima": 10}
+    rootn = re.fullmatch(
+        r"(?:cual es )?(?:la )?raiz (cuarta|quinta|sexta|septima|octava|novena|decima|\d+)"
+        r" de (-?\d+(?:[.,]\d+)?)", text)
+    if rootn:
+        kind = rootn.group(1)
+        n_root = int(kind) if kind.isdigit() else _ROOTN[kind]
+        base_n = float(rootn.group(2).replace(",", "."))
+        try:
+            if base_n < 0 and n_root % 2 == 0:
+                return f"La raíz {kind} de un número negativo no es un número real."
+            value_n = math.copysign(abs(base_n) ** (1.0 / n_root), base_n) if base_n else 0.0
+            return f"La raíz {kind} de {_format_number(base_n)} es {_format_number(value_n)}."
+        except (ValueError, OverflowError):
+            return None
+    # v51: fracción de una cantidad («1/3 de 90»).
+    frac_m = re.fullmatch(
+        r"(-?\d+(?:[.,]\d+)?)\s*/\s*(\d+(?:[.,]\d+)?) de (-?\d+(?:[.,]\d+)?)", text)
+    if frac_m:
+        fa, fb, fc = (float(frac_m.group(i).replace(",", ".")) for i in (1, 2, 3))
+        if fb:
+            return (f"{_format_number(fa)}÷{_format_number(fb)} de {_format_number(fc)} "
+                    f"es {_format_number(fa * fc / fb)}.")
+    # v51: factores con palabras encadenados («el doble de la mitad de 40»).
+    _FACT = {"la mitad": 0.5, "el doble": 2.0, "el triple": 3.0,
+             "un tercio": 1 / 3, "la tercera parte": 1 / 3,
+             "un cuarto": 0.25, "la cuarta parte": 0.25}
+    chain_m = re.fullmatch(
+        r"((?:(?:la mitad|el doble|el triple|un tercio|la tercera parte|un cuarto|la cuarta parte) de )+)"
+        r"(-?\d+(?:[.,]\d+)?)", text)
+    if chain_m and chain_m.group(1).count(" de ") >= 2:
+        chained = float(chain_m.group(2).replace(",", "."))
+        for _name in re.findall(
+                r"la mitad|el doble|el triple|un tercio|la tercera parte|un cuarto|la cuarta parte",
+                chain_m.group(1)):
+            chained *= _FACT[_name]
+        _label = chain_m.group(1) + chain_m.group(2)
+        return f"{_label[0].upper()}{_label[1:]} es {_format_number(chained)}."
+    # v51: logaritmos («logaritmo de 100», «logaritmo natural de 2.7», «en base 2»).
+    log_m = re.fullmatch(
+        r"(?:cual es )?(?:el )?logaritmo(?: (natural)|(?: en base| base) (\d+(?:[.,]\d+)?))?"
+        r" de (-?\d+(?:[.,]\d+)?)", text)
+    if log_m:
+        base_l = float(log_m.group(3).replace(",", "."))
+        if base_l <= 0:
+            return "El logaritmo de un número menor o igual que cero no es un número real."
+        try:
+            if log_m.group(1):
+                return (f"El logaritmo natural de {_format_number(base_l)} es "
+                        f"{_format_number(math.log(base_l))}.")
+            if log_m.group(2):
+                nb = float(log_m.group(2).replace(",", "."))
+                if nb <= 0 or nb == 1:
+                    return "La base de un logaritmo debe ser positiva y distinta de 1."
+                return (f"El logaritmo en base {_format_number(nb)} de "
+                        f"{_format_number(base_l)} es {_format_number(math.log(base_l, nb))}.")
+            return (f"El logaritmo de {_format_number(base_l)} es "
+                    f"{_format_number(math.log10(base_l))}.")
+        except (ValueError, OverflowError):
+            return None
+    # v51: trigonometría en grados («seno de 90 grados»).
+    trig_m = re.fullmatch(
+        r"(?:cual es )?(?:el )?(seno|coseno|tangente)(?: de)? (-?\d+(?:[.,]\d+)?)(?: grados)?", text)
+    if trig_m:
+        _fn, _raw = trig_m.group(1), trig_m.group(2)
+        _ang = float(_raw.replace(",", "."))
+        _rad = math.radians(_ang)
+        try:
+            if _fn == "seno":
+                _val = math.sin(_rad)
+            elif _fn == "coseno":
+                _val = math.cos(_rad)
+            elif abs(math.cos(_rad)) < 1e-12:
+                return f"La tangente de {_format_number(_ang)} grados no está definida (el coseno es cero)."
+            else:
+                _val = math.tan(_rad)
+        except (ValueError, OverflowError):
+            return None
+        return f"El {_fn} de {_format_number(_ang)} grados es {_format_number(_val)}."
     match = _MATH_CHARS_RE.fullmatch(text)
     if not match:
         return None
@@ -239,6 +345,36 @@ def _try_date_math(text: str, now: datetime) -> str | None:
         n = int(behind.group(1))
         if n <= 36500:
             return f"Hace {n} día(s) fue {_date_phrase(now - timedelta(days=n))}."
+    # v51: «dentro de una semana» / «hace dos semanas» (palabras y número).
+    ahead_w = re.fullmatch(
+        r"(?:que dia (?:es|sera) )?(?:dentro de |en )(una|uno|dos|tres|cuatro|cinco|\d+) semanas?(?: que dia (?:es|sera))?", text)
+    if ahead_w:
+        raw_w = ahead_w.group(1)
+        nw = {"una": 1, "uno": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5}.get(raw_w) or int(raw_w)
+        if nw <= 5200:
+            return f"Dentro de {nw} semana(s) será {_date_phrase(now + timedelta(days=7 * nw))}."
+    behind_w = re.fullmatch(
+        r"(?:que dia (?:fue|era) )?hace (una|uno|dos|tres|cuatro|cinco|\d+) semanas?(?: que dia (?:fue|era))?", text)
+    if behind_w:
+        raw_w = behind_w.group(1)
+        nw = {"una": 1, "uno": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5}.get(raw_w) or int(raw_w)
+        if nw <= 5200:
+            return f"Hace {nw} semana(s) fue {_date_phrase(now - timedelta(days=7 * nw))}."
+    # v51: cuenta atrás genérica («¿cuántos días faltan para el 31 de diciembre?»).
+    if "cuantos dias faltan" in text:
+        fechas = _find_dates(text, now.year)
+        if fechas:
+            target = fechas[0]
+            hoy = now.date()
+            if target < hoy:
+                try:
+                    target = target.replace(year=target.year + 1)
+                except ValueError:
+                    return None
+            days = (target - hoy).days
+            return (f"Faltan {days} día(s) para el {target.day} de "
+                    f"{_MONTHS[target.month - 1]} "
+                    f"({_date_phrase(datetime(target.year, target.month, target.day))}).")
     return None
 
 
@@ -352,6 +488,17 @@ def _try_percent(text: str) -> str | None:
     if match:
         pct, whole = _num_value(match.group(1)), _num_value(match.group(2))
         return f"El {_format_number(pct)}% de {_format_number(whole)} es {_format_number(pct * whole / 100)}."
+    # v51: precio primero («cuesta 80 con un 10% de descuento», «de 80 con el 10% de descuento»).
+    pct_m = (re.search(r"con\s+(?:un\s+|el\s+)?" + _NUM + r"\s*(?:%|por ciento)(?:\s+de)?\s*descuento", text)
+             or re.search(r"con\s+(?:un\s+|el\s+)?descuento\s+(?:del\s+)?" + _NUM + r"\s*(?:%|por ciento)", text))
+    if pct_m:
+        price_m = re.search(r"(?:precio|cuesta|coste|vale|de|en)\s+" + _NUM + r"\b",
+                            text[:pct_m.start()])
+        if price_m:
+            whole, pct = _num_value(price_m.group(1)), _num_value(pct_m.group(1))
+            discount = pct * whole / 100
+            return (f"El {_format_number(pct)}% de descuento de {_format_number(whole)} es "
+                    f"{_format_number(discount)}; el precio final sería {_format_number(whole - discount)}.")
     return None
 
 
@@ -436,9 +583,24 @@ _ZONE_BY_CITY = {  # v47: hora en ciudades (zoneinfo; sin ciudad inventada si fa
     "buenos aires": ("Buenos Aires", "America/Argentina/Buenos_Aires"),
     "ciudad de mexico": ("Ciudad de México", "America/Mexico_City"),
     "mexico": ("Ciudad de México", "America/Mexico_City"),
-    "tokio": ("Tokio", "Asia/Tokyo"), "sidney": ("Sídney", "Australia/Sydney"),
+    "tokio": ("Tokio", "Asia/Tokyo"), "tokyo": ("Tokio", "Asia/Tokyo"),
+    "pekin": ("Pekín", "Asia/Shanghai"), "beijing": ("Pekín", "Asia/Shanghai"),
+    "sidney": ("Sídney", "Australia/Sydney"),
     "utc": ("UTC", "UTC"),
 }
+
+
+def _try_currency_refusal(text: str) -> str | None:
+    """v51: tipos de cambio jamás se inventan en modo local (sin red ni tasas)."""
+    if not re.search(r"\b(convierte|convertir|convertir|cuanto (?:es|son|vale)|pasa)\b", text):
+        return None
+    monedas = ("dolares", "euros", "pesos", "yenes", "libras", "yuanes")
+    presentes = [m for m in monedas if re.search(r"\b" + m + r"\b", text)]
+    if presentes and re.search(r"\b(?:a|en) (?:euros|dolares|pesos|yenes|libras|yuanes)\b", text):
+        return ("No puedo convertir monedas en modo local: no tengo tipos de cambio "
+                "actualizados y no quiero inventarte una tasa. Escríbeme la cantidad "
+                "exacta que quieres convertir cuando haya un motor conectado.")
+    return None
 
 
 def _try_city_time(text: str) -> str | None:
@@ -506,6 +668,19 @@ def _try_geometry(text: str) -> str | None:
     m = re.search(r"volumen (?:de|del) (?:un )?cubo(?: de| con) lado " + n, text)
     if m and (v := num(m.group(1))) is not None:
         return sentence(f"El volumen del cubo de lado {_format_number(v)}", v ** 3)
+    # v51: esfera, área del cubo e hipotenusa.
+    m = re.search(r"(?:area|superficie) (?:de|del) (?:una )?esfera(?: de| con) radio " + n, text)
+    if m and (v := num(m.group(1))) is not None:
+        return sentence(f"El área de la esfera de radio {_format_number(v)}", 4 * math.pi * v * v)
+    m = re.search(r"volumen (?:de|del) (?:una )?esfera(?: de| con) radio " + n, text)
+    if m and (v := num(m.group(1))) is not None:
+        return sentence(f"El volumen de la esfera de radio {_format_number(v)}", 4 * math.pi * v ** 3 / 3)
+    m = re.search(r"area (?:de|del) (?:un )?cubo(?: de| con) lado " + n, text)
+    if m and (v := num(m.group(1))) is not None:
+        return sentence(f"El área del cubo de lado {_format_number(v)}", 6 * v * v)
+    m = re.search(r"hipotenusa (?:de|del) (?:un )?triangulo(?: rectangulo)? (?:con|de) (?:lados?|catetos) " + n + r" (?:y|e) " + n, text)
+    if m and (a := num(m.group(1))) is not None and (b := num(m.group(2))) is not None:
+        return sentence(f"La hipotenusa del triángulo rectángulo de lados {_format_number(a)} y {_format_number(b)}", math.sqrt(a * a + b * b))
     return None
 
 
@@ -810,6 +985,10 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     days_between = _try_days_between(text, now.year)
     if days_between:
         return days_between
+
+    currency = _try_currency_refusal(text)  # v51: jamás inventar tipos de cambio
+    if currency:
+        return currency
 
     age = _try_age(text, now)
     if age:

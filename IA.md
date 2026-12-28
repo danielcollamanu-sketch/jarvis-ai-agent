@@ -889,3 +889,26 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   doc v49 omitida (230 entradas). ZIP completo
   `JARVIS-H-10.7.0-v50-completo.zip` (380 entradas, 12,27 MB) y TXT
   (322 archivos) con instalacion limpia verificada.
+- **v51 — mejora integral y correccion de errores («mejoralo y corrige
+  errores, mejora todo el programa»).** Auditoria completa ejecutando
+  todo antes de tocar nada: pyflakes 0, node --check x5 y .cjs 7/7,
+  doctor honesto (9 ok · 2 avisos · 0 errores), CSRF 89/89 por handler,
+  cruce JS↔DOM limpio, barrido de 191 skills (187 directas + 4
+  degradaciones honestas conocidas), HTTP correcto en todo (HEAD 200,
+  403 sin token, 422 ante JSON roto, nunca 500). Bug real corregido: el
+  verificador no cazaba afirmaciones aritmeticas entre parentesis
+  («es 7 (3 + 4 = 8)») porque la primera coincidencia se tragaba la
+  afirmacion; ahora reescanea y audita tambien el interior. Modo local
+  ampliado con familias exactas nuevas (antes silencio): media de una
+  lista, suma de rango, MCD/mcm, raiz enesima (cuarta/quinta/numerica),
+  fraccion de cantidad, factores encadenados, logaritmos (base 10,
+  natural, base N, con dominio explicado), trigonometria en grados,
+  esfera (area/volumen), area del cubo, hipotenusa, «dentro de una
+  semana» y «hace dos semanas» con palabras, cuenta atras generica a
+  cualquier fecha escrita, descuento con el precio primero, alias de
+  ciudades (Tokyo, Pekin/Beijing) y negativa honesta a convertir
+  monedas sin tasas (jamas inventar tipos de cambio). Pagina de
+  descarga al dia (191 herramientas, no 184) y CHANGELOG v39→v51.
+  Suite **894 passed**; guia en `docs/MEJORA_INTEGRAL_V51.md`. ZIP
+  completo `JARVIS-H-10.7.0-v51-completo.zip` (382 entradas, 12,28 MB)
+  y TXT (324 archivos) con instalacion limpia verificada.

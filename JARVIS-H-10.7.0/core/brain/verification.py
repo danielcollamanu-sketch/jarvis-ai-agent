@@ -78,16 +78,26 @@ class ResponseVerifier:
     def _arith_claims_mismatch(cls, answer: str) -> bool:
         """Recomputa afirmaciones «expr = número» del texto; True si alguna no cuadra."""
         pattern = re.compile(r"([0-9][0-9\s+\-*/×÷().%^]{1,60}?)\s*=\s*(-?\d+(?:[.,]\d+)?)")
-        for expr, claimed in pattern.findall(answer):
+        pos = 0
+        while pos < len(answer):
+            found = pattern.search(answer, pos)
+            if not found:
+                break
+            expr, claimed = found.group(1), found.group(2)
             expected = cls._safe_arith(expr)
             if expected is None:
+                # v51: la primera coincidencia puede tragarse una afirmación real
+                # posterior («es 7 (3 + 4 = 8)»): reescanear desde la posición +1.
+                pos = found.start() + 1
                 continue
             try:
                 claimed_value = float(claimed.replace(",", "."))
             except ValueError:
+                pos = found.end()
                 continue
             if abs(expected - claimed_value) > max(1e-9, abs(expected) * 1e-6):
                 return True
+            pos = found.end()
         return False
 
     @staticmethod

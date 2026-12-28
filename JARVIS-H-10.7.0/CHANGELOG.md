@@ -19,6 +19,24 @@ El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
 - **v47**: hora en ciudades con zoneinfo, geometría y descuentos offline,
   chequeo de afirmaciones temporales (día, fecha y hora) en el verificador,
   búsqueda sin ruido de stopwords y skip-link de accesibilidad.
+- **v48**: caza de errores ejecutando todo el proyecto — barrido de las 191
+  herramientas (191/191 dignas), cruce JS↔DOM que destapó el iframe del
+  laboratorio de juegos sin cargar (le faltaba el `id` que el JS busca;
+  corregido, 487 ids), fences inline auditados por el verificador y edad
+  con nacimiento futuro explicada.
+- **v49–v50**: pulido estético en dos capas CSS sin cambiar el orden —
+  mismo DOM y mismo orden visual v38, solo pintura (sombras, degradados,
+  resplandores, bordes, scrollbars); vigilado por tests 155/156.
+- **v51**: mejora integral activada por «mejoralo» — auditoría completa
+  (pyflakes 0, CSRF 89/89 por handler, doctor honesto, JS y `.cjs` 7/7)
+  y modo local ampliado con familias exactas nuevas (media, suma de
+  rango, MCD/mcm, raíz enésima, fracción de cantidad, factores
+  encadenados, logaritmos, trigonometría en grados, esfera/área del
+  cubo/hipotenusa, semanas con palabras, cuenta atrás genérica,
+  descuento con precio primero, alias de ciudades y negativa honesta a
+  convertir monedas sin tasas), más la corrección del verificador ante
+  afirmaciones aritméticas entre paréntesis. Textos al día: 191
+  herramientas también en la página de descarga.
 
 Validación vigente: `VALIDATION.txt` (suite completa en verde).
 
