@@ -139,7 +139,8 @@ class LocalVoiceService:
             if result.returncode != 0 or not output.is_file() or output.is_symlink():
                 raise RuntimeError("Piper no pudo generar el audio. Revisa el modelo y su configuración.")
             data = output.read_bytes()
-            if not data.startswith(b"RIFF") or len(data) > 15 * 1024 * 1024:
-                raise RuntimeError("Piper generó un archivo WAV no válido o demasiado grande.")
+            if (len(data) <= 44 or data[:4] != b"RIFF" or data[8:12] != b"WAVE"
+                    or len(data) > 15 * 1024 * 1024):
+                raise RuntimeError("Piper generó un WAV RIFF/WAVE no válido o demasiado grande.")
             encoded = base64.b64encode(data).decode("ascii")
         return {"audio_base64": encoded, "mime_type": "audio/wav", "provider": "piper-local"}

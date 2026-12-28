@@ -587,3 +587,24 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   héroe y sugerencias por separado). ZIP completo
   `JARVIS-H-10.7.0-v36-completo.zip` (347 archivos, 12,13 MB) con
   instalación limpia en Python verificada.
+- **v37 Voz Mr. Puzzles endurecida (investigación 3ª tanda)**: se
+  adoptan las versiones reforzadas de los 5 módulos de voz tras
+  verificarlas contra la suite: RVC valida cabeceras WAV RIFF/WAVE
+  de entrada y salida y rechaza rutas simbólicas; XTTS exige
+  `model.pth`/`config.json` locales (nada se descarga en frío) y
+  rechaza enlaces en pesos/config; Piper (`local_voice`) valida la
+  firma WAVE completa; el pipeline confina la salida al directorio
+  privado, publica con escritura atómica y pasa las rutas XTTS
+  desde `VoiceConfig` (campos nuevos + entorno
+  `JARVIS_XTTS_MODEL`/`JARVIS_XTTS_CONFIG`);
+  `synthesize_with_piper` acepta `project_root`. Se corrigen dos
+  variables muertas en `mr_puzzles_status` (pyflakes) y los dobles
+  WAV de `test_133` pasan a cabeceras válidas. El resto de la tanda
+  llegó idéntico (mismo md5): tools (app_control, compile_lockfile,
+  desktop, file_imports, filesystem, media_processor,
+  reconstruir_jarvis, restore_backup, scripts, system_monitor),
+  `authorized_profiles`, `background_listener`, `player` y
+  `action_engine`; `__init__-2.py` venía vacío. Suite 784 passed;
+  pruebas en `tests/test_143_v37_voice_hardening.py`. ZIP completo
+  `JARVIS-H-10.7.0-v37-completo.zip` (348 archivos, 12,14 MB) con
+  instalación limpia en Python verificada.

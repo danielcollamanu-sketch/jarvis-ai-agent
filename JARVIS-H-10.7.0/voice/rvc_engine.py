@@ -74,8 +74,18 @@ class RVCConverter:
                 pitch_override: int | None = None) -> Path:
         input_wav, output_wav = Path(input_wav), Path(output_wav)
         self._require()
-        if not input_wav.is_file():
-            raise VoiceEngineError(f"No se encuentra el audio de entrada: {input_wav}")
+        if not input_wav.is_file() or input_wav.is_symlink():
+            raise VoiceEngineError(f"No se encuentra un audio de entrada regular: {input_wav}")
+        if output_wav.is_symlink():
+            raise VoiceEngineError("La ruta de salida RVC no puede ser un enlace simbólico.")
+        try:
+            with input_wav.open("rb") as handle:
+                input_header = handle.read(12)
+        except OSError as exc:
+            raise VoiceEngineError(f"No se pudo leer el WAV de entrada ({type(exc).__name__}).") from exc
+        if (len(input_header) < 12 or input_header[:4] != b"RIFF"
+                or input_header[8:12] != b"WAVE"):
+            raise VoiceEngineError("El audio de entrada no tiene una cabecera WAV RIFF/WAVE válida.")
         output_wav.parent.mkdir(parents=True, exist_ok=True)
         command = self.command_for(input_wav, output_wav, pitch_override)
         try:
@@ -99,4 +109,12 @@ class RVCConverter:
         if not output_wav.is_file() or output_wav.is_symlink() \
                 or output_wav.stat().st_size <= 44:
             raise VoiceEngineError(f"RVC terminó sin crear un WAV válido: {output_wav}")
+        try:
+            with output_wav.open("rb") as handle:
+                output_header = handle.read(12)
+        except OSError as exc:
+            raise VoiceEngineError(f"No se pudo leer el WAV de salida ({type(exc).__name__}).") from exc
+        if (len(output_header) < 12 or output_header[:4] != b"RIFF"
+                or output_header[8:12] != b"WAVE"):
+            raise VoiceEngineError(f"RVC generó una salida que no es WAV RIFF/WAVE: {output_wav}")
         return output_wav

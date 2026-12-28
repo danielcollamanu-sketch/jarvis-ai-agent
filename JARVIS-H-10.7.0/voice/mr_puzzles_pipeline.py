@@ -56,7 +56,12 @@ class MrPuzzlesVoice:
 
     def _get_xtts(self) -> LocalXTTS:
         if self._tts is None:
-            self._tts = LocalXTTS(self.config.language, self.config.device)
+            self._tts = LocalXTTS(
+                self.config.language,
+                self.config.device,
+                model_path=self.config.resolve(self.config.xtts_model_path),
+                config_path=self.config.resolve(self.config.xtts_config_path),
+            )
         return self._tts
 
     def _synthesize_base(self, text: str, dest: Path) -> Path:
@@ -65,9 +70,36 @@ class MrPuzzlesVoice:
             try:
                 return self._get_xtts().synthesize(text, reference, dest)
             except VoiceEngineError:
-                # XTTS no instalado: Piper puede hacer la voz base.
-                return synthesize_with_piper(text, dest, self.app_config)
-        return synthesize_with_piper(text, dest, self.app_config)
+                # XTTS no disponible o incompleto: Piper puede hacer la voz base.
+                return synthesize_with_piper(
+                    text, dest, self.app_config, project_root=self.config.project_root)
+        return synthesize_with_piper(
+            text, dest, self.app_config, project_root=self.config.project_root)
+
+    def _resolve_output_path(self, output_wav: str | Path | None) -> Path:
+        """Resolve an output path while keeping every WAV inside the private work directory."""
+        work = self.work_dir().resolve()
+        work.mkdir(parents=True, exist_ok=True)
+        if output_wav is None:
+            return work / f"mr_puzzles_{secrets.token_hex(6)}.wav"
+
+        candidate = Path(output_wav).expanduser()
+        if not candidate.is_absolute():
+            candidate = work / candidate
+        if candidate.is_symlink():
+            raise ValueError("La ruta de salida no puede ser un enlace simbólico.")
+        if not candidate.name or candidate.name in {".", ".."}:
+            raise ValueError("El nombre del archivo de salida no es válido.")
+        parent = candidate.parent.resolve()
+        try:
+            parent.relative_to(work)
+        except ValueError as exc:
+            raise ValueError(
+                "Por seguridad, los WAV de Mr. Puzzles solo pueden guardarse "
+                f"dentro de {work}."
+            ) from exc
+        parent.mkdir(parents=True, exist_ok=True)
+        return parent / candidate.name
 
     def _prune_work_dir(self) -> None:
         work = self.work_dir()
@@ -93,22 +125,25 @@ class MrPuzzlesVoice:
                 f"El texto debe contener entre 1 y {MAX_TEXT_CHARS} caracteres legibles.")
         delta = EMOTION_PITCH.get(str(emotion or "").strip().lower(), 0)
         pitch = max(-12, min(12, self.config.pitch + delta))
-        with self._lock, TemporaryDirectory(prefix="jarvis_voice_") as tmp:
-            base = Path(tmp)
-            source = base / "tts_source.wav"
-            converted = base / "mr_puzzles.wav"
-            self._synthesize_base(clean, source)
-            self.rvc.convert(source, converted, pitch_override=pitch)
-            work = self.work_dir()
-            work.mkdir(parents=True, exist_ok=True)
-            if output_wav is None:
-                final = work / f"mr_puzzles_{secrets.token_hex(6)}.wav"
-            else:
-                final = Path(output_wav).expanduser()
-                if not final.is_absolute():
-                    final = work / final
-                final.parent.mkdir(parents=True, exist_ok=True)
-            final.write_bytes(converted.read_bytes())
+        with self._lock:
+            final = self._resolve_output_path(output_wav)
+            with TemporaryDirectory(prefix="jarvis_voice_") as tmp:
+                base = Path(tmp)
+                source = base / "tts_source.wav"
+                converted = base / "mr_puzzles.wav"
+                self._synthesize_base(clean, source)
+                self.rvc.convert(source, converted, pitch_override=pitch)
+
+                # Escritura atómica: una interrupción no deja un WAV parcial publicado.
+                temporary_final = final.with_name(f".{final.name}.{secrets.token_hex(4)}.tmp")
+                try:
+                    temporary_final.write_bytes(converted.read_bytes())
+                    temporary_final.replace(final)
+                finally:
+                    try:
+                        temporary_final.unlink(missing_ok=True)
+                    except OSError:
+                        pass
         self._prune_work_dir()
         return final
 

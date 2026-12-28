@@ -118,14 +118,14 @@ def test_rvc_convert_runs_without_shell_and_with_timeout(tmp_path, monkeypatch):
     cfg = _fake_rvc_project(tmp_path, with_index=True)
     converter = RVCConverter(cfg)
     source = tmp_path / "in.wav"
-    source.write_bytes(b"RIFF" + b"0" * 100)
+    source.write_bytes(b"RIFF" + b"\x24\x08\x00\x00WAVE" + b"0" * 100)
     captured = {}
 
     def fake_run(command, **kwargs):
         captured["command"] = command
         captured["kwargs"] = kwargs
         out = Path(command[command.index("--output") + 1])
-        out.write_bytes(b"RIFF" + b"1" * 100)
+        out.write_bytes(b"RIFF" + b"\x24\x08\x00\x00WAVE" + b"1" * 100)
         return subprocess.CompletedProcess(command, 0, stdout="ok", stderr="")
 
     monkeypatch.setattr("voice.rvc_engine.subprocess.run", fake_run)

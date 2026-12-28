@@ -1,5 +1,5 @@
 ================================================================================
-  JARVIS-H 10.7.0 (VERSION v36) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
+  JARVIS-H 10.7.0 (VERSION v37) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
 ================================================================================
 Este archivo .txt contiene TODOS los archivos de texto del proyecto JARVIS-H
 (codigo Python/JS/HTML/CSS, pruebas, documentacion y configuracion), para que
@@ -12,7 +12,7 @@ Cada archivo del proyecto viene precedido por una linea separadora asi:
 seguido del contenido completo del archivo, tal cual esta en el proyecto.
 Los archivos estan ordenados: raiz, backend, core (cerebro y herramientas),
 frontend (interfaz), engine, tools, voice, config, assets de texto, tests
-y docs (historial de versiones v16 a v36).
+y docs (historial de versiones v16 a v37).
 
 QUE NO ESTA EN ESTE TEXTO (son archivos binarios, van en el ZIP/7z de GitHub)
 -----------------------------------------------------------------------------
@@ -33,7 +33,7 @@ navegador, estudios de creacion y modo online/offline. Incluye jarvis_lab.py (la
 plan/borrador/revision/final con memoria aprobada por el usuario) y
 tools/reconstruir_jarvis.py (reconstruye este proyecto desde este mismo
 documento). Incluye ademas las habilidades deep_task_scaffold y memory_recall_rank.
-780 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. v32: paleta de comandos Ctrl+K (labs, vistas y 186 habilidades), persistencia de vista/lab tras recargar, badge vivo del motor y Ctrl+Enter en el ejecutor; ZIP completo verificado con instalacion limpia en Python. v33: juego 2D Engine Lab jugable en el laboratorio de juegos y documentacion de personalidad, voz y seguridad integrada. v34: interfaz anti-glitch (movimiento suave, reduced-motion, iframe perezoso), sprites 640x640 con realce y juego con 3 niveles, dash, sonido, record y controles tactiles. v35: solo el sprite de Mr. Puzzles (sin cara CSS detras), voz integrada en el sprite con botones en el panel y segunda pasada anti-glitch (sin backdrop-filter, anillos estaticos, sondeos que duermen). v36: layout segun el boceto v3 (herramientas arriba, historial alto, sugerencias sobre el prompt, labs en el pie), workflow Windows y arranque tolerante de main.py. Edicion Produccion: python main.py --doctor (preflight),
+784 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. v32: paleta de comandos Ctrl+K (labs, vistas y 186 habilidades), persistencia de vista/lab tras recargar, badge vivo del motor y Ctrl+Enter en el ejecutor; ZIP completo verificado con instalacion limpia en Python. v33: juego 2D Engine Lab jugable en el laboratorio de juegos y documentacion de personalidad, voz y seguridad integrada. v34: interfaz anti-glitch (movimiento suave, reduced-motion, iframe perezoso), sprites 640x640 con realce y juego con 3 niveles, dash, sonido, record y controles tactiles. v35: solo el sprite de Mr. Puzzles (sin cara CSS detras), voz integrada en el sprite con botones en el panel y segunda pasada anti-glitch (sin backdrop-filter, anillos estaticos, sondeos que duermen). v36: layout segun el boceto v3 (herramientas arriba, historial alto, sugerencias sobre el prompt, labs en el pie), workflow Windows y arranque tolerante de main.py. v37: voz Mr. Puzzles endurecida (WAV RIFF/WAVE validados, rutas confinadas y escritura atomica, XTTS estrictamente local). Edicion Produccion: python main.py --doctor (preflight),
 logs rotativos, /healthz y /readyz, token de API opcional, Dockerfile,
 docker-compose.yml, servicio systemd y guia docs/PRODUCTION.md.
 
@@ -32460,7 +32460,7 @@ input,select,textarea{font-family:var(--sans)}
   <title>JARVIS-H | Intelligent Workspace</title>
   <link rel="icon" type="image/png" sizes="512x512" href="/static/jarvis_h_icon.png">
   <link rel="shortcut icon" href="/static/jarvis_h_icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=36">
+  <link rel="stylesheet" href="/static/style.css?v=37">
 </head>
 <body>
   <div class="app-shell">
@@ -33407,9 +33407,9 @@ input,select,textarea{font-family:var(--sans)}
       <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
     </div>
   </div>
-  <script src="/static/emotion_voice.js?v=36" defer></script>
-  <script src="/static/face_expressions.js?v=36" defer></script>
-  <script src="/static/app.js?v=36" defer></script>
+  <script src="/static/emotion_voice.js?v=37" defer></script>
+  <script src="/static/face_expressions.js?v=37" defer></script>
+  <script src="/static/app.js?v=37" defer></script>
 </body>
 </html>
 
@@ -35689,8 +35689,9 @@ class LocalVoiceService:
             if result.returncode != 0 or not output.is_file() or output.is_symlink():
                 raise RuntimeError("Piper no pudo generar el audio. Revisa el modelo y su configuración.")
             data = output.read_bytes()
-            if not data.startswith(b"RIFF") or len(data) > 15 * 1024 * 1024:
-                raise RuntimeError("Piper generó un archivo WAV no válido o demasiado grande.")
+            if (len(data) <= 44 or data[:4] != b"RIFF" or data[8:12] != b"WAVE"
+                    or len(data) > 15 * 1024 * 1024):
+                raise RuntimeError("Piper generó un WAV RIFF/WAVE no válido o demasiado grande.")
             encoded = base64.b64encode(data).decode("ascii")
         return {"audio_base64": encoded, "mime_type": "audio/wav", "provider": "piper-local"}
 
@@ -35753,7 +35754,12 @@ class MrPuzzlesVoice:
 
     def _get_xtts(self) -> LocalXTTS:
         if self._tts is None:
-            self._tts = LocalXTTS(self.config.language, self.config.device)
+            self._tts = LocalXTTS(
+                self.config.language,
+                self.config.device,
+                model_path=self.config.resolve(self.config.xtts_model_path),
+                config_path=self.config.resolve(self.config.xtts_config_path),
+            )
         return self._tts
 
     def _synthesize_base(self, text: str, dest: Path) -> Path:
@@ -35762,9 +35768,36 @@ class MrPuzzlesVoice:
             try:
                 return self._get_xtts().synthesize(text, reference, dest)
             except VoiceEngineError:
-                # XTTS no instalado: Piper puede hacer la voz base.
-                return synthesize_with_piper(text, dest, self.app_config)
-        return synthesize_with_piper(text, dest, self.app_config)
+                # XTTS no disponible o incompleto: Piper puede hacer la voz base.
+                return synthesize_with_piper(
+                    text, dest, self.app_config, project_root=self.config.project_root)
+        return synthesize_with_piper(
+            text, dest, self.app_config, project_root=self.config.project_root)
+
+    def _resolve_output_path(self, output_wav: str | Path | None) -> Path:
+        """Resolve an output path while keeping every WAV inside the private work directory."""
+        work = self.work_dir().resolve()
+        work.mkdir(parents=True, exist_ok=True)
+        if output_wav is None:
+            return work / f"mr_puzzles_{secrets.token_hex(6)}.wav"
+
+        candidate = Path(output_wav).expanduser()
+        if not candidate.is_absolute():
+            candidate = work / candidate
+        if candidate.is_symlink():
+            raise ValueError("La ruta de salida no puede ser un enlace simbólico.")
+        if not candidate.name or candidate.name in {".", ".."}:
+            raise ValueError("El nombre del archivo de salida no es válido.")
+        parent = candidate.parent.resolve()
+        try:
+            parent.relative_to(work)
+        except ValueError as exc:
+            raise ValueError(
+                "Por seguridad, los WAV de Mr. Puzzles solo pueden guardarse "
+                f"dentro de {work}."
+            ) from exc
+        parent.mkdir(parents=True, exist_ok=True)
+        return parent / candidate.name
 
     def _prune_work_dir(self) -> None:
         work = self.work_dir()
@@ -35790,22 +35823,25 @@ class MrPuzzlesVoice:
                 f"El texto debe contener entre 1 y {MAX_TEXT_CHARS} caracteres legibles.")
         delta = EMOTION_PITCH.get(str(emotion or "").strip().lower(), 0)
         pitch = max(-12, min(12, self.config.pitch + delta))
-        with self._lock, TemporaryDirectory(prefix="jarvis_voice_") as tmp:
-            base = Path(tmp)
-            source = base / "tts_source.wav"
-            converted = base / "mr_puzzles.wav"
-            self._synthesize_base(clean, source)
-            self.rvc.convert(source, converted, pitch_override=pitch)
-            work = self.work_dir()
-            work.mkdir(parents=True, exist_ok=True)
-            if output_wav is None:
-                final = work / f"mr_puzzles_{secrets.token_hex(6)}.wav"
-            else:
-                final = Path(output_wav).expanduser()
-                if not final.is_absolute():
-                    final = work / final
-                final.parent.mkdir(parents=True, exist_ok=True)
-            final.write_bytes(converted.read_bytes())
+        with self._lock:
+            final = self._resolve_output_path(output_wav)
+            with TemporaryDirectory(prefix="jarvis_voice_") as tmp:
+                base = Path(tmp)
+                source = base / "tts_source.wav"
+                converted = base / "mr_puzzles.wav"
+                self._synthesize_base(clean, source)
+                self.rvc.convert(source, converted, pitch_override=pitch)
+
+                # Escritura atómica: una interrupción no deja un WAV parcial publicado.
+                temporary_final = final.with_name(f".{final.name}.{secrets.token_hex(4)}.tmp")
+                try:
+                    temporary_final.write_bytes(converted.read_bytes())
+                    temporary_final.replace(final)
+                finally:
+                    try:
+                        temporary_final.unlink(missing_ok=True)
+                    except OSError:
+                        pass
         self._prune_work_dir()
         return final
 
@@ -35860,7 +35896,8 @@ valores por defecto. Las rutas relativas se resuelven contra la raíz del
 proyecto (no contra el directorio de trabajo), como el resto de JARVIS-H.
 Las variables aceptadas son las del paquete de integración aportado por
 el usuario (RVC_ROOT, MR_PUZZLES_MODEL, MR_PUZZLES_INDEX,
-JARVIS_TTS_REFERENCE, JARVIS_VOICE_WORK, JARVIS_TTS_LANGUAGE,
+JARVIS_XTTS_MODEL, JARVIS_XTTS_CONFIG, JARVIS_TTS_REFERENCE,
+JARVIS_VOICE_WORK, JARVIS_TTS_LANGUAGE,
 JARVIS_TTS_DEVICE, JARVIS_VOICE_PLAY, MR_PUZZLES_PITCH,
 MR_PUZZLES_INDEX_RATE, MR_PUZZLES_F0_METHOD, MR_PUZZLES_PROTECT,
 MR_PUZZLES_RMS_MIX_RATE) más RVC_PYTHON (intérprete del entorno RVC
@@ -35909,7 +35946,14 @@ def _as_bool(raw: Any, default: bool = False) -> bool:
         return raw
     if raw is None:
         return default
-    return str(raw).strip().lower() in _TRUE
+    value = str(raw).strip().lower()
+    if not value:
+        return default
+    if value in _TRUE:
+        return True
+    if value in {"0", "false", "no", "off"}:
+        return False
+    return default
 
 
 @dataclass(frozen=True)
@@ -35922,6 +35966,8 @@ class VoiceConfig:
     rvc_python: str = ""
     model_path: Path = Path("voice/models/mr_puzzles/Mr_Puzzles_v2.pth")
     index_path: Path = Path("voice/models/mr_puzzles/added_IVF481_Flat_nprobe_1_Mr_Puzzles_v2.index")
+    xtts_model_path: Path = Path("models/xtts/model.pth")
+    xtts_config_path: Path = Path("models/xtts/config.json")
     reference_wav: Path = Path("voice/reference/neutral_es.wav")
     work_dir: Path = Path("runtime/voice")
     language: str = "es"
@@ -35965,20 +36011,42 @@ class VoiceConfig:
         def pick_path(env_key: str, yaml_key: str, default: str) -> Path:
             return Path(str(pick(env_key, yaml_key, default) or default))
 
+        def pick_xtts_path(env_key: str, yaml_key: str, default: str) -> Path:
+            env_value = env.get(env_key)
+            if env_value not in (None, ""):
+                return Path(str(env_value))
+            # XTTS was already configured at voice.* in the project's main YAML.
+            value = section.get(yaml_key, voice_cfg.get(yaml_key, default))
+            return Path(str(value or default))
+
         f0 = str(pick("MR_PUZZLES_F0_METHOD", "f0_method", "rmvpe") or "rmvpe").strip().lower()
+        configured_enabled = _as_bool(section.get("enabled", False), default=False)
+        configured_play = _as_bool(section.get("play_audio", False), default=False)
+        env_enabled = env.get("MR_PUZZLES_VOICE_ENABLED")
+        env_play = env.get("JARVIS_VOICE_PLAY")
         return cls(
             project_root=Path(project_root).resolve() if project_root else PROJECT_ROOT,
-            enabled=_as_bool(env.get("MR_PUZZLES_VOICE_ENABLED", section.get("enabled", False))),
+            enabled=_as_bool(
+                env_enabled if env_enabled not in (None, "") else configured_enabled,
+                default=configured_enabled,
+            ),
             rvc_root=pick_path("RVC_ROOT", "rvc_dir", "vendor/Retrieval-based-Voice-Conversion-WebUI"),
             rvc_python=str(pick("RVC_PYTHON", "rvc_python", "") or "").strip(),
             model_path=pick_path("MR_PUZZLES_MODEL", "model_path", "voice/models/mr_puzzles/Mr_Puzzles_v2.pth"),
             index_path=pick_path("MR_PUZZLES_INDEX", "index_path",
                                  "voice/models/mr_puzzles/added_IVF481_Flat_nprobe_1_Mr_Puzzles_v2.index"),
+            xtts_model_path=pick_xtts_path("JARVIS_XTTS_MODEL", "xtts_model_path",
+                                           "models/xtts/model.pth"),
+            xtts_config_path=pick_xtts_path("JARVIS_XTTS_CONFIG", "xtts_config_path",
+                                            "models/xtts/config.json"),
             reference_wav=pick_path("JARVIS_TTS_REFERENCE", "reference_wav", "voice/reference/neutral_es.wav"),
             work_dir=pick_path("JARVIS_VOICE_WORK", "work_dir", "runtime/voice"),
             language=str(pick("JARVIS_TTS_LANGUAGE", "language", "es") or "es").strip() or "es",
             device=str(pick("JARVIS_TTS_DEVICE", "device", "cuda") or "cuda").strip() or "cuda",
-            play_audio=_as_bool(env.get("JARVIS_VOICE_PLAY", section.get("play_audio", False))),
+            play_audio=_as_bool(
+                env_play if env_play not in (None, "") else configured_play,
+                default=configured_play,
+            ),
             pitch=_bounded_int(pick("MR_PUZZLES_PITCH", "pitch", 0), 0, -12, 12),
             index_rate=_bounded_float(pick("MR_PUZZLES_INDEX_RATE", "index_rate", 0.75), 0.75, 0.0, 1.0),
             f0_method=f0 if f0 in _F0_METHODS else "rmvpe",
@@ -36008,15 +36076,32 @@ def mr_puzzles_status(
     root_cfg = config if isinstance(config, dict) else {}
     voice_cfg = root_cfg.get("voice", {}) if isinstance(root_cfg.get("voice", {}), dict) else {}
     piper_exe = str(voice_cfg.get("piper_executable", "piper") or "piper")
+    piper_model_raw = voice_cfg.get("piper_model", "models/es_ES-sharvard-medium.onnx")
+    piper_model_path = Path(str(piper_model_raw)).expanduser()
+    if not piper_model_path.is_absolute():
+        piper_model_path = cfg.project_root / piper_model_path
 
-    cli_present = cfg.cli_path.is_file()
-    model_present = cfg.resolve(cfg.model_path).is_file()
-    index_present = cfg.resolve(cfg.index_path).is_file()
-    reference_present = cfg.resolve(cfg.reference_wav).is_file()
+    cli_present = cfg.cli_path.is_file() and not cfg.cli_path.is_symlink()
+    model_present = cfg.resolve(cfg.model_path).is_file() and not cfg.resolve(cfg.model_path).is_symlink()
+    index_present = cfg.resolve(cfg.index_path).is_file() and not cfg.resolve(cfg.index_path).is_symlink()
+    def regular_project_file(raw_path: str | Path) -> bool:
+        candidate = Path(raw_path).expanduser()
+        if not candidate.is_absolute():
+            candidate = cfg.project_root / candidate
+        return candidate.is_file() and not candidate.is_symlink()
+
+    reference_present = regular_project_file(cfg.reference_wav)
+    xtts_model_path = cfg.resolve(cfg.xtts_model_path)
+    xtts_config_path = cfg.resolve(cfg.xtts_config_path)
+    xtts_model_present = regular_project_file(xtts_model_path)
+    xtts_config_present = regular_project_file(xtts_config_path)
     xtts_installed = importlib.util.find_spec("TTS") is not None \
         and importlib.util.find_spec("torch") is not None
-    piper_ready = shutil.which(piper_exe) is not None
-    xtts_ready = xtts_installed and reference_present
+    piper_executable_present = shutil.which(piper_exe) is not None
+    piper_model_present = piper_model_path.is_file() and not piper_model_path.is_symlink()
+    piper_ready = piper_executable_present and piper_model_present
+    xtts_ready = (xtts_installed and reference_present
+                  and xtts_model_present and xtts_config_present)
     base_tts_ready = xtts_ready or piper_ready
     rvc_ready = cli_present and model_present
     ready = bool(cfg.enabled and rvc_ready and base_tts_ready)
@@ -36027,10 +36112,17 @@ def mr_puzzles_status(
     if not model_present:
         missing.append(f"Modelo .pth en {_display(cfg, cfg.model_path)}")
     if not base_tts_ready:
-        if not xtts_installed and not piper_ready:
-            missing.append("Motor TTS local (XTTS con coqui-tts o Piper instalado)")
-        elif not reference_present and not piper_ready:
-            missing.append(f"WAV de referencia XTTS en {_display(cfg, cfg.reference_wav)} (o instala Piper)")
+        if not xtts_ready and not piper_executable_present:
+            missing.append("Motor TTS local (XTTS/PyTorch o ejecutable Piper)")
+        if not xtts_ready and piper_executable_present and not piper_model_present:
+            missing.append(f"Modelo Piper ONNX en {piper_model_path} (el ejecutable por sí solo no basta)")
+        if xtts_installed:
+            if not xtts_model_present:
+                missing.append(f"Modelo XTTS local en {_display(cfg, cfg.xtts_model_path)}")
+            if not xtts_config_present:
+                missing.append(f"Configuración XTTS en {_display(cfg, cfg.xtts_config_path)}")
+            if not reference_present:
+                missing.append(f"WAV de referencia XTTS en {_display(cfg, cfg.reference_wav)}")
 
     return {
         "enabled": cfg.enabled,
@@ -36040,6 +36132,10 @@ def mr_puzzles_status(
         "index_present": index_present,
         "reference_present": reference_present,
         "xtts_installed": xtts_installed,
+        "xtts_model_present": xtts_model_present,
+        "xtts_config_present": xtts_config_present,
+        "piper_executable_present": piper_executable_present,
+        "piper_model_present": piper_model_present,
         "piper_ready": piper_ready,
         "base_tts": "xtts" if xtts_ready else ("piper" if piper_ready else None),
         "device": cfg.device,
@@ -36052,8 +36148,11 @@ def mr_puzzles_status(
             "rvc_root": _display(cfg, cfg.rvc_root),
             "model": _display(cfg, cfg.model_path),
             "index": _display(cfg, cfg.index_path),
+            "xtts_model": _display(cfg, cfg.xtts_model_path),
+            "xtts_config": _display(cfg, cfg.xtts_config_path),
             "reference": _display(cfg, cfg.reference_wav),
             "work_dir": _display(cfg, cfg.work_dir),
+            "piper_model": str(piper_model_path),
         },
     }
 
@@ -36134,8 +36233,18 @@ class RVCConverter:
                 pitch_override: int | None = None) -> Path:
         input_wav, output_wav = Path(input_wav), Path(output_wav)
         self._require()
-        if not input_wav.is_file():
-            raise VoiceEngineError(f"No se encuentra el audio de entrada: {input_wav}")
+        if not input_wav.is_file() or input_wav.is_symlink():
+            raise VoiceEngineError(f"No se encuentra un audio de entrada regular: {input_wav}")
+        if output_wav.is_symlink():
+            raise VoiceEngineError("La ruta de salida RVC no puede ser un enlace simbólico.")
+        try:
+            with input_wav.open("rb") as handle:
+                input_header = handle.read(12)
+        except OSError as exc:
+            raise VoiceEngineError(f"No se pudo leer el WAV de entrada ({type(exc).__name__}).") from exc
+        if (len(input_header) < 12 or input_header[:4] != b"RIFF"
+                or input_header[8:12] != b"WAVE"):
+            raise VoiceEngineError("El audio de entrada no tiene una cabecera WAV RIFF/WAVE válida.")
         output_wav.parent.mkdir(parents=True, exist_ok=True)
         command = self.command_for(input_wav, output_wav, pitch_override)
         try:
@@ -36159,6 +36268,14 @@ class RVCConverter:
         if not output_wav.is_file() or output_wav.is_symlink() \
                 or output_wav.stat().st_size <= 44:
             raise VoiceEngineError(f"RVC terminó sin crear un WAV válido: {output_wav}")
+        try:
+            with output_wav.open("rb") as handle:
+                output_header = handle.read(12)
+        except OSError as exc:
+            raise VoiceEngineError(f"No se pudo leer el WAV de salida ({type(exc).__name__}).") from exc
+        if (len(output_header) < 12 or output_header[:4] != b"RIFF"
+                or output_header[8:12] != b"WAVE"):
+            raise VoiceEngineError(f"RVC generó una salida que no es WAV RIFF/WAVE: {output_wav}")
         return output_wav
 
 ===== ARCHIVO: JARVIS-H-10.7.0/voice/stubs.py =====
@@ -36200,14 +36317,11 @@ class VoiceManager:
         return {"language": self.language, **self.status.__dict__}
 
 ===== ARCHIVO: JARVIS-H-10.7.0/voice/tts_engine.py =====
-"""TTS local previo a RVC: XTTS-v2 (coqui-tts) con respaldo Piper.
+"""TTS local previo a RVC: XTTS-v2 con pesos locales y respaldo Piper.
 
-Adaptado del módulo aportado por el usuario. XTTS necesita un WAV de
-referencia (voz base en español; no tiene que ser la voz objetivo,
-porque RVC transforma esa voz hacia el modelo). Si XTTS no está
-instalado o no hay referencia, el pipeline puede usar Piper (el mismo
-motor local que ya usa JARVIS-H) como voz base: RVC convierte igual.
-Nada se descarga en frío desde aquí: los pesos deben estar en disco.
+XTTS usa model.pth + config.json locales y un WAV de referencia; no se
+invoca el registro de modelos ni se descargan pesos automáticamente. Si
+falta cualquier pieza, el pipeline intenta Piper con su modelo ONNX local.
 """
 from __future__ import annotations
 
@@ -36224,15 +36338,34 @@ def _check_wav(path: Path) -> Path:
     if not path.is_file() or path.is_symlink() or path.stat().st_size <= 44:
         raise VoiceEngineError(f"No se generó un WAV válido: {path}")
     with path.open("rb") as handle:
-        if handle.read(4) != b"RIFF":
-            raise VoiceEngineError(f"El motor generó un archivo que no es WAV: {path}")
+        header = handle.read(12)
+        if len(header) < 12 or header[:4] != b"RIFF" or header[8:12] != b"WAVE":
+            raise VoiceEngineError(f"El motor generó un archivo que no es WAV RIFF/WAVE: {path}")
     return path
 
 
 class LocalXTTS:
     """XTTS-v2 local en español; carga perezosa de torch/coqui-tts."""
 
-    def __init__(self, language: str = "es", device: str = "cuda"):
+    def __init__(self, language: str = "es", device: str = "cuda",
+                 model_path: str | Path | None = None,
+                 config_path: str | Path | None = None):
+        if not model_path or not config_path:
+            raise VoiceEngineError(
+                "XTTS está en modo estrictamente local: configura JARVIS_XTTS_MODEL "
+                "y JARVIS_XTTS_CONFIG con los archivos model.pth y config.json."
+            )
+        raw_model_path = Path(model_path).expanduser()
+        raw_config_path = Path(config_path).expanduser()
+        if raw_model_path.is_symlink() or raw_config_path.is_symlink():
+            raise VoiceEngineError("Las rutas de pesos/configuración XTTS no pueden ser enlaces simbólicos.")
+        self.model_path = raw_model_path.resolve()
+        self.config_path = raw_config_path.resolve()
+        if not self.model_path.is_file() or not self.config_path.is_file():
+            raise VoiceEngineError(
+                "No se encuentran model.pth y/o config.json de XTTS en las rutas configuradas; "
+                "no se descargará nada automáticamente."
+            )
         try:
             import torch
             from TTS.api import TTS
@@ -36241,7 +36374,20 @@ class LocalXTTS:
                 "Falta coqui-tts/PyTorch para XTTS. Instala "
                 "requirements-voice-clone.txt en el entorno de voz.") from exc
         use_gpu = str(device).lower().startswith("cuda") and torch.cuda.is_available()
-        self._tts = TTS("tts_models/multilingual/multi-dataset/xtts_v2", gpu=use_gpu)
+        try:
+            # Pasar rutas locales evita ModelManager y cualquier descarga implícita.
+            self._tts = TTS(
+                model_path=str(self.model_path),
+                config_path=str(self.config_path),
+                gpu=use_gpu,
+            )
+        except Exception as exc:
+            # Un XTTS instalado a medias o con pesos incompatibles no debe
+            # impedir que el pipeline intente el respaldo Piper local.
+            raise VoiceEngineError(
+                f"No se pudo inicializar XTTS ({type(exc).__name__}). "
+                "Comprueba sus pesos locales, PyTorch y la versión de Coqui TTS."
+            ) from exc
         self.device = "cuda" if use_gpu else "cpu"
         self.language = language
         self._lock = threading.Lock()
@@ -36250,26 +36396,31 @@ class LocalXTTS:
         if not text or not text.strip():
             raise ValueError("El texto está vacío.")
         speaker_wav, output_wav = Path(speaker_wav), Path(output_wav)
-        if not speaker_wav.is_file():
-            raise VoiceEngineError(
-                f"No existe el WAV de referencia XTTS: {speaker_wav}. "
-                "Coloca una voz base WAV en español en esa ruta.")
+        _check_wav(speaker_wav)
+        if output_wav.is_symlink():
+            raise VoiceEngineError("La ruta WAV de salida XTTS no puede ser un enlace simbólico.")
         output_wav.parent.mkdir(parents=True, exist_ok=True)
         with self._lock:
-            self._tts.tts_to_file(
-                text=text.strip(),
-                speaker_wav=str(speaker_wav),
-                language=self.language,
-                file_path=str(output_wav),
-            )
+            try:
+                self._tts.tts_to_file(
+                    text=text.strip(),
+                    speaker_wav=str(speaker_wav),
+                    language=self.language,
+                    file_path=str(output_wav),
+                )
+            except Exception as exc:
+                raise VoiceEngineError(
+                    f"XTTS falló durante la síntesis ({type(exc).__name__}); se puede intentar Piper.") from exc
         return _check_wav(output_wav)
 
 
 def synthesize_with_piper(text: str, output_wav: Path,
-                          app_config: dict[str, Any] | None = None) -> Path:
+                          app_config: dict[str, Any] | None = None,
+                          project_root: str | Path | None = None) -> Path:
     """Voz base con Piper (mismo criterio que voice/local_voice.py)."""
     from core.settings import PROJECT_ROOT
 
+    root = Path(project_root).expanduser().resolve() if project_root else PROJECT_ROOT
     voice_cfg = (app_config or {}).get("voice", {}) \
         if isinstance((app_config or {}).get("voice", {}), dict) else {}
     executable = shutil.which(str(voice_cfg.get("piper_executable", "piper") or "piper"))
@@ -36281,7 +36432,7 @@ def synthesize_with_piper(text: str, output_wav: Path,
     model_raw = voice_cfg.get("piper_model", "models/es_ES-sharvard-medium.onnx")
     model = Path(str(model_raw))
     if not model.is_absolute():
-        model = PROJECT_ROOT / model
+        model = root / model
     if not model.is_file() or model.is_symlink():
         raise VoiceEngineError(f"No se encontró un modelo Piper local válido: {model}")
     output_wav = Path(output_wav)
@@ -42552,14 +42703,14 @@ def test_rvc_convert_runs_without_shell_and_with_timeout(tmp_path, monkeypatch):
     cfg = _fake_rvc_project(tmp_path, with_index=True)
     converter = RVCConverter(cfg)
     source = tmp_path / "in.wav"
-    source.write_bytes(b"RIFF" + b"0" * 100)
+    source.write_bytes(b"RIFF" + b"\x24\x08\x00\x00WAVE" + b"0" * 100)
     captured = {}
 
     def fake_run(command, **kwargs):
         captured["command"] = command
         captured["kwargs"] = kwargs
         out = Path(command[command.index("--output") + 1])
-        out.write_bytes(b"RIFF" + b"1" * 100)
+        out.write_bytes(b"RIFF" + b"\x24\x08\x00\x00WAVE" + b"1" * 100)
         return subprocess.CompletedProcess(command, 0, stdout="ok", stderr="")
 
     monkeypatch.setattr("voice.rvc_engine.subprocess.run", fake_run)
@@ -43146,7 +43297,7 @@ botones data-lab pero el app.js cacheado era anterior a v29 y solo
 cableaba data-prompt; sin `?v=` en las URLs, el navegador sirve
 JS/CSS viejos de forma indefinida tras cada actualización.
 
-Fijado aquí: las 4 URLs de assets llevan ?v=36, la página raíz se
+Fijado aquí: las 4 URLs de assets llevan ?v=37, la página raíz se
 sirve con Cache-Control: no-cache, y el cableado data-lab/data-tool
 permanece en app.js.
 """
@@ -43161,7 +43312,7 @@ MAIN = (ROOT / "backend" / "main.py").read_text(encoding="utf-8")
 
 def test_assets_are_versioned():
     for asset in ("style.css", "emotion_voice.js", "face_expressions.js", "app.js"):
-        assert f"/static/{asset}?v=36" in HTML, asset
+        assert f"/static/{asset}?v=37" in HTML, asset
 
 
 def test_root_page_is_not_cached():
@@ -43490,6 +43641,83 @@ def test_external_assets_kept():
     assert (ROOT / "requirements-browser.txt").is_file()
     main_py = (ROOT / "main.py").read_text(encoding="utf-8")
     assert "El doctor se ejecuta antes de cargar config.yaml" in main_py
+
+===== ARCHIVO: JARVIS-H-10.7.0/tests/test_143_v37_voice_hardening.py =====
+"""v37: endurecimiento de la voz Mr. Puzzles adoptado tras investigar
+la tercera tanda de ChatGPT (5 módulos de voice/ más estrictos).
+
+- RVC rechaza entradas/salidas que no sean WAV RIFF/WAVE válidos y
+  cualquier ruta simbólica; XTTS exige model.pth/config.json locales
+  (nada se descarga en frío) y rechaza enlaces simbólicos; Piper en
+  local_voice valida RIFF+WAVE completos; el pipeline confina la
+  salida al directorio privado de trabajo y publica con escritura
+  atómica; VoiceConfig suma xtts_model_path/xtts_config_path y su
+  lectura por entorno (JARVIS_XTTS_MODEL/CONFIG).
+El resto de la tanda (tools/*, authorized_profiles,
+background_listener, player, action_engine) llegó idéntico al
+proyecto (mismo md5) y no se tocó.
+"""
+from pathlib import Path
+
+import pytest
+from voice.mr_puzzles_pipeline import MrPuzzlesVoice
+from voice.rvc_config import VoiceConfig
+from voice.rvc_engine import RVCConverter, VoiceEngineError
+from voice.tts_engine import LocalXTTS
+
+ROOT = Path(__file__).resolve().parents[1]
+WAV = b"RIFF" + b"\x24\x08\x00\x00WAVE" + b"0" * 100
+
+
+def _fake_cfg(tmp_path: Path) -> VoiceConfig:
+    cli = tmp_path / "vendor/RVC/infer/cli.py"
+    cli.parent.mkdir(parents=True)
+    cli.write_text("# fake cli\n", encoding="utf-8")
+    model = tmp_path / "voice/models/mr_puzzles/Mr_Puzzles_v2.pth"
+    model.parent.mkdir(parents=True)
+    model.write_bytes(b"fake-model")
+    index = tmp_path / "voice/models/mr_puzzles/model.index"
+    index.write_bytes(b"fake-index")
+    return VoiceConfig.from_config(
+        {"voice": {"mr_puzzles": {"enabled": True}}},
+        {"RVC_ROOT": "vendor/RVC",
+         "MR_PUZZLES_MODEL": "voice/models/mr_puzzles/Mr_Puzzles_v2.pth",
+         "MR_PUZZLES_INDEX": "voice/models/mr_puzzles/model.index"},
+        project_root=tmp_path)
+
+
+def test_rvc_rejects_non_wave_input(tmp_path):
+    converter = RVCConverter(_fake_cfg(tmp_path))
+    bad = tmp_path / "bad.wav"
+    bad.write_bytes(b"RIFF" + b"0" * 100)  # RIFF sin firma WAVE
+    with pytest.raises(VoiceEngineError):
+        converter.convert(bad, tmp_path / "out.wav")
+
+
+def test_pipeline_confines_output(tmp_path):
+    voice = MrPuzzlesVoice(
+        voice_config=VoiceConfig(project_root=tmp_path, work_dir=tmp_path / "work"))
+    with pytest.raises(ValueError):
+        voice._resolve_output_path(tmp_path / "outside.wav")
+    inside = voice._resolve_output_path("ok.wav")
+    assert inside.parent == (tmp_path / "work").resolve()
+    assert inside.name == "ok.wav"
+
+
+def test_xtts_strict_local_paths():
+    with pytest.raises(VoiceEngineError):
+        LocalXTTS()  # sin rutas locales: no se descarga nada en frío
+    cfg = VoiceConfig()
+    assert cfg.xtts_model_path.name == "model.pth"
+    assert cfg.xtts_config_path.name == "config.json"
+
+
+def test_wave_signature_checks_present():
+    for rel in ("voice/rvc_engine.py", "voice/tts_engine.py", "voice/local_voice.py"):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        assert "RIFF" in text and "WAVE" in text, rel
+    config_text = (ROOT / "voice" / "rvc_config.py").read_text(encoding="utf-8")
+    assert "JARVIS_XTTS_MODEL" in config_text
 
 ===== ARCHIVO: JARVIS-H-10.7.0/tests/test_67_toolbox_and_attachments.py =====
 import os
