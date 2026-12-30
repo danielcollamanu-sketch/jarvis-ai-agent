@@ -77,14 +77,14 @@ class ResponseVerifier:
     @classmethod
     def _arith_claims_mismatch(cls, answer: str) -> bool:
         """Recomputa afirmaciones «expr = número» del texto; True si alguna no cuadra."""
-        pattern = re.compile(r"([0-9][0-9\s+\-*/×÷().%^]{1,60}?)\s*=\s*(-?\d+(?:[.,]\d+)?)")
+        pattern = re.compile(r"([0-9][0-9\s+\-*/×÷().,%^]{1,60}?)\s*=\s*(-?\d+(?:[.,]\d+)?)")  # v53: coma decimal dentro de la expresión
         pos = 0
         while pos < len(answer):
             found = pattern.search(answer, pos)
             if not found:
                 break
             expr, claimed = found.group(1), found.group(2)
-            expected = cls._safe_arith(expr)
+            expected = cls._safe_arith(re.sub(r"(?<=\d),(?=\d)", ".", expr))  # v53: «2,5 + 2,5 = 6» ya se audita
             if expected is None:
                 # v51: la primera coincidencia puede tragarse una afirmación real
                 # posterior («es 7 (3 + 4 = 8)»): reescanear desde la posición +1.
@@ -98,6 +98,15 @@ class ResponseVerifier:
             if abs(expected - claimed_value) > max(1e-9, abs(expected) * 1e-6):
                 return True
             pos = found.end()
+        # v53: resto afirmado con palabra («17 mod 5 = 3») no lo caza la regex de símbolos.
+        for _a, _b, _claimed in re.findall(
+                r"(-?\d+)\s*(?:mod|módulo|modulo)\s*(-?\d+)\s*=\s*(-?\d+(?:[.,]\d+)?)", answer, flags=re.I):
+            try:
+                _av, _bv, _cv = int(_a), int(_b), float(_claimed.replace(",", "."))
+            except ValueError:
+                continue
+            if _bv and _av % _bv != _cv:
+                return True
         return False
 
     @staticmethod
@@ -125,6 +134,17 @@ class ResponseVerifier:
             r"(-?\d+(?:[.,]\d+)?)\s*%\s*(?:de|del)\s*(-?\d+(?:[.,]\d+)?)"
             r"\s*(?:es|son|=)\s*(-?\d+(?:[.,]\d+)?)")
         for pct, base, claimed in pattern.findall(answer):
+            try:
+                expected = float(pct.replace(",", ".")) / 100.0 * float(base.replace(",", "."))
+                claimed_value = float(claimed.replace(",", "."))
+            except ValueError:
+                continue
+            if abs(expected - claimed_value) > max(1e-9, abs(expected) * 0.005):
+                return True
+        # v53: forma inversa («50 es el 25% de 200»); antes solo se auditaba «X% de Y es Z».
+        reverse = re.compile(
+            r"(-?\d+(?:[.,]\d+)?)\s+(?:es|son)\s+el\s+(-?\d+(?:[.,]\d+)?)\s*%\s*(?:de|del)\s*(-?\d+(?:[.,]\d+)?)")
+        for claimed, pct, base in reverse.findall(answer):
             try:
                 expected = float(pct.replace(",", ".")) / 100.0 * float(base.replace(",", "."))
                 claimed_value = float(claimed.replace(",", "."))

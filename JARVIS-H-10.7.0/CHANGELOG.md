@@ -1,6 +1,6 @@
 # Changelog — JARVIS-H 10.7.0
 
-## Actualizaciones posteriores a la 10.7.0 (v39 → v47)
+## Actualizaciones posteriores a la 10.7.0 (v39 → v53)
 
 El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
 
@@ -46,6 +46,16 @@ El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
   la paleta). Mismo DOM (487 ids), nada borrado. De paso se desactivan
   tres «bombas de calendario» preexistentes en los pools rotativos del
   modo local (gracias/conciencia/saludo según el día del año).
+- **v53**: segunda tanda de mejora integral («continua mejorando
+  todo») — errores reales corregidos al sondear (la pregunta de
+  segundos secuestrada por el reloj, porcentajes encadenados mal
+  calculados, «resto de dividir…» en silencio y «5!» inalcanzable por
+  la normalización) y lotes nuevos exactos en modo local (factorial,
+  producto/pares/impares de rango, romano, binario/hex, potencias,
+  vecinos, divide/queda/billetes, redondeo escolar, unidades nuevas,
+  diámetro/equilátero, meses entre meses), verificador con coma
+  decimal española, resto con palabra y porcentaje inverso, e
+  historial ↑/↓ del prompt con Ctrl+L en el frontend.
 
 Validación vigente: `VALIDATION.txt` (suite completa en verde).
 

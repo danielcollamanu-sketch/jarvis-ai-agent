@@ -1467,6 +1467,41 @@ document.addEventListener('click', (event) => {
   const trace = event.target.closest('.inline-tool-trace');
   if (trace) trace.classList.toggle('collapsed');
 });
+// v53: historial del composer estilo shell (↑/↓) y Ctrl+L limpia la conversación visible.
+const composerHistory = [];
+let composerHistoryIndex = -1;
+document.addEventListener('keydown', (event) => {
+  const input = $('user-input');
+  if (!input || event.target !== input) return;
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'l') {
+    event.preventDefault();
+    if (window.confirm('¿Borrar la conversación visible? (la memoria y el registro no se tocan)')) {
+      const box = $('chat-container');
+      if (box) box.innerHTML = '';
+    }
+    return;
+  }
+  if (event.key === 'Enter' && !event.shiftKey) {
+    const value = input.value.trim();
+    if (value && composerHistory[composerHistory.length - 1] !== value) composerHistory.push(value);
+    composerHistoryIndex = -1;
+    return;
+  }
+  if (event.key === 'ArrowUp' && composerHistory.length) {
+    event.preventDefault();
+    composerHistoryIndex = composerHistoryIndex < 0 ? composerHistory.length - 1 : Math.max(0, composerHistoryIndex - 1);
+    input.value = composerHistory[composerHistoryIndex];
+  } else if (event.key === 'ArrowDown' && composerHistoryIndex >= 0) {
+    event.preventDefault();
+    composerHistoryIndex += 1;
+    if (composerHistoryIndex < composerHistory.length) {
+      input.value = composerHistory[composerHistoryIndex];
+    } else {
+      input.value = '';
+      composerHistoryIndex = -1;
+    }
+  }
+});
 // Badge vivo del motor de lenguaje: refleja Ollama/conectividad real (v32)
 async function refreshBackendBadge() {
   if (document.hidden) return;

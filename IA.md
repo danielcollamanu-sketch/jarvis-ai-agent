@@ -936,3 +936,28 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   `docs/MEJORA_INTEGRAL_V52.md`. ZIP completo
   `JARVIS-H-10.7.0-v52-completo.zip` (384 entradas, 12,29 MB) y TXT
   (326 archivos) con instalacion limpia verificada.
+- **v53 — continua mejorando todo (lote 2).** Sondas frescas en todas las
+  capas y correcciones solo con evidencia: (errores reales) «cuantos
+  segundos hay en 2 horas» era secuestrado por el reloj (ahora convierte:
+  7200 segundos); «el 10% de 50 mas el 10% de 50» daba 55 (ahora 10, con
+  manejador de porcentajes encadenados); «el resto de dividir 17 entre 5»
+  devolvia silencio (manejador previo a los reemplazos; la forma corta
+  fijada por test queda intacta); «5!» inalcanzable porque _normalize
+  borraba toda «!» (conserva la de tras digito; «5! + 3» ya no calcula un
+  8 equivocado, cae con honestidad). Modo local lote 2: factorial y
+  producto de rango (sin inventar digitos), suma de pares/impares por
+  serie aritmetica, romanos canonicos en ambos sentidos, binario/
+  hexadecimal, potencias con nombre, siguiente/anterior, «divide 100
+  entre 4», «cuanto queda si gasto», billetes/monedas, redondeo escolar
+  (mitad hacia arriba), unidades nuevas (cm/mm, pulgadas, pies, galones,
+  segundos), diametro y triangulo equilatero, meses entre meses.
+  Verificador lote 2: coma decimal espanola en afirmaciones, resto con
+  palabra («17 mod 5 = 3») y porcentaje inverso («50 es el 20% de 200»),
+  todo en ambas direcciones sin falsos positivos. Frontend: historial
+  del prompt con flechas arriba/abajo estilo shell y Ctrl+L para limpiar
+  la conversacion visible (con confirmacion), en la ayuda de atajos.
+  CHANGELOG v39→v53 (el titulo seguia en v47 por una edicion paralela
+  perdida en v51: corregido). Suite **909 passed**; guia en
+  `docs/MEJORA_INTEGRAL_V53.md`. ZIP completo
+  `JARVIS-H-10.7.0-v53-completo.zip` (386 entradas, 12,29 MB) y TXT
+  (328 archivos) con instalacion limpia verificada.

@@ -36,7 +36,8 @@ def _normalize(text: str) -> str:
     decomposed = unicodedata.normalize("NFKD", str(text or ""))
     plain = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
     cleaned = plain.lower().strip()
-    cleaned = re.sub(r"[¿¡!?]+", "", cleaned)
+    cleaned = re.sub(r"[¿¡?]+", "", cleaned)
+    cleaned = re.sub(r"(?<!\d)!", "", cleaned)  # v53: «5!» es factorial, no puntuacion
     cleaned = re.sub(r"\s+", " ", cleaned)
     return cleaned.strip(" ")
 
@@ -103,6 +104,15 @@ def _try_arithmetic(normalized: str) -> str | None:
         if text.startswith(prefix):
             text = text[len(prefix):]
             break
+    # v53: «el resto de dividir 17 entre 5» (con infinitivo) antes de que los reemplazos lo deformen.
+    resto_m = re.fullmatch(r"(?:el )?resto de dividir (-?\d+(?:[.,]\d+)?) entre (-?\d+(?:[.,]\d+)?)", text)
+    if resto_m:
+        _ra = float(resto_m.group(1).replace(",", "."))
+        _rb = float(resto_m.group(2).replace(",", "."))
+        if _rb == 0:
+            return ("No se puede calcular el resto al dividir entre cero: "
+                    "no existe un número que, multiplicado por 0, dé el dividendo.")
+        return f"El resto de dividir {_format_number(_ra)} entre {_format_number(_rb)} es {_format_number(_ra % _rb)}."
     cero_word = bool(re.search(r"\b(entre|por) cero\b", text))  # v46: «entre cero» con palabras
     text = (text.replace("×", "*").replace("÷", "/").replace("^", "**")
             .replace(" x ", " * ").replace(" por ", " * ")
@@ -246,6 +256,123 @@ def _try_arithmetic(normalized: str) -> str | None:
         except (ValueError, OverflowError):
             return None
         return f"El {_fn} de {_format_number(_ang)} grados es {_format_number(_val)}."
+    # v53: factorial («factorial de 5», «5!»).
+    fact_m = re.fullmatch(r"(?:el )?factorial de (\d+)|(\d+)!", text)
+    if fact_m:
+        _n = int(fact_m.group(1) or fact_m.group(2))
+        if _n <= 1000:
+            return f"El factorial de {_n} es {math.factorial(_n)}."
+    # v53: producto de un rango de números.
+    prod_m = re.fullmatch(r"(?:el )?producto de los numeros del (\d+) al (\d+)", text)
+    if prod_m:
+        _lo, _hi = sorted((int(prod_m.group(1)), int(prod_m.group(2))))
+        if _hi - _lo <= 2000 and _hi <= 100000:
+            _prod = 1
+            for _k in range(_lo, _hi + 1):
+                _prod *= _k
+            return f"El producto de los números del {_lo} al {_hi} es {_prod}."
+        return "El producto es enorme (miles de dígitos): no lo escribo entero de memoria."
+    # v53: suma de pares/impares de un rango (serie aritmética).
+    par_m = re.fullmatch(r"(?:la )?suma de los (pares|impares) del (\d+) al (\d+)", text)
+    if par_m:
+        _want_par = par_m.group(1) == "pares"
+        _lo, _hi = sorted((int(par_m.group(2)), int(par_m.group(3))))
+        _first = _lo if (_lo % 2 == 0) == _want_par else _lo + 1
+        _last = _hi if (_hi % 2 == 0) == _want_par else _hi - 1
+        if _first <= _last:
+            _count = (_last - _first) // 2 + 1
+            _total_par = _count * (_first + _last) // 2
+            return f"La suma de los {par_m.group(1)} del {_lo} al {_hi} es {_total_par}."
+    # v53: números romanos en ambas direcciones (solo forma canónica: otra cosa, silencio honesto).
+    _ROMAN_TABLE = ((1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"),
+                    (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I"))
+
+    def _to_roman(_v: int) -> str:
+        _out = []
+        for _val, _sym in _ROMAN_TABLE:
+            while _v >= _val:
+                _out.append(_sym)
+                _v -= _val
+        return "".join(_out)
+
+    def _from_roman(_tok: str) -> int | None:
+        _vals = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100, "d": 500, "m": 1000}
+        _total_f, _prev = 0, 0
+        for _ch in reversed(_tok):
+            _cur = _vals.get(_ch)
+            if _cur is None:
+                return None
+            _total_f += -_cur if _cur < _prev else _cur
+            _prev = max(_prev, _cur)
+        return _total_f
+
+    roman_m = re.fullmatch(r"(?:cual es )?(?:el )?(?:numero )?(\d+) en romano", text)
+    if roman_m:
+        _rv = int(roman_m.group(1))
+        if 1 <= _rv <= 3999:
+            return f"{_rv} en romano es {_to_roman(_rv)}."
+        return "Solo convierto números romanos entre 1 y 3999."
+    roman_from = re.fullmatch(r"que numero es ([ivxlcdm]+)", text)
+    if roman_from:
+        _rv = _from_roman(roman_from.group(1))
+        if _rv is not None and 1 <= _rv <= 3999 and _to_roman(_rv).lower() == roman_from.group(1):
+            return f"{roman_from.group(1).upper()} es el número {_rv}."
+        return None
+    # v53: bases numéricas (binario/hexadecimal desde decimal; binario → decimal).
+    bin_m = re.fullmatch(r"(?:cual es )?(-?\d+) en binario", text)
+    if bin_m:
+        _bv = int(bin_m.group(1))
+        return f"{_bv} en binario es {'-' if _bv < 0 else ''}{bin(abs(_bv))[2:]}."
+    dec_m = re.fullmatch(r"([01]{1,1024}) en decimal", text)
+    if dec_m:
+        return f"{dec_m.group(1)} en binario es {int(dec_m.group(1), 2)} en decimal."
+    hex_m = re.fullmatch(r"(?:cual es )?(-?\d+) en hexadecimal", text)
+    if hex_m:
+        _hv = int(hex_m.group(1))
+        return f"{_hv} en hexadecimal es {'-' if _hv < 0 else ''}{format(abs(_hv), 'X')}."
+    # v53: potencias con nombre y vecinos («2 al cuadrado», «número siguiente a 41»).
+    pow_m = re.fullmatch(r"(?:cual es )?(-?\d+(?:[.,]\d+)?) al (cuadrado|cubo)", text)
+    if pow_m:
+        _pv = float(pow_m.group(1).replace(",", "."))
+        _exp = 2 if pow_m.group(2) == "cuadrado" else 3
+        return f"{_format_number(_pv)} al {pow_m.group(2)} es {_format_number(_pv ** _exp)}."
+    neigh_m = re.fullmatch(r"(?:numero )?(siguiente|anterior)(?: numero)? a (-?\d+)", text)
+    if neigh_m:
+        _nv = int(neigh_m.group(2)) + (1 if neigh_m.group(1) == "siguiente" else -1)
+        return f"El número {neigh_m.group(1)} a {neigh_m.group(2)} es {_nv}."
+    # v53: imperativo «divide 100 entre 4» (tras el reemplazo de operadores llega como «divide 100 % 4»;
+    # el infinitivo «dividir» queda para el resto-de-dividir de v46, que ya evalúa %).
+    div_m = re.fullmatch(r"(?:divide) (-?\d+(?:[.,]\d+)?) % (-?\d+(?:[.,]\d+)?)", text)
+    if div_m:
+        _da = float(div_m.group(1).replace(",", "."))
+        _db = float(div_m.group(2).replace(",", "."))
+        if _db == 0:
+            return ("No se puede dividir entre cero: no existe un número que, "
+                    "multiplicado por 0, dé el dividendo.")
+        return f"{_format_number(_da)} ÷ {_format_number(_db)} = {_format_number(_da / _db)}."
+    # v53: «¿cuánto queda de 100 si gasto 35?» y conteo con billetes/monedas.
+    queda_m = re.fullmatch(
+        r"(?:cuanto )?(?:me )?queda(?:n)? de (-?\d+(?:[.,]\d+)?) si (?:gasto|pierdo|retiro|quito) (-?\d+(?:[.,]\d+)?)", text)
+    if queda_m:
+        _qa = float(queda_m.group(1).replace(",", "."))
+        _qb = float(queda_m.group(2).replace(",", "."))
+        return f"Te quedan {_format_number(_qa - _qb)} de {_format_number(_qa)}."
+    bil_m = re.fullmatch(
+        r"(?:tengo )?(\d+) billetes? de (-?\d+(?:[.,]\d+)?) y (\d+) monedas? de (-?\d+(?:[.,]\d+)?)(?: cuanto tengo)?", text)
+    if bil_m:
+        _tb = int(bil_m.group(1)) * float(bil_m.group(2).replace(",", "."))             + int(bil_m.group(3)) * float(bil_m.group(4).replace(",", "."))
+        return (f"Tienes {_format_number(_tb)} en total "
+                f"({bil_m.group(1)}×{_format_number(float(bil_m.group(2).replace(',', '.')))}"
+                f" + {bil_m.group(3)}×{_format_number(float(bil_m.group(4).replace(',', '.')))}).")
+    # v53: redondeo escolar (mitad hacia arriba, no bancario de Python).
+    red_m = re.fullmatch(r"(?:redondea|redondear) (-?\d+(?:[.,]\d+)?) a (\d+) decimales?", text)
+    if red_m:
+        from decimal import ROUND_HALF_UP, Decimal
+        _d = min(int(red_m.group(2)), 10)
+        _orig = float(red_m.group(1).replace(",", "."))
+        _rounded = float(Decimal(red_m.group(1).replace(",", ".")).quantize(
+            Decimal(1).scaleb(-_d), rounding=ROUND_HALF_UP))
+        return f"{_format_number(_orig)} redondeado a {_d} decimales es {_format_number(_rounded)}."
     match = _MATH_CHARS_RE.fullmatch(text)
     if not match:
         return None
@@ -299,13 +426,31 @@ def _greeting_reply(hour: int, seed: int = 0) -> str:
 _UNIT_FACTORS: dict[str, tuple[str, float]] = {
     "km": ("m", 1000.0), "metros": ("m", 1.0),
     "millas": ("m", 1609.344),
+    "centimetros": ("m", 0.01), "centimetro": ("m", 0.01),
+    "milimetros": ("m", 0.001), "milimetro": ("m", 0.001),
+    "pulgadas": ("m", 0.0254), "pulgada": ("m", 0.0254),
+    "pies": ("m", 0.3048), "pie": ("m", 0.3048),
+    "galones": ("ml", 3785.41), "galon": ("ml", 3785.41),
+    "segundos": ("min", 1 / 60), "segundo": ("min", 1 / 60),
+    "centimetros": ("m", 0.01), "centimetro": ("m", 0.01),
+    "milimetros": ("m", 0.001), "milimetro": ("m", 0.001),
+    "pulgadas": ("m", 0.0254), "pulgada": ("m", 0.0254),
+    "pies": ("m", 0.3048), "pie": ("m", 0.3048),
+    "galones": ("ml", 3785.41), "galon": ("ml", 3785.41),
+    "segundos": ("min", 1 / 60), "segundo": ("min", 1 / 60),
+    "centimetros": ("m", 0.01), "centimetro": ("m", 0.01),
+    "milimetros": ("m", 0.001), "milimetro": ("m", 0.001),
+    "pulgadas": ("m", 0.0254), "pulgada": ("m", 0.0254),
+    "pies": ("m", 0.3048), "pie": ("m", 0.3048),
+    "galones": ("ml", 3785.41), "galon": ("ml", 3785.41),
+    "segundos": ("min", 1 / 60), "segundo": ("min", 1 / 60),
     "horas": ("min", 60.0), "hora": ("min", 60.0),
     "minutos": ("min", 1.0), "min": ("min", 1.0),
     "dias": ("min", 1440.0), "dia": ("min", 1440.0),
     "kg": ("g", 1000.0), "gramos": ("g", 1.0), "g": ("g", 1.0),
     "litros": ("ml", 1000.0), "litro": ("ml", 1000.0), "ml": ("ml", 1.0),
 }
-_UNIT_RE = r"(km|metros|millas|horas?|minutos|min|dias|dia|kg|gramos|litros?|ml|g)"
+_UNIT_RE = r"(km|centimetros?|milimetros?|pulgadas?|galones?|metros|millas|pies|pie|horas?|segundos?|minutos|min|dias|dia|kg|gramos|litros?|ml|g)"
 
 
 def _date_phrase(moment: datetime) -> str:
@@ -360,6 +505,11 @@ def _try_date_math(text: str, now: datetime) -> str | None:
         nw = {"una": 1, "uno": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5}.get(raw_w) or int(raw_w)
         if nw <= 5200:
             return f"Hace {nw} semana(s) fue {_date_phrase(now - timedelta(days=7 * nw))}."
+    # v53: «¿cuántos meses hay entre enero y junio?» (diferencia de meses con nombre).
+    meses_m = re.search(r"cuantos meses hay entre (\w+) y (\w+)", text)
+    if meses_m and meses_m.group(1) in _MONTHS and meses_m.group(2) in _MONTHS:
+        _diff = abs(_MONTHS.index(meses_m.group(1)) - _MONTHS.index(meses_m.group(2)))
+        return f"Entre {meses_m.group(1)} y {meses_m.group(2)} hay {_diff} mes(es)."
     # v51: cuenta atrás genérica («¿cuántos días faltan para el 31 de diciembre?»).
     if "cuantos dias faltan" in text:
         fechas = _find_dates(text, now.year)
@@ -398,7 +548,7 @@ def _try_units(text: str) -> str | None:
                 return f"{fmt(value)} {match.group(2)} = {fmt(result)} {match.group(3)}."
         except (ValueError, OverflowError):
             return None
-    match = re.search(r"(?:cuantos|cuantas)\s+" + _UNIT_RE + r"\s+(?:son|es)\s+(\d+(?:[.,]\d+)?)\s*" + _UNIT_RE + r"\b", text)
+    match = re.search(r"(?:cuantos|cuantas)\s+" + _UNIT_RE + r"\s+(?:son|es|hay en)\s+(\d+(?:[.,]\d+)?)\s*" + _UNIT_RE + r"\b", text)
     if match:
         try:
             value = float(match.group(2).replace(",", "."))
@@ -478,6 +628,17 @@ def _try_percent(text: str) -> str | None:
         if whole:
             return f"{_format_number(part)} es el {_fmt_pct(part / whole * 100)}% de {_format_number(whole)}."
         return None
+    # v53: dos porcentajes encadenados («el 10% de 50 mas el 10% de 50» = 10; sin esto, el patrón
+    # «50 mas el 10%» respondía 55 ignorando la primera cláusula).
+    match = re.search(_NUM + r"\s*(?:%|por ciento)\s+(?:de|del)\s+" + _NUM + r"\s+(mas|menos)\s+(?:el\s+)?" + _NUM + r"\s*(?:%|por ciento)\s+(?:de|del)\s+" + _NUM + r"\b", text)
+    if match:
+        p1, b1 = _num_value(match.group(1)), _num_value(match.group(2))
+        p2, b2 = _num_value(match.group(4)), _num_value(match.group(5))
+        v1, v2 = p1 * b1 / 100, p2 * b2 / 100
+        total = v1 + v2 if match.group(3) == "mas" else v1 - v2
+        sign = "más" if match.group(3) == "mas" else "menos"
+        return (f"El {_format_number(p1)}% de {_format_number(b1)} {sign} el "
+                f"{_format_number(p2)}% de {_format_number(b2)} es {_format_number(total)}.")
     match = re.search(_NUM + r"\s+(mas|menos)\s+(?:el\s+)?" + _NUM + r"\s*(?:%|por ciento)(?!\w)", text)
     if match:
         base, pct = _num_value(match.group(1)), _num_value(match.group(3))
@@ -681,6 +842,12 @@ def _try_geometry(text: str) -> str | None:
     m = re.search(r"hipotenusa (?:de|del) (?:un )?triangulo(?: rectangulo)? (?:con|de) (?:lados?|catetos) " + n + r" (?:y|e) " + n, text)
     if m and (a := num(m.group(1))) is not None and (b := num(m.group(2))) is not None:
         return sentence(f"La hipotenusa del triángulo rectángulo de lados {_format_number(a)} y {_format_number(b)}", math.sqrt(a * a + b * b))
+    m = re.search(r"diametro (?:de|del) (?:un )?circulo(?: de| con) radio " + n, text)
+    if m and (v := num(m.group(1))) is not None:
+        return sentence(f"El diámetro del círculo de radio {_format_number(v)}", 2 * v)
+    m = re.search(r"(?:area|superficie) (?:de|del) (?:un )?triangulo equilatero(?: de| con) lado " + n, text)
+    if m and (v := num(m.group(1))) is not None:
+        return sentence(f"El área del triángulo equilátero de lado {_format_number(v)}", math.sqrt(3) / 4 * v * v)
     return None
 
 
@@ -688,6 +855,9 @@ def _try_future_time(text: str, now: datetime) -> str | None:
     """«¿qué hora será dentro de 90 minutos?» / «…hace 2 horas»."""
     from datetime import timedelta
     if "hora" not in text:
+        return None
+    # v53: «¿cuántos segundos hay en 2 horas?» es conversión de unidades, no reloj.
+    if re.search(r"\bcuantos?\s+(segundos|minutos|horas)\s+(hay\s+)?en\b", text):
         return None
     match = re.search(r"(?:dentro de|en)\s+" + _NUM + r"\s*" + _TIME_UNIT_RE + r"\b", text)
     if match:
