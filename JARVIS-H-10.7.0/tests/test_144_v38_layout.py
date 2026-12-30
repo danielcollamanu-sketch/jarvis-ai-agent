@@ -35,14 +35,17 @@ def test_nothing_deleted_dom_inventory_intact():
 
 
 def test_chat_visual_order_hero_first_prompt_last():
+    # v52 (orden expresa del usuario: reconstruir la interfaz): el chat se
+    # convierte en transcript protagonista y el prompt queda anclado justo
+    # debajo de la conversación; cabecera compacta arriba y el resto debajo.
     for fragment, order in (
         ("#chat-view .arrival-stage{order:1}", 1),
-        ("#chat-view .executive-deck{order:2}", 2),
-        ("#chat-view .tool-launcher{order:3}", 3),
-        ("#chat-view .cognition-console{order:4}", 4),
-        ("#chat-view .quick-guide{order:5}", 5),
-        ("#chat-view .chat-window{order:6;", 6),
-        ("#chat-view .composer-wrap{order:7}", 7),
+        ("#chat-view .chat-window{order:2}", 2),
+        ("#chat-view .composer-wrap{order:3}", 3),
+        ("#chat-view .executive-deck{order:4}", 4),
+        ("#chat-view .cognition-console{order:5}", 5),
+        ("#chat-view .tool-launcher{order:6}", 6),
+        ("#chat-view .quick-guide{order:7}", 7),
     ):
         assert fragment in CSS, fragment
 

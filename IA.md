@@ -912,3 +912,27 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   Suite **894 passed**; guia en `docs/MEJORA_INTEGRAL_V51.md`. ZIP
   completo `JARVIS-H-10.7.0-v51-completo.zip` (382 entradas, 12,28 MB)
   y TXT (324 archivos) con instalacion limpia verificada.
+- **v52 — reconstruccion total de la interfaz («reconstruye absolutamente
+  todo la interfaz y ponle el icono que esta en los archivos y pegale mas
+  interacciones para que sea mas como claude code»).** Orden expresa que
+  sustituye la congelacion de orden de v49/v50 solo en lo visual: mismo
+  DOM (487 ids, nada borrado; la ayuda de atajos va solo por clases). La
+  marca visible es ahora el icono de los archivos (assets/jarvis_h_icon.png,
+  tambien favicon/escritorio) en vez de la caja CSS con la J. Capa CSS
+  final estilo terminal tipo Claude Code: paleta neutra calida casi negra
+  con acento terracota (--violet redefinido a #d97757 conservando nombres
+  de token), tipografia sans/mono limpia sin webfonts, barra superior fina
+  (56px), paneles planos, chat como transcript (burbujas planas, acento
+  lateral, cursor de bloque en streaming, entrada con fundido) con el
+  prompt anclado bajo la conversacion y hero compacto (nuevo orden fijado
+  en test_144; los tests 155/156 cortan su capa antes de v52). Interacciones
+  nuevas en JS aditivo: boton Copiar en bloques de codigo y en mensajes
+  (con fallback), trazas de herramientas plegables por clic, ayuda de
+  atajos (? ATAJOS / Ctrl+/) con el icono por cabecera, y «/» abre la
+  paleta sin escribir. Correccion colateral: tres «bombas de calendario»
+  preexistentes en pools rotativos del modo local (gracias/conciencia/
+  saludo por dia del ano) desactivadas — toda variante cumple su contrato
+  cualquier dia/hora (test exhaustivo). Suite **901 passed**; guia en
+  `docs/MEJORA_INTEGRAL_V52.md`. ZIP completo
+  `JARVIS-H-10.7.0-v52-completo.zip` (384 entradas, 12,29 MB) y TXT
+  (326 archivos) con instalacion limpia verificada.

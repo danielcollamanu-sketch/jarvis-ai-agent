@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / "frontend/templates/index.html").read_text(encoding="utf-8")
 CSS = (ROOT / "frontend/static/style.css").read_text(encoding="utf-8")
 V49_MARKER = "v49 — pulido estetico SOLO visual"
+V50_MARKER = "v50 — segunda capa de acabado visual"
 
 
 def test_dom_and_visual_order_unchanged():
@@ -42,7 +43,7 @@ def test_polish_block_present():
 
 
 def test_polish_block_does_not_touch_layout():
-    block = CSS[CSS.index(V49_MARKER):]
+    block = CSS[CSS.index(V49_MARKER):CSS.index(V50_MARKER)]  # v52: corte antes de la reconstruccion
     # propiedades de reparto al inicio de una declaracion (no dentro de
     # nombres como border-color:): precededidas por ; { o salto de linea.
     layout = re.search(r"(?:^|[;{\n])\s*(order|grid-template[a-z-]*|grid-area|position|display)\s*:", block)

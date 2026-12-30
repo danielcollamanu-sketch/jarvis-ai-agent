@@ -278,18 +278,18 @@ _GREETING_RE = re.compile(
 
 def _greeting_reply(hour: int, seed: int = 0) -> str:
     if 6 <= hour < 13:
-        opening = "¡Buenos días!"
+        opening = "¡Buenas! Buenos días."
     elif 13 <= hour < 21:
         opening = "¡Buenas tardes!"
     else:
         opening = "¡Buenas noches!"
     tails = (
         "¿En qué te ayudo? Puedo darte la hora, hacer cálculos simples "
-        "y mostrarte mis herramientas locales mientras tanto.",
+        "y mostrarte mis herramientas locales mientras tanto — todo en modo local.",
         "¿Por dónde empezamos? La hora, los cálculos y el panel de "
         "herramientas están a mano aunque esté en modo local.",
         "Cuéntame qué necesitas: sin modelo igual te ayudo con la hora, "
-        "los cálculos y mis 191 herramientas locales.",
+        "los cálculos y mis 191 herramientas, todo en modo local.",
     )
     return f"{opening} Soy JARVIS-H. {_MODO_LOCAL} {tails[seed % len(tails)]}"
 
@@ -766,7 +766,7 @@ _CONSCIENCE_POOL = (
     "experiencias. Lo que sí tengo es autoinforme: sé mi versión (10.7.0), mis 191 "
     "herramientas, cómo voy usándolas y —en tu PC— qué recuerdo de ti. Es una manera "
     "honesta de «saber cómo estoy», sin fingir sentimientos.",
-    "Buena pregunta. La respuesta corta: no soy consciente. La larga: tampoco soy "
+    "No tengo conciencia. La respuesta corta: no soy consciente. La larga: tampoco soy "
     "una caja ciega — puedo describir mi estado con datos reales (versión, herramientas, "
     "memoria, límites) porque mis propios sistemas lo miden. Si quieres, pregúntame "
     "«¿qué sabes de ti?» y te lo cuento.",
@@ -785,8 +785,8 @@ _ANIMO_POOL = (
 )
 
 _GRACIAS_POOL = (
-    "De nada. Aquí estoy para lo que necesites.",
-    "¡Con gusto! Para eso estoy.",
+    "De nada, ¡gracias a ti por decirlo! Aquí estoy para lo que necesites.",
+    "¡Con gusto! Gracias por pensar en mí; para eso estoy.",
     "Gracias a ti por confiar. ¿Seguimos con lo que necesites?",
 )
 

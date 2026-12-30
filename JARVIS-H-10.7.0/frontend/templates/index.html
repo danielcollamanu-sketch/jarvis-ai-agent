@@ -9,18 +9,18 @@
   <title>JARVIS-H | Intelligent Workspace</title>
   <link rel="icon" type="image/png" sizes="512x512" href="/static/jarvis_h_icon.png">
   <link rel="shortcut icon" href="/static/jarvis_h_icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=51">
+  <link rel="stylesheet" href="/static/style.css?v=52">
 </head>
 <body>
   <a class="skip-link" href="#user-input" id="skip-link">Saltar al cuadro de escribir</a>
   <div class="app-shell">
     <header class="topbar">
       <div class="brand-wrap">
-        <div class="brand-mark"><span>J</span><i></i></div>
+        <div class="brand-mark"><img class="brand-icon" src="/static/jarvis_h_icon.png" alt="JARVIS-H"><i></i></div>
         <div><div class="brand-name">JARVIS-H</div><div class="brand-subtitle">PUZZLE SHOWRUNNER / ADVANCED COGNITIVE CORE <span>10.5</span></div></div>
       </div>
       <div class="top-center"><span class="pulse-dot"></span><span id="system-label">INICIALIZANDO SISTEMAS</span></div>
-      <div class="top-right"><button id="btn-command-palette" class="button neutral-button" type="button" title="Buscar laboratorio, pestaña o herramienta (Ctrl+K)">⌘K BUSCAR</button><span class="local-badge" id="backend-badge" title="Estado del motor de lenguaje (Ollama)">BACKEND LOCAL</span><button id="btn-goto-background" class="button neutral-button nav-tab" type="button" data-view="settings-view" title="Segundo plano y continuidad">SEGUNDO PLANO</button><span id="clock">--:--:--</span></div>
+      <div class="top-right"><button id="btn-command-palette" class="button neutral-button" type="button" title="Buscar laboratorio, pestaña o herramienta (Ctrl+K)">⌘K BUSCAR</button><button type="button" class="button neutral-button shortcuts-open-btn" title="Atajos de teclado (Ctrl+/)">? ATAJOS</button><span class="local-badge" id="backend-badge" title="Estado del motor de lenguaje (Ollama)">BACKEND LOCAL</span><button id="btn-goto-background" class="button neutral-button nav-tab" type="button" data-view="settings-view" title="Segundo plano y continuidad">SEGUNDO PLANO</button><span id="clock">--:--:--</span></div>
     </header>
     <nav class="nav-tabs tools-bar" aria-label="Herramientas">
       <button class="nav-tab active" data-view="chat-view">CONVERSACIÓN</button>
@@ -987,8 +987,19 @@
       <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
     </div>
   </div>
-  <script src="/static/emotion_voice.js?v=51" defer></script>
-  <script src="/static/face_expressions.js?v=51" defer></script>
-  <script src="/static/app.js?v=51" defer></script>
+  <script src="/static/emotion_voice.js?v=52" defer></script>
+  <script src="/static/face_expressions.js?v=52" defer></script>
+  <div class="shortcuts-overlay" hidden>
+    <div class="shortcuts-box" role="dialog" aria-label="Atajos de teclado">
+      <div class="shortcuts-head"><img class="shortcuts-icon" src="/static/jarvis_h_icon.png" alt=""><div><b>Atajos de teclado</b><span>JARVIS-H · MODO TERMINAL</span></div><button type="button" class="mini-button shortcuts-close">Cerrar ✕</button></div>
+      <div class="shortcut-row"><span>Paleta de comandos (labs, pestañas, herramientas)</span><kbd>Ctrl K</kbd></div>
+      <div class="shortcut-row"><span>Abrir la paleta sin escribir</span><kbd>/</kbd></div>
+      <div class="shortcut-row"><span>Esta ayuda de atajos</span><kbd>Ctrl /</kbd></div>
+      <div class="shortcut-row"><span>Cerrar diálogos</span><kbd>Esc</kbd></div>
+      <div class="shortcut-row"><span>Contraer / expandir trazas de herramientas</span><kbd>Clic en la traza</kbd></div>
+      <div class="shortcut-row"><span>Copiar un bloque de código o un mensaje</span><kbd>Botón Copiar</kbd></div>
+    </div>
+  </div>
+  <script src="/static/app.js?v=52" defer></script>
 </body>
 </html>

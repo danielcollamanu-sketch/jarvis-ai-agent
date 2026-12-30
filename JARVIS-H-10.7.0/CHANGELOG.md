@@ -37,6 +37,15 @@ El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
   convertir monedas sin tasas), más la corrección del verificador ante
   afirmaciones aritméticas entre paréntesis. Textos al día: 191
   herramientas también en la página de descarga.
+- **v52**: reconstrucción total de la interfaz estilo terminal (tipo
+  Claude Code) por orden expresa — paleta neutra cálida con acento
+  terracota, tipografía mono/sans limpia, transcript de chat
+  protagonista con el prompt anclado debajo, la marca con el icono de
+  los archivos (`jarvis_h_icon.png`) y nuevas interacciones (copiar
+  código/mensajes, trazas plegables, ayuda de atajos Ctrl+/, «/» abre
+  la paleta). Mismo DOM (487 ids), nada borrado. De paso se desactivan
+  tres «bombas de calendario» preexistentes en los pools rotativos del
+  modo local (gracias/conciencia/saludo según el día del año).
 
 Validación vigente: `VALIDATION.txt` (suite completa en verde).
 

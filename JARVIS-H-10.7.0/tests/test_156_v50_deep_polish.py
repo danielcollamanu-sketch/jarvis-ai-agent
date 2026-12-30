@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / "frontend/templates/index.html").read_text(encoding="utf-8")
 CSS = (ROOT / "frontend/static/style.css").read_text(encoding="utf-8")
 V50_MARKER = "v50 — segunda capa de acabado visual"
+V52_MARKER = "v52 — reconstruccion total estilo terminal"
 
 
 def test_dom_and_visual_order_unchanged_v50():
@@ -48,7 +49,7 @@ def test_v50_block_present_and_v49_kept():
 
 
 def test_v50_block_does_not_touch_layout():
-    block = CSS[CSS.index(V50_MARKER):]
+    block = CSS[CSS.index(V50_MARKER):CSS.index(V52_MARKER)]  # v52: corte antes de la reconstruccion
     layout = re.search(r"(?:^|[;{\n])\s*(order|grid-template[a-z-]*|grid-area|position|display)\s*:", block)
     assert layout is None, layout.group(0) if layout else None
     assert "backdrop-filter" not in block

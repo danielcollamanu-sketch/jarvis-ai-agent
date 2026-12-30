@@ -300,6 +300,43 @@ function renderMessageContent(container, rawValue) {
   flushParagraph();
 }
 
+// v52: botones de copiar (código y mensajes) estilo terminal.
+function bubblePlainText(node) {
+  const clone = node.cloneNode(true);
+  clone.querySelectorAll('button').forEach((b) => b.remove());
+  return clone.innerText || clone.textContent || '';
+}
+async function copyBubbleText(text, btn) {
+  const original = btn.textContent;
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch { /* portapapeles no disponible */ }
+    ta.remove();
+  }
+  btn.textContent = '¡Copiado!'; btn.classList.add('copied');
+  setTimeout(() => { btn.textContent = original; btn.classList.remove('copied'); }, 1400);
+}
+function decorateBubble(bubble) {
+  if (!bubble) return;
+  bubble.querySelectorAll('pre').forEach((pre) => {
+    if (pre.dataset.v52Copy) return;
+    pre.dataset.v52Copy = '1';
+    pre.classList.add('code-block');
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'code-copy-btn'; btn.textContent = 'Copiar';
+    btn.addEventListener('click', (ev) => { ev.stopPropagation(); copyBubbleText(bubblePlainText(pre), btn); });
+    pre.appendChild(btn);
+  });
+  if (bubble.dataset.v52Decorated || !(bubble.innerText || '').trim()) return;
+  bubble.dataset.v52Decorated = '1';
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'msg-copy-btn'; btn.textContent = 'Copiar texto';
+  btn.addEventListener('click', (ev) => { ev.stopPropagation(); copyBubbleText(bubblePlainText(bubble), btn); });
+  bubble.appendChild(btn);
+}
+
 function appendMessage(text, sender, label = '') {
   const row = document.createElement('div');
   row.className = `message ${sender}`;
@@ -319,6 +356,7 @@ function appendMessage(text, sender, label = '') {
   const bubble = document.createElement('div');
   bubble.className = 'message-bubble';
   renderMessageContent(bubble, text);
+  decorateBubble(bubble);
   content.append(heading, bubble);
   row.append(avatar, content);
   $('chat-container').appendChild(row);
@@ -515,7 +553,7 @@ async function sendMessage(fromVoice = false) {
     }
     if (buffer.trim()) processFrame(buffer);
     if (!assistantContent) assistantContent = appendMessage(accumulated || 'Respuesta vacía.', 'assistant');
-    bubble.classList.remove('streaming-bubble');
+    bubble.classList.remove('streaming-bubble'); decorateBubble(bubble);
     bubble.replaceChildren();
     renderMessageContent(bubble, accumulated || finalData.text || 'No recibí contenido de respuesta.');
     const answer = accumulated || String(finalData.text || '');
@@ -543,6 +581,7 @@ async function sendMessage(fromVoice = false) {
     if (Array.isArray(finalData.tool_trace) && finalData.tool_trace.length) {
       const trace = document.createElement('div');
       trace.className = 'inline-tool-trace';
+      trace.title = 'Clic para contraer o expandir la traza';
       trace.textContent = finalData.tool_trace.map(item => `${item.tool}: ${item.ok ? 'OK' : 'ERROR'}`).join('  ·  ');
       assistantContent.appendChild(trace);
     }
@@ -564,7 +603,7 @@ async function sendMessage(fromVoice = false) {
   } catch (error) {
     if (error && error.name === 'AbortError') {
       if (bubble) {
-        bubble.classList.remove('streaming-bubble');
+        bubble.classList.remove('streaming-bubble'); decorateBubble(bubble);
         bubble.textContent = `${accumulated || 'Generación detenida.'}\n\n[Generación detenida por el usuario]`;
       } else appendMessage('Generación detenida por el usuario.', 'assistant', 'DETENIDA');
       if (window.JHFace) { window.JHFace.setSpeaking(false); window.JHFace.set('concerned', 'GENERACIÓN DETENIDA POR EL USUARIO'); }
@@ -573,7 +612,7 @@ async function sendMessage(fromVoice = false) {
     } else {
     if (window.JHFace) window.JHFace.set('concerned', 'ERROR DE PROCESAMIENTO · REVISANDO INCIDENCIA');
     if (bubble) {
-      bubble.classList.remove('streaming-bubble');
+      bubble.classList.remove('streaming-bubble'); decorateBubble(bubble);
       bubble.textContent = `No pude completar la consulta. ${error.message}`;
     } else appendMessage(`No pude completar la consulta. ${error.message}`, 'assistant', 'ERROR');
     updateCognitivePhase('', 'PROCESO INTERRUMPIDO');
@@ -1402,6 +1441,31 @@ document.addEventListener('keydown', (event) => {
   } else if (event.key === 'Escape' && isOpen) {
     closeCommandPalette();
   }
+});
+// v52: Ctrl+/ ayuda de atajos · '/' abre la paleta sin escribir · clic en trazas y en ? ATAJOS.
+function setShortcutsOpen(open) {
+  const el = document.querySelector('.shortcuts-overlay');
+  if (el) el.hidden = !open;
+}
+document.addEventListener('keydown', (event) => {
+  const target = event.target;
+  const typing = Boolean(target && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName || '') || target.isContentEditable));
+  const shortcuts = document.querySelector('.shortcuts-overlay');
+  if ((event.ctrlKey || event.metaKey) && event.key === '/') {
+    event.preventDefault();
+    setShortcutsOpen(Boolean(shortcuts && shortcuts.hidden));
+  } else if (event.key === 'Escape') {
+    setShortcutsOpen(false);
+  } else if (event.key === '/' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey && (!shortcuts || shortcuts.hidden)) {
+    const palette = $('command-palette');
+    if (!palette || palette.hidden) { event.preventDefault(); openCommandPalette(); }
+  }
+});
+document.addEventListener('click', (event) => {
+  if (event.target.closest('.shortcuts-open-btn')) { setShortcutsOpen(true); return; }
+  if (event.target.closest('.shortcuts-close') || (event.target.classList && event.target.classList.contains('shortcuts-overlay'))) { setShortcutsOpen(false); return; }
+  const trace = event.target.closest('.inline-tool-trace');
+  if (trace) trace.classList.toggle('collapsed');
 });
 // Badge vivo del motor de lenguaje: refleja Ollama/conectividad real (v32)
 async function refreshBackendBadge() {
