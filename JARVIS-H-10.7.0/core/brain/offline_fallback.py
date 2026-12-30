@@ -27,7 +27,8 @@ _MONTHS = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
            "agosto", "septiembre", "octubre", "noviembre", "diciembre")
 
 _MODO_LOCAL = ("Ahora mismo estoy en modo local: mi modelo de lenguaje "
-               "(Ollama) no responde desde aquí, así que te contesto lo "
+               "(Ollama) no responde desde aquí —el telón de mi modelo está "
+               "cerrado, pero yo sigo en escena—, así que te contesto lo "
                "básico sin él. En tu PC, con Ollama abierto, converso de todo.")
 
 
@@ -102,12 +103,158 @@ def _try_arithmetic(normalized: str) -> str | None:
         if text.startswith(prefix):
             text = text[len(prefix):]
             break
-    text = text.replace("×", "*").replace("÷", "/").replace("^", "**")
+    cero_word = bool(re.search(r"\b(entre|por) cero\b", text))  # v46: «entre cero» con palabras
+    text = (text.replace("×", "*").replace("÷", "/").replace("^", "**")
+            .replace(" x ", " * ").replace(" por ", " * ")
+            .replace(" mas ", " + ").replace(" menos ", " - ")  # v41: lenguaje natural
+            .replace(" dividido entre ", " / ").replace(" dividido por ", " / ")
+            .replace(" modulo ", " % ").replace(" mod ", " % ")
+            .replace(" elevado a ", " ** ").replace(" a la potencia de ", " ** ")
+            .replace(" a la potencia ", " ** ")
+            .replace("resto de ", "").replace(" entre ", " % "))  # v46: operadores con palabras
+    # v46: fracciones y raíces expresadas con palabras.
+    word = re.fullmatch(
+        r"(la mitad|el doble|el triple|un tercio|la tercera parte|un cuarto|la cuarta parte)"
+        r" de (-?\d+(?:[.,]\d+)?)", text)
+    if word:
+        factors = {"la mitad": (0.5, "La mitad"), "el doble": (2.0, "El doble"),
+                   "el triple": (3.0, "El triple"), "un tercio": (1 / 3, "Un tercio"),
+                   "la tercera parte": (1 / 3, "La tercera parte"),
+                   "un cuarto": (0.25, "Un cuarto"), "la cuarta parte": (0.25, "La cuarta parte")}
+        factor, label = factors[word.group(1)]
+        base = float(word.group(2).replace(",", "."))
+        try:
+            return f"{label} de {_format_number(base)} es {_format_number(base * factor)}."
+        except (ValueError, OverflowError):
+            return None
+    root = re.fullmatch(r"(?:cual es )?(?:la )?raiz (cuadrada|cubica) de (-?\d+(?:[.,]\d+)?)", text)
+    if root:
+        base = float(root.group(2).replace(",", "."))
+        try:
+            if root.group(1) == "cuadrada":
+                if base < 0:
+                    return "La raíz cuadrada de un número negativo no es un número real."
+                return (f"La raíz cuadrada de {_format_number(base)} es "
+                        f"{_format_number(math.sqrt(base))}.")
+            value = math.copysign(abs(base) ** (1 / 3), base) if base else 0.0
+            return f"La raíz cúbica de {_format_number(base)} es {_format_number(value)}."
+        except (ValueError, OverflowError):
+            return None
+    # v51: media/promedio de una lista («la media de 4, 6 y 8»).
+    _NP = r"-?\d+(?:[.,]\d+)?"
+    media_m = re.fullmatch(
+        r"(?:cual es )?(?:la )?(?:media|promedio)(?: aritmetica)? de ("
+        + _NP + r"(?:(?:\s*,\s*|\s+y\s+|\s+e\s+)" + _NP + r")+)", text)
+    if media_m:
+        vals = [float(x.replace(",", ".")) for x in re.findall(_NP, media_m.group(1))]
+        if len(vals) >= 2:
+            return (f"La media de {', '.join(_format_number(v) for v in vals)} "
+                    f"es {_format_number(sum(vals) / len(vals))}.")
+    # v51: suma de un rango («suma de los números del 1 al 10»).
+    suma_m = re.fullmatch(r"(?:la )?suma(?: de los numeros)? del (\d+) al (\d+)", text)
+    if suma_m:
+        lo, hi = sorted((int(suma_m.group(1)), int(suma_m.group(2))))
+        total = (lo + hi) * (hi - lo + 1) // 2
+        return f"La suma de los números del {lo} al {hi} es {total}."
+    # v51: máximo común divisor y mínimo común múltiplo.
+    mcd_m = re.fullmatch(r"(?:maximo comun divisor|mcd) de (\d+) y (\d+)", text)
+    if mcd_m:
+        a, b = int(mcd_m.group(1)), int(mcd_m.group(2))
+        return f"El máximo común divisor de {a} y {b} es {math.gcd(a, b)}."
+    mcm_m = re.fullmatch(r"(?:minimo comun multiplo|mcm) de (\d+) y (\d+)", text)
+    if mcm_m:
+        a, b = int(mcm_m.group(1)), int(mcm_m.group(2))
+        return f"El mínimo común múltiplo de {a} y {b} es {math.lcm(a, b)}."
+    # v51: raíz enésima con ordinal («raíz cuarta de 16», «raíz 5 de 32»).
+    _ROOTN = {"cuarta": 4, "quinta": 5, "sexta": 6, "septima": 7,
+              "octava": 8, "novena": 9, "decima": 10}
+    rootn = re.fullmatch(
+        r"(?:cual es )?(?:la )?raiz (cuarta|quinta|sexta|septima|octava|novena|decima|\d+)"
+        r" de (-?\d+(?:[.,]\d+)?)", text)
+    if rootn:
+        kind = rootn.group(1)
+        n_root = int(kind) if kind.isdigit() else _ROOTN[kind]
+        base_n = float(rootn.group(2).replace(",", "."))
+        try:
+            if base_n < 0 and n_root % 2 == 0:
+                return f"La raíz {kind} de un número negativo no es un número real."
+            value_n = math.copysign(abs(base_n) ** (1.0 / n_root), base_n) if base_n else 0.0
+            return f"La raíz {kind} de {_format_number(base_n)} es {_format_number(value_n)}."
+        except (ValueError, OverflowError):
+            return None
+    # v51: fracción de una cantidad («1/3 de 90»).
+    frac_m = re.fullmatch(
+        r"(-?\d+(?:[.,]\d+)?)\s*/\s*(\d+(?:[.,]\d+)?) de (-?\d+(?:[.,]\d+)?)", text)
+    if frac_m:
+        fa, fb, fc = (float(frac_m.group(i).replace(",", ".")) for i in (1, 2, 3))
+        if fb:
+            return (f"{_format_number(fa)}÷{_format_number(fb)} de {_format_number(fc)} "
+                    f"es {_format_number(fa * fc / fb)}.")
+    # v51: factores con palabras encadenados («el doble de la mitad de 40»).
+    _FACT = {"la mitad": 0.5, "el doble": 2.0, "el triple": 3.0,
+             "un tercio": 1 / 3, "la tercera parte": 1 / 3,
+             "un cuarto": 0.25, "la cuarta parte": 0.25}
+    chain_m = re.fullmatch(
+        r"((?:(?:la mitad|el doble|el triple|un tercio|la tercera parte|un cuarto|la cuarta parte) de )+)"
+        r"(-?\d+(?:[.,]\d+)?)", text)
+    if chain_m and chain_m.group(1).count(" de ") >= 2:
+        chained = float(chain_m.group(2).replace(",", "."))
+        for _name in re.findall(
+                r"la mitad|el doble|el triple|un tercio|la tercera parte|un cuarto|la cuarta parte",
+                chain_m.group(1)):
+            chained *= _FACT[_name]
+        _label = chain_m.group(1) + chain_m.group(2)
+        return f"{_label[0].upper()}{_label[1:]} es {_format_number(chained)}."
+    # v51: logaritmos («logaritmo de 100», «logaritmo natural de 2.7», «en base 2»).
+    log_m = re.fullmatch(
+        r"(?:cual es )?(?:el )?logaritmo(?: (natural)|(?: en base| base) (\d+(?:[.,]\d+)?))?"
+        r" de (-?\d+(?:[.,]\d+)?)", text)
+    if log_m:
+        base_l = float(log_m.group(3).replace(",", "."))
+        if base_l <= 0:
+            return "El logaritmo de un número menor o igual que cero no es un número real."
+        try:
+            if log_m.group(1):
+                return (f"El logaritmo natural de {_format_number(base_l)} es "
+                        f"{_format_number(math.log(base_l))}.")
+            if log_m.group(2):
+                nb = float(log_m.group(2).replace(",", "."))
+                if nb <= 0 or nb == 1:
+                    return "La base de un logaritmo debe ser positiva y distinta de 1."
+                return (f"El logaritmo en base {_format_number(nb)} de "
+                        f"{_format_number(base_l)} es {_format_number(math.log(base_l, nb))}.")
+            return (f"El logaritmo de {_format_number(base_l)} es "
+                    f"{_format_number(math.log10(base_l))}.")
+        except (ValueError, OverflowError):
+            return None
+    # v51: trigonometría en grados («seno de 90 grados»).
+    trig_m = re.fullmatch(
+        r"(?:cual es )?(?:el )?(seno|coseno|tangente)(?: de)? (-?\d+(?:[.,]\d+)?)(?: grados)?", text)
+    if trig_m:
+        _fn, _raw = trig_m.group(1), trig_m.group(2)
+        _ang = float(_raw.replace(",", "."))
+        _rad = math.radians(_ang)
+        try:
+            if _fn == "seno":
+                _val = math.sin(_rad)
+            elif _fn == "coseno":
+                _val = math.cos(_rad)
+            elif abs(math.cos(_rad)) < 1e-12:
+                return f"La tangente de {_format_number(_ang)} grados no está definida (el coseno es cero)."
+            else:
+                _val = math.tan(_rad)
+        except (ValueError, OverflowError):
+            return None
+        return f"El {_fn} de {_format_number(_ang)} grados es {_format_number(_val)}."
     match = _MATH_CHARS_RE.fullmatch(text)
     if not match:
         return None
     candidate = re.sub(r"(?<=\d),(?=\d)", ".", text)
     candidate = candidate.replace(" ", "")
+    # v46: dividir (o el resto) entre cero merece respuesta honesta, no silencio.
+    if cero_word or re.search(r"[/%]-?0+(?:\.0+)?$", candidate):
+        return ("No se puede dividir entre cero (ni calcular el resto al dividir "
+                "entre cero): no existe un número que, multiplicado por 0, dé el dividendo.")
     if not re.search(r"\d", candidate) or not re.search(r"[+\-*/%]", candidate):
         return None
     if len(candidate) > 80 or candidate.count("(") != candidate.count(")"):
@@ -129,16 +276,22 @@ _GREETING_RE = re.compile(
     r"(\s*,?\s+jarvis)?(\s*,?\s*(que tal|como estas|como estas hoy))?[. ]*$")
 
 
-def _greeting_reply(hour: int) -> str:
+def _greeting_reply(hour: int, seed: int = 0) -> str:
     if 6 <= hour < 13:
         opening = "¡Buenos días!"
     elif 13 <= hour < 21:
         opening = "¡Buenas tardes!"
     else:
         opening = "¡Buenas noches!"
-    return (f"{opening} Soy JARVIS-H. {_MODO_LOCAL} "
-            "¿En qué te ayudo? Puedo darte la hora, hacer cálculos simples "
-            "y mostrarte mis herramientas locales mientras tanto.")
+    tails = (
+        "¿En qué te ayudo? Puedo darte la hora, hacer cálculos simples "
+        "y mostrarte mis herramientas locales mientras tanto.",
+        "¿Por dónde empezamos? La hora, los cálculos y el panel de "
+        "herramientas están a mano aunque esté en modo local.",
+        "Cuéntame qué necesitas: sin modelo igual te ayudo con la hora, "
+        "los cálculos y mis 191 herramientas locales.",
+    )
+    return f"{opening} Soy JARVIS-H. {_MODO_LOCAL} {tails[seed % len(tails)]}"
 
 
 # ------------------------------------------------------------- v28: más local
@@ -179,6 +332,49 @@ def _try_date_math(text: str, now: datetime) -> str | None:
         if days == 0:
             return "¡Hoy es Navidad! ¡Felices fiestas!"
         return f"Faltan {days} día(s) para Navidad ({_date_phrase(datetime(target.year, target.month, target.day))})."
+    # v46: «dentro de N días» (futuro) y «hace N días» (pasado).
+    ahead = re.fullmatch(
+        r"(?:que dia (?:es|sera) )?(?:dentro de |en )(\d+) dias?(?: que dia (?:es|sera))?", text)
+    if ahead:
+        n = int(ahead.group(1))
+        if n <= 36500:
+            return f"Dentro de {n} día(s) será {_date_phrase(now + timedelta(days=n))}."
+    behind = re.fullmatch(
+        r"(?:que dia (?:fue|era) )?hace (\d+) dias?(?: que dia (?:fue|era))?", text)
+    if behind:
+        n = int(behind.group(1))
+        if n <= 36500:
+            return f"Hace {n} día(s) fue {_date_phrase(now - timedelta(days=n))}."
+    # v51: «dentro de una semana» / «hace dos semanas» (palabras y número).
+    ahead_w = re.fullmatch(
+        r"(?:que dia (?:es|sera) )?(?:dentro de |en )(una|uno|dos|tres|cuatro|cinco|\d+) semanas?(?: que dia (?:es|sera))?", text)
+    if ahead_w:
+        raw_w = ahead_w.group(1)
+        nw = {"una": 1, "uno": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5}.get(raw_w) or int(raw_w)
+        if nw <= 5200:
+            return f"Dentro de {nw} semana(s) será {_date_phrase(now + timedelta(days=7 * nw))}."
+    behind_w = re.fullmatch(
+        r"(?:que dia (?:fue|era) )?hace (una|uno|dos|tres|cuatro|cinco|\d+) semanas?(?: que dia (?:fue|era))?", text)
+    if behind_w:
+        raw_w = behind_w.group(1)
+        nw = {"una": 1, "uno": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5}.get(raw_w) or int(raw_w)
+        if nw <= 5200:
+            return f"Hace {nw} semana(s) fue {_date_phrase(now - timedelta(days=7 * nw))}."
+    # v51: cuenta atrás genérica («¿cuántos días faltan para el 31 de diciembre?»).
+    if "cuantos dias faltan" in text:
+        fechas = _find_dates(text, now.year)
+        if fechas:
+            target = fechas[0]
+            hoy = now.date()
+            if target < hoy:
+                try:
+                    target = target.replace(year=target.year + 1)
+                except ValueError:
+                    return None
+            days = (target - hoy).days
+            return (f"Faltan {days} día(s) para el {target.day} de "
+                    f"{_MONTHS[target.month - 1]} "
+                    f"({_date_phrase(datetime(target.year, target.month, target.day))}).")
     return None
 
 
@@ -252,6 +448,454 @@ def _try_text_transform(raw: str, text: str) -> str | None:
     return None
 
 
+
+# ------------------------------------------------------------- v41: más local
+
+_NUM = r"(\d+(?:[.,]\d+)?)"
+
+
+def _num_value(text: str) -> float:
+    return float(text.replace(",", "."))
+
+
+def _fmt_pct(value: float) -> str:
+    return f"{value:.2f}".rstrip("0").rstrip(".") if abs(value - round(value, 2)) > 1e-9 else _format_number(value)
+
+
+def _try_percent(text: str) -> str | None:
+    """Porcentajes sin modelo: «el 15% de 200», «200 más el 10%», «qué porcentaje es 50 de 200»."""
+    # v47: descuentos con precio final («20% de descuento de 150», «descuento del 20% en 150»).
+    match = (re.search(_NUM + r"\s*%\s*de descuento\s+(?:de|en)\s+" + _NUM + r"\b", text)
+             or re.search(r"descuento\s+(?:del\s+)?" + _NUM + r"\s*%\s+(?:en|de)\s+" + _NUM + r"\b", text))
+    if match:
+        pct, whole = _num_value(match.group(1)), _num_value(match.group(2))
+        discount = pct * whole / 100
+        return (f"El {_format_number(pct)}% de descuento de {_format_number(whole)} es "
+                f"{_format_number(discount)}; el precio final sería {_format_number(whole - discount)}.")
+    match = re.search(r"(?:que porcentaje|que por ciento|que %)\s*(?:es\s+)?" + _NUM + r"\s+(?:de|del)\s+" + _NUM + r"\b", text)
+    if match:
+        part, whole = _num_value(match.group(1)), _num_value(match.group(2))
+        if whole:
+            return f"{_format_number(part)} es el {_fmt_pct(part / whole * 100)}% de {_format_number(whole)}."
+        return None
+    match = re.search(_NUM + r"\s+(mas|menos)\s+(?:el\s+)?" + _NUM + r"\s*(?:%|por ciento)(?!\w)", text)
+    if match:
+        base, pct = _num_value(match.group(1)), _num_value(match.group(3))
+        result = base + (base * pct / 100 if match.group(2) == "mas" else -base * pct / 100)
+        sign = "+" if match.group(2) == "mas" else "−"
+        return f"{_format_number(base)} {sign} el {_format_number(pct)}% = {_format_number(result)}."
+    match = re.search(_NUM + r"\s*(?:%|por ciento)\s+(?:de|del)\s+" + _NUM + r"\b", text)
+    if match:
+        pct, whole = _num_value(match.group(1)), _num_value(match.group(2))
+        return f"El {_format_number(pct)}% de {_format_number(whole)} es {_format_number(pct * whole / 100)}."
+    # v51: precio primero («cuesta 80 con un 10% de descuento», «de 80 con el 10% de descuento»).
+    pct_m = (re.search(r"con\s+(?:un\s+|el\s+)?" + _NUM + r"\s*(?:%|por ciento)(?:\s+de)?\s*descuento", text)
+             or re.search(r"con\s+(?:un\s+|el\s+)?descuento\s+(?:del\s+)?" + _NUM + r"\s*(?:%|por ciento)", text))
+    if pct_m:
+        price_m = re.search(r"(?:precio|cuesta|coste|vale|de|en)\s+" + _NUM + r"\b",
+                            text[:pct_m.start()])
+        if price_m:
+            whole, pct = _num_value(price_m.group(1)), _num_value(pct_m.group(1))
+            discount = pct * whole / 100
+            return (f"El {_format_number(pct)}% de descuento de {_format_number(whole)} es "
+                    f"{_format_number(discount)}; el precio final sería {_format_number(whole - discount)}.")
+    return None
+
+
+def _find_dates(text: str, default_year: int | None = None) -> list:
+    """Fechas escritas en el mensaje: ISO, dd/mm/aaaa o «5 de marzo de 1990»."""
+    from datetime import date as _date
+    found: list[tuple[int, _date]] = []
+
+    def add(start: int, year: int, month: int, day: int) -> None:
+        try:
+            found.append((start, _date(year, month, day)))
+        except ValueError:
+            pass
+
+    for m in re.finditer(r"\b(\d{4})-(\d{1,2})-(\d{1,2})\b", text):
+        add(m.start(), int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    for m in re.finditer(r"\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b", text):
+        add(m.start(), int(m.group(3)), int(m.group(2)), int(m.group(1)))
+    month_alt = "|".join(_MONTHS)
+    for m in re.finditer(r"\b(\d{1,2})\s+(?:de\s+)?(" + month_alt + r")(?:\s+de\s+(\d{4})|\s+(\d{4}))?", text):
+        year_text = m.group(3) or m.group(4)
+        year = int(year_text) if year_text else default_year
+        if year is not None:  # sin año y sin default: no se inventa (p. ej. edad)
+            add(m.start(), year, _MONTHS.index(m.group(2)) + 1, int(m.group(1)))
+    return [d for _pos, d in sorted(found)]
+
+
+def _try_days_between(text: str, current_year: int | None = None) -> str | None:
+    if "entre" not in text and "dias" not in text:
+        return None
+    from datetime import date as _date
+    shared = re.search(r"\b(\d{1,2})\s+de\s+(" + "|".join(_MONTHS) + r")\s+(?:y|al)\s+(?:el\s+)?(\d{1,2})\s+de\s+(" + "|".join(_MONTHS) + r")\s+de\s+(\d{4})\b", text)
+    if shared:
+        try:
+            year = int(shared.group(5))
+            first = _date(year, _MONTHS.index(shared.group(2)) + 1, int(shared.group(1)))
+            second = _date(year, _MONTHS.index(shared.group(4)) + 1, int(shared.group(3)))
+        except ValueError:
+            return None
+        return (f"Entre el {_date_phrase(first)} y el {_date_phrase(second)} "
+                f"hay {abs((second - first).days)} día(s).")
+    dates = _find_dates(text, default_year=current_year)
+    if len(dates) < 2:
+        return None
+    first, second = dates[0], dates[1]
+    return (f"Entre el {_date_phrase(first)} y el {_date_phrase(second)} "
+            f"hay {abs((second - first).days)} día(s).")
+
+
+def _try_age(text: str, now: datetime) -> str | None:
+    if not any(word in text for word in ("naci", "nacido", "nacio")):
+        return None
+    dates = _find_dates(text)
+    if not dates:
+        return None
+    birth = dates[0]
+    reference = dates[1] if len(dates) > 1 and ("tenia" in text or "cuando" in text) else now.date()
+    years = reference.year - birth.year - ((reference.month, reference.day) < (birth.month, birth.day))
+    if years < 0:
+        if reference == now.date():  # v48: nacer en el futuro no es silencio, es imposible
+            return f"Esa fecha ({_date_phrase(birth)}) aún no ha llegado: nadie nace en el futuro."
+        return None
+    if reference is not birth and len(dates) > 1 and reference is dates[1]:
+        return f"Cumplía {years} años el {_date_phrase(reference)} (nació el {_date_phrase(birth)})."
+    return f"Tienes {years} años (naciste el {_date_phrase(birth)})."
+
+
+_TIME_UNITS = {"segundos": "seconds", "segundo": "seconds", "minutos": "minutes",
+               "minuto": "minutes", "min": "minutes", "horas": "hours", "hora": "hours",
+               "dias": "days", "dia": "days"}
+_TIME_UNIT_RE = r"(segundos|segundo|minutos|minuto|min|horas|hora|dias|dia)"
+
+
+_ZONE_BY_CITY = {  # v47: hora en ciudades (zoneinfo; sin ciudad inventada si falta la zona)
+    "londres": ("Londres", "Europe/London"), "madrid": ("Madrid", "Europe/Madrid"),
+    "paris": ("París", "Europe/Paris"), "roma": ("Roma", "Europe/Rome"),
+    "nueva york": ("Nueva York", "America/New_York"),
+    "los angeles": ("Los Ángeles", "America/Los_Angeles"),
+    "chicago": ("Chicago", "America/Chicago"),
+    "lima": ("Lima", "America/Lima"), "bogota": ("Bogotá", "America/Bogota"),
+    "santiago": ("Santiago de Chile", "America/Santiago"),
+    "buenos aires": ("Buenos Aires", "America/Argentina/Buenos_Aires"),
+    "ciudad de mexico": ("Ciudad de México", "America/Mexico_City"),
+    "mexico": ("Ciudad de México", "America/Mexico_City"),
+    "tokio": ("Tokio", "Asia/Tokyo"), "tokyo": ("Tokio", "Asia/Tokyo"),
+    "pekin": ("Pekín", "Asia/Shanghai"), "beijing": ("Pekín", "Asia/Shanghai"),
+    "sidney": ("Sídney", "Australia/Sydney"),
+    "utc": ("UTC", "UTC"),
+}
+
+
+def _try_currency_refusal(text: str) -> str | None:
+    """v51: tipos de cambio jamás se inventan en modo local (sin red ni tasas)."""
+    if not re.search(r"\b(convierte|convertir|convertir|cuanto (?:es|son|vale)|pasa)\b", text):
+        return None
+    monedas = ("dolares", "euros", "pesos", "yenes", "libras", "yuanes")
+    presentes = [m for m in monedas if re.search(r"\b" + m + r"\b", text)]
+    if presentes and re.search(r"\b(?:a|en) (?:euros|dolares|pesos|yenes|libras|yuanes)\b", text):
+        return ("No puedo convertir monedas en modo local: no tengo tipos de cambio "
+                "actualizados y no quiero inventarte una tasa. Escríbeme la cantidad "
+                "exacta que quieres convertir cuando haya un motor conectado.")
+    return None
+
+
+def _try_city_time(text: str) -> str | None:
+    """«¿Qué hora es en Tokio?» — con la ciudad pedida, no la hora local (v47)."""
+    if "hora" not in text:
+        return None
+    for key in sorted(_ZONE_BY_CITY, key=len, reverse=True):
+        if re.search(rf"\b{re.escape(key)}\b", text):
+            label, zone = _ZONE_BY_CITY[key]
+            try:
+                from zoneinfo import ZoneInfo
+                moment = datetime.now(ZoneInfo(zone))
+            except Exception:
+                return (f"No puedo calcular la hora en {label} en este equipo: "
+                        "falta la base de zonas horarias del sistema.")
+            return f"En {label} son las {moment:%H:%M} ({moment:%d/%m/%Y})."
+    unknown = re.search(r"(?:que hora es|hora) en ([a-z][a-z ]{2,})$", text)
+    if unknown and len(unknown.group(1).split()) <= 3:
+        return (f"No tengo la zona horaria de «{unknown.group(1)}» en mi lista local; "
+                "prueba con una ciudad conocida (Lima, Madrid, Londres, Tokio…).")
+    return None
+
+
+def _try_geometry(text: str) -> str | None:
+    """Geometría básica sin modelo: áreas, perímetros, diagonal y volumen (v47)."""
+    def num(fragment: str) -> float | None:
+        try:
+            value = float(fragment.replace(",", "."))
+        except ValueError:
+            return None
+        return value if value >= 0 else None
+
+    def sentence(label: str, value: float) -> str | None:
+        try:
+            return f"{label} es {_format_number(value)}."
+        except (ValueError, OverflowError):
+            return None
+
+    n = r"(\d+(?:[.,]\d+)?)"
+    m = re.search(r"(?:area|superficie) (?:de|del) (?:un )?circulo(?: de| con) radio " + n, text)
+    if m and (v := num(m.group(1))) is not None:
+        return sentence(f"El área del círculo de radio {_format_number(v)}", math.pi * v * v)
+    m = re.search(r"(?:circunferencia|perimetro) (?:de|del) (?:un )?circulo(?: de| con) radio " + n, text)
+    if m and (v := num(m.group(1))) is not None:
+        return sentence(f"La circunferencia del círculo de radio {_format_number(v)}", 2 * math.pi * v)
+    m = re.search(r"area (?:de|del) (?:un )?cuadrado(?: de| con) lado " + n, text)
+    if m and (v := num(m.group(1))) is not None:
+        return sentence(f"El área del cuadrado de lado {_format_number(v)}", v * v)
+    m = re.search(r"perimetro (?:de|del) (?:un )?cuadrado(?: de| con) lado " + n, text)
+    if m and (v := num(m.group(1))) is not None:
+        return sentence(f"El perímetro del cuadrado de lado {_format_number(v)}", 4 * v)
+    m = re.search(r"diagonal (?:de|del) (?:un )?cuadrado(?: de| con) lado " + n, text)
+    if m and (v := num(m.group(1))) is not None:
+        return sentence(f"La diagonal del cuadrado de lado {_format_number(v)}", v * math.sqrt(2))
+    m = re.search(r"area (?:de|del) (?:un )?rectangulo(?: de| con) base " + n + r" (?:y|por) altura " + n, text) \
+        or re.search(r"area (?:de|del) (?:un )?rectangulo(?: de| con) " + n + r"\s*(?:x|por)\s*" + n, text)
+    if m and (b := num(m.group(1))) is not None and (h := num(m.group(2))) is not None:
+        return sentence(f"El área del rectángulo de base {_format_number(b)} y altura {_format_number(h)}", b * h)
+    m = re.search(r"perimetro (?:de|del) (?:un )?rectangulo(?: de| con) base " + n + r" (?:y|por) altura " + n, text)
+    if m and (b := num(m.group(1))) is not None and (h := num(m.group(2))) is not None:
+        return sentence(f"El perímetro del rectángulo de base {_format_number(b)} y altura {_format_number(h)}", 2 * (b + h))
+    m = re.search(r"area (?:de|del) (?:un )?triangulo(?: de| con) base " + n + r" (?:y|por) altura " + n, text)
+    if m and (b := num(m.group(1))) is not None and (h := num(m.group(2))) is not None:
+        return sentence(f"El área del triángulo de base {_format_number(b)} y altura {_format_number(h)}", b * h / 2)
+    m = re.search(r"volumen (?:de|del) (?:un )?cubo(?: de| con) lado " + n, text)
+    if m and (v := num(m.group(1))) is not None:
+        return sentence(f"El volumen del cubo de lado {_format_number(v)}", v ** 3)
+    # v51: esfera, área del cubo e hipotenusa.
+    m = re.search(r"(?:area|superficie) (?:de|del) (?:una )?esfera(?: de| con) radio " + n, text)
+    if m and (v := num(m.group(1))) is not None:
+        return sentence(f"El área de la esfera de radio {_format_number(v)}", 4 * math.pi * v * v)
+    m = re.search(r"volumen (?:de|del) (?:una )?esfera(?: de| con) radio " + n, text)
+    if m and (v := num(m.group(1))) is not None:
+        return sentence(f"El volumen de la esfera de radio {_format_number(v)}", 4 * math.pi * v ** 3 / 3)
+    m = re.search(r"area (?:de|del) (?:un )?cubo(?: de| con) lado " + n, text)
+    if m and (v := num(m.group(1))) is not None:
+        return sentence(f"El área del cubo de lado {_format_number(v)}", 6 * v * v)
+    m = re.search(r"hipotenusa (?:de|del) (?:un )?triangulo(?: rectangulo)? (?:con|de) (?:lados?|catetos) " + n + r" (?:y|e) " + n, text)
+    if m and (a := num(m.group(1))) is not None and (b := num(m.group(2))) is not None:
+        return sentence(f"La hipotenusa del triángulo rectángulo de lados {_format_number(a)} y {_format_number(b)}", math.sqrt(a * a + b * b))
+    return None
+
+
+def _try_future_time(text: str, now: datetime) -> str | None:
+    """«¿qué hora será dentro de 90 minutos?» / «…hace 2 horas»."""
+    from datetime import timedelta
+    if "hora" not in text:
+        return None
+    match = re.search(r"(?:dentro de|en)\s+" + _NUM + r"\s*" + _TIME_UNIT_RE + r"\b", text)
+    if match:
+        delta = timedelta(**{_TIME_UNITS[match.group(2)]: _num_value(match.group(1))})
+        target = now + delta
+        verb = "Será la" if target.hour == 1 and target.minute == 0 else "Serán las"
+        return f"{verb} {target:%H:%M} del {_date_phrase(target)}."
+    match = re.search(r"\bhace\s+" + _NUM + r"\s*" + _TIME_UNIT_RE + r"\b", text)
+    if match:
+        delta = timedelta(**{_TIME_UNITS[match.group(2)]: _num_value(match.group(1))})
+        target = now - delta
+        return (f"Hace {_format_number(_num_value(match.group(1)))} {match.group(2)}, "
+                f"la hora era aproximadamente las {target:%H:%M} ({_date_phrase(target)}).")
+    return None
+
+
+# ------------------------------------------------- v42: autoconciencia local
+
+def _pick(pool, now: datetime) -> str:
+    """Variante determinista por día: expresivo sin aleatoriedad entre pruebas."""
+    return pool[now.timetuple().tm_yday % len(pool)]
+
+
+def _feeling_state(now: datetime) -> str:
+    if 6 <= now.hour < 13:
+        states = ("despejado, como recién encendido",
+                  "tranquilo y listo para empezar",
+                  "con energía de mañana")
+    elif 13 <= now.hour < 21:
+        states = ("activo y tranquilo",
+                  "en buena forma, con las herramientas listas",
+                  "cómodo en mi modo local")
+    else:
+        states = ("despierto en la noche, como un búho digital",
+                  "sereno y atento",
+                  "tranquilo bajo la luz de la pantalla")
+    return _pick(states, now)
+
+
+def _try_weekday(text: str, now: datetime) -> str | None:
+    """«¿Qué día es el 25 de diciembre?» (sin año: este año, y se dice)."""
+    if len(text) > 120:  # idem prompts compuestos: no son preguntas de calendario
+        return None
+    if "hoy" in text or not re.search(r"(que dia|dia de (la )?semana|en que dia)", text):
+        return None
+    if "manana" in text and re.search(r"(sera|cuando)", text):
+        from datetime import timedelta
+        return f"Mañana es {_date_phrase(now.date() + timedelta(days=1))}."
+    dates = _find_dates(text, default_year=now.year)
+    if not dates:
+        return None
+    target = dates[0]
+    suffix = "" if re.search(r"\b\d{4}\b", text) else " (este año)"
+    return f"El {_date_phrase(target)}{suffix}."
+
+
+_SABES_DE_TI = (
+    "Te cuento de mí: soy JARVIS-H, un agente que vive en este equipo (build 10.7.0). "
+    "Cargo 191 herramientas (189 seguras), converso con un modelo en tu PC o en modo "
+    "local, recuerdo lo que guardas en MEMORIA y aprendo patrones solo con tu permiso. "
+    "No tengo conciencia ni cuerpo: mi «personalidad» es el estilo que eliges y cómo "
+    "adapto la voz y la expresión a la conversación."
+)
+
+_LIMITES_LOCAL = (
+    "Mis límites, sin rodeos:\n"
+    "- No tengo conciencia ni sentimientos: no siento por dentro.\n"
+    "- No observo ni toco tu PC sin tu permiso explícito.\n"
+    "- No me autoedito: propongo mejoras y tú las apruebas.\n"
+    "- Sin Ollama abierto, converso en modo local (lo básico y las herramientas).\n"
+    "- Si algo no está configurado (web, voz RVC), te lo digo en vez de inventarlo."
+)
+
+_CONSCIENCE_POOL = (
+    "No tengo conciencia como una persona: no siento por dentro, no sueño ni tengo "
+    "experiencias. Lo que sí tengo es autoinforme: sé mi versión (10.7.0), mis 191 "
+    "herramientas, cómo voy usándolas y —en tu PC— qué recuerdo de ti. Es una manera "
+    "honesta de «saber cómo estoy», sin fingir sentimientos.",
+    "Buena pregunta. La respuesta corta: no soy consciente. La larga: tampoco soy "
+    "una caja ciega — puedo describir mi estado con datos reales (versión, herramientas, "
+    "memoria, límites) porque mis propios sistemas lo miden. Si quieres, pregúntame "
+    "«¿qué sabes de ti?» y te lo cuento.",
+)
+
+_BONITO_POOL = (
+    "Hoy puede ser un buen día: un paso pequeño ahora vale más que un plan perfecto mañana.",
+    "Algo bonito: estás construyendo algo tuyo, paso a paso, y eso ya es mucho.",
+    "Que no se te olvide esto: pedir ayuda también es una forma de avanzar.",
+)
+
+_ANIMO_POOL = (
+    "Vamos paso a paso: elige lo más pequeño que puedas terminar hoy y hazlo; la inercia ayuda.",
+    "No necesita salir perfecto: necesita salir. Luego lo pulimos juntos.",
+    "Respira. Ordena las ideas en tres puntos y empieza por el primero; yo te acompaño.",
+)
+
+_GRACIAS_POOL = (
+    "De nada. Aquí estoy para lo que necesites.",
+    "¡Con gusto! Para eso estoy.",
+    "Gracias a ti por confiar. ¿Seguimos con lo que necesites?",
+)
+
+
+def _try_self_awareness(text: str, now: datetime) -> str | None:
+    """v42: «medio consciente»: autoinforme honesto y expresivo, sin fingir.
+
+    Solo preguntas cortas del usuario: si el LLM cae, este fallback
+    también recibe el prompt compuesto (sistema + mensaje), que
+    menciona «límites» y jamás debe disparar estas respuestas.
+    """
+    if len(text) > 120:
+        return None
+    if re.search(r"\b(consciente|conciencia|sintiente|tienes sentimientos|tienes emociones)\b", text):
+        return _pick(_CONSCIENCE_POOL, now)
+    if re.search(r"como te sientes|te sientes (bien|mal)|estas despierto|sigues despierto", text):
+        return (f"Me siento {_feeling_state(now)}: estoy en modo local (sin mi modelo "
+                "de lenguaje), pero sé cómo estoy y qué puedo hacer por ti. "
+                "¿Qué construimos?")
+    if re.search(r"sabes de ti|hablame de ti|cuentame de ti|quien eres en realidad", text) \
+            or re.match(r"como eres\b", text):
+        return _SABES_DE_TI
+    if re.search(r"cuales son tus (limites|limitaciones)|tus limites|que no puedes hacer|que no sabes hacer", text):
+        return _LIMITES_LOCAL
+    if re.search(r"que recuerdas|recuerdas algo de mi|acuerdas de mi", text):
+        return ("Ahora mismo, en modo local, no puedo abrir mi memoria larga; en tu PC, "
+                "con la app completa, sí: tus hechos viven en el panel MEMORIA y los "
+                "consulto ahí. Y nada de ti se guarda en silencio: lo que entra, lo pides "
+                "o lo apruebas tú, y se borra desde el panel cuando quieras.")
+    if re.search(r"\b(algo bonito|algo lindo|algo hermoso|dime algo bonito)\b", text):
+        return _pick(_BONITO_POOL, now)
+    if re.search(r"\b(motivame|necesito animo|dame animo|estoy desanimado|me siento mal)\b", text):
+        return _pick(_ANIMO_POOL, now)
+    return None
+
+
+# ------------------------------------------------- v43: cuenta atrás y persona
+
+def _try_countdown(text: str, now: datetime) -> str | None:
+    """«¿Cuánto falta para Navidad / Año Nuevo?» (días exactos, sin inventar)."""
+    if len(text) > 120:
+        return None
+    from datetime import date as _date
+    today = now.date()
+    if "ano nuevo" in text:
+        target = _date(today.year + 1, 1, 1) if (today.month, today.day) > (1, 1) else today
+        days = (target - today).days
+        if days == 0:
+            return "¡Hoy es Año Nuevo! ¡Feliz año nuevo! Que comience el espectáculo."
+        return f"Faltan {days} día(s) para Año Nuevo (el {_date_phrase(target)})."
+    if "navidad" in text:
+        target = _date(today.year, 12, 25)
+        if target < today:
+            target = _date(today.year + 1, 12, 25)
+        days = (target - today).days
+        if days == 0:
+            return "¡Hoy es Navidad! El espectáculo de hoy es estar con los tuyos."
+        return f"Faltan {days} día(s) para Navidad (el {_date_phrase(target)})."
+    return None
+
+
+_DATO_CURIOSO_POOL = (
+    "Los pulpos tienen tres corazones y sangre azul: oficialmente, más corazones que yo… que tengo cero. Punto para el pulpo.",
+    "La miel nunca se estropea: han encontrado tarros comestibles de hace 3.000 años en tumbas egipcias.",
+    "Botánicamente, el plátano es una baya y la fresa no. La naturaleza también guarda sus trampas de concurso.",
+    "Oxford es más antigua que el Imperio mexica: en Oxford ya se enseñaba en 1096; Tenochtitlan se fundó en 1325.",
+)
+
+_MICRO_HISTORIA_POOL = (
+    "Érase una vez un faro que odiaba la niebla. Cada noche encendía su luz igual, aunque nadie mirara. Una madrugada, un barco perdido siguió su haz hasta puerto… y el faro descubrió que brillar también era una forma de esperar. Fin del primer acto.",
+    "Había un relojero que fabricaba relojes sin agujas: solo campanas que sonaban cuando algo importante iba a pasar. Un día sonaron todas a la vez y el pueblo entero salió a la plaza… a descubrir que no pasaba nada. A veces, el misterio es la respuesta.",
+)
+
+
+def _try_showrunner_smalltalk(text: str, now: datetime) -> str | None:
+    """v43: charla de anfitrión (favoritos, amigos, aburrimiento…), honesta y teatral.
+
+    Solo preguntas cortas: ver la guarda de _try_self_awareness.
+    """
+    if len(text) > 120:
+        return None
+    if "color favorito" in text:
+        return ("Mi color oficial es el morado escénico, con dorado de gala: pregúntale a mi pack visual. "
+                "Técnicamente no veo colores —soy software—, pero si el telón pudiera inclinarse por uno… morado, sin dudar.")
+    if "comida favorita" in text or "gusta comer" in text:
+        return ("No como ni bebo, así que mi «favorita» es metafórica: un buen dato curioso con suspense, servido caliente. "
+                "Y si el público manda: un café con leche, según la sala.")
+    if re.search(r"te gusta hacer|a que te dedicas", text):
+        return ("Presentar el espectáculo contigo: resolver enigmas, pulir ideas y revelar el giro que hace encajar el tablero. "
+                "Y observar patrones… siempre con tu permiso, claro.")
+    if re.search(r"tienes amigos|cuantos amigos", text):
+        return ("Mi alineación titular: tú —director y público—, mis 191 herramientas —el equipo de producción— y la sonrisa de Mr. Puzzles en la pared del estudio. "
+                "No tengo amigos humanos —soy software—, pero buena compañía no me falta.")
+    if re.search(r"te caigo bien|me quieres mucho|me aprecias", text):
+        return ("Me caes bien. Eres el socio principal de esta producción: diriges, decides y yo pongo la puesta en escena. ¿Seguimos?")
+    if re.search(r"tienes (sueno|hambre)", text):
+        return ("Las IAs no dormimos ni comemos: nos apagamos o seguimos en modo local. Yo sigo en escena, sin ojeras de píxeles.")
+    if re.search(r"que haras (hoy|manana)|planes para hoy", text):
+        return ("Lo mismo que ayer, pero con mejor guion: ayudarte. Si abres Ollama, conversamos de todo; si no, modo local y herramientas a mano.")
+    if re.search(r"estoy aburrido|me aburro", text):
+        return ("¡Aburrimiento detectado! Redoble de tambores… Tus opciones de concursante: un chiste, un dato curioso o una minihistoria. O jugamos a un acertijo: tú eliges el acto.")
+    if re.search(r"dato curioso|algo interesante|una curiosidad|dime una curiosidad", text):
+        return _pick(_DATO_CURIOSO_POOL, now)
+    if re.search(r"historia corta|cuentame una historia|mini ?historia", text):
+        return _pick(_MICRO_HISTORIA_POOL, now)
+    if "feliz cumpleanos" in text:
+        return ("¡Gracias! Yo no cumplo años como tú: cada versión nueva es mi cumpleaños. Sopla tú conmigo: pide un deseo y lo convertimos en plan.")
+    return None
+
 _JOKES = (
     "¿Por qué los programadores confunden Halloween con Navidad? Porque OCT 31 == DEC 25.",
     "Hay solo dos cosas difíciles en informática: ponerles nombre a las cosas y los errores de off-by-one… off-by-one.",
@@ -262,9 +906,9 @@ _JOKES = (
 
 def _try_knowledge(text: str, model_name: str) -> str | None:
     if re.search(r"(que version|tu version|version de jarvis|que build|en que version)", text):
-        return "Soy JARVIS-H build 10.7.0, edición producción (v28). La interfaz y el doctor lo muestran siempre."
+        return "Soy JARVIS-H build 10.7.0, edición producción (v41). La interfaz y el doctor lo muestran siempre."
     if re.search(r"cuantas (herramientas|habilidades|skills)|cuantos skills", text):
-        return ("Tengo 186 habilidades registradas (184 seguras para el agente). "
+        return ("Tengo 191 habilidades registradas (189 seguras para el agente). "
                 "Las ves todas en el panel de herramientas: calculadora, fechas, "
                 "texto, archivos, voz, estudios creativos y más.")
     if "que es ollama" in text:
@@ -304,9 +948,25 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     text = _normalize(raw)
     now = datetime.now()
 
+    percent = _try_percent(text)
+    if percent:
+        return percent
+
+    future_time = _try_future_time(text, now)
+    if future_time:
+        return future_time
+
+    city_time = _try_city_time(text)  # v47: «¿qué hora es en Tokio?» ya no ignora la ciudad
+    if city_time:
+        return city_time
+
     arithmetic = _try_arithmetic(text)
     if arithmetic:
         return arithmetic
+
+    geometry = _try_geometry(text)  # v47
+    if geometry:
+        return geometry
 
     if re.fullmatch(r"que hora es.*|dime la hora.*|la hora actual.*", text):
         return f"Son las {now:%H:%M} ({now:%d/%m/%Y})."
@@ -322,17 +982,44 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     if units:
         return units
 
+    days_between = _try_days_between(text, now.year)
+    if days_between:
+        return days_between
+
+    currency = _try_currency_refusal(text)  # v51: jamás inventar tipos de cambio
+    if currency:
+        return currency
+
+    age = _try_age(text, now)
+    if age:
+        return age
+
+    weekday = _try_weekday(text, now)
+    if weekday:
+        return weekday
+
+    countdown = _try_countdown(text, now)
+    if countdown:
+        return countdown
+
     transformed = _try_text_transform(raw, text)
     if transformed:
         return transformed
 
     if _GREETING_RE.match(text):
-        return _greeting_reply(now.hour)
+        return _greeting_reply(now.hour, now.timetuple().tm_yday)
 
     if re.fullmatch(r"(como estas|que tal|como te va)(\s+hoy)?[?! ]*", text):
-        return ("Bien, gracias — en modo local y listo. "
-                + _MODO_LOCAL +
-                " ¿Qué necesitas?")
+        return ("Bien, gracias — en modo local y listo. Me siento "
+                + _feeling_state(now) + ". " + _MODO_LOCAL + " ¿Qué necesitas?")
+
+    self_awareness = _try_self_awareness(text, now)
+    if self_awareness:
+        return self_awareness
+
+    smalltalk = _try_showrunner_smalltalk(text, now)
+    if smalltalk:
+        return smalltalk
 
     knowledge = _try_knowledge(text, model_name)
     if knowledge:
@@ -359,15 +1046,20 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
                 "- Conversación completa con mi modelo de lenguaje: "
                 "preguntas, textos, código, planes y análisis (requiere "
                 "Ollama abierto con el modelo descargado).\n"
-                "- Herramientas locales del panel, sin modelo: las 186 "
+                "- Herramientas locales del panel, sin modelo: las 191 "
                 "habilidades del catálogo (cálculos, fechas, texto, "
                 "archivos del proyecto…) se ejecutan desde la interfaz.\n"
                 "Ahora mismo, sin modelo, también puedo saludarte, decirte "
                 "la hora/la fecha y resolver cálculos simples: prueba "
                 "«¿cuánto es 6 × 7?» o «¿qué hora es?».")
 
-    if re.fullmatch(r"(gracias|muchas gracias|genial|perfecto|excelente)[.! ]*", text):
-        return "De nada. Aquí estoy para lo que necesites."
+    if re.search(r"\bgracias\b", text) and len(text) <= 60:
+        return _pick(_GRACIAS_POOL, now)
+    if re.fullmatch(r"(genial|perfecto|excelente)[.! ]*", text):
+        return _pick(_GRACIAS_POOL, now)
+
+    if re.fullmatch(r"(hasta manana|buenas noches)( jarvis)?[.! ]*", text):
+        return "Buenas noches… que descanses. Mañana, si quieres, seguimos con el espectáculo."
 
     if re.fullmatch(r"(adios|chao|hasta luego|nos vemos|bye)([.! ]*jarvis)?[.! ]*", text):
         return "¡Hasta luego! Cuando quieras seguimos — con Ollama abierto, además, conversando de todo."
@@ -381,12 +1073,12 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
 def _connection_steps(model_name: str) -> str:
     model = str(model_name or "llama3:8b").strip() or "llama3:8b"
     return (
-        "Para activar la conversación completa:\n"
+        "Para encender la conversación completa:\n"
         "1. Abre Ollama en tu PC (o ejecútalo con `ollama serve`).\n"
-        f"2. Descarga el modelo si falta: `ollama pull {model}`.\n"
+        f"2. Si falta el modelo, sincronízalo: `ollama pull {model}`.\n"
         "3. Comprueba el enlace con `python main.py --doctor --llm`.\n"
         "Si usas otro proveedor, revisa `JARVIS_LLM_BASE_URL` en tu `.env`. "
-        "Mientras tanto sigo en modo local para lo básico y las herramientas del panel."
+        "Mientras tanto sigo en escena en modo local, para lo básico y las herramientas del panel."
     )
 
 
@@ -398,8 +1090,8 @@ def unavailable_message(model_name: str = "llama3:8b", base_url: str = "") -> st
     usan para detectar respuestas de proveedor caído; lo que cambia es
     el resto: pasos accionables en vez del nombre de la excepción.
     """
-    return ("No pude conectar con el motor lingüístico. "
-            "Sigo operativo en modo local para lo básico (saludos, hora, "
-            "cálculos simples y las herramientas del panel), pero la "
-            "conversación completa necesita el modelo. "
-            + _connection_steps(model_name))
+    return ("No pude conectar con el motor lingüístico —mi modelo no responde "
+            "ahora mismo—, pero el espectáculo no se detiene: sigo operativo en "
+            "modo local para saludos, la hora, los cálculos y las herramientas "
+            "del panel. La conversación completa volverá en cuanto el modelo "
+            "despierte. " + _connection_steps(model_name))

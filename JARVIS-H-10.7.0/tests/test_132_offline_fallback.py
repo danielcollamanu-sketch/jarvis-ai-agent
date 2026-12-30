@@ -49,7 +49,7 @@ def test_offline_arithmetic_bounded_and_safe():
     assert offline_response("¿cuánto es 6 × 7?") == "6×7 = 42."
     assert offline_response("calcula sqrt(144) + 2") == "sqrt(144)+2 = 14."
     assert offline_response("cuanto es 3,5 * 2") == "3.5×2 = 7."
-    assert offline_response("10 / 0") is None
+    assert "entre cero" in offline_response("10 / 0")  # v46: explica en vez de callar
     assert offline_response("__import__('os').system('echo x')") is None
     assert offline_response("eval(1+1)") is None
 
@@ -60,7 +60,9 @@ def test_offline_time_identity_capabilities_and_status():
     identity = offline_response("¿quién eres?")
     assert identity is not None and "JARVIS-H" in identity and "No soy una persona" in identity
     caps = offline_response("¿qué puedes hacer?")
-    assert caps is not None and "186" in caps and "herramientas locales" in caps.lower()
+    assert caps is not None and "191" in caps and "herramientas locales" in caps.lower()
+    tools = offline_response("¿cuántas herramientas tienes?")
+    assert tools is not None and "191" in tools and "189 seguras" in tools  # v41: conteo real v39
     status = offline_response("¿por qué no respondes? Ollama parece caído")
     assert status is not None and "ollama pull" in status
     assert offline_response("gracias") is not None

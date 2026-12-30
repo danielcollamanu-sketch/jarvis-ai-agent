@@ -655,7 +655,15 @@ function populateSpeechVoices() {
 function getVoiceProsody(text, requestText = '') {
   const emotion = adaptiveVoice ? JHVoice.detect(text, requestText) : 'neutral';
   if (window.JHFace) window.JHFace.fromVoiceEmotion(emotion);
-  return { emotion, ...(JHVoice.prosody[emotion] || JHVoice.prosody.neutral) };
+  const base = JHVoice.prosody[emotion] || JHVoice.prosody.neutral;
+  // v42: la puntuación expresiva modula la prosodia (¡→energía, ¿→curiosidad).
+  const safe = String(text ?? '');
+  const bangs = Math.min(3, ((safe.match(/!/g) || []).length + (safe.match(/¡/g) || []).length));
+  const questions = Math.min(3, (safe.match(/\?/g) || []).length);
+  const clampProsody = (v) => Math.max(0.85, Math.min(1.18, v));
+  return { emotion, ...base,
+    rate: clampProsody(base.rate + bangs * 0.012),
+    pitch: clampProsody(base.pitch + bangs * 0.015 + questions * 0.008) };
 }
 
 async function speakText(text) {
@@ -1583,7 +1591,7 @@ document.querySelectorAll('.nav-tab').forEach((button) => {
     if (button.dataset.view === 'automation-view') { loadReminders(); loadNotifications(); }
     if (button.dataset.view === 'knowledge-view') loadKnowledge();
     if (button.dataset.view === 'workflows-view') { loadWorkflows(); loadWorkflowRuns(); }
-    if (button.dataset.view === 'settings-view') { loadStatus(); loadDesktopRegions(); }
+    if (button.dataset.view === 'settings-view') { loadStatus(); loadDesktopRegions(); loadObserverStatus(); loadSelfStatus(); }  // v42
     if (button.dataset.view === 'evolution-view') loadEvolutionProposals();
   });
 });
@@ -2073,6 +2081,123 @@ $('btn-background-voice-stop')?.addEventListener('click', async () => {
   try { const data = await api('/api/voice/background/stop', { method: 'POST', body: '{}' }); $('background-voice-status').textContent = JSON.stringify(data, null, 2); if (backgroundVoicePoll) { clearInterval(backgroundVoicePoll); backgroundVoicePoll = null; } logActivity('Escucha de segundo plano detenida.'); }
   catch (error) { $('background-voice-status').textContent = error.message; }
 });
+// Observador en segundo plano (v40): aprende patrones con la ventana minimizada.
+// Solo anota la app activa en local; arranca solo con botón + confirmación.
+// v41: opciones en caliente + «guardar patrón como recuerdo» (solo con tu OK).
+let observerPoll = null;
+async function loadObserverStatus() {
+  try {
+    const data = await api('/api/observer/status');
+    const el = $('observer-status');
+    if (el) {
+      const last = data.last_sample ? `\nÚltima muestra: ${data.last_sample.process} · ${new Date(data.last_sample.ts * 1000).toLocaleTimeString()}` : '';
+      el.textContent = `Estado: ${String(data.state).toUpperCase()} · Configuración: ${data.enabled_by_config ? 'HABILITADA' : 'DESHABILITADA (config.yaml)'} · Muestras guardadas: ${data.observations}${last}${data.last_error ? `\n${data.last_error}` : ''}\nQué anota: solo la app activa · Pantalla: NO · Teclas: NO · Audio: NO · Red: NO`;
+    }
+    // v41: rellena las opciones con los valores vigentes (sin pisar lo que escribas).
+    const rellena = (node, value) => { if (node && document.activeElement !== node) node.value = value; };
+    rellena($('opt-observer-interval'), data.interval_seconds ?? '');
+    rellena($('opt-observer-retention'), data.retention_days ?? '');
+    rellena($('opt-observer-maxrows'), data.max_rows ?? '');
+    const sysToggle = $('opt-observer-sysmetrics');
+    if (sysToggle && document.activeElement !== sysToggle) sysToggle.checked = Boolean(data.system_metrics_enabled);
+    const insights = await api('/api/observer/insights');
+    const box = $('observer-insights');
+    if (box) {
+      const sys = insights.system && insights.system.avg_cpu_percent != null
+        ? `\nConsumo total del sistema (media): CPU ${insights.system.avg_cpu_percent}% · RAM ${insights.system.avg_mem_percent}%`
+        : '';
+      box.textContent = insights.total
+        ? `Apps más usadas: ${insights.top_apps.map(a => `${a.process} (${a.samples})`).join(' · ')}\nMuestras: ${insights.total} · Datos solo en este equipo.${sys}`
+        : 'Sin datos todavía: enciende el observador y deja pasar un rato.';
+    }
+    // v41: el selector «guardar como recuerdo» se alimenta de los patrones reales.
+    const sel = $('observer-learn-select');
+    if (sel) {
+      const opciones = (insights.top_apps || []).map(a => ({
+        valor: a.process,
+        texto: `${a.process} — ${a.samples} muestras${a.avg_mem_mb ? ` · ~${a.avg_mem_mb} MB` : ''}`,
+      }));
+      if (insights.system && insights.system.samples) {
+        opciones.push({
+          valor: '',
+          texto: `Consumo del sistema — CPU media ${insights.system.avg_cpu_percent}% · RAM media ${insights.system.avg_mem_percent}% (${insights.system.samples} muestras)`,
+        });
+      }
+      // v46: opciones vía DOM (textContent) — ningún nombre de proceso entra como HTML.
+      sel.replaceChildren();
+      const lista = opciones.length ? opciones : [{ valor: '', texto: 'Sin patrones todavía' }];
+      for (const o of lista) {
+        const opt = document.createElement('option');
+        opt.value = o.valor;
+        opt.textContent = o.texto;
+        sel.append(opt);
+      }
+    }
+  } catch (error) { const el = $('observer-status'); if (el) el.textContent = error.message; }
+}
+$('btn-observer-start')?.addEventListener('click', async () => {
+  if (!confirm('JARVIS anotará cada 30 segundos la app que tengas en primer plano (solo el nombre del proceso, en este equipo) hasta que pulses DETENER. Sin pantallas, teclas ni audio. ¿Continuar?')) return;
+  try { const data = await api('/api/observer/start', { method: 'POST', body: '{}' }); $('observer-status').textContent = JSON.stringify(data, null, 2); logActivity('Observador en segundo plano iniciado: aprende tus patrones de uso en local.'); if (!observerPoll) observerPoll = setInterval(() => { if (!document.hidden && document.querySelector('#settings-view.active-view')) loadObserverStatus(); }, 15000); }
+  catch (error) { $('observer-status').textContent = error.message; logActivity(`No se pudo iniciar el observador: ${error.message}`, true); }
+});
+$('btn-observer-stop')?.addEventListener('click', async () => {
+  try { const data = await api('/api/observer/stop', { method: 'POST', body: '{}' }); $('observer-status').textContent = JSON.stringify(data, null, 2); if (observerPoll) { clearInterval(observerPoll); observerPoll = null; } logActivity('Observador en segundo plano detenido.'); }
+  catch (error) { $('observer-status').textContent = error.message; }
+});
+$('btn-observer-refresh')?.addEventListener('click', () => loadObserverStatus());
+// v41: opciones en caliente (intervalo, retención, máximo de muestras, métricas del sistema).
+$('btn-observer-options')?.addEventListener('click', async () => {
+  const lee = (node) => { const v = node?.value.trim(); return v === '' || v == null ? null : Number(v); };
+  const payload = {
+    interval_seconds: lee($('opt-observer-interval')),
+    retention_days: lee($('opt-observer-retention')),
+    max_rows: lee($('opt-observer-maxrows')),
+    system_metrics: Boolean($('opt-observer-sysmetrics')?.checked),
+  };
+  try {
+    const data = await api('/api/observer/options', { method: 'POST', body: JSON.stringify(payload) });
+    logActivity(`Opciones del observador aplicadas: cada ${data.interval_seconds} s · retención ${data.retention_days} días · máx. ${data.max_rows} muestras · consumo del sistema ${data.system_metrics_enabled ? 'SÍ' : 'NO'}.`);
+    loadObserverStatus();
+  } catch (error) { $('observer-status').textContent = error.message; logActivity(`No se pudieron aplicar las opciones: ${error.message}`, true); }
+});
+// v41: tu idea original con supervisión — un patrón observado se guarda como recuerdo
+// SOLO cuando tú pulsas el botón (POST /api/memory/facts, fuente «observador»).
+$('btn-observer-learn')?.addEventListener('click', async () => {
+  const status = $('observer-learn-status');
+  const proceso = $('observer-learn-select')?.value || '';
+  try {
+    const insights = await api('/api/observer/insights');
+    const top = (insights.top_apps || []).find(a => a.process === proceso);
+    const texto = top
+      ? `Patrón de uso observado: «${top.process}» es una de mis apps más usadas (${top.samples} muestras).`
+      : `Patrón de uso observado: consumo total del sistema con CPU media ${insights.system?.avg_cpu_percent ?? '?'}% y RAM media ${insights.system?.avg_mem_percent ?? '?'}% (${insights.system?.samples ?? 0} muestras).`;
+    const data = await api('/api/memory/facts', { method: 'POST', body: JSON.stringify({ fact: texto, source: 'observador', confidence: 0.9 }) });
+    if (status) status.textContent = `Recuerdo guardado en MEMORIA (fuente: observador). Puedes revisarlo o borrarlo allí cuando quieras.`;
+    logActivity('Patrón del observador guardado como recuerdo, con tu aprobación.');
+  } catch (error) { if (status) status.textContent = error.message; logActivity(`No se pudo guardar el recuerdo: ${error.message}`, true); }
+});
+$('btn-observer-purge')?.addEventListener('click', async () => {
+  if (!confirm('¿Borrar TODAS las muestras del observador guardadas en este equipo? No se puede recuperar.')) return;
+  try { await api('/api/observer/purge', { method: 'POST', body: '{}' }); logActivity('Datos del observador borrados de este equipo.'); loadObserverStatus(); }
+  catch (error) { $('observer-status').textContent = error.message; }
+});
+// v42: autoinforme de autoconocimiento (honesto: sin conciencia real).
+async function loadSelfStatus() {
+  try {
+    const data = await api('/api/self/status');
+    const el = $('self-awareness-status');
+    if (el) {
+      const uso = data.usage && data.usage.total_uses
+        ? `\nHerramientas: ${data.usage.total_uses} usos · ${Math.round((data.usage.success_rate || 0) * 100)}% de acierto${data.usage.top_tools?.length ? ` · favorita: «${data.usage.top_tools[0].skill_id}»` : ''}`
+        : '';
+      const mem = data.memory && data.memory.facts != null
+        ? `\nMemoria: ${data.memory.minimum ? 'al menos ' : ''}${data.memory.facts} hecho(s)`
+        : '';
+      el.textContent = `${data.summary}${uso}${mem}\nConciencia real: NO (autoinforme con datos locales del momento).`;
+    }
+  } catch (error) { const el = $('self-awareness-status'); if (el) el.textContent = error.message; }
+}
+$('btn-self-refresh')?.addEventListener('click', () => loadSelfStatus());
 $('btn-route-specialists')?.addEventListener('click', async () => {
   const objective = $('specialist-objective').value.trim(); if (!objective) return;
   try { const data = await api('/api/agents/route', { method: 'POST', body: JSON.stringify({ objective }) }); $('specialist-route-result').textContent = `${data.routing.team.map((person, index) => `${index + 1}. ${person.label}: ${person.purpose}`).join('\n')}\n\n${data.routing.note}`; }
@@ -2617,7 +2742,7 @@ async function loadStatus() {
     $('llm-status').textContent = data.llm === 'offline' ? 'SIN CONEXIÓN' : 'NO COMPROBADO';
     $('llm-light').classList.toggle('online', data.llm === 'online');
     $('llm-light').style.background = data.llm === 'offline' ? 'var(--red)' : (data.llm === 'online' ? 'var(--green)' : 'var(--amber)');
-    if (document.querySelector('#settings-view.active-view')) { renderDiagnostics(data); loadMetrics(); }
+    if (document.querySelector('#settings-view.active-view')) { renderDiagnostics(data); loadMetrics(); ensureMetricsPoll(); }
   } catch (error) {
     $('system-label').textContent = 'BACKEND NO DISPONIBLE';
     $('right-system-status').textContent = 'SIN CONEXIÓN';
@@ -2625,6 +2750,12 @@ async function loadStatus() {
   }
 }
 
+
+// v45: telemetría en vivo mientras SISTEMA está visible (mismo patrón que el observador).
+let metricsPoll = null;
+function ensureMetricsPoll() {
+  if (!metricsPoll) metricsPoll = setInterval(() => { if (!document.hidden && document.querySelector('#settings-view.active-view')) loadMetrics(); }, 5000);
+}
 
 async function loadMetrics() {
   try {

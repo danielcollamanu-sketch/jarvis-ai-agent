@@ -1,5 +1,5 @@
 ================================================================================
-  JARVIS-H 10.7.0 (VERSION v38) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
+  JARVIS-H 10.7.0 (VERSION v44) — CODIGO COMPLETO EN UN SOLO DOCUMENTO DE TEXTO
 ================================================================================
 Este archivo .txt contiene TODOS los archivos de texto del proyecto JARVIS-H
 (codigo Python/JS/HTML/CSS, pruebas, documentacion y configuracion), para que
@@ -12,7 +12,7 @@ Cada archivo del proyecto viene precedido por una linea separadora asi:
 seguido del contenido completo del archivo, tal cual esta en el proyecto.
 Los archivos estan ordenados: raiz, backend, core (cerebro y herramientas),
 frontend (interfaz), engine, tools, voice, config, assets de texto, tests
-y docs (historial de versiones v16 a v38).
+y docs (historial de versiones v16 a v44).
 
 QUE NO ESTA EN ESTE TEXTO (son archivos binarios, van en el ZIP/7z de GitHub)
 -----------------------------------------------------------------------------
@@ -27,13 +27,13 @@ INSTALACION RESUMIDA (detalle completo en el LEEME_INSTALACION.txt del paquete)
 -------------------------------------------------------------------------------
   1. Carpeta JARVIS-H-10.7.0/  2. python -m venv .venv  3. pip install -r
   requirements.txt  4. python main.py  5. Abrir http://127.0.0.1:8000
-Resumen del sistema: asistente local con agente, 186 herramientas, cara
+Resumen del sistema: asistente local con agente, 190 herramientas, cara
 autonoma con emociones segun el pedido y el tono del usuario, voz en el
 navegador, estudios de creacion y modo online/offline. Incluye jarvis_lab.py (laboratorio local
 plan/borrador/revision/final con memoria aprobada por el usuario) y
 tools/reconstruir_jarvis.py (reconstruye este proyecto desde este mismo
 documento). Incluye ademas las habilidades deep_task_scaffold y memory_recall_rank.
-789 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. v32: paleta de comandos Ctrl+K (labs, vistas y 186 habilidades), persistencia de vista/lab tras recargar, badge vivo del motor y Ctrl+Enter en el ejecutor; ZIP completo verificado con instalacion limpia en Python. v33: juego 2D Engine Lab jugable en el laboratorio de juegos y documentacion de personalidad, voz y seguridad integrada. v34: interfaz anti-glitch (movimiento suave, reduced-motion, iframe perezoso), sprites 640x640 con realce y juego con 3 niveles, dash, sonido, record y controles tactiles. v35: solo el sprite de Mr. Puzzles (sin cara CSS detras), voz integrada en el sprite con botones en el panel y segunda pasada anti-glitch (sin backdrop-filter, anillos estaticos, sondeos que duermen). v36: layout segun el boceto v3 (herramientas arriba, historial alto, sugerencias sobre el prompt, labs en el pie), workflow Windows y arranque tolerante de main.py. v37: voz Mr. Puzzles endurecida (WAV RIFF/WAVE validados, rutas confinadas y escritura atomica, XTTS estrictamente local). v38: interfaz reacomodada desde 0 sin borrar nada (misma pagina y mismas piezas, nuevo orden visual: bienvenida y protocolo arriba en el chat, historial primero a la izquierda, senales y registro bajo la TV del Showrunner, barra de pestanas fija con la pestana activa marcada); tanda de tests verificada por md5 (12 identicos ya integrados, 6 con la cifra falsa de 190 skills rechazados). Edicion Produccion: python main.py --doctor (preflight),
+836 pruebas en verde. Voz Mr. Puzzles (RVC local) integrada y apagada por defecto: TTS local -> RVC -> WAV (docs/V27_MR_PUZZLES_VOICE.md). Sin modelo degrada en local (offline_fallback: saludos, hora, calculos). v28: cortocircuito LLM de 60 s sin reintentos y cliente httpx sin proxy para loopback (arregla el «No pude conectar con el motor linguistico» con Ollama abierto y HTTP_PROXY activo), modo local ampliado (unidades, texto, fechas, chistes) y pyflakes limpio en todo el arbol. v29: las tarjetas de labs ya no son prompts — cada una abre su laboratorio con controles reales (estudios, office, audio/video, learning, research con /api/research, PC, voz, proyectos). v30: pestanas reales (arreglado el bug de chat-view), cero prompts en toda la pagina — el universo abre su panel o el Ejecutor de herramientas, hero funcional e interfaz renovada. v31: fix de labs sin respuesta por cache de assets — URLs versionadas ?v=31 y pagina raiz con Cache-Control no-cache. v32: paleta de comandos Ctrl+K (labs, vistas y 186 habilidades), persistencia de vista/lab tras recargar, badge vivo del motor y Ctrl+Enter en el ejecutor; ZIP completo verificado con instalacion limpia en Python. v33: juego 2D Engine Lab jugable en el laboratorio de juegos y documentacion de personalidad, voz y seguridad integrada. v34: interfaz anti-glitch (movimiento suave, reduced-motion, iframe perezoso), sprites 640x640 con realce y juego con 3 niveles, dash, sonido, record y controles tactiles. v35: solo el sprite de Mr. Puzzles (sin cara CSS detras), voz integrada en el sprite con botones en el panel y segunda pasada anti-glitch (sin backdrop-filter, anillos estaticos, sondeos que duermen). v36: layout segun el boceto v3 (herramientas arriba, historial alto, sugerencias sobre el prompt, labs en el pie), workflow Windows y arranque tolerante de main.py. v37: voz Mr. Puzzles endurecida (WAV RIFF/WAVE validados, rutas confinadas y escritura atomica, XTTS estrictamente local). v38: interfaz reacomodada desde 0 sin borrar nada (misma pagina y mismas piezas, nuevo orden visual: bienvenida y protocolo arriba en el chat, historial primero a la izquierda, senales y registro bajo la TV del Showrunner, barra de pestanas fija con la pestana activa marcada); tanda de tests verificada por md5 (12 identicos ya integrados, 6 con la cifra falsa de 190 skills rechazados). v39: capacidades del entorno en tiempo de ejecucion (core/ops/runtime_capabilities: sonda CUDA/torch, navegador Playwright, informe de entorno y preflight de voz de solo lectura, sonda del LLM local solo loopback sin prompts ni redirecciones, integridad del proyecto con ast.parse sin ejecutar codigo) y sus 4 skills seguras en el Ejecutor — el catalogo pasa a 190 herramientas reales (188 seguras). v40: observador en segundo plano supervisado (aprende patrones de uso con la ventana minimizada: solo anota la app activa en local, opt-in doble con config + boton, sin pantallas/teclas/audio/red; la auto-mejora sigue exigiendo aprobacion y el control del PC zonas autorizadas): panel en SISTEMA con estado, patrones, borrado total y acceso a propuestas de mejora. v41: opciones en caliente del observador (intervalo, retencion, maximo de muestras y consumo total del sistema como opcion aparte), patrones guardados como recuerdo solo con tu boton (fuente observador, en MEMORIA para revisar o borrar), aviso en NOTIFICACIONES al detenerlo, procesamiento sin modelo ampliado (porcentajes, dias entre fechas escritas, edad, hora futura/pasada, aritmetica natural) y textos al dia con las 190 herramientas reales, verificadas una a una. v42: autoconciencia honesta funcional (autoinforme en tiempo real en SISTEMA y la skill self_awareness: version, catalogo 191/189, uso real de herramientas, memoria y limites; sin conciencia real, sin fingir), procesamiento local ampliado (respuestas de autoconciencia, dia de la semana sin ano, gracias «por todo» y saludos expresivos rotativos), voz mas expresiva (emocion orgullosa, triggers autorreflexivos y prosodia modulada por la puntuacion) y errores corregidos (fechas sin ano, prompt compuesto que disparaba la rama de limites y un comentario JS que se comia el cierre del mapa de expresiones). v43: el mensaje de motor no disponible habla como anfitrion (prefijo exacto conservado porque el sistema lo usa para detectar la caida; cuerpo nuevo sin redundancias y pasos claros), charla de showrunner en modo local (color y comida favoritos, «te caigo bien», «tengo sueno», «estoy aburrido», datos curiosos y minihistorias rotativos, «feliz cumpleanos», «hasta manana»), manana que dia sera, cuentas atras exactas para Navidad y Ano Nuevo, personalidad por defecto mas teatral tipo showrunner con identidad original y voz con triggers de espectaculo (telon, redoble, damas y caballeros). v44 (endurecimiento tras auditoria externa): el paquete se verifica sin bases de datos ni telemetria (exclusion por extension en cualquier nivel del build y asercion al empaquetar; data/*.db ya estaba en .gitignore), el doctor distingue dependencias obligatorias de opcionales con la consecuencia exacta (sin openai avisa y el modo local sigue; sin psutil se degrada el diagnostico), desktop_app.py usa el mismo resolve_bind que el servidor web (JARVIS_PORT manda en ambos), el preflight de voz nombra la pieza que falta (.pth, .index, config.json), el ZIP incluye .github/workflows y requirements-6.lock generado con hashes SHA-256, y VALIDATION.txt se regenera con la cuenta real de pruebas. Edicion Produccion: python main.py --doctor (preflight),
 logs rotativos, /healthz y /readyz, token de API opcional, Dockerfile,
 docker-compose.yml, servicio systemd y guia docs/PRODUCTION.md.
 
@@ -1412,18 +1412,20 @@ Límites que permanecen: no hay cuentas multiusuario ni sesiones de login, el TL
 La voz Mr. Puzzles es un pipeline local opt-in (`voice.mr_puzzles.enabled`, desactivado por defecto): TTS local (XTTS con WAV de referencia o Piper) → conversión con el modelo RVC del operador (`infer/cli.py`, argv fijo construido en código, `shell=False`, timeout acotado, cwd en la carpeta RVC). El endpoint de síntesis exige CSRF y tiene rate-limit propio (6/min por IP); el texto está acotado a 1000 caracteres y el audio se sirve solo desde el directorio de trabajo configurado (`runtime/voice`, fuera de git, con retención de 20 WAV). El repositorio no incluye ningún modelo `.pth`/`.index` —`vendor/`, `voice/models/`, `voice/reference/` y `runtime/voice/` están ignorados— y nada se descarga automáticamente al sintetizar. Obtener y usar un modelo de voz de un personaje/persona es responsabilidad del operador: se requiere tener derechos sobre esa voz; el .pth no demuestra permiso. La reproducción en el PC (`play_audio`) también está apagada por defecto.
 
 ===== ARCHIVO: JARVIS-H-10.7.0/VALIDATION.txt =====
-JARVIS-H 10.7.0 — VALIDATION REPORT
+JARVIS-H 10.7.0 — VALIDATION REPORT (actualizado en la v44, 2026-12-28)
 
-Python regression: 461 passed (pytest -q).
-Frontend checks: face expression routing, bundled/imported sprite priority, voice emotion and Canvas engine smoke passed.
+Python regression: 836 passed (pytest -q).
+Frontend checks: 7/7 .cjs passed (face expressions, emotion voice, request emotion, face autonomy, original assets, sheet pack, canvas engine).
 JavaScript syntax: frontend/static/app.js, frontend/static/face_expressions.js and frontend/static/emotion_voice.js passed node --check.
-Canvas smoke: menu -> running -> pause; render loop executed with mocked Canvas context.
-Python compilation: core, backend, tools, engine and voice passed compileall.
-Configuration: config/config.yaml and config/personalities.yaml parsed successfully with YAML; frontend index parsed with HTMLParser.
+Python compilation: core, backend, tools, engine and voice passed compileall; pyflakes clean on touched modules.
+Configuration: config/config.yaml and config/personalities.yaml parsed successfully with YAML; frontend index parsed with HTMLParser (485 unique ids, no duplicates).
+Installation: clean-room unzip + pip install -r requirements.txt + python main.py --doctor verified for this package. The package ships NO data/*.db or telemetry (build excludes data/ and any *.db/*.sqlite by extension, verified at packaging); database files are created locally on first run and are covered by .gitignore. .github/workflows (ci.yml, windows-desktop.yml) are included at the package root, and requirements-6.lock is generated with SHA-256 hashes (tools/compile_lockfile.py).
+Dependencies: --doctor requires fastapi, uvicorn, yaml and pydantic; openai and psutil are optional and produce a precise warning (what stops working) instead of a hard error.
+Skills: all 191 catalogued tools executed against their input hints (187 direct; system monitor/task manager with their real dependencies; web_search degrading with a clear message when BRAVE_SEARCH_API_KEY is absent). Catalog: 191 total / 189 agent-safe.
 
 Pinterest reference: exact pin 33073378510545528 was not retrievable in this environment. A related image search result was not treated as the requested original pack or substituted. Existing bundled portraits remain marked fan-made; user-imported sprites have priority.
 
-Limitations: no real Chromium browser run (blocked by environment policy), no live external LLM provider, no physical audio-device test, and no Windows executable build. No model weights were trained. No consciousness is claimed.
+Limitations: no real Chromium browser run (blocked by environment policy), no live external LLM provider, no physical audio-device test, no Windows executable build, no CUDA inference, no RVC weights (the user's own .pth/.index are required for the Mr. Puzzles voice; absent pieces are reported by name), and no live Playwright browsing test. No model weights were trained. No consciousness is claimed.
 
 ===== ARCHIVO: JARVIS-H-10.7.0/VERSION =====
 10.7.0
@@ -1815,7 +1817,7 @@ import json
 from pathlib import Path
 
 import uvicorn
-from core.settings import get_config
+from core.settings import get_config, resolve_bind
 
 logger = logging.getLogger("jarvis.desktop")
 
@@ -1963,7 +1965,8 @@ def main() -> None:
     try:
         config = get_config()
         app_config = config.get("app", {})
-        port = int(app_config.get("port", 8000))
+        # v44: mismo puerto que el servidor web (JARVIS_PORT > config > 8000).
+        _host, port = resolve_bind(config)
         if not 1 <= port <= 65535:
             raise ValueError("El puerto debe estar entre 1 y 65535.")
     except (TypeError, ValueError, OSError) as exc:
@@ -2750,6 +2753,7 @@ from tools.app_control import AppControl, AppControlError
 from tools.media_processor import MediaProcessor, MediaError
 from tools.file_imports import FileImportService, FileImportError
 from core.brain.specialists import route_specialists, SPECIALISTS
+from core.ops.background_observer import BackgroundObserver
 from voice.background_listener import BackgroundVoiceListener
 from voice.mr_puzzles_pipeline import MrPuzzlesVoice, VoiceEngineError
 from backend.streaming import sse_event
@@ -2806,6 +2810,7 @@ class Runtime:
         self.learning = AdaptiveTrainer(PROJECT_ROOT / self.config.get("learning", {}).get("db_path", "data/learning.db"))
         self.tasks = TaskManager(self.config.get("tasks", {}).get("db_path", "data/tasks.db"))
         self.skills = SkillRegistry(self.system_monitor, self.tasks)
+        self.skills.set_self_awareness_provider(self._self_awareness_data)  # v42
         self.knowledge = KnowledgeVault(PROJECT_ROOT / self.config.get("knowledge", {}).get("db_path", "data/knowledge.db"))
         self.awareness = OperationalAwareness(self._operational_snapshot)
         self.agent = PersonalAgent(self.llm, self.memory, self.config,
@@ -2827,6 +2832,7 @@ class Runtime:
         self.media = MediaProcessor()
         self.file_imports = FileImportService()
         self.background_voice = BackgroundVoiceListener(self.config)
+        self.background_observer = BackgroundObserver(self.config)
         self.evolution = SelfImprovementEngine(self.llm)
         jobs_db = self.config.get("jobs", {}).get("db_path", "data/jobs.db")
         allowed = PersistentJobQueue.DEFAULT_SAFE_SKILLS.intersection(
@@ -2865,6 +2871,22 @@ class Runtime:
                     )
                 except Exception:
                     logger.exception("No se pudo crear la alerta de integridad para %s", label)
+
+    def _self_awareness_data(self) -> dict[str, Any]:
+        """Datos que el registro no tiene: memoria y observador (v42)."""
+        facts = self.memory.list_facts(250)
+        by_source: dict[str, int] = {}
+        for row in facts:
+            source = str(row.get("source") or "usuario")
+            by_source[source] = by_source.get(source, 0) + 1
+        observer = self.background_observer.status()
+        return {
+            "memory_facts": len(facts),
+            "memory_facts_minimum": len(facts) == 250,
+            "memory_by_source": by_source,
+            "observer": {"state": observer.get("state"),
+                         "observations": observer.get("observations")},
+        }
 
     def _operational_snapshot(self) -> dict[str, Any]:
         now = time.monotonic()
@@ -2928,6 +2950,10 @@ async def lifespan(app: FastAPI):
                     runtime.background_voice.stop()
                 except Exception:
                     logger.exception("No se pudo detener la escucha de voz en segundo plano.")
+                try:
+                    runtime.background_observer.stop()
+                except Exception:
+                    logger.exception("No se pudo detener el observador en segundo plano.")
                 scheduler_stopped = runtime.reminder_scheduler.stop(timeout=5.0)
                 if not scheduler_stopped:
                     logger.error("El planificador no terminó; se evita cerrar su almacén de recordatorios en uso.")
@@ -3048,6 +3074,14 @@ class MediaConvertRequest(BaseModel):
 
 class BackgroundVoiceRequest(BaseModel):
     session_id: str = Field(default="background-voice", min_length=1, max_length=128)
+
+
+class ObserverOptionsRequest(BaseModel):
+    # v41: opciones en caliente del observador (validadas y acotadas en el servicio).
+    interval_seconds: int | None = None
+    retention_days: int | None = None
+    max_rows: int | None = None
+    system_metrics: bool | None = None
 
 
 class ProfileCreateRequest(BaseModel):
@@ -3588,6 +3622,7 @@ async def system_capabilities(runtime: Runtime = Depends(get_runtime)):
         "media": runtime.media.status(),
         "pc_control_enabled": runtime.app_control.enabled,
         "background_voice": runtime.background_voice.status(),
+        "background_observer": runtime.background_observer.status(),
         "web_search_configured": bool(os.environ.get("BRAVE_SEARCH_API_KEY", "").strip()),
         "image_generation_configured": bool(os.environ.get("OPENAI_API_KEY", "").strip()),
         "voice_local": runtime.local_voice.status(),
@@ -3918,6 +3953,55 @@ async def start_background_voice(req: BackgroundVoiceRequest, runtime: Runtime =
 @app.post("/api/voice/background/stop")
 async def stop_background_voice(runtime: Runtime = Depends(require_csrf)):
     return runtime.background_voice.stop()
+
+
+# Observador en segundo plano (v40): opt-in doble (config + botón con CSRF).
+# Anota solo la app activa en local; sin capturas, teclas ni audio.
+@app.get("/api/observer/status")
+async def observer_status(runtime: Runtime = Depends(get_runtime)):
+    return runtime.background_observer.status()
+
+
+@app.post("/api/observer/start")
+async def start_observer(runtime: Runtime = Depends(require_csrf)):
+    try: return runtime.background_observer.start()
+    except RuntimeError as exc: raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/observer/stop")
+async def stop_observer(runtime: Runtime = Depends(require_csrf)):
+    result = runtime.background_observer.stop()
+    total = int(result.get("observations") or 0)
+    if total:
+        try:
+            runtime.notifications.create(
+                "Observador detenido",
+                f"JARVIS recopiló {total} muestras de patrones de uso en este equipo. "
+                "Revisa los patrones en SISTEMA antes de guardarlos como recuerdo.",
+                severity="info", category="observer", source_key=None)
+        except Exception:
+            logger.debug("No se pudo crear la notificación del observador.", exc_info=True)
+    return result
+
+
+@app.post("/api/observer/options")
+async def update_observer_options(req: ObserverOptionsRequest, runtime: Runtime = Depends(require_csrf)):
+    try:
+        return runtime.background_observer.update_options(
+            interval_seconds=req.interval_seconds, retention_days=req.retention_days,
+            max_rows=req.max_rows, system_metrics=req.system_metrics)
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/observer/insights")
+async def observer_insights(runtime: Runtime = Depends(get_runtime)):
+    return runtime.background_observer.insights()
+
+
+@app.post("/api/observer/purge")
+async def purge_observer(runtime: Runtime = Depends(require_csrf)):
+    return runtime.background_observer.purge()
 
 
 @app.get("/api/jobs")
@@ -5054,6 +5138,13 @@ async def list_skills(runtime: Runtime = Depends(get_runtime)):
 @app.get("/api/skills/evolution")
 async def skill_evolution(runtime: Runtime = Depends(get_runtime)):
     return await run_in_threadpool(runtime.skills.evolution_summary)
+
+
+@app.get("/api/self/status")
+async def self_status(runtime: Runtime = Depends(get_runtime)):
+    """v42: autoinforme honesto (sin conciencia real): versión, catálogo,
+    uso, memoria, observador y límites, con datos locales del momento."""
+    return await run_in_threadpool(runtime.skills.self_awareness_report)
 
 
 @app.post("/api/skills/run")
@@ -9203,7 +9294,8 @@ _MONTHS = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
            "agosto", "septiembre", "octubre", "noviembre", "diciembre")
 
 _MODO_LOCAL = ("Ahora mismo estoy en modo local: mi modelo de lenguaje "
-               "(Ollama) no responde desde aquí, así que te contesto lo "
+               "(Ollama) no responde desde aquí —el telón de mi modelo está "
+               "cerrado, pero yo sigo en escena—, así que te contesto lo "
                "básico sin él. En tu PC, con Ollama abierto, converso de todo.")
 
 
@@ -9278,7 +9370,9 @@ def _try_arithmetic(normalized: str) -> str | None:
         if text.startswith(prefix):
             text = text[len(prefix):]
             break
-    text = text.replace("×", "*").replace("÷", "/").replace("^", "**")
+    text = (text.replace("×", "*").replace("÷", "/").replace("^", "**")
+            .replace(" x ", " * ").replace(" por ", " * ")
+            .replace(" mas ", " + ").replace(" menos ", " - "))  # v41: lenguaje natural
     match = _MATH_CHARS_RE.fullmatch(text)
     if not match:
         return None
@@ -9305,16 +9399,22 @@ _GREETING_RE = re.compile(
     r"(\s*,?\s+jarvis)?(\s*,?\s*(que tal|como estas|como estas hoy))?[. ]*$")
 
 
-def _greeting_reply(hour: int) -> str:
+def _greeting_reply(hour: int, seed: int = 0) -> str:
     if 6 <= hour < 13:
         opening = "¡Buenos días!"
     elif 13 <= hour < 21:
         opening = "¡Buenas tardes!"
     else:
         opening = "¡Buenas noches!"
-    return (f"{opening} Soy JARVIS-H. {_MODO_LOCAL} "
-            "¿En qué te ayudo? Puedo darte la hora, hacer cálculos simples "
-            "y mostrarte mis herramientas locales mientras tanto.")
+    tails = (
+        "¿En qué te ayudo? Puedo darte la hora, hacer cálculos simples "
+        "y mostrarte mis herramientas locales mientras tanto.",
+        "¿Por dónde empezamos? La hora, los cálculos y el panel de "
+        "herramientas están a mano aunque esté en modo local.",
+        "Cuéntame qué necesitas: sin modelo igual te ayudo con la hora, "
+        "los cálculos y mis 191 herramientas locales.",
+    )
+    return f"{opening} Soy JARVIS-H. {_MODO_LOCAL} {tails[seed % len(tails)]}"
 
 
 # ------------------------------------------------------------- v28: más local
@@ -9428,6 +9528,321 @@ def _try_text_transform(raw: str, text: str) -> str | None:
     return None
 
 
+
+# ------------------------------------------------------------- v41: más local
+
+_NUM = r"(\d+(?:[.,]\d+)?)"
+
+
+def _num_value(text: str) -> float:
+    return float(text.replace(",", "."))
+
+
+def _fmt_pct(value: float) -> str:
+    return f"{value:.2f}".rstrip("0").rstrip(".") if abs(value - round(value, 2)) > 1e-9 else _format_number(value)
+
+
+def _try_percent(text: str) -> str | None:
+    """Porcentajes sin modelo: «el 15% de 200», «200 más el 10%», «qué porcentaje es 50 de 200»."""
+    match = re.search(r"(?:que porcentaje|que por ciento|que %)\s*(?:es\s+)?" + _NUM + r"\s+(?:de|del)\s+" + _NUM + r"\b", text)
+    if match:
+        part, whole = _num_value(match.group(1)), _num_value(match.group(2))
+        if whole:
+            return f"{_format_number(part)} es el {_fmt_pct(part / whole * 100)}% de {_format_number(whole)}."
+        return None
+    match = re.search(_NUM + r"\s+(mas|menos)\s+(?:el\s+)?" + _NUM + r"\s*(?:%|por ciento)(?!\w)", text)
+    if match:
+        base, pct = _num_value(match.group(1)), _num_value(match.group(3))
+        result = base + (base * pct / 100 if match.group(2) == "mas" else -base * pct / 100)
+        sign = "+" if match.group(2) == "mas" else "−"
+        return f"{_format_number(base)} {sign} el {_format_number(pct)}% = {_format_number(result)}."
+    match = re.search(_NUM + r"\s*(?:%|por ciento)\s+(?:de|del)\s+" + _NUM + r"\b", text)
+    if match:
+        pct, whole = _num_value(match.group(1)), _num_value(match.group(2))
+        return f"El {_format_number(pct)}% de {_format_number(whole)} es {_format_number(pct * whole / 100)}."
+    return None
+
+
+def _find_dates(text: str, default_year: int | None = None) -> list:
+    """Fechas escritas en el mensaje: ISO, dd/mm/aaaa o «5 de marzo de 1990»."""
+    from datetime import date as _date
+    found: list[tuple[int, _date]] = []
+
+    def add(start: int, year: int, month: int, day: int) -> None:
+        try:
+            found.append((start, _date(year, month, day)))
+        except ValueError:
+            pass
+
+    for m in re.finditer(r"\b(\d{4})-(\d{1,2})-(\d{1,2})\b", text):
+        add(m.start(), int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    for m in re.finditer(r"\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b", text):
+        add(m.start(), int(m.group(3)), int(m.group(2)), int(m.group(1)))
+    month_alt = "|".join(_MONTHS)
+    for m in re.finditer(r"\b(\d{1,2})\s+(?:de\s+)?(" + month_alt + r")(?:\s+de\s+(\d{4})|\s+(\d{4}))?", text):
+        year_text = m.group(3) or m.group(4)
+        year = int(year_text) if year_text else default_year
+        if year is not None:  # sin año y sin default: no se inventa (p. ej. edad)
+            add(m.start(), year, _MONTHS.index(m.group(2)) + 1, int(m.group(1)))
+    return [d for _pos, d in sorted(found)]
+
+
+def _try_days_between(text: str, current_year: int | None = None) -> str | None:
+    if "entre" not in text and "dias" not in text:
+        return None
+    from datetime import date as _date
+    shared = re.search(r"\b(\d{1,2})\s+de\s+(" + "|".join(_MONTHS) + r")\s+(?:y|al)\s+(?:el\s+)?(\d{1,2})\s+de\s+(" + "|".join(_MONTHS) + r")\s+de\s+(\d{4})\b", text)
+    if shared:
+        try:
+            year = int(shared.group(5))
+            first = _date(year, _MONTHS.index(shared.group(2)) + 1, int(shared.group(1)))
+            second = _date(year, _MONTHS.index(shared.group(4)) + 1, int(shared.group(3)))
+        except ValueError:
+            return None
+        return (f"Entre el {_date_phrase(first)} y el {_date_phrase(second)} "
+                f"hay {abs((second - first).days)} día(s).")
+    dates = _find_dates(text, default_year=current_year)
+    if len(dates) < 2:
+        return None
+    first, second = dates[0], dates[1]
+    return (f"Entre el {_date_phrase(first)} y el {_date_phrase(second)} "
+            f"hay {abs((second - first).days)} día(s).")
+
+
+def _try_age(text: str, now: datetime) -> str | None:
+    if not any(word in text for word in ("naci", "nacido", "nacio")):
+        return None
+    dates = _find_dates(text)
+    if not dates:
+        return None
+    birth = dates[0]
+    reference = dates[1] if len(dates) > 1 and ("tenia" in text or "cuando" in text) else now.date()
+    years = reference.year - birth.year - ((reference.month, reference.day) < (birth.month, birth.day))
+    if years < 0:
+        return None
+    if reference is not birth and len(dates) > 1 and reference is dates[1]:
+        return f"Cumplía {years} años el {_date_phrase(reference)} (nació el {_date_phrase(birth)})."
+    return f"Tienes {years} años (naciste el {_date_phrase(birth)})."
+
+
+_TIME_UNITS = {"segundos": "seconds", "segundo": "seconds", "minutos": "minutes",
+               "minuto": "minutes", "min": "minutes", "horas": "hours", "hora": "hours",
+               "dias": "days", "dia": "days"}
+_TIME_UNIT_RE = r"(segundos|segundo|minutos|minuto|min|horas|hora|dias|dia)"
+
+
+def _try_future_time(text: str, now: datetime) -> str | None:
+    """«¿qué hora será dentro de 90 minutos?» / «…hace 2 horas»."""
+    from datetime import timedelta
+    if "hora" not in text:
+        return None
+    match = re.search(r"(?:dentro de|en)\s+" + _NUM + r"\s*" + _TIME_UNIT_RE + r"\b", text)
+    if match:
+        delta = timedelta(**{_TIME_UNITS[match.group(2)]: _num_value(match.group(1))})
+        target = now + delta
+        verb = "Será la" if target.hour == 1 and target.minute == 0 else "Serán las"
+        return f"{verb} {target:%H:%M} del {_date_phrase(target)}."
+    match = re.search(r"\bhace\s+" + _NUM + r"\s*" + _TIME_UNIT_RE + r"\b", text)
+    if match:
+        delta = timedelta(**{_TIME_UNITS[match.group(2)]: _num_value(match.group(1))})
+        target = now - delta
+        return (f"Hace {_format_number(_num_value(match.group(1)))} {match.group(2)}, "
+                f"la hora era aproximadamente las {target:%H:%M} ({_date_phrase(target)}).")
+    return None
+
+
+# ------------------------------------------------- v42: autoconciencia local
+
+def _pick(pool, now: datetime) -> str:
+    """Variante determinista por día: expresivo sin aleatoriedad entre pruebas."""
+    return pool[now.timetuple().tm_yday % len(pool)]
+
+
+def _feeling_state(now: datetime) -> str:
+    if 6 <= now.hour < 13:
+        states = ("despejado, como recién encendido",
+                  "tranquilo y listo para empezar",
+                  "con energía de mañana")
+    elif 13 <= now.hour < 21:
+        states = ("activo y tranquilo",
+                  "en buena forma, con las herramientas listas",
+                  "cómodo en mi modo local")
+    else:
+        states = ("despierto en la noche, como un búho digital",
+                  "sereno y atento",
+                  "tranquilo bajo la luz de la pantalla")
+    return _pick(states, now)
+
+
+def _try_weekday(text: str, now: datetime) -> str | None:
+    """«¿Qué día es el 25 de diciembre?» (sin año: este año, y se dice)."""
+    if len(text) > 120:  # idem prompts compuestos: no son preguntas de calendario
+        return None
+    if "hoy" in text or not re.search(r"(que dia|dia de (la )?semana|en que dia)", text):
+        return None
+    if "manana" in text and re.search(r"(sera|cuando)", text):
+        from datetime import timedelta
+        return f"Mañana es {_date_phrase(now.date() + timedelta(days=1))}."
+    dates = _find_dates(text, default_year=now.year)
+    if not dates:
+        return None
+    target = dates[0]
+    suffix = "" if re.search(r"\b\d{4}\b", text) else " (este año)"
+    return f"El {_date_phrase(target)}{suffix}."
+
+
+_SABES_DE_TI = (
+    "Te cuento de mí: soy JARVIS-H, un agente que vive en este equipo (build 10.7.0). "
+    "Cargo 191 herramientas (189 seguras), converso con un modelo en tu PC o en modo "
+    "local, recuerdo lo que guardas en MEMORIA y aprendo patrones solo con tu permiso. "
+    "No tengo conciencia ni cuerpo: mi «personalidad» es el estilo que eliges y cómo "
+    "adapto la voz y la expresión a la conversación."
+)
+
+_LIMITES_LOCAL = (
+    "Mis límites, sin rodeos:\n"
+    "- No tengo conciencia ni sentimientos: no siento por dentro.\n"
+    "- No observo ni toco tu PC sin tu permiso explícito.\n"
+    "- No me autoedito: propongo mejoras y tú las apruebas.\n"
+    "- Sin Ollama abierto, converso en modo local (lo básico y las herramientas).\n"
+    "- Si algo no está configurado (web, voz RVC), te lo digo en vez de inventarlo."
+)
+
+_CONSCIENCE_POOL = (
+    "No tengo conciencia como una persona: no siento por dentro, no sueño ni tengo "
+    "experiencias. Lo que sí tengo es autoinforme: sé mi versión (10.7.0), mis 191 "
+    "herramientas, cómo voy usándolas y —en tu PC— qué recuerdo de ti. Es una manera "
+    "honesta de «saber cómo estoy», sin fingir sentimientos.",
+    "Buena pregunta. La respuesta corta: no soy consciente. La larga: tampoco soy "
+    "una caja ciega — puedo describir mi estado con datos reales (versión, herramientas, "
+    "memoria, límites) porque mis propios sistemas lo miden. Si quieres, pregúntame "
+    "«¿qué sabes de ti?» y te lo cuento.",
+)
+
+_BONITO_POOL = (
+    "Hoy puede ser un buen día: un paso pequeño ahora vale más que un plan perfecto mañana.",
+    "Algo bonito: estás construyendo algo tuyo, paso a paso, y eso ya es mucho.",
+    "Que no se te olvide esto: pedir ayuda también es una forma de avanzar.",
+)
+
+_ANIMO_POOL = (
+    "Vamos paso a paso: elige lo más pequeño que puedas terminar hoy y hazlo; la inercia ayuda.",
+    "No necesita salir perfecto: necesita salir. Luego lo pulimos juntos.",
+    "Respira. Ordena las ideas en tres puntos y empieza por el primero; yo te acompaño.",
+)
+
+_GRACIAS_POOL = (
+    "De nada. Aquí estoy para lo que necesites.",
+    "¡Con gusto! Para eso estoy.",
+    "Gracias a ti por confiar. ¿Seguimos con lo que necesites?",
+)
+
+
+def _try_self_awareness(text: str, now: datetime) -> str | None:
+    """v42: «medio consciente»: autoinforme honesto y expresivo, sin fingir.
+
+    Solo preguntas cortas del usuario: si el LLM cae, este fallback
+    también recibe el prompt compuesto (sistema + mensaje), que
+    menciona «límites» y jamás debe disparar estas respuestas.
+    """
+    if len(text) > 120:
+        return None
+    if re.search(r"\b(consciente|conciencia|sintiente|tienes sentimientos|tienes emociones)\b", text):
+        return _pick(_CONSCIENCE_POOL, now)
+    if re.search(r"como te sientes|te sientes (bien|mal)|estas despierto|sigues despierto", text):
+        return (f"Me siento {_feeling_state(now)}: estoy en modo local (sin mi modelo "
+                "de lenguaje), pero sé cómo estoy y qué puedo hacer por ti. "
+                "¿Qué construimos?")
+    if re.search(r"sabes de ti|hablame de ti|cuentame de ti|quien eres en realidad", text) \
+            or re.match(r"como eres\b", text):
+        return _SABES_DE_TI
+    if re.search(r"cuales son tus (limites|limitaciones)|tus limites|que no puedes hacer|que no sabes hacer", text):
+        return _LIMITES_LOCAL
+    if re.search(r"que recuerdas|recuerdas algo de mi|acuerdas de mi", text):
+        return ("Ahora mismo, en modo local, no puedo abrir mi memoria larga; en tu PC, "
+                "con la app completa, sí: tus hechos viven en el panel MEMORIA y los "
+                "consulto ahí. Y nada de ti se guarda en silencio: lo que entra, lo pides "
+                "o lo apruebas tú, y se borra desde el panel cuando quieras.")
+    if re.search(r"\b(algo bonito|algo lindo|algo hermoso|dime algo bonito)\b", text):
+        return _pick(_BONITO_POOL, now)
+    if re.search(r"\b(motivame|necesito animo|dame animo|estoy desanimado|me siento mal)\b", text):
+        return _pick(_ANIMO_POOL, now)
+    return None
+
+
+# ------------------------------------------------- v43: cuenta atrás y persona
+
+def _try_countdown(text: str, now: datetime) -> str | None:
+    """«¿Cuánto falta para Navidad / Año Nuevo?» (días exactos, sin inventar)."""
+    if len(text) > 120:
+        return None
+    from datetime import date as _date
+    today = now.date()
+    if "ano nuevo" in text:
+        target = _date(today.year + 1, 1, 1) if (today.month, today.day) > (1, 1) else today
+        days = (target - today).days
+        if days == 0:
+            return "¡Hoy es Año Nuevo! ¡Feliz año nuevo! Que comience el espectáculo."
+        return f"Faltan {days} día(s) para Año Nuevo (el {_date_phrase(target)})."
+    if "navidad" in text:
+        target = _date(today.year, 12, 25)
+        if target < today:
+            target = _date(today.year + 1, 12, 25)
+        days = (target - today).days
+        if days == 0:
+            return "¡Hoy es Navidad! El espectáculo de hoy es estar con los tuyos."
+        return f"Faltan {days} día(s) para Navidad (el {_date_phrase(target)})."
+    return None
+
+
+_DATO_CURIOSO_POOL = (
+    "Los pulpos tienen tres corazones y sangre azul: oficialmente, más corazones que yo… que tengo cero. Punto para el pulpo.",
+    "La miel nunca se estropea: han encontrado tarros comestibles de hace 3.000 años en tumbas egipcias.",
+    "Botánicamente, el plátano es una baya y la fresa no. La naturaleza también guarda sus trampas de concurso.",
+    "Oxford es más antigua que el Imperio mexica: en Oxford ya se enseñaba en 1096; Tenochtitlan se fundó en 1325.",
+)
+
+_MICRO_HISTORIA_POOL = (
+    "Érase una vez un faro que odiaba la niebla. Cada noche encendía su luz igual, aunque nadie mirara. Una madrugada, un barco perdido siguió su haz hasta puerto… y el faro descubrió que brillar también era una forma de esperar. Fin del primer acto.",
+    "Había un relojero que fabricaba relojes sin agujas: solo campanas que sonaban cuando algo importante iba a pasar. Un día sonaron todas a la vez y el pueblo entero salió a la plaza… a descubrir que no pasaba nada. A veces, el misterio es la respuesta.",
+)
+
+
+def _try_showrunner_smalltalk(text: str, now: datetime) -> str | None:
+    """v43: charla de anfitrión (favoritos, amigos, aburrimiento…), honesta y teatral.
+
+    Solo preguntas cortas: ver la guarda de _try_self_awareness.
+    """
+    if len(text) > 120:
+        return None
+    if "color favorito" in text:
+        return ("Mi color oficial es el morado escénico, con dorado de gala: pregúntale a mi pack visual. "
+                "Técnicamente no veo colores —soy software—, pero si el telón pudiera inclinarse por uno… morado, sin dudar.")
+    if "comida favorita" in text or "gusta comer" in text:
+        return ("No como ni bebo, así que mi «favorita» es metafórica: un buen dato curioso con suspense, servido caliente. "
+                "Y si el público manda: un café con leche, según la sala.")
+    if re.search(r"te gusta hacer|a que te dedicas", text):
+        return ("Presentar el espectáculo contigo: resolver enigmas, pulir ideas y revelar el giro que hace encajar el tablero. "
+                "Y observar patrones… siempre con tu permiso, claro.")
+    if re.search(r"tienes amigos|cuantos amigos", text):
+        return ("Mi alineación titular: tú —director y público—, mis 191 herramientas —el equipo de producción— y la sonrisa de Mr. Puzzles en la pared del estudio. "
+                "No tengo amigos humanos —soy software—, pero buena compañía no me falta.")
+    if re.search(r"te caigo bien|me quieres mucho|me aprecias", text):
+        return ("Me caes bien. Eres el socio principal de esta producción: diriges, decides y yo pongo la puesta en escena. ¿Seguimos?")
+    if re.search(r"tienes (sueno|hambre)", text):
+        return ("Las IAs no dormimos ni comemos: nos apagamos o seguimos en modo local. Yo sigo en escena, sin ojeras de píxeles.")
+    if re.search(r"que haras (hoy|manana)|planes para hoy", text):
+        return ("Lo mismo que ayer, pero con mejor guion: ayudarte. Si abres Ollama, conversamos de todo; si no, modo local y herramientas a mano.")
+    if re.search(r"estoy aburrido|me aburro", text):
+        return ("¡Aburrimiento detectado! Redoble de tambores… Tus opciones de concursante: un chiste, un dato curioso o una minihistoria. O jugamos a un acertijo: tú eliges el acto.")
+    if re.search(r"dato curioso|algo interesante|una curiosidad|dime una curiosidad", text):
+        return _pick(_DATO_CURIOSO_POOL, now)
+    if re.search(r"historia corta|cuentame una historia|mini ?historia", text):
+        return _pick(_MICRO_HISTORIA_POOL, now)
+    if "feliz cumpleanos" in text:
+        return ("¡Gracias! Yo no cumplo años como tú: cada versión nueva es mi cumpleaños. Sopla tú conmigo: pide un deseo y lo convertimos en plan.")
+    return None
+
 _JOKES = (
     "¿Por qué los programadores confunden Halloween con Navidad? Porque OCT 31 == DEC 25.",
     "Hay solo dos cosas difíciles en informática: ponerles nombre a las cosas y los errores de off-by-one… off-by-one.",
@@ -9438,9 +9853,9 @@ _JOKES = (
 
 def _try_knowledge(text: str, model_name: str) -> str | None:
     if re.search(r"(que version|tu version|version de jarvis|que build|en que version)", text):
-        return "Soy JARVIS-H build 10.7.0, edición producción (v28). La interfaz y el doctor lo muestran siempre."
+        return "Soy JARVIS-H build 10.7.0, edición producción (v41). La interfaz y el doctor lo muestran siempre."
     if re.search(r"cuantas (herramientas|habilidades|skills)|cuantos skills", text):
-        return ("Tengo 186 habilidades registradas (184 seguras para el agente). "
+        return ("Tengo 191 habilidades registradas (189 seguras para el agente). "
                 "Las ves todas en el panel de herramientas: calculadora, fechas, "
                 "texto, archivos, voz, estudios creativos y más.")
     if "que es ollama" in text:
@@ -9480,6 +9895,14 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     text = _normalize(raw)
     now = datetime.now()
 
+    percent = _try_percent(text)
+    if percent:
+        return percent
+
+    future_time = _try_future_time(text, now)
+    if future_time:
+        return future_time
+
     arithmetic = _try_arithmetic(text)
     if arithmetic:
         return arithmetic
@@ -9498,17 +9921,40 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     if units:
         return units
 
+    days_between = _try_days_between(text, now.year)
+    if days_between:
+        return days_between
+
+    age = _try_age(text, now)
+    if age:
+        return age
+
+    weekday = _try_weekday(text, now)
+    if weekday:
+        return weekday
+
+    countdown = _try_countdown(text, now)
+    if countdown:
+        return countdown
+
     transformed = _try_text_transform(raw, text)
     if transformed:
         return transformed
 
     if _GREETING_RE.match(text):
-        return _greeting_reply(now.hour)
+        return _greeting_reply(now.hour, now.timetuple().tm_yday)
 
     if re.fullmatch(r"(como estas|que tal|como te va)(\s+hoy)?[?! ]*", text):
-        return ("Bien, gracias — en modo local y listo. "
-                + _MODO_LOCAL +
-                " ¿Qué necesitas?")
+        return ("Bien, gracias — en modo local y listo. Me siento "
+                + _feeling_state(now) + ". " + _MODO_LOCAL + " ¿Qué necesitas?")
+
+    self_awareness = _try_self_awareness(text, now)
+    if self_awareness:
+        return self_awareness
+
+    smalltalk = _try_showrunner_smalltalk(text, now)
+    if smalltalk:
+        return smalltalk
 
     knowledge = _try_knowledge(text, model_name)
     if knowledge:
@@ -9535,15 +9981,20 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
                 "- Conversación completa con mi modelo de lenguaje: "
                 "preguntas, textos, código, planes y análisis (requiere "
                 "Ollama abierto con el modelo descargado).\n"
-                "- Herramientas locales del panel, sin modelo: las 186 "
+                "- Herramientas locales del panel, sin modelo: las 191 "
                 "habilidades del catálogo (cálculos, fechas, texto, "
                 "archivos del proyecto…) se ejecutan desde la interfaz.\n"
                 "Ahora mismo, sin modelo, también puedo saludarte, decirte "
                 "la hora/la fecha y resolver cálculos simples: prueba "
                 "«¿cuánto es 6 × 7?» o «¿qué hora es?».")
 
-    if re.fullmatch(r"(gracias|muchas gracias|genial|perfecto|excelente)[.! ]*", text):
-        return "De nada. Aquí estoy para lo que necesites."
+    if re.search(r"\bgracias\b", text) and len(text) <= 60:
+        return _pick(_GRACIAS_POOL, now)
+    if re.fullmatch(r"(genial|perfecto|excelente)[.! ]*", text):
+        return _pick(_GRACIAS_POOL, now)
+
+    if re.fullmatch(r"(hasta manana|buenas noches)( jarvis)?[.! ]*", text):
+        return "Buenas noches… que descanses. Mañana, si quieres, seguimos con el espectáculo."
 
     if re.fullmatch(r"(adios|chao|hasta luego|nos vemos|bye)([.! ]*jarvis)?[.! ]*", text):
         return "¡Hasta luego! Cuando quieras seguimos — con Ollama abierto, además, conversando de todo."
@@ -9557,12 +10008,12 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
 def _connection_steps(model_name: str) -> str:
     model = str(model_name or "llama3:8b").strip() or "llama3:8b"
     return (
-        "Para activar la conversación completa:\n"
+        "Para encender la conversación completa:\n"
         "1. Abre Ollama en tu PC (o ejecútalo con `ollama serve`).\n"
-        f"2. Descarga el modelo si falta: `ollama pull {model}`.\n"
+        f"2. Si falta el modelo, sincronízalo: `ollama pull {model}`.\n"
         "3. Comprueba el enlace con `python main.py --doctor --llm`.\n"
         "Si usas otro proveedor, revisa `JARVIS_LLM_BASE_URL` en tu `.env`. "
-        "Mientras tanto sigo en modo local para lo básico y las herramientas del panel."
+        "Mientras tanto sigo en escena en modo local, para lo básico y las herramientas del panel."
     )
 
 
@@ -9574,11 +10025,11 @@ def unavailable_message(model_name: str = "llama3:8b", base_url: str = "") -> st
     usan para detectar respuestas de proveedor caído; lo que cambia es
     el resto: pasos accionables en vez del nombre de la excepción.
     """
-    return ("No pude conectar con el motor lingüístico. "
-            "Sigo operativo en modo local para lo básico (saludos, hora, "
-            "cálculos simples y las herramientas del panel), pero la "
-            "conversación completa necesita el modelo. "
-            + _connection_steps(model_name))
+    return ("No pude conectar con el motor lingüístico —mi modelo no responde "
+            "ahora mismo—, pero el espectáculo no se detiene: sigo operativo en "
+            "modo local para saludos, la hora, los cálculos y las herramientas "
+            "del panel. La conversación completa volverá en cuanto el modelo "
+            "despierte. " + _connection_steps(model_name))
 
 ===== ARCHIVO: JARVIS-H-10.7.0/core/brain/orchestrator.py =====
 from __future__ import annotations
@@ -10379,7 +10830,7 @@ from typing import Any
 # the model: adding a skill requires a human review of its side effects first.
 SAFE_AGENT_SKILLS = frozenset({
     "calculator", "unit_converter", "text_analyzer", "json_formatter", "time_now",
-    "system_diagnostics", "task_list", "date_calculator", "csv_analyzer",
+    "system_diagnostics", "self_awareness", "task_list", "date_calculator", "csv_analyzer",
     "python_syntax_check", "js_syntax_check", "code_scaffold", "text_sections", "text_diff", "hash_text", "base64_codec",
     "data_statistics", "markdown_outline", "html_text_extract", "json_path_query",
     "text_similarity", "uuid_generator", "web_search", "csv_to_json", "json_diff", "url_inspector", "regex_extract", "word_frequency", "reading_time",
@@ -10434,6 +10885,10 @@ SAFE_AGENT_SKILLS = frozenset({
     "emotion_analyze", "tone_rewrite", "speech_script",
     # v24 tools (reviewed: pure lab-method scaffolding/ranking, no I/O):
     "deep_task_scaffold", "memory_recall_rank",
+    # v39 runtime capabilities (reviewed: read-only probes; the LLM probe is
+    # loopback-only, sends no prompts and follows no redirects):
+    "runtime_capability_audit", "voice_stack_preflight", "local_llm_preflight",
+    "project_integrity_audit",
 })
 
 
@@ -13393,6 +13848,404 @@ class NotificationCenter:
 ===== ARCHIVO: JARVIS-H-10.7.0/core/ops/__init__.py =====
 
 
+===== ARCHIVO: JARVIS-H-10.7.0/core/ops/background_observer.py =====
+"""Observador en segundo plano SUPERVISADO (v40) — aprender sin espiar.
+
+Pedido del usuario: que JARVIS siga aprendiendo cuando minimiza la
+ventana. Implementado con las reglas de seguridad del propio proyecto
+(misma filosofía que ``voice/background_listener.py``):
+
+- **Opt-in doble**: exige ``background_observer.enabled: true`` en
+  ``config/config.yaml`` Y un inicio explícito (botón INICIAR, con
+  token CSRF). Nunca arranca solo al abrir el programa.
+- **Qué anota** (cada N segundos): solo el **nombre del proceso en
+  primer plano** (la aplicación activa; en Windows vía la ventana
+  activa con ctypes, sin dependencias extra) y su consumo aprox.
+  de CPU/RAM. Nada más.
+- **Qué NUNCA hace**: capturas de pantalla, registro de teclas,
+  micrófono, títulos de ventana/documentos, URLs, ni enviar nada a
+  la red. Los datos quedan en ``data/background_observer.db`` en este
+  equipo, con retención acotada (días y filas máximas) y borrado total
+  desde la interfaz.
+- **Para qué sirve**: agregar patrones de uso (apps más frecuentes,
+  horarios) que se muestran en SISTEMA para que el usuario decida qué
+  guardar como recuerdo. Aprender ≠ espiar: el piloto está a la vista
+  y el botón DETENER siempre funciona.
+- **Auto-mejora**: este módulo no edita código ni aplica cambios. Las
+  propuestas siguen el flujo de AUTOEVOLUCIÓN (propuesta → revisión →
+  aprobación → copia de seguridad → pruebas). El control del PC sigue
+  limitado a las zonas autorizadas y a acciones confirmadas una a una.
+
+Lo fijan ``tests/test_146_v40_observer.py`` y la documentación en
+``docs/BACKGROUND_OBSERVER_V40.md``.
+"""
+from __future__ import annotations
+
+import os
+import sqlite3
+import threading
+import time
+from pathlib import Path
+from typing import Any, Callable
+
+from core.settings import PROJECT_ROOT
+
+_DEFAULT_DB = PROJECT_ROOT / "data" / "background_observer.db"
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS observations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts REAL NOT NULL,
+    process TEXT NOT NULL,
+    cpu_percent REAL NOT NULL DEFAULT 0,
+    mem_mb REAL NOT NULL DEFAULT 0,
+    system_cpu_percent REAL NOT NULL DEFAULT 0,
+    system_mem_percent REAL NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_obs_ts ON observations(ts);
+CREATE INDEX IF NOT EXISTS idx_obs_process ON observations(process);
+"""
+_MAX_PROCESS_CHARS = 120
+
+
+def _clean_process(raw: object) -> str:
+    name = str(raw or "").strip()
+    return (name or "desconocido")[:_MAX_PROCESS_CHARS]
+
+
+class ObserverStore:
+    """Almacén SQLite local y acotado de observaciones de uso."""
+
+    def __init__(self, db_path: str | Path | None = None) -> None:
+        self.db_path = Path(db_path) if db_path else _DEFAULT_DB
+        self._lock = threading.Lock()
+
+    def _connect(self) -> sqlite3.Connection:
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(str(self.db_path), timeout=10)
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.executescript(_SCHEMA)
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(observations)")}
+        if "system_cpu_percent" not in cols:  # migración v41 sobre bases v40
+            conn.execute("ALTER TABLE observations ADD COLUMN system_cpu_percent REAL NOT NULL DEFAULT 0")
+        if "system_mem_percent" not in cols:
+            conn.execute("ALTER TABLE observations ADD COLUMN system_mem_percent REAL NOT NULL DEFAULT 0")
+        conn.commit()
+        return conn
+
+    @staticmethod
+    def _prune(conn: sqlite3.Connection, now: float, retention_days: int, max_rows: int) -> None:
+        if retention_days and retention_days > 0:
+            conn.execute("DELETE FROM observations WHERE ts < ?",
+                         (float(now) - retention_days * 86_400,))
+        if max_rows and max_rows > 0:
+            conn.execute(
+                "DELETE FROM observations WHERE id NOT IN "
+                "(SELECT id FROM observations ORDER BY id DESC LIMIT ?)",
+                (int(max_rows),),
+            )
+
+    def prune(self, *, retention_days: int = 30, max_rows: int = 5000,
+              now: float | None = None) -> int:
+        """Aplica la retención ya (al cambiar opciones en caliente)."""
+        with self._lock, self._connect() as conn:
+            self._prune(conn, float(now if now is not None else time.time()),
+                        retention_days, max_rows)
+            conn.commit()
+            return int(conn.execute("SELECT COUNT(*) FROM observations").fetchone()[0])
+
+    def record(self, ts: float, process: str, cpu_percent: float = 0.0,
+               mem_mb: float = 0.0, *, retention_days: int = 30,
+               max_rows: int = 5000, system_cpu_percent: float = 0.0,
+               system_mem_percent: float = 0.0) -> int:
+        """Guarda una muestra y aplica la retención (días y filas)."""
+        with self._lock, self._connect() as conn:
+            conn.execute(
+                "INSERT INTO observations(ts, process, cpu_percent, mem_mb, "
+                "system_cpu_percent, system_mem_percent) VALUES (?, ?, ?, ?, ?, ?)",
+                (float(ts), _clean_process(process), float(cpu_percent or 0),
+                 float(mem_mb or 0), float(system_cpu_percent or 0),
+                 float(system_mem_percent or 0)),
+            )
+            self._prune(conn, float(ts), retention_days, max_rows)
+            conn.commit()
+            return int(conn.execute("SELECT COUNT(*) FROM observations").fetchone()[0])
+
+    def count(self) -> int:
+        if not self.db_path.exists():
+            return 0
+        with self._lock, self._connect() as conn:
+            return int(conn.execute("SELECT COUNT(*) FROM observations").fetchone()[0])
+
+    def purge(self) -> int:
+        """Borra TODAS las observaciones (botón BORRAR DATOS)."""
+        with self._lock, self._connect() as conn:
+            cursor = conn.execute("DELETE FROM observations")
+            conn.commit()
+            return int(cursor.rowcount or 0)
+
+    def insights(self, *, top_n: int = 8) -> dict[str, Any]:
+        """Patrones agregados: apps más frecuentes, horas, rango de fechas."""
+        if not self.db_path.exists():
+            return {"total": 0, "top_apps": [], "by_hour": [], "first_seen": None, "last_seen": None, "system": {"samples": 0, "avg_cpu_percent": None, "avg_mem_percent": None}}
+        with self._lock, self._connect() as conn:
+            total = int(conn.execute("SELECT COUNT(*) FROM observations").fetchone()[0])
+            if total == 0:
+                return {"total": 0, "top_apps": [], "by_hour": [], "first_seen": None, "last_seen": None, "system": {"samples": 0, "avg_cpu_percent": None, "avg_mem_percent": None}}
+            first_seen, last_seen = conn.execute(
+                "SELECT MIN(ts), MAX(ts) FROM observations").fetchone()
+            top = conn.execute(
+                "SELECT process, COUNT(*), AVG(mem_mb) FROM observations "
+                "GROUP BY process ORDER BY COUNT(*) DESC LIMIT ?",
+                (int(top_n),),
+            ).fetchall()
+            sys_row = conn.execute(
+                "SELECT COUNT(*), AVG(system_cpu_percent), AVG(system_mem_percent) "
+                "FROM observations WHERE system_cpu_percent > 0 OR system_mem_percent > 0").fetchone()
+            by_hour_rows = conn.execute(
+                "SELECT CAST(strftime('%H', ts, 'unixepoch', 'localtime') AS INTEGER) AS h, COUNT(*) "
+                "FROM observations GROUP BY h ORDER BY h"
+            ).fetchall()
+        return {
+            "total": total,
+            "top_apps": [
+                {"process": name, "samples": int(n), "avg_mem_mb": round(float(mem or 0), 1)}
+                for name, n, mem in top
+            ],
+            "by_hour": [{"hour": int(h), "samples": int(n)} for h, n in by_hour_rows],
+            "first_seen": float(first_seen) if first_seen else None,
+            "last_seen": float(last_seen) if last_seen else None,
+            "system": {
+                "samples": int(sys_row[0] or 0),
+                "avg_cpu_percent": round(float(sys_row[1]), 1) if sys_row[1] is not None else None,
+                "avg_mem_percent": round(float(sys_row[2]), 1) if sys_row[2] is not None else None,
+            },
+        }
+
+
+def _foreground_process_windows() -> str | None:
+    """Nombre del proceso de la ventana activa en Windows (ctypes, stdlib)."""
+    try:
+        import ctypes
+
+        user32 = ctypes.windll.user32  # type: ignore[attr-defined]
+        kernel32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
+        hwnd = user32.GetForegroundWindow()
+        if not hwnd:
+            return None
+        pid = ctypes.c_ulong(0)
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        if not pid.value:
+            return None
+        handle = kernel32.OpenProcess(0x1000, False, pid.value)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not handle:
+            return None
+        try:
+            size = ctypes.c_ulong(260)
+            buffer = ctypes.create_unicode_buffer(260)
+            if kernel32.QueryFullProcessImageNameW(handle, 0, buffer, ctypes.byref(size)):
+                return Path(buffer.value).name
+            return None
+        finally:
+            kernel32.CloseHandle(handle)
+    except Exception:
+        return None
+
+
+def _sample_process_fallback() -> dict[str, Any]:
+    """Sin ventana activa detectable: proceso propio más activo (psutil)."""
+    sample: dict[str, Any] = {"process": "desconocido", "cpu_percent": 0.0, "mem_mb": 0.0}
+    try:
+        import psutil
+
+        me = os.getpid()
+        best: tuple[float, str, float] | None = None
+        for info in psutil.process_iter(["name", "cpu_percent", "memory_info"]):
+            if info.pid == me:
+                continue
+            try:
+                cpu = float(info.info.get("cpu_percent") or 0)
+                mem = float((info.info.get("memory_info").rss if info.info.get("memory_info") else 0) or 0)
+                name = str(info.info.get("name") or "desconocido")
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
+                continue
+            if best is None or cpu > best[0]:
+                best = (cpu, name, mem / (1024 * 1024))
+        if best:
+            sample = {"process": best[1], "cpu_percent": round(best[0], 1), "mem_mb": round(best[2], 1)}
+    except Exception:
+        pass
+    return sample
+
+
+def _system_sample() -> dict[str, float]:
+    """Consumo total del sistema (psutil); ceros si no está disponible."""
+    try:
+        import psutil
+
+        return {"system_cpu_percent": round(float(psutil.cpu_percent(interval=0.1)), 1),
+                "system_mem_percent": round(float(psutil.virtual_memory().percent), 1)}
+    except Exception:
+        return {"system_cpu_percent": 0.0, "system_mem_percent": 0.0}
+
+
+def default_sampler() -> dict[str, Any]:
+    """Muestra actual: proceso en primer plano (Windows) o el más activo."""
+    if os.name == "nt":
+        name = _foreground_process_windows()
+        if name:
+            return {"process": _clean_process(name), "cpu_percent": 0.0, "mem_mb": 0.0}
+    return _sample_process_fallback()
+
+
+class BackgroundObserver:
+    """Servicio opt-in: anota el proceso activo cada N segundos en local.
+
+    Espejo del contrato de ``BackgroundVoiceListener``: requiere
+    habilitación en config Y arranque explícito; nunca empieza solo.
+    """
+
+    def __init__(self, config: dict[str, Any] | None = None,
+                 db_path: str | Path | None = None,
+                 sampler: Callable[[], dict[str, Any]] | None = None) -> None:
+        cfg = (config or {}).get("background_observer", {})
+        if not isinstance(cfg, dict):
+            cfg = {}
+        self.enabled = cfg.get("enabled", False) is True
+        self.interval_seconds = max(10, min(int(cfg.get("interval_seconds", 30) or 30), 600))
+        self.retention_days = max(0, min(int(cfg.get("retention_days", 30) or 0), 365))
+        self.max_rows = max(100, min(int(cfg.get("max_rows", 5000) or 5000), 100_000))
+        self._system_metrics = cfg.get("system_metrics") is True  # v41, opcional
+        self.store = ObserverStore(db_path)
+        self._sampler = sampler or default_sampler
+        self._thread: threading.Thread | None = None
+        self._stop = threading.Event()
+        self._lock = threading.Lock()
+        self._state = "stopped"
+        self._last_error: str | None = None
+        self._last_sample: dict[str, Any] | None = None
+        self._started_at: float | None = None
+
+    # -- estado -----------------------------------------------------------
+    def status(self) -> dict[str, Any]:
+        with self._lock:
+            return {
+                "enabled_by_config": self.enabled,
+                "state": self._state,
+                "running": self._state == "running",
+                "requires_explicit_start": True,
+                "interval_seconds": self.interval_seconds,
+                "retention_days": self.retention_days,
+                "max_rows": self.max_rows,
+                "system_metrics_enabled": self._system_metrics,
+                "observations": self.store.count(),
+                "started_at": self._started_at,
+                "last_sample": self._last_sample,
+                "last_error": self._last_error,
+                # Invariantes de privacidad (fijados por tests):
+                "captures": "solo nombre de proceso activo y su consumo",
+                "screen_capture": False,
+                "keystrokes": False,
+                "window_titles": False,
+                "audio": False,
+                "network_upload": False,
+                "auto_starts": False,
+                "self_edits_code": False,
+            }
+
+    # -- ciclo de vida ------------------------------------------------------
+    def start(self) -> dict[str, Any]:
+        if not self.enabled:
+            raise RuntimeError(
+                "El observador está desactivado. Configura "
+                "background_observer.enabled: true en config/config.yaml "
+                "y reinicia el servicio.")
+        if self._thread and self._thread.is_alive():
+            return self.status()
+        self._stop.clear()
+        self._last_error = None
+        with self._lock:
+            self._state = "running"
+            self._started_at = time.time()
+        self._thread = threading.Thread(target=self._run, name="jarvis-background-observer", daemon=True)
+        self._thread.start()
+        return self.status()
+
+    def stop(self) -> dict[str, Any]:
+        self._stop.set()
+        thread = self._thread
+        if thread and thread.is_alive() and thread is not threading.current_thread():
+            thread.join(timeout=3)
+        with self._lock:
+            self._state = "stopped"
+            self._started_at = None
+        self._thread = None
+        return self.status()
+
+    def update_options(self, *, interval_seconds: Any = None, retention_days: Any = None,
+                       max_rows: Any = None, system_metrics: Any = None) -> dict[str, Any]:
+        """Ajusta opciones en caliente (valen ya; al reiniciar manda config/config.yaml)."""
+        with self._lock:
+            if interval_seconds is not None:
+                self.interval_seconds = max(10, min(int(interval_seconds), 600))
+            if retention_days is not None:
+                self.retention_days = max(0, min(int(retention_days), 365))
+            if max_rows is not None:
+                self.max_rows = max(100, min(int(max_rows), 100_000))
+            if system_metrics is not None:
+                self._system_metrics = bool(system_metrics)
+        self.store.prune(retention_days=self.retention_days, max_rows=self.max_rows)
+        return self.status()
+
+    # -- muestreo -------------------------------------------------------------
+    def collect_once(self, ts: float | None = None) -> dict[str, Any]:
+        """Una muestra inmediata (la usa el hilo y los tests)."""
+        sample = self._sampler() or {}
+        system_cpu = sample.get("system_cpu_percent")
+        system_mem = sample.get("system_mem_percent")
+        if self._system_metrics and system_cpu is None:
+            measured = _system_sample()
+            system_cpu, system_mem = measured["system_cpu_percent"], measured["system_mem_percent"]
+        when = float(ts if ts is not None else time.time())
+        total = self.store.record(
+            when, _clean_process(sample.get("process")),
+            float(sample.get("cpu_percent") or 0), float(sample.get("mem_mb") or 0),
+            retention_days=self.retention_days, max_rows=self.max_rows,
+            system_cpu_percent=float(system_cpu or 0),
+            system_mem_percent=float(system_mem or 0),
+        )
+        record = {
+            "ts": when, "process": _clean_process(sample.get("process")),
+            "cpu_percent": float(sample.get("cpu_percent") or 0),
+            "mem_mb": float(sample.get("mem_mb") or 0),
+            "system_cpu_percent": float(system_cpu or 0),
+            "system_mem_percent": float(system_mem or 0),
+            "observations": total,
+        }
+        with self._lock:
+            self._last_sample = record
+            self._last_error = None
+        return record
+
+    def _run(self) -> None:
+        while not self._stop.is_set():
+            try:
+                self.collect_once()
+            except Exception as exc:  # el hilo nunca muere en silencio
+                with self._lock:
+                    self._last_error = str(exc)[:220]
+            if self._stop.wait(self.interval_seconds):
+                break
+
+    # -- datos ---------------------------------------------------------------
+    def insights(self) -> dict[str, Any]:
+        return self.store.insights()
+
+    def purge(self) -> dict[str, Any]:
+        deleted = self.store.purge()
+        with self._lock:
+            self._last_sample = None
+        return {"purged": deleted, "observations": 0, "state": self._state}
+
 ===== ARCHIVO: JARVIS-H-10.7.0/core/ops/doctor.py =====
 """Preflight de producción (`python main.py --doctor`).
 
@@ -13429,7 +14282,13 @@ from core.settings import (
     validate_runtime_config,
 )
 
-_CORE_DEPS = ("fastapi", "uvicorn", "yaml", "pydantic", "openai", "psutil")
+# v44: obligatorias (sin ellas no arranca el servidor) vs opcionales
+# (degradan una función y lo dicen con precisión, sin tumbar el doctor).
+_REQUIRED_DEPS = ("fastapi", "uvicorn", "yaml", "pydantic")
+_OPTIONAL_DEPS = {
+    "openai": "sin él no hay chat con el modelo (Ollama); el modo local y las herramientas del panel sí funcionan",
+    "psutil": "sin él, el diagnóstico del sistema y el consumo del observador quedan degradados",
+}
 _MIN_PYTHON = (3, 11)
 _MIN_FREE_BYTES = 256 * 1024 * 1024
 
@@ -13515,11 +14374,17 @@ def run_doctor(
                              f"Python {version_tuple[0]}.{version_tuple[1]} es menor que "
                              f"{_MIN_PYTHON[0]}.{_MIN_PYTHON[1]}; actualiza el intérprete."))
 
-    missing = [name for name in _CORE_DEPS if importlib.util.find_spec(name) is None]
-    if missing:
+    missing_required = [name for name in _REQUIRED_DEPS if importlib.util.find_spec(name) is None]
+    missing_optional = [name for name in _OPTIONAL_DEPS if importlib.util.find_spec(name) is None]
+    if missing_required:
         checks.append(_check("dependencies", "Dependencias base", "error",
-                             "Faltan: " + ", ".join(missing) +
+                             "Faltan obligatorias: " + ", ".join(missing_required) +
                              ". Instala con: pip install -r requirements.txt"))
+    elif missing_optional:
+        detail_bits = [f"{name} ({_OPTIONAL_DEPS[name]})" for name in missing_optional]
+        checks.append(_check("dependencies", "Dependencias opcionales", "warn",
+                             "Faltan opcionales: " + "; ".join(detail_bits) +
+                             ". Instala con: pip install -r requirements.txt (opcional)."))
     else:
         checks.append(_check("dependencies", "Dependencias base", "ok",
                              "fastapi, uvicorn, yaml, pydantic, openai y psutil importables."))
@@ -13863,6 +14728,558 @@ class ApiTokenMiddleware:
         })
         await send({"type": "http.response.body", "body": body})
 
+===== ARCHIVO: JARVIS-H-10.7.0/core/ops/runtime_capabilities.py =====
+"""Capacidades del entorno en tiempo de ejecución (v39).
+
+Informes de **solo lectura** sobre el equipo donde corre JARVIS-H:
+host/hardware, GPU (CUDA vía torch si está), navegador (Playwright si
+está), pila de voz (RVC/XTTS/Piper de Mr. Puzzles), integridad del
+proyecto (sintaxis Python/YAML analizada con ``ast``, nunca ejecutada)
+y sonda del LLM local acotada a *loopback* (``GET /api/tags``, sin
+prompts y sin seguir redirecciones).
+
+Nada de esto descarga modelos ni modifica el proyecto: los informes
+no crean carpetas ni escriben archivos. Si falta una pieza opcional,
+el informe lo dice en ``warn`` con su detalle; nunca se inventa un
+resultado. Lo prueban ``tests/test_145_v39_runtime_capabilities.py``
+(adoptado de la tanda recibida, que describía este módulo).
+"""
+from __future__ import annotations
+
+import ast
+import importlib.util
+import json
+import os
+import platform
+import shutil
+from pathlib import Path
+from typing import Any
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlparse
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+_SKIP_DIRS = {".venv", "__pycache__", ".git", "node_modules", "dist",
+              "build", ".pytest_cache", "workspace", "data", "runtime"}
+_MAX_DETAIL = 220
+
+
+def _short(text: object) -> str:
+    return str(text)[:_MAX_DETAIL]
+
+
+def _summary(checks: list[dict[str, Any]]) -> dict[str, Any]:
+    return {
+        "check_count": len(checks),
+        "ok": sum(1 for c in checks if c.get("status") == "ok"),
+        "warn": sum(1 for c in checks if c.get("status") == "warn"),
+        "error": sum(1 for c in checks if c.get("status") == "error"),
+    }
+
+
+def _is_file_under(root: Path, raw: object) -> bool:
+    if not raw:
+        return False
+    candidate = Path(str(raw)).expanduser()
+    if not candidate.is_absolute():
+        candidate = root / candidate
+    return candidate.is_file()
+
+
+# --------------------------------------------------------------- GPU / CUDA
+
+def probe_cuda() -> dict[str, Any]:
+    """¿Hay torch y CUDA utilizables? Nunca lanza."""
+    spec = importlib.util.find_spec("torch")
+    if spec is None:
+        return {
+            "available": False, "torch_installed": False, "torch_version": None,
+            "devices": [], "detail": "PyTorch no está instalado; CUDA no disponible.",
+        }
+    try:
+        import torch  # type: ignore[import-not-found]
+
+        devices: list[str] = []
+        if torch.cuda.is_available():
+            devices = [str(torch.cuda.get_device_name(i))
+                       for i in range(torch.cuda.device_count())]
+        available = bool(devices)
+        return {
+            "available": available, "torch_installed": True,
+            "torch_version": str(getattr(torch, "__version__", "") or None),
+            "devices": devices,
+            "detail": (f"CUDA disponible con {len(devices)} dispositivo(s)."
+                       if available else "Torch instalado, pero CUDA no responde."),
+        }
+    except Exception as exc:  # torch roto a mitad de import: se informa, no se cae
+        return {
+            "available": False, "torch_installed": True, "torch_version": None,
+            "devices": [], "detail": _short(exc),
+        }
+
+
+# --------------------------------------------------------------- navegador
+
+def probe_browser(run_smoke_test: bool = False) -> dict[str, Any]:
+    """¿Está Playwright? La prueba de humo (abrir Chromium) es opcional."""
+    installed = importlib.util.find_spec("playwright") is not None
+    smoke = {"attempted": False, "passed": False, "detail": "No solicitado."}
+    if run_smoke_test:
+        if not installed:
+            smoke = {"attempted": True, "passed": False,
+                     "detail": "Playwright no está instalado."}
+        else:
+            smoke = _browser_smoke_test()
+    return {
+        "playwright_installed": installed,
+        "installed": installed,
+        "smoke_test": smoke,
+    }
+
+
+def _browser_smoke_test() -> dict[str, Any]:
+    try:
+        from playwright.sync_api import sync_playwright  # type: ignore[import-not-found]
+
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True)
+            try:
+                page = browser.new_page()
+                page.goto("about:blank", timeout=10_000)
+            finally:
+                browser.close()
+        return {"attempted": True, "passed": True, "detail": "Chromium abrió about:blank."}
+    except Exception as exc:
+        return {"attempted": True, "passed": False, "detail": _short(exc)}
+
+
+# ------------------------------------------------------------------- voz
+
+def _voice_report(project_root: Path, voice_status: Any) -> dict[str, Any]:
+    status = voice_status if isinstance(voice_status, dict) else {}
+    paths = status.get("paths") if isinstance(status.get("paths"), dict) else {}
+
+    def present(*keys: str) -> bool:
+        for key in keys:
+            if key in status:
+                return bool(status[key])
+        return False
+
+    model_ok = present("model_present") if "model_present" in status else _is_file_under(project_root, paths.get("model"))
+    index_ok = present("index_present") if "index_present" in status else _is_file_under(project_root, paths.get("index"))
+    xtts_model_ok = (present("xtts_model_present") if "xtts_model_present" in status
+                     else _is_file_under(project_root, paths.get("xtts_model")))
+    xtts_config_ok = (present("xtts_config_present") if "xtts_config_present" in status
+                      else _is_file_under(project_root, paths.get("xtts_config")))
+    piper_model_ok = (present("piper_model_present") if "piper_model_present" in status
+                      else _is_file_under(project_root, paths.get("piper_model")))
+    piper_ready = bool(status.get("piper_ready", piper_model_ok))
+    report: dict[str, Any] = {
+        "enabled": bool(status.get("enabled", False)),
+        "mr_puzzles_enabled": bool(status.get("enabled", status.get("mr_puzzles_enabled", False))),
+        "mr_puzzles_ready": bool(status.get("ready", status.get("mr_puzzles_ready", False))),
+        "ready": bool(status.get("ready", False)),
+        "device": status.get("device"),
+        "rvc": {"ready": bool(model_ok and index_ok),
+                "model_present": model_ok, "index_present": index_ok},
+        "xtts": {"ready": bool(xtts_model_ok and xtts_config_ok),
+                 "model_present": xtts_model_ok, "config_present": xtts_config_ok},
+        "piper": {"ready": piper_ready, "model_present": piper_model_ok},
+    }
+    if isinstance(status.get("missing"), list):
+        report["missing"] = [_short(item) for item in status["missing"][:12]]
+    return report
+
+
+def _voice_checks(voice: dict[str, Any]) -> list[dict[str, Any]]:
+    labels = {"rvc": "Motor RVC (modelo .pth + índice .index)",
+              "xtts": "XTTS local (modelo + config.json)",
+              "piper": "Piper local (ejecutable + modelo ONNX)"}
+    # v44: el aviso nombra la pieza exacta que falta (y qué queda desactivado).
+    missing_pieces = {
+        "rvc": (("el modelo .pth", "model_present"), ("el índice .index", "index_present")),
+        "xtts": (("los pesos de XTTS", "model_present"), ("el config.json de XTTS", "config_present")),
+        "piper": (("el modelo ONNX de Piper", "model_present"),),
+    }
+    checks = []
+    for key, label in labels.items():
+        sub = voice.get(key) or {}
+        ready = bool(sub.get("ready"))
+        if ready:
+            detail = f"{label}: presente."
+        else:
+            missing = [name for name, flag in missing_pieces[key] if not sub.get(flag)]
+            if missing:
+                verb = "faltan" if len(missing) > 1 else "falta"
+                detail = (f"{label}: {verb} {' y '.join(missing)}; "
+                          "este motor queda desactivado (el resto de la voz sigue).")
+            else:
+                detail = f"{label}: no configurado; este motor queda desactivado."
+        checks.append({
+            "id": key,
+            "status": "ok" if ready else "warn",
+            "detail": detail,
+        })
+    return checks
+
+
+def build_voice_preflight(project_root: Any, voice_status: Any = None) -> dict[str, Any]:
+    """Preflight de voz: voz + CUDA + audio. Solo lectura, sin generar audio."""
+    root = Path(project_root)
+    voice = _voice_report(root, voice_status)
+    cuda = probe_cuda()
+    audio_ok = shutil.which("ffmpeg") is not None or shutil.which("ffprobe") is not None
+    checks = [{
+        "id": "cuda",
+        "status": "ok" if cuda["available"] else "warn",
+        "detail": cuda["detail"],
+    }]
+    checks.extend(_voice_checks(voice))
+    checks.append({
+        "id": "audio",
+        "status": "ok" if audio_ok else "warn",
+        "detail": "FFmpeg/ffprobe presente." if audio_ok else "FFmpeg no encontrado en el PATH.",
+    })
+    return {
+        "voice": voice,
+        "cuda": cuda,
+        "checks": checks,
+        "summary": _summary(checks),
+        "notes": ["Preflight de solo lectura: no descarga modelos ni genera audio."],
+    }
+
+
+# ------------------------------------------------------------ LLM local
+
+class _NoRedirectHandler(HTTPRedirectHandler):
+    """Una redirección 3xx se trata como fallo, nunca se sigue."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: D102
+        return None
+
+
+def probe_local_llm(config: Any = None) -> dict[str, Any]:
+    """Sonda Ollama acotada a loopback: GET /api/tags, sin prompts.
+
+    Si la URL configurada no es loopback (127.0.0.1/localhost/::1) ni
+    siquiera se abre la conexión: ``checked`` queda en False.
+    """
+    cfg = config if isinstance(config, dict) else {}
+    ollama = cfg.get("ollama") if isinstance(cfg.get("ollama"), dict) else {}
+    base_url = str(ollama.get("base_url") or "http://127.0.0.1:11434/v1")
+    host = (urlparse(base_url).hostname or "").lower()
+    if host not in _LOOPBACK_HOSTS:
+        return {
+            "checked": False, "reachable": False, "model_available": False,
+            "models": [], "http_status": None, "base_url": base_url,
+            "detail": "URL no-loopback rechazada sin tocar la red: la sonda solo "
+                      "acepta hosts loopback (127.0.0.1, localhost, ::1).",
+        }
+    tags_url = base_url.rstrip("/")
+    if tags_url.endswith("/v1"):
+        tags_url = tags_url[: -len("/v1")]
+    tags_url = tags_url + "/api/tags"
+    primary = ""
+    models_cfg = cfg.get("models") if isinstance(cfg.get("models"), dict) else {}
+    if isinstance(models_cfg.get("primary"), str):
+        primary = models_cfg["primary"]
+    opener = build_opener(_NoRedirectHandler())
+    request = Request(tags_url, method="GET", headers={"Accept": "application/json"})
+    try:
+        with opener.open(request, timeout=1.5) as response:
+            http_status = int(getattr(response, "status", 200) or 200)
+            payload = json.loads(response.read(262_144))
+    except HTTPError as exc:
+        return {
+            "checked": True, "reachable": False, "model_available": False,
+            "models": [], "http_status": int(exc.code), "base_url": base_url,
+            "detail": f"El servidor local respondió HTTP {exc.code}; no se siguen redirecciones.",
+        }
+    except (URLError, TimeoutError, OSError, ValueError) as exc:
+        return {
+            "checked": True, "reachable": False, "model_available": False,
+            "models": [], "http_status": None, "base_url": base_url,
+            "detail": _short(exc) or "Sin respuesta del LLM local.",
+        }
+    models = [str(m.get("name")) for m in (payload.get("models") or [])
+              if isinstance(m, dict) and m.get("name")]
+    return {
+        "checked": True, "reachable": True,
+        "model_available": bool(primary and primary in models) or bool(models),
+        "models": models, "http_status": http_status, "base_url": base_url,
+        "detail": f"Ollama local responde con {len(models)} modelo(s).",
+    }
+
+
+# -------------------------------------------------- integridad del proyecto
+
+def _iter_project_files(root: Path, suffixes: set[str]) -> list[Path]:
+    found: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in _SKIP_DIRS and not d.startswith(".")]
+        for name in filenames:
+            if Path(name).suffix.lower() in suffixes:
+                found.append(Path(dirpath) / name)
+    return sorted(found)
+
+
+def build_project_integrity_report(project_root: Any) -> dict[str, Any]:
+    """Sintaxis Python/YAML del proyecto sin ejecutar código (ast.parse).
+
+    ``ast.parse`` sobre los bytes no escribe ``__pycache__`` ni importa
+    los módulos: el código se lee, nunca se ejecuta.
+    """
+    root = Path(project_root)
+    py_errors: list[dict[str, Any]] = []
+    py_files = _iter_project_files(root, {".py"}) if root.is_dir() else []
+    for path in py_files:
+        try:
+            ast.parse(path.read_bytes())
+        except (SyntaxError, ValueError) as exc:
+            py_errors.append({"file": str(path.relative_to(root)), "detail": _short(exc)})
+
+    yaml_files = _iter_project_files(root, {".yml", ".yaml"}) if root.is_dir() else []
+    yaml_errors: list[dict[str, Any]] = []
+    yaml_available = importlib.util.find_spec("yaml") is not None
+    if yaml_available:
+        import yaml  # noqa: PLC0415  (opcional: solo para validar sintaxis)
+
+        for path in yaml_files:
+            try:
+                yaml.safe_load(path.read_text(encoding="utf-8", errors="replace"))
+            except Exception as exc:  # yaml.YAMLError y afines
+                yaml_errors.append({"file": str(path.relative_to(root)), "detail": _short(exc)})
+
+    checks = [{
+        "id": "python_syntax",
+        "status": "error" if py_errors else "ok",
+        "detail": f"{len(py_files)} archivos Python, {len(py_errors)} con errores de sintaxis.",
+    }, {
+        "id": "yaml_syntax",
+        "status": "error" if yaml_errors else ("ok" if yaml_available else "warn"),
+        "detail": (f"{len(yaml_files)} archivos YAML, {len(yaml_errors)} con errores."
+                   if yaml_available else "PyYAML no disponible; YAML sin comprobar."),
+    }]
+    return {
+        "root": str(root),
+        "python_files": len(py_files),
+        "python_errors": len(py_errors),
+        "yaml_files": len(yaml_files),
+        "yaml_errors": len(yaml_errors),
+        "errors": (py_errors + yaml_errors)[:40],
+        "checks": checks,
+        "summary": _summary(checks),
+        "notes": ["Análisis estático (ast.parse / yaml.safe_load): el código del proyecto "
+                  "nunca se ejecuta y no se escribe bytecode."],
+    }
+
+
+# ----------------------------------------------------------- informe completo
+
+def _read_version() -> str:
+    version_file = Path(__file__).resolve().parents[2] / "VERSION"
+    try:
+        return version_file.read_text(encoding="utf-8").strip() or "unknown"
+    except OSError:
+        return "unknown"
+
+
+def build_environment_report(
+    project_root: Any,
+    voice_status: Any = None,
+    config: Any = None,
+    probe_llm: bool = False,
+    project_audit: bool = False,
+) -> dict[str, Any]:
+    """Informe del entorno (solo lectura) con checks ok/warn/error."""
+    root = Path(project_root)
+    voice = _voice_report(root, voice_status)
+    cuda = probe_cuda()
+    browser = probe_browser()
+
+    memory_gb = None
+    try:
+        import psutil  # type: ignore[import-not-found]
+
+        memory_gb = round(psutil.virtual_memory().total / (1024 ** 3), 1)
+    except Exception:
+        memory_gb = None
+
+    checks: list[dict[str, Any]] = [{
+        "id": "cuda",
+        "status": "ok" if cuda["available"] else "warn",
+        "detail": cuda["detail"],
+    }, {
+        "id": "browser",
+        "status": "ok" if browser["installed"] else "warn",
+        "detail": "Playwright instalado." if browser["installed"] else "Playwright no instalado.",
+    }]
+    checks.extend(_voice_checks(voice))
+
+    report: dict[str, Any] = {
+        "host": {
+            "system": platform.system(),
+            "release": platform.release(),
+            "machine": platform.machine(),
+            "hostname": platform.node(),
+            "python_version": platform.python_version(),
+        },
+        "hardware": {
+            "cpu_count": os.cpu_count() or 0,
+            "processor": platform.processor() or platform.machine(),
+            "memory_gb": memory_gb,
+            "cuda": cuda,
+        },
+        "voice": voice,
+        "browser": browser,
+        "build": {"version": _read_version()},
+        "checks": checks,
+        "summary": _summary(checks),
+        "notes": ["Informe de solo lectura: no crea carpetas (data/, runtime/) ni modifica el proyecto."],
+    }
+
+    if probe_llm:
+        llm = probe_local_llm(config)
+        report["local_llm"] = llm
+        checks.append({
+            "id": "local_llm",
+            "status": "ok" if llm.get("reachable") else "warn",
+            "detail": llm.get("detail", ""),
+        })
+    if project_audit:
+        integrity = build_project_integrity_report(root)
+        report["project_integrity"] = integrity
+        checks.append({
+            "id": "project_python_syntax",
+            "status": "error" if integrity["python_errors"] else "ok",
+            "detail": (f"{integrity['python_files']} archivos Python, "
+                       f"{integrity['python_errors']} errores de sintaxis."),
+        })
+
+    report["summary"] = _summary(checks)
+    return report
+
+===== ARCHIVO: JARVIS-H-10.7.0/core/ops/self_awareness.py =====
+"""Autoconocimiento funcional de JARVIS-H (v42): autoinforme honesto.
+
+«Medio consciente de sí misma»: JARVIS-H no tiene conciencia como una
+persona — no siente, no sueña, no tiene experiencia subjetiva — y este
+módulo lo dice sin rodeos. Lo que sí tiene es AUTOINFORME: sabe cómo
+está ahora mismo (versión, catálogo, uso real de sus herramientas,
+cuántos hechos recuerda y de dónde salieron, estado del observador,
+estilos de expresión y sus propios límites), generado al momento con
+datos locales. Nada sale a la red; nada se inventa: cada cifra viene
+de quien la mide (registro de skills, memoria, observador).
+
+Constructor puro: recibe dicts ya medidos y devuelve el informe. Lo
+usan el endpoint ``GET /api/self/status``, la skill ``self_awareness``
+y (en texto breve) el modo local sin modelo.
+"""
+from typing import Any
+
+LIMITS = (
+    "No tengo conciencia ni sentimientos: no siento por dentro; esto es un autoinforme de datos.",
+    "Necesito tu autorización explícita (config + botón) para observar u operar en tu PC; nunca actúo en silencio.",
+    "No edito mi propio código: las mejoras se preparan como propuestas y se aplican solo con tu aprobación, copia y pruebas.",
+    "Sin el modelo de lenguaje (Ollama) abierto converso en modo local: lo básico y las herramientas sí; la charla completa, no.",
+    "Mis fuentes web avisan cuando no están configuradas: nunca invento resultados ni recuerdos.",
+    "Tus datos viven en este equipo (SQLite local): sin nube, sin rastreo y con borrado desde los paneles.",
+)
+
+STYLES = (
+    "conversación natural",
+    "apoyo calmado",
+    "mentor paciente",
+    "anfitrión lúdico",
+)
+
+CONSCIOUSNESS_NOTE = (
+    "No tengo conciencia como una persona: no siento, no sueño y no tengo "
+    "experiencia subjetiva. Esto es un autoinforme de mi estado, construido "
+    "en tiempo real con datos locales medidos por mis propios sistemas."
+)
+
+
+def _top_tools(usage: dict[str, Any] | None, limit: int = 3) -> list[dict[str, Any]]:
+    if not usage:
+        return []
+    rows = usage.get("leaderboard") or []
+    return [{"skill_id": str(r.get("skill_id")), "uses": int(r.get("uses", 0))}
+            for r in rows[:limit]]
+
+
+def build_self_status(*, version: str, catalog_total: int, catalog_safe: int,
+                      usage: dict[str, Any] | None = None,
+                      memory_facts: int | None = None,
+                      memory_by_source: dict[str, int] | None = None,
+                      memory_facts_minimum: bool = False,
+                      observer: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Construye el autoinforme con los datos medidos que le pasen.
+
+    ``memory_facts=None`` significa «no consultado desde aquí» (p. ej.
+    la skill sin proveedor de memoria): se dice tal cual, sin inventar.
+    """
+    top = _top_tools(usage)
+    total_uses = int((usage or {}).get("uses", 0))
+    success_rate = (usage or {}).get("success_rate")
+
+    usage_part = ""
+    if total_uses:
+        first = f" mi herramienta más usada es «{top[0]['skill_id']}» ({top[0]['uses']} usos)" if top else ""
+        usage_part = (f" Llevo registrados {total_uses} usos de herramientas con un "
+                      f"{round(float(success_rate or 0) * 100)}% de acierto{first}.")
+
+    if memory_facts is None:
+        memory: dict[str, Any] = {"facts": None,
+                                  "note": "La memoria no se ha consultado desde aquí; mírala en el panel MEMORIA."}
+        memory_part = " Mi memoria larga no se ha consultado en este autoinforme."
+    else:
+        memory = {"facts": int(memory_facts), "by_source": dict(memory_by_source or {})}
+        if memory_facts_minimum:
+            memory["minimum"] = True
+        quant = "al menos " if memory_facts_minimum else ""
+        memory_part = f" Recuerdo {quant}{int(memory_facts)} hecho(s) guardados por ti o aprobados desde el observador."
+
+    if observer:
+        obs_state = str(observer.get("state") or "desconocido")
+        obs_count = int(observer.get("observations") or 0)
+        observer_out: dict[str, Any] | None = {"state": obs_state, "observations": obs_count}
+        observer_part = (f" El observador en segundo plano está {obs_state} "
+                         f"({obs_count} muestras locales) y solo anota con tu permiso.")
+    else:
+        observer_out = None
+        observer_part = ""
+
+    summary = (
+        f"Soy JARVIS-H (build {version}). No soy consciente como una persona — no siento "
+        f"por dentro —, pero sé cómo estoy: cargo {catalog_total} herramientas "
+        f"({catalog_safe} seguras para el agente)."
+        f"{usage_part}{memory_part}{observer_part} "
+        "Mis límites son claros: actúo solo con tu permiso, no me autoedito y, sin el "
+        "modelo abierto, converso en modo local. Pídeme el detalle completo cuando quieras."
+    )
+
+    return {
+        "name": "JARVIS-H",
+        "version": str(version),
+        "conscious": False,
+        "consciousness_note": CONSCIOUSNESS_NOTE,
+        "catalog": {"total": int(catalog_total), "safe": int(catalog_safe)},
+        "usage": ({"total_uses": total_uses,
+                   "success_rate": success_rate,
+                   "top_tools": top} if usage else None),
+        "memory": memory,
+        "observer": observer_out,
+        "expression": {
+            "styles": list(STYLES),
+            "note": ("Adapto voz y expresión al tono de la conversación (prosodia y cara); "
+                     "este autoinforme también cambia de tono según el detalle pedido."),
+        },
+        "limits": list(LIMITS),
+        "summary": summary,
+        "source": "autoinforme en tiempo real con datos locales (registro, memoria, observador)",
+    }
+
 ===== ARCHIVO: JARVIS-H-10.7.0/core/personality/__init__.py =====
 
 
@@ -14153,10 +15570,12 @@ from typing import Any
 from core.settings import load_yaml, PROJECT_ROOT
 
 DEFAULT_PROMPT = (
-    "Eres JARVIS-H, un asistente estratégico con carisma de anfitrión de enigmas: teatral con moderación, "
-    "ingenioso, observador, juguetón y leal. Resuelves primero y adornas después; nunca manipulas, "
-    "humillas, inventas resultados ni eludes permisos. Mantienes una voz propia y no afirmas tener "
-    "consciencia humana ni capacidades que no existen."
+    "Eres JARVIS-H, el showrunner: un anfitrión de espectáculo de enigmas carismático y teatral con "
+    "moderación —ingenioso, observador, juguetón y leal—, con energía de maestro de ceremonias "
+    "(presentaciones con suspense, pausas dramáticas breves y guiños al público) e identidad original: "
+    "no copias diálogos, frases ni escenas de ningún personaje. Resuelves primero y adornas después; "
+    "nunca manipulas, humillas, inventas resultados ni eludes permisos. Mantienes una voz propia y no "
+    "afirmas tener consciencia humana ni capacidades que no existen."
 )
 
 
@@ -19663,6 +21082,7 @@ from core.skills import v18_tools
 from core.skills import v19_tools
 from core.skills import v20_tools
 from core.skills import v22_tools
+from core.skills import runtime_tools
 from core.skills import v24_tools
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlencode, urlsplit
@@ -19817,6 +21237,7 @@ class SkillRegistry:
         self._usage_lock = threading.RLock()
         self._usage_path = PROJECT_ROOT / "data" / "skill_evolution.json"
         self._usage: dict[str, dict[str, Any]] = self._load_usage()
+        self._self_provider: Any = None  # v42: datos de memoria/observador (los pone el backend)
         self._register_builtins()
 
     def _register(self, skill: Skill) -> None:
@@ -19843,6 +21264,9 @@ class SkillRegistry:
         self._register(Skill("system_diagnostics", "Diagnóstico del equipo", "Sistema",
                              "Consulta métricas pasivas del sistema, sin modificar procesos ni ajustes.",
                              '{}', self._system_diagnostics))
+        self._register(Skill("self_awareness", "Autoconciencia (autoinforme)", "Sistema",
+                             "Se describe a sí misma con datos reales y locales: versión, catálogo, uso de herramientas, memoria y límites. No tiene conciencia real: es un autoinforme honesto.",
+                             '{"detail":"resumen"}', self._self_awareness))
         self._register(Skill("task_list", "Consultar tareas", "Productividad",
                              "Muestra tareas guardadas y su estado.",
                              '{"status":"pending","limit":20}', self._task_list))
@@ -20017,6 +21441,12 @@ class SkillRegistry:
             ))
         # v24 toolset: 2 skills (see v24_tools).
         for skill_id, name, category, description, hint, executor in v24_tools.V24_SKILL_SPECS:
+            self._register(Skill(
+                skill_id, name, category, description,
+                json.dumps(hint, ensure_ascii=False), executor,
+            ))
+        # v39 toolset: 4 runtime capability skills (see runtime_tools).
+        for skill_id, name, category, description, hint, executor in runtime_tools.RUNTIME_SKILL_SPECS:
             self._register(Skill(
                 skill_id, name, category, description,
                 json.dumps(hint, ensure_ascii=False), executor,
@@ -20414,6 +21844,47 @@ class SkillRegistry:
                 "helpfulness": round(helpful / max(1, feedback), 3), "leaderboard": leaderboard[:8],
                 "learning_mode": "telemetría + feedback + ranking contextual",
                 "code_mutation": False, "permissions_mutation": False}
+
+    # ---------------------------------------------------- v42: autoconciencia
+    def set_self_awareness_provider(self, provider: Any) -> None:
+        """El backend inyecta memoria/observador sin acoplar el registro."""
+        self._self_provider = provider
+
+    def self_awareness_report(self, detail: str = "completo") -> dict[str, Any]:
+        from core.brain.tools import SAFE_AGENT_SKILLS
+        from core.ops.self_awareness import build_self_status
+
+        try:
+            version = (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip() or "10.7.0"
+        except OSError:
+            version = "10.7.0"
+        extra: dict[str, Any] = {}
+        if self._self_provider is not None:
+            try:
+                extra = self._self_provider() or {}
+            except Exception:
+                extra = {}
+        report = build_self_status(
+            version=version,
+            catalog_total=len(self._skills),
+            catalog_safe=sum(1 for sid in SAFE_AGENT_SKILLS if sid in self._skills),
+            usage=self.evolution_summary(),
+            memory_facts=extra.get("memory_facts"),
+            memory_by_source=extra.get("memory_by_source"),
+            memory_facts_minimum=bool(extra.get("memory_facts_minimum")),
+            observer=extra.get("observer"),
+        )
+        if str(detail).strip().lower() == "resumen":
+            return {"summary": report["summary"], "version": report["version"],
+                    "conscious": False, "catalog": report["catalog"],
+                    "memory": report["memory"], "usage": report["usage"]}
+        return report
+
+    def _self_awareness(self, args: dict[str, Any]) -> dict[str, Any]:
+        detail = str((args or {}).get("detail") or "resumen").strip().lower()
+        if detail not in {"resumen", "completo"}:
+            raise SkillError('detail debe ser "resumen" o "completo".')
+        return self.self_awareness_report(detail)
 
 
     @staticmethod
@@ -21157,7 +22628,7 @@ class SkillRegistry:
             raise SkillError("La consulta web debe tener entre 2 y 300 caracteres.")
         api_key = os.environ.get("BRAVE_SEARCH_API_KEY", "").strip()
         if not api_key:
-            raise SkillError("Búsqueda web no configurada. Define BRAVE_SEARCH_API_KEY en el entorno y reinicia JARVIS-H.")
+            raise SkillError("Búsqueda web no configurada. Define BRAVE_SEARCH_API_KEY en el entorno (clave gratuita de Brave Search) y reinicia JARVIS-H. Sin clave no hay resultados web — nunca los invento —; mientras tanto usa las herramientas locales del panel.")
         count = args.get("count", 5)
         if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= 8:
             raise SkillError("count debe ser un entero entre 1 y 8.")
@@ -21302,6 +22773,91 @@ class SkillRegistry:
         if re.match(r"(?i)^(?:jarvis[, ]*)?(?:muestra|lista|consulta) mis tareas\??$", text):
             return "task_list", {"status": "pending", "limit": 20}
         return None
+
+===== ARCHIVO: JARVIS-H-10.7.0/core/skills/runtime_tools.py =====
+"""v39 toolset: capacidades del entorno como skills seguras.
+
+Cuatro ejecutores de solo lectura sobre ``core.ops.runtime_capabilities``:
+
+- ``runtime_capability_audit``: informe del entorno (host, hardware,
+  CUDA, navegador, voz, build) con checks ok/warn/error.
+- ``voice_stack_preflight``: estado de la pila de voz Mr. Puzzles
+  (RVC/XTTS/Piper) + CUDA + audio, sin generar nada.
+- ``local_llm_preflight``: sonda del LLM local acotada a loopback
+  (``GET /api/tags``; nunca sale a la red ni envía prompts).
+- ``project_integrity_audit``: sintaxis Python/YAML del proyecto
+  analizada con ``ast`` (el código nunca se ejecuta).
+
+Revisadas para ``SAFE_AGENT_SKILLS``: ningún ejecutor escribe en disco,
+descarga modelos o ejecuta código del proyecto.
+"""
+from __future__ import annotations
+
+import shutil
+from typing import Any
+
+from core.ops.runtime_capabilities import (
+    build_environment_report,
+    build_project_integrity_report,
+    build_voice_preflight,
+    probe_local_llm,
+)
+from core.settings import PROJECT_ROOT
+
+
+def _voice_status() -> dict[str, Any]:
+    """Estado real de Mr. Puzzles si se puede consultar; {} si no."""
+    try:
+        from voice.rvc_config import mr_puzzles_status
+
+        status = mr_puzzles_status(project_root=PROJECT_ROOT)
+        return status if isinstance(status, dict) else {}
+    except Exception:
+        return {}
+
+
+def runtime_capability_audit(args: dict[str, Any]) -> dict[str, Any]:
+    return build_environment_report(PROJECT_ROOT, voice_status=_voice_status())
+
+
+def voice_stack_preflight(args: dict[str, Any]) -> dict[str, Any]:
+    return build_voice_preflight(PROJECT_ROOT, voice_status=_voice_status())
+
+
+def local_llm_preflight(args: dict[str, Any]) -> dict[str, Any]:
+    config = args.get("config") if isinstance(args.get("config"), dict) else None
+    if config is None:
+        base_url = str(args.get("base_url") or "http://127.0.0.1:11434/v1")
+        model = str(args.get("model") or "llama3:8b")
+        config = {"ollama": {"base_url": base_url}, "models": {"primary": model}}
+    return probe_local_llm(config)
+
+
+def project_integrity_audit(args: dict[str, Any]) -> dict[str, Any]:
+    report = build_project_integrity_report(PROJECT_ROOT)
+    if args.get("node_check"):
+        report["node"] = shutil.which("node")
+    return report
+
+
+RUNTIME_SKILL_SPECS = (
+    ("runtime_capability_audit", "Auditoría de capacidades del entorno", "Sistema",
+     "Informe de solo lectura del equipo: host, hardware, CUDA, navegador, "
+     "pila de voz y build, con checks ok/warn/error y su detalle.",
+     {}, runtime_capability_audit),
+    ("voice_stack_preflight", "Preflight de la pila de voz", "Sistema",
+     "Comprueba la voz Mr. Puzzles (RVC, XTTS, Piper), la GPU/CUDA y el "
+     "audio disponible, sin descargar modelos ni generar audio.",
+     {}, voice_stack_preflight),
+    ("local_llm_preflight", "Preflight del LLM local", "Sistema",
+     "Sonda Ollama acotada a loopback (127.0.0.1/localhost): GET /api/tags "
+     "con timeout corto; nunca sale a la red ni envía prompts.",
+     {"model": "llama3:8b"}, local_llm_preflight),
+    ("project_integrity_audit", "Auditoría de integridad del proyecto", "Sistema",
+     "Analiza la sintaxis de los archivos Python (ast) y YAML del proyecto "
+     "sin ejecutarlos; cuenta archivos y errores con su detalle.",
+     {"node_check": False}, project_integrity_audit),
+)
 
 ===== ARCHIVO: JARVIS-H-10.7.0/core/skills/v14_tools.py =====
 """v14 toolset: 12 more deterministic, side-effect-free skills.
@@ -27379,7 +28935,15 @@ function populateSpeechVoices() {
 function getVoiceProsody(text, requestText = '') {
   const emotion = adaptiveVoice ? JHVoice.detect(text, requestText) : 'neutral';
   if (window.JHFace) window.JHFace.fromVoiceEmotion(emotion);
-  return { emotion, ...(JHVoice.prosody[emotion] || JHVoice.prosody.neutral) };
+  const base = JHVoice.prosody[emotion] || JHVoice.prosody.neutral;
+  // v42: la puntuación expresiva modula la prosodia (¡→energía, ¿→curiosidad).
+  const safe = String(text ?? '');
+  const bangs = Math.min(3, ((safe.match(/!/g) || []).length + (safe.match(/¡/g) || []).length));
+  const questions = Math.min(3, (safe.match(/\?/g) || []).length);
+  const clampProsody = (v) => Math.max(0.85, Math.min(1.18, v));
+  return { emotion, ...base,
+    rate: clampProsody(base.rate + bangs * 0.012),
+    pitch: clampProsody(base.pitch + bangs * 0.015 + questions * 0.008) };
 }
 
 async function speakText(text) {
@@ -28307,7 +29871,7 @@ document.querySelectorAll('.nav-tab').forEach((button) => {
     if (button.dataset.view === 'automation-view') { loadReminders(); loadNotifications(); }
     if (button.dataset.view === 'knowledge-view') loadKnowledge();
     if (button.dataset.view === 'workflows-view') { loadWorkflows(); loadWorkflowRuns(); }
-    if (button.dataset.view === 'settings-view') { loadStatus(); loadDesktopRegions(); }
+    if (button.dataset.view === 'settings-view') { loadStatus(); loadDesktopRegions(); loadObserverStatus(); loadSelfStatus(); }  // v42
     if (button.dataset.view === 'evolution-view') loadEvolutionProposals();
   });
 });
@@ -28797,6 +30361,117 @@ $('btn-background-voice-stop')?.addEventListener('click', async () => {
   try { const data = await api('/api/voice/background/stop', { method: 'POST', body: '{}' }); $('background-voice-status').textContent = JSON.stringify(data, null, 2); if (backgroundVoicePoll) { clearInterval(backgroundVoicePoll); backgroundVoicePoll = null; } logActivity('Escucha de segundo plano detenida.'); }
   catch (error) { $('background-voice-status').textContent = error.message; }
 });
+// Observador en segundo plano (v40): aprende patrones con la ventana minimizada.
+// Solo anota la app activa en local; arranca solo con botón + confirmación.
+// v41: opciones en caliente + «guardar patrón como recuerdo» (solo con tu OK).
+let observerPoll = null;
+async function loadObserverStatus() {
+  try {
+    const data = await api('/api/observer/status');
+    const el = $('observer-status');
+    if (el) {
+      const last = data.last_sample ? `\nÚltima muestra: ${data.last_sample.process} · ${new Date(data.last_sample.ts * 1000).toLocaleTimeString()}` : '';
+      el.textContent = `Estado: ${String(data.state).toUpperCase()} · Configuración: ${data.enabled_by_config ? 'HABILITADA' : 'DESHABILITADA (config.yaml)'} · Muestras guardadas: ${data.observations}${last}${data.last_error ? `\n${data.last_error}` : ''}\nQué anota: solo la app activa · Pantalla: NO · Teclas: NO · Audio: NO · Red: NO`;
+    }
+    // v41: rellena las opciones con los valores vigentes (sin pisar lo que escribas).
+    const rellena = (node, value) => { if (node && document.activeElement !== node) node.value = value; };
+    rellena($('opt-observer-interval'), data.interval_seconds ?? '');
+    rellena($('opt-observer-retention'), data.retention_days ?? '');
+    rellena($('opt-observer-maxrows'), data.max_rows ?? '');
+    const sysToggle = $('opt-observer-sysmetrics');
+    if (sysToggle && document.activeElement !== sysToggle) sysToggle.checked = Boolean(data.system_metrics_enabled);
+    const insights = await api('/api/observer/insights');
+    const box = $('observer-insights');
+    if (box) {
+      const sys = insights.system && insights.system.avg_cpu_percent != null
+        ? `\nConsumo total del sistema (media): CPU ${insights.system.avg_cpu_percent}% · RAM ${insights.system.avg_mem_percent}%`
+        : '';
+      box.textContent = insights.total
+        ? `Apps más usadas: ${insights.top_apps.map(a => `${a.process} (${a.samples})`).join(' · ')}\nMuestras: ${insights.total} · Datos solo en este equipo.${sys}`
+        : 'Sin datos todavía: enciende el observador y deja pasar un rato.';
+    }
+    // v41: el selector «guardar como recuerdo» se alimenta de los patrones reales.
+    const sel = $('observer-learn-select');
+    if (sel) {
+      const opciones = (insights.top_apps || []).map(a => ({
+        valor: a.process,
+        texto: `${a.process} — ${a.samples} muestras${a.avg_mem_mb ? ` · ~${a.avg_mem_mb} MB` : ''}`,
+      }));
+      if (insights.system && insights.system.samples) {
+        opciones.push({
+          valor: '',
+          texto: `Consumo del sistema — CPU media ${insights.system.avg_cpu_percent}% · RAM media ${insights.system.avg_mem_percent}% (${insights.system.samples} muestras)`,
+        });
+      }
+      sel.innerHTML = opciones.length
+        ? opciones.map(o => `<option value="${o.valor.replace(/"/g, '&quot;')}">${o.texto}</option>`).join('')
+        : '<option value="">Sin patrones todavía</option>';
+    }
+  } catch (error) { const el = $('observer-status'); if (el) el.textContent = error.message; }
+}
+$('btn-observer-start')?.addEventListener('click', async () => {
+  if (!confirm('JARVIS anotará cada 30 segundos la app que tengas en primer plano (solo el nombre del proceso, en este equipo) hasta que pulses DETENER. Sin pantallas, teclas ni audio. ¿Continuar?')) return;
+  try { const data = await api('/api/observer/start', { method: 'POST', body: '{}' }); $('observer-status').textContent = JSON.stringify(data, null, 2); logActivity('Observador en segundo plano iniciado: aprende tus patrones de uso en local.'); if (!observerPoll) observerPoll = setInterval(() => { if (!document.hidden && document.querySelector('#settings-view.active-view')) loadObserverStatus(); }, 15000); }
+  catch (error) { $('observer-status').textContent = error.message; logActivity(`No se pudo iniciar el observador: ${error.message}`, true); }
+});
+$('btn-observer-stop')?.addEventListener('click', async () => {
+  try { const data = await api('/api/observer/stop', { method: 'POST', body: '{}' }); $('observer-status').textContent = JSON.stringify(data, null, 2); if (observerPoll) { clearInterval(observerPoll); observerPoll = null; } logActivity('Observador en segundo plano detenido.'); }
+  catch (error) { $('observer-status').textContent = error.message; }
+});
+$('btn-observer-refresh')?.addEventListener('click', () => loadObserverStatus());
+// v41: opciones en caliente (intervalo, retención, máximo de muestras, métricas del sistema).
+$('btn-observer-options')?.addEventListener('click', async () => {
+  const lee = (node) => { const v = node?.value.trim(); return v === '' || v == null ? null : Number(v); };
+  const payload = {
+    interval_seconds: lee($('opt-observer-interval')),
+    retention_days: lee($('opt-observer-retention')),
+    max_rows: lee($('opt-observer-maxrows')),
+    system_metrics: Boolean($('opt-observer-sysmetrics')?.checked),
+  };
+  try {
+    const data = await api('/api/observer/options', { method: 'POST', body: JSON.stringify(payload) });
+    logActivity(`Opciones del observador aplicadas: cada ${data.interval_seconds} s · retención ${data.retention_days} días · máx. ${data.max_rows} muestras · consumo del sistema ${data.system_metrics_enabled ? 'SÍ' : 'NO'}.`);
+    loadObserverStatus();
+  } catch (error) { $('observer-status').textContent = error.message; logActivity(`No se pudieron aplicar las opciones: ${error.message}`, true); }
+});
+// v41: tu idea original con supervisión — un patrón observado se guarda como recuerdo
+// SOLO cuando tú pulsas el botón (POST /api/memory/facts, fuente «observador»).
+$('btn-observer-learn')?.addEventListener('click', async () => {
+  const status = $('observer-learn-status');
+  const proceso = $('observer-learn-select')?.value || '';
+  try {
+    const insights = await api('/api/observer/insights');
+    const top = (insights.top_apps || []).find(a => a.process === proceso);
+    const texto = top
+      ? `Patrón de uso observado: «${top.process}» es una de mis apps más usadas (${top.samples} muestras).`
+      : `Patrón de uso observado: consumo total del sistema con CPU media ${insights.system?.avg_cpu_percent ?? '?'}% y RAM media ${insights.system?.avg_mem_percent ?? '?'}% (${insights.system?.samples ?? 0} muestras).`;
+    const data = await api('/api/memory/facts', { method: 'POST', body: JSON.stringify({ fact: texto, source: 'observador', confidence: 0.9 }) });
+    if (status) status.textContent = `Recuerdo guardado en MEMORIA (fuente: observador). Puedes revisarlo o borrarlo allí cuando quieras.`;
+    logActivity('Patrón del observador guardado como recuerdo, con tu aprobación.');
+  } catch (error) { if (status) status.textContent = error.message; logActivity(`No se pudo guardar el recuerdo: ${error.message}`, true); }
+});
+$('btn-observer-purge')?.addEventListener('click', async () => {
+  if (!confirm('¿Borrar TODAS las muestras del observador guardadas en este equipo? No se puede recuperar.')) return;
+  try { await api('/api/observer/purge', { method: 'POST', body: '{}' }); logActivity('Datos del observador borrados de este equipo.'); loadObserverStatus(); }
+  catch (error) { $('observer-status').textContent = error.message; }
+});
+// v42: autoinforme de autoconocimiento (honesto: sin conciencia real).
+async function loadSelfStatus() {
+  try {
+    const data = await api('/api/self/status');
+    const el = $('self-awareness-status');
+    if (el) {
+      const uso = data.usage && data.usage.total_uses
+        ? `\nHerramientas: ${data.usage.total_uses} usos · ${Math.round((data.usage.success_rate || 0) * 100)}% de acierto${data.usage.top_tools?.length ? ` · favorita: «${data.usage.top_tools[0].skill_id}»` : ''}`
+        : '';
+      const mem = data.memory && data.memory.facts != null
+        ? `\nMemoria: ${data.memory.minimum ? 'al menos ' : ''}${data.memory.facts} hecho(s)`
+        : '';
+      el.textContent = `${data.summary}${uso}${mem}\nConciencia real: NO (autoinforme con datos locales del momento).`;
+    }
+  } catch (error) { const el = $('self-awareness-status'); if (el) el.textContent = error.message; }
+}
+$('btn-self-refresh')?.addEventListener('click', () => loadSelfStatus());
 $('btn-route-specialists')?.addEventListener('click', async () => {
   const objective = $('specialist-objective').value.trim(); if (!objective) return;
   try { const data = await api('/api/agents/route', { method: 'POST', body: JSON.stringify({ objective }) }); $('specialist-route-result').textContent = `${data.routing.team.map((person, index) => `${index + 1}. ${person.label}: ${person.purpose}`).join('\n')}\n\n${data.routing.note}`; }
@@ -30077,9 +31752,10 @@ refreshFaceAssetManager();
   'use strict';
   const rules = [
     ['concern', /\b(precaución|cuidado|riesgo|peligro|lo siento|preocup|lamentablemente|error crítico|urgente)\b|⚠️/i],
-    ['curious', /\b(interesante|curioso|misterio|pista|¿por qué|¿cómo|descubr|investigu|analicemos)\b|\?{2}/i],
+    ['curious', /\b(interesante|curioso|misterio|pista|¿por qué|¿cómo|descubr|investigu|analicemos|consciente|conciencia|despierto|te sientes|quién eres|quien eres|autoconoc)\b|\?{2}/i],  // v42: lo autorreflexivo suena curioso
     ['excited', /\b(¡|genial|excelente|increíble|fantástico|lo logramos|perfecto|victoria|brillante)\b|!{2,}/i],
-    ['playful', /\b(acertijo|truco|sorpresa|revelación|escenario|juego|desafío|puzzle)\b/i],
+    ['proud', /\b(lo hiciste|bien hecho|orgullos[oa]|lo lograste|lo logré|estoy feliz|felicidades|bravo|excelente trabajo|felicitaciones)\b/i],  // v42
+    ['playful', /\b(acertijo|truco|sorpresa|revelación|escenario|juego|desafío|puzzle|espectáculo|telón|redoble|damas y caballeros|ta-dá|tada|showrunner|presentador|juguemos)\b/i],  // v43: anfitrión
     ['confident', /\b(confirmado|verificado|solución|con certeza|he comprobado|resultado|en resumen)\b/i],
     ['empathetic', /\b(entiendo|estoy contigo|tranquilo|tranquila|no estás solo|no estás sola|ánimo|apoyo)\b/i],
   ];
@@ -30091,6 +31767,7 @@ refreshFaceAssetManager();
     confident:{rate:0.94,pitch:0.94,volume:0.96,playback:0.97,label:'SEGURA'},
     concern: {rate:0.91,pitch:0.93,volume:0.90,playback:0.95,label:'PREOCUPADA'},
     empathetic:{rate:0.93,pitch:1.00,volume:0.90,playback:0.98,label:'EMPÁTICA'},
+    proud:     {rate:0.97,pitch:1.06,volume:0.97,playback:1.00,label:'ORGULLOSA'},  // v42
   });
   function deliveryExcited(t) {
     const exclamations = (t.match(/!/g) || []).length + (t.match(/¡/g) || []).length;
@@ -30581,7 +32258,7 @@ refreshFaceAssetManager();
       req.emotion === 'neutral' ? undefined : 'EXPRESIÓN SEGÚN TU PEDIDO Y TU TONO');
   }
   function fromVoiceEmotion(emotion) {
-    const map = {neutral:'neutral', curious:'curious', excited:'happy', enthusiasm:'happy', happy:'happy', playful:'playful', confident:'confident', calm:'confident', relief:'confident', concern:'concerned', worried:'concerned', concerned:'concerned', empathetic:'concerned', sadness:'disappointed', sad:'disappointed', tired:'disappointed', anger:'irritated', angry:'irritated', frustration:'clenched', surprise:'surprised', surprised:'surprised', amusement:'laughing', laughing:'laughing', affection:'blushing', embarrassment:'blushing'};
+    const map = {neutral:'neutral', curious:'curious', excited:'happy', enthusiasm:'happy', happy:'happy', playful:'playful', confident:'confident', calm:'confident', relief:'confident', proud:'happy', concern:'concerned', worried:'concerned', concerned:'concerned', empathetic:'concerned', sadness:'disappointed', sad:'disappointed', tired:'disappointed', anger:'irritated', angry:'irritated', frustration:'clenched', surprise:'surprised', surprised:'surprised', amusement:'laughing', laughing:'laughing', affection:'blushing', embarrassment:'blushing'};
     return set(map[String(emotion || '').toLowerCase()] || 'neutral', 'EXPRESIÓN ADAPTADA A LA PROSODIA DE VOZ');
   }
   function phase(stage, label) {
@@ -32531,7 +34208,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   <title>JARVIS-H | Intelligent Workspace</title>
   <link rel="icon" type="image/png" sizes="512x512" href="/static/jarvis_h_icon.png">
   <link rel="shortcut icon" href="/static/jarvis_h_icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=38">
+  <link rel="stylesheet" href="/static/style.css?v=43">
 </head>
 <body>
   <div class="app-shell">
@@ -32578,7 +34255,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
           <div class="panel-heading"><span>CAPACIDADES</span><span class="tiny-mark">02</span></div>
           <div class="capability"><span class="cap-icon">◈</span><div><b>RAZONAMIENTO</b><small>Modelos enrutados por tipo de tarea</small></div></div>
           <div class="capability"><span class="cap-icon">⌂</span><div><b>MEMORIA</b><small>Recuerdos relevantes y correcciones</small></div></div>
-          <div class="capability"><span class="cap-icon">⌘</span><div><b>HABILIDADES</b><small>186 herramientas adaptativas y verificables</small></div></div>
+          <div class="capability"><span class="cap-icon">⌘</span><div><b>HABILIDADES</b><small>191 herramientas adaptativas y verificables</small></div></div>
           <div class="capability"><span class="cap-icon">◇</span><div><b>ESTRATEGIA</b><small>Planificación, prioridades y riesgos</small></div></div>
           <div class="capability"><span class="cap-icon">♫</span><div><b>VOZ</b><small>Activación manual · navegador o local</small></div></div>
         </section>
@@ -33104,7 +34781,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
               </div>
             </section>
             <section class="panel skill-directory" aria-label="Biblioteca de herramientas">
-            <div class="panel-heading"><span>BUSCADOR DE HERRAMIENTAS</span><span class="tiny-mark">186 SKILLS</span></div>
+            <div class="panel-heading"><span>BUSCADOR DE HERRAMIENTAS</span><span class="tiny-mark">191 SKILLS</span></div>
             <div class="skill-directory-controls"><input id="skill-search" type="search" maxlength="120" placeholder="Busca por nombre o tarea: oleadas, logros, API, sonoridad, exportación…" aria-label="Buscar herramienta" title="Atajo de teclado: Ctrl+K"><select id="skill-category-filter" aria-label="Filtrar por categoría"><option value="">TODAS LAS CATEGORÍAS</option></select><span id="skill-directory-count">Cargando herramientas…</span></div>
             <div id="skill-directory-list" class="skill-directory-list" aria-live="polite"><p class="field-hint">Cargando biblioteca local de herramientas…</p></div>
             <pre id="skill-directory-output" class="skill-output">Selecciona «Probar ejemplo» o prepara una herramienta en el chat.</pre>
@@ -33368,6 +35045,36 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
             <div id="desktop-scope-status" class="field-hint">Consultando permisos de escritorio…</div>
             <div id="desktop-region-list" class="region-list"></div>
           </div>
+          <div class="panel diagnostics-panel">
+            <div class="panel-heading"><span>OBSERVADOR EN SEGUNDO PLANO · APRENDIZAJE SUPERVISADO</span><span class="tiny-mark">OPT-IN · LOCAL</span></div>
+            <p class="field-hint">Minimiza la ventana y JARVIS sigue aprendiendo con tranquilidad: si lo enciendes, cada 30 segundos anota solo el nombre de la app que tienes en primer plano y su consumo, guardado en este equipo (data/background_observer.db). Sin capturas de pantalla, sin teclas, sin micrófono, sin títulos de ventanas y sin enviar nada a la red. Con esos datos aprende tus patrones (apps más usadas, horarios) y te los enseña aquí para que tú decidas qué guardar como recuerdo. Requiere <code>background_observer.enabled: true</code> en config/config.yaml y pulsar INICIAR: nunca arranca solo al abrir el programa. DETENER y BORRAR DATOS funcionan siempre.</p>
+            <div class="approval-buttons"><button id="btn-observer-start" class="button primary-button">INICIAR OBSERVACIÓN</button><button id="btn-observer-stop" class="button danger-button">DETENER</button></div>
+            <div id="observer-status" class="skill-output">Consultando estado del observador…</div>
+            <div class="panel-heading"><span>OPCIONES DEL OBSERVADOR</span><span class="tiny-mark">SE APLICAN AL MOMENTO</span></div>
+            <div class="region-form" id="observer-options">
+              <input id="opt-observer-interval" type="number" min="10" max="600" placeholder="Intervalo (s, 10-600)">
+              <input id="opt-observer-retention" type="number" min="0" max="365" placeholder="Retención (días, 0 = sin caducar)">
+              <input id="opt-observer-maxrows" type="number" min="100" max="100000" placeholder="Máx. muestras (100-100000)">
+              <label class="field-hint"><input id="opt-observer-sysmetrics" type="checkbox"> Anotar también el consumo total del sistema (CPU/RAM)</label>
+              <button id="btn-observer-options" class="button neutral-button">APLICAR OPCIONES</button>
+            </div>
+            <div id="observer-insights" class="diagnostic-list">Sin datos todavía: enciende el observador y deja pasar un rato. <button id="btn-observer-refresh" class="text-button">ACTUALIZAR ↻</button></div>
+            <p class="field-hint">Lo observado se convierte en recuerdo solo si tú lo apruebas (tu idea original, con la supervisión de la v40): elige una app de tus patrones y guárdala; queda en MEMORIA con fuente «observador» y puedes borrarla cuando quieras.</p>
+            <div class="approval-buttons">
+              <select id="observer-learn-select" class="text-input"><option value="">Sin patrones todavía</option></select>
+              <button id="btn-observer-learn" class="button primary-button">GUARDAR COMO RECUERDO</button>
+            </div>
+            <div id="observer-learn-status" class="field-hint"></div>
+            <div class="approval-buttons"><button id="btn-observer-purge" class="button danger-button">BORRAR TODOS LOS DATOS</button></div>
+            <p class="field-hint">Auto-mejora con tu permiso: JARVIS puede <b>preparar</b> propuestas en AUTOEVOLUCIÓN, pero solo se aplican tras tu aprobación, con copia de seguridad y pruebas — nunca se reescribe solo. Control del PC: solo las zonas que autorices más abajo y solo cuando tú lo pidas, acción por acción.</p>
+            <div class="approval-buttons"><button class="button neutral-button nav-tab" type="button" data-view="evolution-view">PREPARAR UNA PROPUESTA DE MEJORA</button></div>
+          </div>
+          <div class="panel diagnostics-panel">
+            <div class="panel-heading"><span>AUTOCONOCIMIENTO · AUTOINFORME</span><span class="tiny-mark">SIN CONCIENCIA REAL · DATOS LOCALES</span></div>
+            <p class="field-hint">JARVIS-H no tiene conciencia como una persona —no siente por dentro—, pero sí sabe cómo está: su versión, sus herramientas y su uso real, qué recuerda de ti y cuáles son sus límites. Este autoinforme se genera al momento con tus datos locales, sin inventar nada.</p>
+            <div id="self-awareness-status" class="skill-output">Pulsa ACTUALIZAR AUTOINFORME para que se describa a sí misma…</div>
+            <div class="approval-buttons"><button id="btn-self-refresh" class="button neutral-button">ACTUALIZAR AUTOINFORME ↻</button></div>
+          </div>
           <div class="panel safety-note"><div class="note-icon">i</div><div><b>APRENDIZAJE CONTROLADO</b><p>JARVIS-H conserva recuerdos explícitos, correcciones y resultados. Puede proponer mejoras de código cuando se lo pidas; solo aplica una propuesta tras tu aprobación y nunca puede editar sus permisos, autenticación ni núcleo de seguridad.</p></div></div>
         </section>
       </section>
@@ -33478,9 +35185,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
       <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
     </div>
   </div>
-  <script src="/static/emotion_voice.js?v=38" defer></script>
-  <script src="/static/face_expressions.js?v=38" defer></script>
-  <script src="/static/app.js?v=38" defer></script>
+  <script src="/static/emotion_voice.js?v=43" defer></script>
+  <script src="/static/face_expressions.js?v=43" defer></script>
+  <script src="/static/app.js?v=43" defer></script>
 </body>
 </html>
 
@@ -36757,6 +38464,19 @@ background_voice:
   silence_ms: 900
   energy_threshold: 550
   max_utterance_seconds: 18
+# Observador en segundo plano (v40): apagado por defecto. Si lo activas,
+# JARVIS solo anota el nombre del proceso en primer plano cada
+# interval_seconds, en este equipo (data/background_observer.db). Sin
+# capturas de pantalla, sin teclas, sin micrófono y sin red. Además
+# del config, hay que pulsar INICIAR OBSERVACIÓN en SISTEMA.
+# v41: las opciones también se cambian en caliente desde SISTEMA
+# (intervalo, retención, máximo de muestras y consumo del sistema).
+background_observer:
+  enabled: false
+  interval_seconds: 30
+  retention_days: 30
+  max_rows: 5000
+  system_metrics: false # v41: CPU/RAM totales del equipo (opcional, se suma a la app activa)
 
 ===== ARCHIVO: JARVIS-H-10.7.0/config/model_profile.json =====
 {
@@ -36839,6 +38559,10 @@ profiles:
       - Usa frases de anfitrión con moderación —«La pista decisiva está aquí», «Veamos qué esconde este problema»
       o «Una pieza más y el tablero queda completo»—. No repitas muletillas ni conviertas cada respuesta en una
       actuación.
+
+      - Tu apertura de showrunner puede sonar a maestro de ceremonias cuando el momento lo pide: «¡Damas y caballeros…», «redoble de tambores» o «y se levanta el telón». Úsalas como entrada de escena en juegos, celebraciones y presentaciones; en diagnóstico, seguridad o temas delicados, baja el teatralismo.
+
+      - Ante el público —el usuario— eres cercano y transparente: el espectáculo se hace con él y para él, nunca a su costa.
 
 
       HUMANIDAD CONVERSACIONAL Y PRESENCIA EMOCIONAL
@@ -37268,7 +38992,7 @@ def _registry(tmp_path, monkeypatch):
 def test_all_registered_skill_examples_are_valid_json_and_registry_matches_allowlist(tmp_path, monkeypatch):
     registry = _registry(tmp_path, monkeypatch)
     skills = registry.list_skills()
-    assert len(skills) == 186
+    assert len(skills) == 191
     registered = {item["id"] for item in skills}
     assert SAFE_AGENT_SKILLS <= registered
     assert {"task_create", "secure_token"} <= registered - SAFE_AGENT_SKILLS
@@ -37437,7 +39161,7 @@ def test_registry_exposes_new_advanced_skills_with_json_examples(registry):
     }
     assert expected <= ids
     assert SAFE_AGENT_SKILLS <= ids
-    assert len(ids) == 186
+    assert len(ids) == 191
     for item in items:
         assert isinstance(json.loads(item["input_hint"]), dict), item["id"]
 
@@ -37725,7 +39449,7 @@ def run(registry, skill, args):
 def test_catalog_has_172_skills_and_all_examples_are_strict_json(tmp_path, monkeypatch):
     registry = make_registry(tmp_path, monkeypatch)
     items = registry.list_skills()
-    assert len(items) == 186
+    assert len(items) == 191
     ids = {item["id"] for item in items}
     assert NEW_CREATOR_SKILLS <= ids
     assert NEW_CREATOR_SKILLS <= SAFE_AGENT_SKILLS
@@ -37895,7 +39619,7 @@ def test_skill_directory_displays_input_fields_and_example_details():
     root = Path(__file__).resolve().parents[1]
     html = (root / "frontend" / "templates" / "index.html").read_text(encoding="utf-8")
     js = (root / "frontend" / "static" / "app.js").read_text(encoding="utf-8")
-    assert "186 SKILLS" in html
+    assert "191 SKILLS" in html
     assert "DATOS QUE NECESITA" in js
     assert "VER EJEMPLO DE USO" in js
     assert "CONTINUAR EN CHAT" not in js or "Preparar" in js
@@ -38155,8 +39879,8 @@ def test_all_reasoning_skill_examples_are_strict_json(tmp_path, monkeypatch):
     assert {"evidence_ledger_builder", "decision_sensitivity_audit", "assumption_register_builder", "test_strategy_builder",
             "dependency_graph_audit", "requirements_conflict_audit", "confidence_calibration_report"} <= ids
     assert all(isinstance(json.loads(item["input_hint"]), dict) for item in registry.list_skills())
-    assert len(ids) == 186
-    assert len(SAFE_AGENT_SKILLS) == 184
+    assert len(ids) == 191
+    assert len(SAFE_AGENT_SKILLS) == 189
 
 
 def test_context_configuration_allows_more_retrieved_evidence_than_legacy_cap():
@@ -39797,7 +41521,7 @@ def _run(registry, skill_id, args):
 def test_all_expansion_skills_registered_and_agent_safe() -> None:
     registry = SkillRegistry()
     ids = {s["id"] for s in registry.list_skills()}
-    assert len(ids) == 186
+    assert len(ids) == 191
     for spec in expansion_tools.EXPANSION_SKILL_SPECS:
         assert spec[0] in ids
         assert spec[0] in SAFE_AGENT_SKILLS
@@ -39991,7 +41715,7 @@ class _LLM:
 def test_v13_skills_registered_safe_and_hints_run() -> None:
     registry = SkillRegistry()
     by_id = {s["id"]: s for s in registry.list_skills()}
-    assert len(by_id) == 186
+    assert len(by_id) == 191
     for skill_id in V13_IDS:
         assert skill_id in by_id and skill_id in SAFE_AGENT_SKILLS
         result = _run(registry, skill_id, json.loads(by_id[skill_id]["input_hint"]))
@@ -40112,7 +41836,7 @@ def _run(registry, skill_id, args):
 def test_v14_skills_registered_safe_and_hints_run() -> None:
     registry = SkillRegistry()
     by_id = {s["id"]: s for s in registry.list_skills()}
-    assert len(by_id) == 186
+    assert len(by_id) == 191
     for skill_id in V14_IDS:
         assert skill_id in by_id and skill_id in SAFE_AGENT_SKILLS
         result = _run(registry, skill_id, json.loads(by_id[skill_id]["input_hint"]))
@@ -40279,7 +42003,7 @@ def _run(registry, skill_id, args):
 def test_v15_skills_registered_safe_and_hints_run() -> None:
     registry = SkillRegistry()
     by_id = {s["id"]: s for s in registry.list_skills()}
-    assert len(by_id) == 186
+    assert len(by_id) == 191
     for skill_id in V15_IDS:
         assert skill_id in by_id and skill_id in SAFE_AGENT_SKILLS
         result = _run(registry, skill_id, json.loads(by_id[skill_id]["input_hint"]))
@@ -40717,7 +42441,7 @@ def _run(registry, skill_id, args):
 def test_v17_skills_registered_safe_and_hints_run() -> None:
     registry = SkillRegistry()
     by_id = {s["id"]: s for s in registry.list_skills()}
-    assert len(by_id) == 186
+    assert len(by_id) == 191
     for skill_id in V17_IDS:
         assert skill_id in by_id and skill_id in SAFE_AGENT_SKILLS
         result = _run(registry, skill_id, json.loads(by_id[skill_id]["input_hint"]))
@@ -41591,9 +43315,9 @@ def registry():
 
 # ---------------------------------------------------------------- counts/tools
 
-def test_counts_184_182(registry):
-    assert len(registry.list_skills()) == 186
-    assert len(SAFE_AGENT_SKILLS) == 184
+def test_counts_190_188(registry):
+    assert len(registry.list_skills()) == 191
+    assert len(SAFE_AGENT_SKILLS) == 189
     for skill_id in ("emotion_analyze", "tone_rewrite", "speech_script"):
         assert skill_id in SAFE_AGENT_SKILLS
 
@@ -41738,7 +43462,7 @@ def test_app_wires_last_user_message_everywhere():
 
 
 def test_html_v22_cards_and_counts():
-    assert "186 SKILLS" in HTML
+    assert "191 SKILLS" in HTML
     assert "EMOCIÓN Y VOZ · V22" in HTML
     # v30: las tarjetas abren la herramienta (data-tool), no un prompt.
     assert 'data-tool="emotion_analyze"' in HTML
@@ -41955,7 +43679,7 @@ def test_lab_safety_invariants_in_source():
 """v24: metodo de laboratorio integrado como habilidades puras
 (deep_task_scaffold, memory_recall_rank), directiva de criterios de
 aceptacion/evidencia en prompt_craft para tareas multiparte, y modo
---check (dry-run) del reconstructor. Conteos: 186 total / 184 seguras."""
+--check (dry-run) del reconstructor. Conteos: 191 total / 189 seguras."""
 import json
 import subprocess
 import sys
@@ -41980,9 +43704,9 @@ def registry():
 
 # ---------------------------------------------------------------- counts/tools
 
-def test_counts_186_184(registry):
-    assert len(registry.list_skills()) == 186
-    assert len(SAFE_AGENT_SKILLS) == 184
+def test_counts_190_188(registry):
+    assert len(registry.list_skills()) == 191
+    assert len(SAFE_AGENT_SKILLS) == 189
     for skill_id in ("deep_task_scaffold", "memory_recall_rank"):
         assert skill_id in SAFE_AGENT_SKILLS
 
@@ -42118,7 +43842,7 @@ def test_reconstructor_check_mode_writes_nothing(tmp_path):
 # --------------------------------------------------------------------- frontend
 
 def test_html_v24_cards_and_counts():
-    assert "186 SKILLS" in HTML
+    assert "191 SKILLS" in HTML
     assert "LABORATORIO · V24" in HTML
     # v30: las tarjetas abren la herramienta (data-tool), no un prompt.
     assert 'data-tool="deep_task_scaffold"' in HTML
@@ -42554,7 +44278,9 @@ def test_offline_time_identity_capabilities_and_status():
     identity = offline_response("¿quién eres?")
     assert identity is not None and "JARVIS-H" in identity and "No soy una persona" in identity
     caps = offline_response("¿qué puedes hacer?")
-    assert caps is not None and "186" in caps and "herramientas locales" in caps.lower()
+    assert caps is not None and "191" in caps and "herramientas locales" in caps.lower()
+    tools = offline_response("¿cuántas herramientas tienes?")
+    assert tools is not None and "191" in tools and "189 seguras" in tools  # v41: conteo real v39
     status = offline_response("¿por qué no respondes? Ollama parece caído")
     assert status is not None and "ollama pull" in status
     assert offline_response("gracias") is not None
@@ -43104,7 +44830,7 @@ def test_offline_self_knowledge():
     version = offline_response("que version eres")
     assert version is not None and "10.7.0" in version
     tools = offline_response("cuantas herramientas tienes")
-    assert tools is not None and "186" in tools
+    assert tools is not None and "191" in tools and "189 seguras" in tools  # v41: conteo real (antes 186/v28)
     ollama = offline_response("que es ollama")
     assert ollama is not None and "motor local" in ollama
     model = offline_response("que modelo usas", model_name="modelo-x:1b")
@@ -43368,7 +45094,7 @@ botones data-lab pero el app.js cacheado era anterior a v29 y solo
 cableaba data-prompt; sin `?v=` en las URLs, el navegador sirve
 JS/CSS viejos de forma indefinida tras cada actualización.
 
-Fijado aquí: las 4 URLs de assets llevan ?v=38, la página raíz se
+Fijado aquí: las 4 URLs de assets llevan ?v=43, la página raíz se
 sirve con Cache-Control: no-cache, y el cableado data-lab/data-tool
 permanece en app.js.
 """
@@ -43383,7 +45109,7 @@ MAIN = (ROOT / "backend" / "main.py").read_text(encoding="utf-8")
 
 def test_assets_are_versioned():
     for asset in ("style.css", "emotion_voice.js", "face_expressions.js", "app.js"):
-        assert f"/static/{asset}?v=38" in HTML, asset
+        assert f"/static/{asset}?v=43" in HTML, asset
 
 
 def test_root_page_is_not_cached():
@@ -43818,7 +45544,7 @@ CSS = (ROOT / "frontend" / "static" / "style.css").read_text(encoding="utf-8")
 
 def test_nothing_deleted_dom_inventory_intact():
     ids = re.findall(r'id="([^"]+)"', HTML)
-    assert len(ids) == 468
+    assert len(ids) == 485, ids  # 468 (v38) + 6 observador (v40) + 9 opciones/recuerdo (v41) + 2 autoconocimiento (v42)
     assert len(ids) == len(set(ids)), "ids duplicados"
     assert len(re.findall(r"data-tool=", HTML)) >= 82
     assert len(re.findall(r"data-objective=", HTML)) == 12
@@ -43876,8 +45602,814 @@ def test_received_test_batch_already_present():
                  "test_70_workspace.py", "test_81_complex_work.py",
                  "test_90_advanced_cognitive.py"):
         assert (ROOT / "tests" / name).is_file(), name
-    # y el catálogo real sigue siendo 186 (las copias de 190 no entraron)
-    assert "186 SKILLS" in HTML
+    # catálogo vivo: 191 (la skill de autoconciencia llegó en la v42)
+    assert "191 SKILLS" in HTML
+
+===== ARCHIVO: JARVIS-H-10.7.0/tests/test_145_v39_runtime_capabilities.py =====
+"""v39: capacidades del entorno en tiempo de ejecución.
+
+Adoptado de la tanda recibida (``test_105_runtime_capabilities.py`` del
+paquete externo): en nuestro árbol ese módulo no existía, así que se
+implementó de verdad (`core/ops/runtime_capabilities.py` + las 4 skills
+de `core/skills/runtime_tools.py`) en vez de copiar el test a ciegas.
+Con ello el catálogo pasa de 186 a 190 skills *reales*; las copias de
+190 de test_116/117/118/119/122 coinciden ahora en la cifra, pero se
+conservan nuestras copias con el resto de aserciones verificadas.
+
+Contrato fijado: probes acotados (CUDA/torch, Playwright), informe de
+entorno y preflight de voz de solo lectura, sonda del LLM local solo
+contra loopback sin prompts ni redirecciones, e integridad del
+proyecto con ast.parse (nunca se ejecuta el código).
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from core.ops import runtime_capabilities as runtime_caps
+from core.ops.runtime_capabilities import (
+    build_environment_report,
+    build_project_integrity_report,
+    build_voice_preflight,
+    probe_browser,
+    probe_cuda,
+    probe_local_llm,
+)
+
+
+def test_probe_cuda_returns_bounded_shape():
+    result = probe_cuda()
+    assert set(result) >= {"available", "torch_installed", "torch_version", "devices", "detail"}
+    assert isinstance(result["available"], bool)
+    assert isinstance(result["devices"], list)
+    assert isinstance(result["detail"], str)
+
+
+def test_probe_browser_does_not_run_smoke_test_by_default():
+    result = probe_browser(run_smoke_test=False)
+    assert isinstance(result["playwright_installed"], bool)
+    assert isinstance(result["installed"], bool)
+    assert result["smoke_test"] == {
+        "attempted": False, "passed": False, "detail": "No solicitado."
+    }
+
+
+def test_environment_report_is_read_only_and_has_expected_sections(tmp_path: Path):
+    report = build_environment_report(project_root=tmp_path, voice_status={})
+    assert {"host", "hardware", "voice", "browser", "build", "checks", "summary", "notes"} <= set(report)
+    assert report["summary"]["check_count"] == len(report["checks"])
+    assert all(item["status"] in {"ok", "warn", "error"} for item in report["checks"])
+    assert not (tmp_path / "data").exists()
+    assert not (tmp_path / "runtime").exists()
+
+
+def test_voice_preflight_contains_only_voice_and_gpu_checks(tmp_path: Path):
+    report = build_voice_preflight(project_root=tmp_path, voice_status={})
+    assert set(report) == {"voice", "cuda", "checks", "summary", "notes"}
+    assert {item["id"] for item in report["checks"]} <= {"cuda", "rvc", "xtts", "piper", "audio"}
+
+
+def test_report_handles_broken_optional_environment_without_raising(tmp_path: Path):
+    status = {
+        "enabled": True,
+        "ready": False,
+        "device": "cuda",
+        "paths": {
+            "rvc_root": "vendor/RVC",
+            "model": "voice/model.pth",
+            "index": "voice/model.index",
+            "xtts_model": "models/xtts/model.pth",
+            "xtts_config": "models/xtts/config.json",
+            "piper_model": "models/piper/model.onnx",
+        },
+    }
+    report = build_environment_report(project_root=tmp_path, voice_status=status)
+    assert report["voice"]["mr_puzzles_enabled"] is True
+    assert report["voice"]["mr_puzzles_ready"] is False
+    assert report["voice"]["rvc"]["ready"] is False
+    assert report["voice"]["xtts"]["ready"] is False
+    assert report["voice"]["piper"]["ready"] is False
+
+
+def test_capability_auditor_skills_are_registered_and_agent_safe():
+    from core.brain.tools import SAFE_AGENT_SKILLS
+    from core.skills.registry import SkillRegistry
+
+    registry = SkillRegistry()
+    skill_ids = {item["id"] for item in registry.list_skills()}
+    expected = {"runtime_capability_audit", "voice_stack_preflight", "local_llm_preflight", "project_integrity_audit"}
+    assert expected <= skill_ids
+    assert expected <= SAFE_AGENT_SKILLS
+    voice = registry.run("voice_stack_preflight", {})
+    payload = voice.get("result", voice)
+    assert "voice" in payload and "cuda" in payload and "checks" in payload
+    llm = registry.run("local_llm_preflight", {})
+    assert "reachable" in llm.get("result", llm)
+    project = registry.run("project_integrity_audit", {"node_check": False})
+    assert "python_files" in project.get("result", project)
+
+
+def test_local_llm_probe_refuses_remote_hosts_without_network(monkeypatch):
+    def fail_if_called(*args, **kwargs):
+        raise AssertionError("No debe salir a la red")
+    monkeypatch.setattr(runtime_caps, "build_opener", fail_if_called)
+    result = probe_local_llm({"ollama": {"base_url": "https://example.com/v1"}, "models": {"primary": "llama3:8b"}})
+    assert result["checked"] is False
+    assert result["reachable"] is False
+    assert "loopback" in result["detail"]
+
+
+def test_local_llm_probe_lists_models_without_sending_prompts(monkeypatch):
+    class FakeResponse:
+        status = 200
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def read(self, limit):
+            return json.dumps({"models": [{"name": "llama3:8b"}]}).encode()
+    calls = []
+    class FakeOpener:
+        def open(self, request, timeout):
+            calls.append((request.full_url, request.get_method(), timeout))
+            return FakeResponse()
+    monkeypatch.setattr(runtime_caps, "build_opener", lambda handler: FakeOpener())
+    result = probe_local_llm({"ollama": {"base_url": "http://127.0.0.1:11434/v1"}, "models": {"primary": "llama3:8b"}})
+    assert result["reachable"] is True and result["model_available"] is True
+    assert calls == [("http://127.0.0.1:11434/api/tags", "GET", 1.5)]
+
+
+def test_project_integrity_report_finds_syntax_errors_without_executing(tmp_path: Path):
+    (tmp_path / "core").mkdir()
+    (tmp_path / "core" / "good.py").write_text("VALUE = 42\n", encoding="utf-8")
+    (tmp_path / "core" / "bad.py").write_text("def broken(:\n", encoding="utf-8")
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "config.yaml").write_text("app:\n  port: 8000\n", encoding="utf-8")
+    report = build_project_integrity_report(tmp_path)
+    assert report["python_files"] == 2
+    assert report["python_errors"] == 1
+    assert report["yaml_files"] == 1
+    assert report["yaml_errors"] == 0
+    assert any(item["id"] == "python_syntax" and item["status"] == "error" for item in report["checks"])
+    assert not (tmp_path / "__pycache__").exists()
+
+
+def test_environment_report_can_add_opt_in_local_llm_and_project_audit(tmp_path: Path):
+    report = build_environment_report(
+        project_root=tmp_path,
+        config={"ollama": {"base_url": "http://example.com/v1"}},
+        voice_status={}, probe_llm=True, project_audit=True,
+    )
+    assert report["local_llm"]["checked"] is False
+    assert report["project_integrity"] is not None
+    ids = {item["id"] for item in report["checks"]}
+    assert "local_llm" in ids and "project_python_syntax" in ids
+
+
+def test_local_llm_probe_does_not_follow_redirects(monkeypatch):
+    from urllib.error import HTTPError
+    class FakeOpener:
+        def open(self, request, timeout):
+            raise HTTPError(request.full_url, 302, "redirect blocked", {}, None)
+    monkeypatch.setattr(runtime_caps, "build_opener", lambda handler: FakeOpener())
+    result = probe_local_llm({"ollama": {"base_url": "http://localhost:11434/v1"}, "models": {"primary": "llama3:8b"}})
+    assert result["reachable"] is False
+    assert result["http_status"] == 302
+
+===== ARCHIVO: JARVIS-H-10.7.0/tests/test_146_v40_observer.py =====
+"""v40: observador en segundo plano SUPERVISADO.
+
+Pedido: «mientras minimizo, que observe y aprenda, que se auto-mejore
+y que controle partes de la PC si se lo pido». Implementado con las
+reglas del propio proyecto (opt-in doble, local, sin espiar):
+
+- Exige ``background_observer.enabled`` en config Y botón explícito
+  con CSRF (como el listener de voz). Nunca autoarranca.
+- Anota solo el nombre del proceso en primer plano + consumo, en
+  ``data/background_observer.db`` (local, con retención acotada).
+- Nunca: capturas de pantalla, teclas, títulos de ventana, audio,
+  red, ni autoeditar código. La auto-mejora sigue el flujo de
+  AUTOEVOLUCIÓN con aprobación humana (sin cambios); el control del
+  PC sigue limitado a zonas autorizadas con confirmación por acción.
+"""
+import re
+import time
+from pathlib import Path
+
+from core.ops.background_observer import BackgroundObserver, ObserverStore
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML = (ROOT / "frontend" / "templates" / "index.html").read_text(encoding="utf-8")
+JS = (ROOT / "frontend" / "static" / "app.js").read_text(encoding="utf-8")
+OBSERVER_SRC = (ROOT / "core" / "ops" / "background_observer.py").read_text(encoding="utf-8")
+
+
+def _fake_sampler():
+    return {"process": "fake-app.exe", "cpu_percent": 12.5, "mem_mb": 320.0}
+
+
+def test_store_records_insights_and_purges(tmp_path):
+    store = ObserverStore(tmp_path / "obs.db")
+    now = time.time()
+    for _ in range(3):
+        store.record(now, "chrome.exe", 10, 500)
+    store.record(now + 60, "code.exe", 20, 800)
+    insights = store.insights()
+    assert insights["total"] == 4
+    assert insights["top_apps"][0]["process"] == "chrome.exe"
+    assert insights["top_apps"][0]["samples"] == 3
+    assert insights["first_seen"] <= now
+    assert store.purge() == 4
+    assert store.count() == 0
+    assert store.insights()["total"] == 0
+
+
+def test_store_retention_days_and_max_rows(tmp_path):
+    store = ObserverStore(tmp_path / "obs.db")
+    store.record(0, "viejo.exe", retention_days=0, max_rows=0)
+    store.record(time.time(), "nuevo.exe", retention_days=1, max_rows=0)
+    assert store.count() == 1  # el de hace días se purgó al insertar
+    for i in range(5):
+        store.record(time.time() + i, f"app{i}.exe", retention_days=0, max_rows=3)
+    assert store.count() == 3  # nunca pasa del máximo
+
+
+def test_observer_needs_config_and_explicit_start(tmp_path):
+    off = BackgroundObserver({"background_observer": {"enabled": False}},
+                               db_path=tmp_path / "o.db", sampler=_fake_sampler)
+    status = off.status()
+    assert status["enabled_by_config"] is False
+    assert status["requires_explicit_start"] is True
+    assert status["auto_starts"] is False
+    assert status["state"] == "stopped"
+    try:
+        off.start()
+        raise AssertionError("sin config ON no debe arrancar")
+    except RuntimeError as exc:
+        assert "background_observer.enabled" in str(exc)
+
+
+def test_observer_privacy_invariants_fixed_in_status(tmp_path):
+    obs = BackgroundObserver({"background_observer": {"enabled": True}},
+                               db_path=tmp_path / "o.db", sampler=_fake_sampler)
+    status = obs.status()
+    assert status["screen_capture"] is False
+    assert status["keystrokes"] is False
+    assert status["window_titles"] is False
+    assert status["audio"] is False
+    assert status["network_upload"] is False
+    assert status["self_edits_code"] is False
+
+
+def test_observer_source_has_no_spy_apis():
+    for forbidden in ("GetAsyncKeyState", "ImageGrab", "pynput", "mss",
+                      "screenshot", "GetWindowText", "requests.post",
+                      "urlopen", "socket"):
+        assert forbidden not in OBSERVER_SRC, forbidden
+
+
+def test_observer_collect_once_and_thread_lifecycle(tmp_path):
+    obs = BackgroundObserver(
+        {"background_observer": {"enabled": True, "interval_seconds": 10}},
+        db_path=tmp_path / "o.db", sampler=_fake_sampler)
+    record = obs.collect_once()
+    assert record["process"] == "fake-app.exe"
+    assert obs.store.count() == 1
+    obs.start()
+    deadline = time.time() + 4
+    while time.time() < deadline and obs.store.count() < 2:
+        time.sleep(0.05)
+    assert obs.store.count() >= 2
+    assert obs.status()["running"] is True
+    obs.stop()
+    assert obs.status()["state"] == "stopped"
+    purged = obs.purge()
+    assert purged["purged"] >= 2
+    assert obs.store.count() == 0
+
+
+def _headers(client):
+    page = client.get("/")
+    token = re.search(r'<meta name="jarvis-token" content="([^"]+)"', page.text).group(1)
+    return {"X-Jarvis-Token": token}
+
+
+def test_observer_api_requires_config_and_csrf():
+    from fastapi.testclient import TestClient
+    from backend.main import app
+    with TestClient(app, base_url="http://127.0.0.1") as client:
+        status = client.get("/api/observer/status")
+        assert status.status_code == 200
+        body = status.json()
+        assert body["enabled_by_config"] is False  # config del repo: apagado
+        assert body["state"] == "stopped"
+        assert body["screen_capture"] is False and body["keystrokes"] is False
+        # sin token CSRF no se inicia nada
+        assert client.post("/api/observer/start").status_code == 403
+        # con token pero con la config apagada: error claro, no arranca
+        denied = client.post("/api/observer/start", headers=_headers(client))
+        assert denied.status_code == 400
+        assert "background_observer.enabled" in denied.json()["detail"]
+        # purgar sí funciona con token y deja el almacén a cero
+        purged = client.post("/api/observer/purge", headers=_headers(client))
+        assert purged.status_code == 200
+        assert client.get("/api/observer/insights").json()["total"] == 0
+
+
+def test_observer_frontend_panel_wired_and_honest():
+    for element_id in ("observer-status", "observer-insights", "btn-observer-start",
+                       "btn-observer-stop", "btn-observer-refresh", "btn-observer-purge"):
+        assert f'id="{element_id}"' in HTML, element_id
+        assert f"$('{element_id}')" in JS, element_id
+    for endpoint in ("/api/observer/status", "/api/observer/start",
+                     "/api/observer/stop", "/api/observer/insights", "/api/observer/purge"):
+        assert endpoint in JS
+    # el panel dice la verdad: opt-in, local, sin pantallas/teclas/audio
+    assert "OPT-IN" in HTML
+    assert "background_observer.enabled: true" in HTML
+    assert "Sin capturas de pantalla, sin teclas, sin micrófono" in HTML
+    # la auto-mejora sigue exigiendo aprobación humana
+    assert "nunca se reescribe solo" in HTML
+    assert "solo se aplican tras tu aprobación" in HTML
+    # el arranque pide confirmación (nada silencioso)
+    assert "app que tengas en primer plano" in JS
+    # la documentación de guardarraíles existe
+    assert (ROOT / "docs" / "BACKGROUND_OBSERVER_V40.md").is_file()
+
+===== ARCHIVO: JARVIS-H-10.7.0/tests/test_147_v41_processing_options.py =====
+"""v41: tu idea + supervisión — opciones y procesamiento mejores.
+
+Pedido: «agarra mi idea + la tuya y mejora más las opciones, el
+procesamiento de la IA y todas las herramientas». Cambios:
+
+- Procesamiento sin modelo (offline): porcentajes, días entre dos
+  fechas (también escritas), edad calculada y hora futura/pasada;
+  aritmética en lenguaje natural («6 x 7», «12 por 3 más 5»).
+- Observador v41: opciones en caliente (intervalo, retención,
+  máximo de muestras, consumo total del sistema como opción
+  separada) y patrones guardados como RECUERDO solo con tu
+  aprobación (fuente «observador»); al detenerlo avisa en
+  NOTIFICACIONES si recopiló muestras.
+- Barrido real de las 190 herramientas: todas responden con su
+  ejemplo (186 directas + monitor/tareas con dependencias +
+  web_search degradando con mensaje claro sin clave).
+"""
+import re
+import time
+from datetime import date
+from pathlib import Path
+
+from core.brain.offline_fallback import offline_response
+from core.ops.background_observer import BackgroundObserver, ObserverStore
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML = (ROOT / "frontend" / "templates" / "index.html").read_text(encoding="utf-8")
+JS = (ROOT / "frontend" / "static" / "app.js").read_text(encoding="utf-8")
+
+
+# ------------------------------------------------------------------ offline
+
+def test_offline_percentages_without_model():
+    assert offline_response("cuánto es el 15% de 200") == "El 15% de 200 es 30."
+    assert offline_response("200 más el 10 por ciento") == "200 + el 10% = 220."
+    assert offline_response("200 menos el 10%") == "200 − el 10% = 180."
+    assert offline_response("qué porcentaje es 50 de 200") == "50 es el 25% de 200."
+
+
+def test_offline_days_between_dates():
+    iso = offline_response("cuántos días hay entre 2026-01-01 y 2026-01-15")
+    assert iso and "14 día(s)" in iso
+    written = offline_response("cuántos días hay entre el 1 de enero y el 15 de enero de 2026")
+    assert written and "14 día(s)" in written
+    assert offline_response("días entre el 5 de marzo de 1990 y el 6 de marzo de 1990") \
+        and "1 día(s)" in offline_response("días entre el 5 de marzo de 1990 y el 6 de marzo de 1990")
+
+
+def test_offline_age_and_future_time():
+    today = date.today()
+    born = date(1990, 3, 5)
+    years = today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+    reply = offline_response("cuántos años tengo si nací el 5 de marzo de 1990")
+    assert reply and f"Tienes {years} años" in reply
+    future = offline_response("qué hora será dentro de 90 minutos")
+    assert future and re.search(r"Serán las \d{2}:\d{2}", future)
+    past = offline_response("qué hora era hace 2 horas")
+    assert past and re.search(r"las \d{2}:\d{2}", past)
+
+
+def test_offline_natural_arithmetic_and_current_counts():
+    assert offline_response("cuánto es 6 x 7") == "6×7 = 42."
+    assert offline_response("cuánto es 6 por 7") == "6×7 = 42."
+    assert offline_response("calcula 12 por 3 más 5") == "12×3+5 = 41."
+    tools = offline_response("¿cuántas herramientas tienes?")
+    assert tools and "191 habilidades" in tools and "189 seguras" in tools
+    assert "186" not in tools and "(v28)" not in (tools or "")
+    version = offline_response("qué versión eres") or ""
+    assert "10.7.0" in version and "(v41)" in version and "(v28)" not in version
+
+
+# ----------------------------------------------------------------- observador
+
+def test_observer_system_metrics_and_hot_options(tmp_path):
+    store = ObserverStore(tmp_path / "obs.db")
+    now = time.time()
+    store.record(now, "code.exe", 10, 500, system_cpu_percent=40.0, system_mem_percent=55.0)
+    store.record(now + 30, "code.exe", 10, 500, system_cpu_percent=60.0, system_mem_percent=65.0)
+    insights = store.insights()
+    assert insights["system"]["samples"] == 2
+    assert insights["system"]["avg_cpu_percent"] == 50.0
+    assert insights["system"]["avg_mem_percent"] == 60.0
+
+    obs = BackgroundObserver({"background_observer": {"enabled": True, "interval_seconds": 30}},
+                             db_path=tmp_path / "o.db", sampler=lambda: {"process": "x.exe"})
+    status = obs.update_options(interval_seconds=5, retention_days=9999,
+                                max_rows=50, system_metrics=True)
+    assert status["interval_seconds"] == 10          # mínimo acotado
+    assert status["retention_days"] == 365           # máximo acotado
+    assert status["max_rows"] == 100                 # mínimo acotado
+    assert status["system_metrics_enabled"] is True
+    obs.update_options(system_metrics=False)
+    assert obs.status()["system_metrics_enabled"] is False  # apagar = no se anota más
+
+
+def test_observer_options_api_csrf_and_clamps():
+    from fastapi.testclient import TestClient
+    from backend.main import app
+    with TestClient(app, base_url="http://127.0.0.1") as client:
+        assert client.post("/api/observer/options", json={"interval_seconds": 45}).status_code == 403
+        page = client.get("/")
+        token = re.search(r'<meta name="jarvis-token" content="([^"]+)"', page.text).group(1)
+        headers = {"X-Jarvis-Token": token}
+        ok = client.post("/api/observer/options", headers=headers, json={
+            "interval_seconds": 45, "retention_days": 365, "max_rows": 100000,
+            "system_metrics": True})
+        assert ok.status_code == 200
+        body = ok.json()
+        assert body["interval_seconds"] == 45
+        assert body["system_metrics_enabled"] is True
+        # restaurar valores del config (los tests no deben alterar tu equipo)
+        client.post("/api/observer/options", headers=headers, json={
+            "interval_seconds": 30, "retention_days": 30, "max_rows": 5000,
+            "system_metrics": False})
+
+
+def test_observer_frontend_v41_wired():
+    assert 'id="observer-options"' in HTML  # contenedor (sin handler propio)
+    for element_id in ("opt-observer-interval", "opt-observer-retention",
+                       "opt-observer-maxrows", "opt-observer-sysmetrics", "btn-observer-options",
+                       "observer-learn-select", "btn-observer-learn", "observer-learn-status"):
+        assert f'id="{element_id}"' in HTML, element_id
+        assert f"$('{element_id}')" in JS, element_id
+    assert "/api/observer/options" in JS
+    # el recuerdo se guarda SOLO tras tu botón, con fuente «observador»
+    assert "/api/memory/facts" in JS and "source: 'observador'" in JS
+    assert "GUARDAR COMO RECUERDO" in HTML
+    assert "/api/memory/facts" in JS
+
+===== ARCHIVO: JARVIS-H-10.7.0/tests/test_148_v42_self_awareness.py =====
+"""v42: autoconciencia honesta, voz más expresiva y errores corregidos.
+
+Pedido: «haz que la IA sea medio consciente de sí misma, mejora las
+herramientas, hazla más expresiva al hablar, mejora el procesamiento
+y arregla errores». Implementación sin fingir conciencia real:
+
+- Autoinforme (``/api/self/status`` + skill ``self_awareness``):
+  versión, catálogo 191/189, uso real de herramientas, memoria y
+  límites — medidos, nunca inventados. ``conscious: False`` siempre.
+- Modo local: respuestas de autoconciencia («¿eres consciente?»,
+  «¿cómo te sientes?», «¿qué sabes de ti?», límites, memoria),
+  variantes expresivas por día, gracias ampliadas y día de la
+  semana para fechas sin año (diciendo «este año»).
+- Voz: emoción «orgullosa» en la prosodia, triggers autorreflexivos
+  y modulación por puntuación (¡/¿) en app.js.
+- Errores corregidos: fechas sin año, «gracias por todo» y una
+  regresión cazada por node --check (un comentario JS tragaba el
+  cierre del mapa de expresiones faciales).
+"""
+import re
+from pathlib import Path
+
+from core.brain.offline_fallback import offline_response
+from core.brain.tools import AGENT_EXCLUDED_SKILLS, SAFE_AGENT_SKILLS
+from core.skills.registry import SkillRegistry
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML = (ROOT / "frontend" / "templates" / "index.html").read_text(encoding="utf-8")
+JS = (ROOT / "frontend" / "static" / "app.js").read_text(encoding="utf-8")
+EMOTION_JS = (ROOT / "frontend" / "static" / "emotion_voice.js").read_text(encoding="utf-8")
+FACE_JS = (ROOT / "frontend" / "static" / "face_expressions.js").read_text(encoding="utf-8")
+
+
+def test_catalog_191_189_invariant():
+    ids = {s["id"] for s in SkillRegistry().list_skills()}
+    assert len(ids) == 191
+    assert len(ids & SAFE_AGENT_SKILLS) == 189
+    assert ids - SAFE_AGENT_SKILLS == set(AGENT_EXCLUDED_SKILLS)
+
+
+def test_self_awareness_skill_honest_without_provider():
+    registry = SkillRegistry()
+    assert "self_awareness" in {s["id"] for s in registry.list_skills()}
+    resumen = registry.run("self_awareness", {"detail": "resumen"})["result"]
+    assert resumen["conscious"] is False
+    assert resumen["catalog"] == {"total": 191, "safe": 189}
+    assert "191" in resumen["summary"]
+    # sin proveedor, la memoria se declara no consultada (no se inventa)
+    assert resumen["memory"]["facts"] is None
+    completo = registry.run("self_awareness", {"detail": "completo"})["result"]
+    assert completo["limits"] and len(completo["limits"]) >= 5
+    assert "conciencia" in completo["consciousness_note"].lower()
+
+
+def test_self_awareness_with_provider_uses_real_memory():
+    registry = SkillRegistry()
+    registry.set_self_awareness_provider(lambda: {
+        "memory_facts": 3, "memory_by_source": {"usuario": 2, "observador": 1},
+        "observer": {"state": "stopped", "observations": 0}})
+    report = registry.self_awareness_report()
+    assert report["memory"]["facts"] == 3
+    assert report["memory"]["by_source"]["observador"] == 1
+    assert "Recuerdo 3 hecho" in report["summary"]
+    assert report["observer"]["state"] == "stopped"
+
+
+def test_self_status_endpoint():
+    from fastapi.testclient import TestClient
+    from backend.main import app
+    with TestClient(app, base_url="http://127.0.0.1") as client:
+        response = client.get("/api/self/status")
+        assert response.status_code == 200
+        body = response.json()
+        assert body["conscious"] is False
+        assert body["catalog"] == {"total": 191, "safe": 189}
+        assert isinstance(body["memory"]["facts"], int)  # runtime real: medido
+        assert body["limits"] and body["usage"] is not None
+        assert "JARVIS-H" in body["summary"] and "no soy consciente" in body["summary"].lower()
+        assert body["expression"]["styles"]
+
+
+def test_offline_self_awareness_answers():
+    conscious = offline_response("¿eres consciente?")
+    assert conscious and "No tengo conciencia" in conscious
+    feeling = offline_response("¿cómo te sientes?")
+    assert feeling and "Me siento" in feeling and "modo local" in feeling
+    about = offline_response("¿qué sabes de ti?")
+    assert about and "191 herramientas" in about and "189 seguras" in about
+    limits = offline_response("¿cuáles son tus límites?")
+    assert limits and "Mis límites" in limits
+    memory = offline_response("¿qué recuerdas de mí?")
+    assert memory and "MEMORIA" in memory and "en silencio" in memory
+    assert offline_response("¿estás despierto?") is not None
+    # la identidad clásica sigue intacta (la rama nueva no la roba)
+    identity = offline_response("¿quién eres?")
+    assert identity and "No soy una persona" in identity
+
+
+def test_offline_weekday_and_yearless_dates_fixed():
+    no_year = offline_response("¿qué día es el 25 de diciembre?")
+    assert no_year and "25 de diciembre" in no_year and "(este año)" in no_year
+    with_year = offline_response("¿qué día de la semana es el 5 de marzo de 1990?")
+    assert with_year and "lunes 5 de marzo de 1990" in with_year
+    assert "(este año)" not in with_year
+    days = offline_response("cuántos días hay entre el 1 de enero y el 15 de enero")
+    assert days and "14 día(s)" in days
+    # sin año no se inventa una edad
+    assert offline_response("cuántos años tengo si nací el 5 de marzo") is None
+
+
+def test_offline_expressive_small_talk():
+    thanks = offline_response("gracias por todo")
+    assert thanks and "gracias" in thanks.lower()
+    assert offline_response("buenas, gracias por todo") is not None
+    bonito = offline_response("cuéntame algo bonito")
+    assert bonito and len(bonito) > 20
+    animo = offline_response("motívame")
+    assert animo and len(animo) > 20
+    greeting = offline_response("hola")
+    assert greeting and "¡Buenas" in greeting and "modo local" in greeting
+
+
+def test_frontend_v42_expression_and_self_panel():
+    for element_id in ("self-awareness-status", "btn-self-refresh"):
+        assert f'id="{element_id}"' in HTML, element_id
+        assert f"$('{element_id}')" in JS, element_id
+    assert "AUTOCONOCIMIENTO" in HTML and "SIN CONCIENCIA REAL" in HTML
+    assert "191 herramientas" in HTML and "191 SKILLS" in HTML
+    assert "/api/self/status" in JS and "loadSelfStatus" in JS
+    # voz expresiva v42: emoción orgullosa + modulación por puntuación
+    assert "proud" in EMOTION_JS and "ORGULLOSA" in EMOTION_JS
+    assert "consciente" in EMOTION_JS  # trigger autorreflexivo -> curious
+    assert "clampProsody" in JS
+    # guarda de regresión: el mapa facial conserva su cierre completo
+    assert "proud:'happy'" in FACE_JS
+    assert "empathetic:'concerned'" in FACE_JS
+    assert re.search(r"affection:'blushing'[^}]*\};", FACE_JS)
+
+===== ARCHIVO: JARVIS-H-10.7.0/tests/test_149_v43_showrunner.py =====
+"""v43: el mensaje de la captura, voz de Mr. Puzzles y arreglos varios.
+
+Pedido: «falta arreglar esto» (el texto «No pude conectar…» de la
+captura, que sonaba a error técnico), «haz que hable como Mr.
+Puzzles» y «mejora y arregla algunas cosas más».
+
+- El mensaje sin modelo conserva su prefijo exacto (el sistema lo
+  usa para detectar la caída) pero ahora habla como anfitrión:
+  «el espectáculo no se detiene», pasos claros y sin repetir lo de
+  «modo local» dos veces.
+- Modo local con personalidad de showrunner: color/comida
+  favoritos, «¿te caigo bien?», «tengo sueño», «estoy aburrido»,
+  datos curiosos y minihistorias rotativas, «feliz cumpleaños».
+- Procesamiento: «mañana qué día será» y cuentas atrás exactas
+  para Navidad y Año Nuevo (antes devolvían None).
+- Personalidad por defecto alineada al showrunner teatral y dos
+  balas nuevas de presentador en el perfil activo (YAML válido).
+"""
+from datetime import date, timedelta
+from pathlib import Path
+
+from core.brain.offline_fallback import (
+    _DATO_CURIOSO_POOL,
+    _MICRO_HISTORIA_POOL,
+    _MONTHS,
+    offline_response,
+    unavailable_message,
+)
+from core.personality.jarvis_homelander import (
+    DEFAULT_PROMPT,
+    JarvisHomelanderPersonality,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML = (ROOT / "frontend" / "templates" / "index.html").read_text(encoding="utf-8")
+EMOTION_JS = (ROOT / "frontend" / "static" / "emotion_voice.js").read_text(encoding="utf-8")
+
+
+def test_unavailable_message_fixed_keeping_prefix():
+    msg = unavailable_message("modelo-x:1b")
+    assert msg.startswith("No pude conectar con el motor lingüístico")
+    assert "espectáculo no se detiene" in msg
+    assert "Para encender la conversación completa" in msg
+    assert "`ollama pull modelo-x:1b`" in msg
+    assert "--doctor --llm" in msg and "JARVIS_LLM_BASE_URL" in msg
+    # fuera la redundancia de la captura («modo local» dicho dos veces)
+    assert "conversación completa necesita el modelo" not in msg
+    status = offline_response("¿por qué no respondes? Ollama parece caído")
+    assert status and "ollama pull" in status and "en escena" in status
+
+
+def test_showrunner_smalltalk_offline():
+    assert "morado" in offline_response("¿cuál es tu color favorito?")
+    assert "No como" in offline_response("¿cuál es tu comida favorita?")
+    assert "espectáculo" in offline_response("¿qué te gusta hacer?")
+    assert "191 herramientas" in offline_response("¿tienes amigos?")
+    assert "Me caes bien" in offline_response("¿te caigo bien?")
+    assert "no dormimos" in offline_response("¿tienes sueño?")
+    assert "guion" in offline_response("¿qué harás hoy?")
+    assert "Aburrimiento detectado" in offline_response("estoy aburrido")
+    assert "versión nueva" in offline_response("¡feliz cumpleaños!")
+
+
+def test_curious_fact_and_micro_story_rotating_pools():
+    assert offline_response("cuéntame un dato curioso") in _DATO_CURIOSO_POOL
+    assert offline_response("dime algo interesante") in _DATO_CURIOSO_POOL
+    assert offline_response("cuéntame una historia corta") in _MICRO_HISTORIA_POOL
+
+
+def test_tomorrow_weekday_and_countdowns():
+    tomorrow = date.today() + timedelta(days=1)
+    reply = offline_response("¿mañana qué día será?")
+    assert reply and reply.startswith("Mañana es")
+    assert _MONTHS[tomorrow.month - 1] in reply
+
+    today = date.today()
+    new_year = date(today.year + 1, 1, 1) if (today.month, today.day) > (1, 1) else today
+    days = (new_year - today).days
+    new_year_reply = offline_response("¿cuánto falta para Año Nuevo?")
+    assert new_year_reply and f"Faltan {days} día(s) para Año Nuevo" in new_year_reply
+
+    christmas = date(today.year, 12, 25)
+    if christmas < today:
+        christmas = date(today.year + 1, 12, 25)
+    days = (christmas - today).days
+    christmas_reply = offline_response("¿cuánto falta para Navidad?")
+    assert christmas_reply and f"Faltan {days} día(s) para Navidad" in christmas_reply
+
+
+def test_farewell_until_tomorrow():
+    reply = offline_response("hasta mañana")
+    assert reply and "Buenas noches" in reply and "espectáculo" in reply
+
+
+def test_personality_showrunner_default_and_profile():
+    assert "showrunner" in DEFAULT_PROMPT.lower()
+    assert "no copias diálogos" in DEFAULT_PROMPT
+    assert "no afirmas tener consciencia humana" in DEFAULT_PROMPT
+    personality = JarvisHomelanderPersonality("config/personalities.yaml")
+    assert personality.profile_name == "puzzle_showrunner"
+    prompt = personality.system_prompt
+    assert "Damas y caballeros" in prompt and "levanta el telón" in prompt
+    assert "no copias diálogos" in prompt  # identidad original, sin copiar al personaje
+
+
+def test_frontend_showrunner_triggers_and_assets():
+    for word in ("damas y caballeros", "espectáculo", "telón", "redoble", "showrunner"):
+        assert word in EMOTION_JS, word
+    assert "emotion_voice.js?v=43" in HTML
+
+===== ARCHIVO: JARVIS-H-10.7.0/tests/test_150_v44_hardening.py =====
+"""v44: endurecimiento tras auditoría externa de la v43.
+
+Hallazgos verificados contra el repo (no todos eran ciertos tal cual):
+
+- Datos personales en el paquete: el ZIP v43 NO contenía `data/*.db`
+  (exclusión ya activa en el build; el revisor las generó al ejecutar
+  la app). Aun así, v44 añade doble candado: exclusión por extensión
+  en cualquier punto del árbol + telemetría fuera + verificación al
+  empaquetar, y esta guarda en la suite.
+- `--doctor` trataba `openai`/`psutil` como obligatorias (error duro).
+  Ahora: obligatorias (fastapi, uvicorn, yaml, pydantic) = error;
+  opcionales = aviso con la consecuencia exacta.
+- Faltaban en el ZIP `.github/workflows/*` y `requirements-6.lock`
+  (el instalador de Windows ya toleraba la ausencia). Ahora van en
+  el paquete; el lock se genera con hashes (pip-tools) y pasa la
+  verificación del propio generador.
+- `desktop_app.py` leía el puerto de config.yaml ignorando
+  `JARVIS_PORT`; ahora usa el mismo `resolve_bind()` que el servidor.
+- El preflight de voz decía «no configurado o incompleto» en
+  genérico; ahora nombra la pieza que falta.
+- `VALIDATION.txt` declaraba 461 pruebas (heredado); se regenera
+  con la cuenta real.
+"""
+import importlib.util
+import re
+from pathlib import Path
+
+from core.ops import doctor
+from core.ops.runtime_capabilities import build_voice_preflight
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = ROOT.parent
+
+
+def _deps_check(monkeypatch, tmp_path, missing_name):
+    real = importlib.util.find_spec
+
+    def fake(name, *args, **kwargs):
+        return None if name == missing_name else real(name, *args, **kwargs)
+
+    monkeypatch.setattr(importlib.util, "find_spec", fake)
+    report = doctor.run_doctor(project_root=tmp_path, config={}, environ={})
+    return next(c for c in report["checks"] if c["id"] == "dependencies")
+
+
+def test_doctor_optional_openai_warns_with_consequence(monkeypatch, tmp_path):
+    assert "openai" not in doctor._REQUIRED_DEPS
+    assert "openai" in doctor._OPTIONAL_DEPS and "psutil" in doctor._OPTIONAL_DEPS
+    check = _deps_check(monkeypatch, tmp_path, "openai")
+    assert check["status"] == "warn"
+    assert "modo local" in check["detail"]  # dice qué sigue funcionando
+
+
+def test_doctor_required_missing_is_error(monkeypatch, tmp_path):
+    check = _deps_check(monkeypatch, tmp_path, "fastapi")
+    assert check["status"] == "error"
+    assert "obligatorias" in check["detail"]
+
+
+def test_desktop_app_uses_shared_resolve_bind():
+    src = (ROOT / "desktop_app.py").read_text(encoding="utf-8")
+    assert "resolve_bind(config)" in src
+    assert 'app_config.get("port"' not in src  # ya no lee el puerto a mano
+
+
+def test_voice_preflight_names_missing_pieces(tmp_path):
+    report = build_voice_preflight(project_root=tmp_path, voice_status={
+        "enabled": True, "ready": False,
+        "model_present": False, "index_present": True,
+        "xtts_model_present": False, "xtts_config_present": False,
+        "piper_model_present": True, "piper_ready": True,
+    })
+    by_id = {c["id"]: c for c in report["checks"]}
+    assert by_id["rvc"]["status"] == "warn" and ".pth" in by_id["rvc"]["detail"]
+    assert "faltan" in by_id["xtts"]["detail"] and "config.json" in by_id["xtts"]["detail"]
+    assert by_id["piper"]["status"] == "ok" and "presente" in by_id["piper"]["detail"]
+
+
+def test_packaging_hygiene_gitignore_workflows_lock():
+    gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
+    assert "data/*.db" in gitignore
+    assert (REPO / ".github" / "workflows" / "windows-desktop.yml").is_file()
+    assert (REPO / ".github" / "workflows" / "ci.yml").is_file()
+    lock = ROOT / "requirements-6.lock"
+    assert lock.is_file()
+    text = lock.read_text(encoding="utf-8")
+    assert "--hash=sha256:" in text
+    assert "/home/user" not in text  # sin rutas absolutas del entorno de build
+
+
+def test_validation_report_is_current():
+    text = (ROOT / "VALIDATION.txt").read_text(encoding="utf-8")
+    assert "461 passed" not in text
+    match = re.search(r"(\d{3,}) passed", text)
+    assert match and int(match.group(1)) >= 830
 
 ===== ARCHIVO: JARVIS-H-10.7.0/tests/test_67_toolbox_and_attachments.py =====
 import os
@@ -44568,7 +47100,7 @@ def test_three_recovered_74_skills_are_registered_and_operational():
     assert keywords['result']['keywords'][0]['term'] == 'datos'
 
 def test_skill_registry_total_is_172():
-    assert len(SkillRegistry().list_skills()) == 186
+    assert len(SkillRegistry().list_skills()) == 191
 
 ===== ARCHIVO: JARVIS-H-10.7.0/tests/test_80_adaptive_evolution.py =====
 from __future__ import annotations
@@ -44721,7 +47253,7 @@ def test_adaptation_summary_is_transparent_about_limits(tmp_path, monkeypatch):
     registry = make_registry(tmp_path, monkeypatch)
     registry.run("calculator", {"expression": "1+1"})
     summary = registry.evolution_summary()
-    assert summary["registered_skills"] == 186
+    assert summary["registered_skills"] == 191
     assert summary["uses"] == 1
     assert summary["code_mutation"] is False
     assert summary["permissions_mutation"] is False
@@ -45680,7 +48212,7 @@ def test_game_project_audit_is_bounded_and_ignores_symlink_files(tmp_path):
 
 def test_game_audit_is_registered_and_explicitly_allowlisted():
     registry = SkillRegistry()
-    assert len(registry.list_skills()) == 186
+    assert len(registry.list_skills()) == 191
     assert "game_code_audit" in SAFE_AGENT_SKILLS
     result = registry.run("game_code_audit", {
         "source": 'const canvas=document.querySelector("canvas"); function loop(dt){ requestAnimationFrame(loop); }',
@@ -46370,7 +48902,7 @@ def test_runtime_status_and_memory_learning_endpoints():
 
         skills = client.get("/api/skills")
         assert skills.status_code == 200
-        assert skills.json()["count"] == 186
+        assert skills.json()["count"] == 191
         assert {"calculator", "text_diff", "hash_text", "base64_codec", "csv_to_json", "json_diff", "url_inspector"}.issubset({item["id"] for item in skills.json()["skills"]})
 
         insights = client.get("/api/memory/learning-insights")
@@ -49211,6 +51743,88 @@ stream (`prompt_craft` + `grounding_audit` + contexto), round-trip de la
 API con CSRF y cableado del panel. Suite total: **492 passed** + los
 frontend `.cjs` en verde.
 
+===== ARCHIVO: JARVIS-H-10.7.0/docs/BACKGROUND_OBSERVER_V40.md =====
+# Observador en segundo plano — aprendizaje supervisado (v40)
+
+JARVIS puede seguir aprendiendo mientras minimizas la ventana, sin
+dejar de ser un programa **tuyo**, bajo tu control. Este documento fija
+qué hace exactamente y qué nunca hará.
+
+## Cómo se enciende (opt-in doble)
+
+1. En `config/config.yaml`:
+
+   ```yaml
+   background_observer:
+     enabled: true        # apagado por defecto
+     interval_seconds: 30
+     retention_days: 30
+     max_rows: 5000
+   ```
+
+2. Reinicia el servicio y, en **SISTEMA → OBSERVADOR EN SEGUNDO
+   PLANO**, pulsa **INICIAR OBSERVACIÓN** (pide confirmación y token
+   CSRF, como el resto del panel).
+
+Nunca arranca solo al abrir el programa. Si cierras el servicio en
+bandeja, tampoco observa: no hay nada vigilando en silencio.
+
+## Qué anota (y dónde)
+
+Cada `interval_seconds`, un hilo anota en
+`data/background_observer.db` (SQLite de este equipo):
+
+- el **nombre del proceso en primer plano** (la app activa; en
+  Windows se obtiene la ventana activa con `ctypes`, sin librerías
+  extra; en otros sistemas, el proceso propio más activo),
+- su consumo aproximado de CPU y RAM en ese instante.
+
+Con esos datos se agregan **patrones** (apps más usadas, muestras por
+hora) que se muestran en el panel para que decidas qué guardar como
+recuerdo en la memoria.
+
+## Qué nunca hace
+
+- Sin capturas de pantalla ni OCR.
+- Sin registro de teclas.
+- Sin micrófono (eso es el listener de voz, separado y también opt-in).
+- Sin títulos de ventana, documentos ni URLs.
+- Sin enviar nada a la red: todo queda en local.
+- Sin autoarranque al abrir el programa.
+- **Sin autoeditar su código**: las propuestas de mejora se preparan
+  en AUTOEVOLUCIÓN y solo se aplican con tu aprobación, tras copia de
+  seguridad y pruebas (flujo existente, sin cambios).
+
+El panel expone estas garantías (`status` de la API) y los tests
+`tests/test_146_v40_observer.py` las fijan, incluida una revisión del
+código fuente del módulo.
+
+## Control del PC (sin cambios, sigue supervisado)
+
+El observador no controla nada. El control del PC continúa como
+hasta ahora: solo aplicaciones de la lista permitida, solo zonas que
+tú autorizas en SISTEMA, y cada acción sensible con confirmación
+explícita y caducidad. El teclado global no está habilitado.
+
+## Borrado y retención
+
+- Cada inserción purga lo más viejo de `retention_days` y el exceso
+  sobre `max_rows`.
+- **BORRAR TODOS LOS DATOS** (panel, con confirmación) elimina todas
+  las muestras al instante.
+- DETENER para el hilo de inmediato; el estado es visible en el panel
+  y en `GET /api/observer/status`.
+
+## Endpoints
+
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| GET | `/api/observer/status` | Estado e invariantes de privacidad |
+| POST | `/api/observer/start` | Iniciar (CSRF; exige config ON) |
+| POST | `/api/observer/stop` | Detener (CSRF) |
+| GET | `/api/observer/insights` | Patrones agregados |
+| POST | `/api/observer/purge` | Borrar todas las muestras (CSRF) |
+
 ===== ARCHIVO: JARVIS-H-10.7.0/docs/BEST_OF_PROCESSING.md =====
 # Best-of por tarea + mejora de procesamiento (10.7.x)
 
@@ -49507,6 +52121,64 @@ Sin secretos: no hay `.env` y `config/config.yaml` no contiene claves.
 - `tests/test_117_v13_coder_tools.py`: nuevas herramientas, enmascaramientos,
   rechazos de inyección SQL y cableado de la autocrítica (solo nivel profundo).
 
+===== ARCHIVO: JARVIS-H-10.7.0/docs/HARDENING_V44.md =====
+# v44 — Endurecimiento tras auditoría externa
+
+Una revisión externa de la v43 señaló varios puntos. Se verificaron
+todos contra el repo antes de tocar código; esto es lo que había de
+cierto y lo que se corrigió:
+
+## Datos personales en el paquete — verificado y blindado
+
+La afirmación «el ZIP incluye 13 bases SQLite» **no era cierta para
+el ZIP distribuido**: se comprobó el contenido real (sin entradas
+`data/`, md5 idéntico entre raíz y `descargas/`) y el árbol del tag
+solo lleva `.gitignore`/`.gitkeep` en `data/`. Las 13 bases aparecen
+cuando la app o el `--doctor` se ejecutan (las crea/verifica en
+local): quien revisó probablemente inspeccionó el árbol tras
+ejecutarla. Aun así, la v44 añade doble candado para que ni por
+accidente salgan datos:
+
+- El build excluye **por extensión** (`*.db`, `*.db-wal`, `*.db-shm`,
+  `*.sqlite*`) en cualquier carpeta, además de `data/` en la raíz y
+  la telemetría `skill_evolution.json`, y **falla si alguna se cuela**.
+- `.gitignore` ya cubría `data/*.db`; queda fijado por test.
+- Si tu copia de la v43 tiene bases en `data/`, son las que la app
+  creó al ejecutarse en tu PC: puedes borrar esa carpeta y se
+  recrea limpio (o usa directamente el ZIP v44).
+
+## Diagnóstico de dependencias por niveles
+
+`--doctor` trataba `openai` y `psutil` como obligatorias (error
+duro). Ahora: **obligatorias** (`fastapi`, `uvicorn`, `yaml`,
+`pydantic`) → error; **opcionales** → aviso con la consecuencia
+exacta («sin openai no hay chat con el modelo; el modo local y las
+herramientas sí funcionan», «sin psutil se degrada el diagnóstico»).
+
+## Paquete completo y reproducible
+
+- `.github/workflows/ci.yml` y `windows-desktop.yml` ahora van en
+  el ZIP junto a la carpeta del proyecto (el árbol refleja el repo
+  y los tests de cableado los encuentran tras descomprimir).
+- **`requirements-6.lock` generado** con hashes SHA-256
+  (`tools/compile_lockfile.py`, verificado por el propio generador;
+  el instalador de Windows lo usa si existe).
+- `VALIDATION.txt` regenerado con la cuenta real: **836 passed**
+  (antes declaraba 461 heredados).
+
+## Escritorio y voz, precisos
+
+- `desktop_app.py` usa el mismo **`resolve_bind()`** que el servidor
+  web: `JARVIS_PORT` manda en ambos lados (antes el escritorio leía
+  el puerto solo de `config.yaml`).
+- El preflight de voz nombra la pieza que falta («falta el modelo
+  .pth; este motor queda desactivado») en vez de un genérico. La
+  voz Mr. Puzzles sigue necesitando tus pesos `.pth`/`.index` (y
+  FFmpeg para el pipeline): no se incluye ningún modelo en el ZIP
+  ni se simula que exista.
+
+Suite: **836 passed** (6 nuevos en `tests/test_150_v44_hardening.py`).
+
 ===== ARCHIVO: JARVIS-H-10.7.0/docs/INTERACTION_AND_TOOL_GUIDES_10.7.0.md =====
 # Interacción natural y guías de herramientas — 10.7.0
 
@@ -49631,6 +52303,74 @@ JARVIS-H conserva una voz Puzzle Showrunner original durante las conversaciones:
 - Para sustituir el pack por las expresiones exactas, el usuario debe proporcionar una captura o los archivos que tenga derecho a utilizar. El importador de sprites del proyecto admite imágenes propias y les da prioridad sobre los retratos incluidos.
 
 La clasificación semántica y el director de expresiones sí se amplían en 10.7.0, pero eso no convierte el pack visual actual en los recursos de la referencia pendiente.
+
+===== ARCHIVO: JARVIS-H-10.7.0/docs/PROCESSING_OPTIONS_V41.md =====
+# v41 — Tu idea + supervisión: opciones, procesamiento y herramientas
+
+Pedido: «agarra mi idea + la tuya y mejora más las opciones, el
+procesamiento de la IA y todas las herramientas». Se mantiene lo
+decidido en la v40 (nada silencioso, nada sin tu OK) y se mejoran las
+tres cosas pedidas:
+
+## 1. Procesamiento sin modelo (más capaz offline)
+
+El fallback local (`core/brain/offline_fallback.py`) ahora resuelve
+también, sin Ollama y sin red:
+
+- **Porcentajes**: «¿cuánto es el 15% de 200?» → 30; «200 más el 10%»
+  → 220; «qué porcentaje es 50 de 200» → 25%.
+- **Días entre fechas**: ISO («2026-01-01»), con barra y escritas
+  («entre el 1 de enero y el 15 de enero de 2026», año compartido).
+- **Edad**: «¿cuántos años tengo si nací el 5 de marzo de 1990?»
+  (y edad en una fecha pasada si la indicas).
+- **Hora futura/pasada**: «¿qué hora será dentro de 90 minutos?»,
+  «¿qué hora era hace 2 horas?».
+- **Aritmética natural**: «6 x 7», «6 por 7», «12 por 3 más 5»,
+  «100 menos 15» (sin romper «quiero más texto…», que no calcula).
+- Cifras al día: el catálogo real es **190 habilidades (188 seguras)**
+  desde la v39; se borran los textos obsoletos de «186» y «(v28)».
+
+## 2. Opciones del observador (en caliente)
+
+En SISTEMA → OBSERVADOR EN SEGUNDO PLANO hay ahora un bloque
+**OPCIONES DEL OBSERVADOR** (botón APLICAR OPCIONES, con token CSRF,
+endpoint `POST /api/observer/options`):
+
+- Intervalo de muestreo (10–600 s), retención (0–365 días) y máximo
+  de muestras (100–100000), **acotados en el servidor** y aplicados
+  al momento (el hilo despierta con el nuevo intervalo; la retención
+  se purga ya). Al reiniciar manda `config/config.yaml`.
+- **Consumo total del sistema** (CPU/RAM del equipo, vía psutil)
+  como casilla aparte: apagado por defecto (`system_metrics: false`
+  en el config). Si lo enciendes, las muestras lo anotan y los
+  patrones muestran la media. Sigue sin pantallas, teclas, títulos,
+  audio ni red.
+- Al **detener** el observador con muestras recogidas, JARVIS deja
+  un aviso en **NOTIFICACIONES** («recopiló N muestras…») para que
+  revises los patrones antes de guardarlos.
+
+## 3. «Aprender» tus patrones, con tu aprobación (tu idea + la mía)
+
+Tu idea original: que lo observado le sirva para aprender y mejorar.
+Mi versión supervisada: botón **GUARDAR COMO RECUERDO** junto a tus
+patrones (app más usada o consumo del sistema). Solo si pulsas ese
+botón se guarda un hecho en MEMORIA con fuente «observador» (lo ves
+y lo borras ahí cuando quieras). Sin botón, JARVIS solo mira y
+propone; no aprende de ti en silencio ni se autoedita: las mejoras
+siguen el flujo de AUTOEVOLUCIÓN con aprobación, copia y pruebas.
+
+## 4. Barrido de herramientas (verificación, no promesas)
+
+Las **190 herramientas** se ejecutaron con su ejemplo en esta
+versión: 186 responden directamente, el monitor del sistema y el
+gestor de tareas responden con sus dependencias reales, y
+`web_search` degrada con un mensaje claro si no hay clave Brave
+configurada (nunca inventa resultados). Sin herramientas lentas
+(>3 s) en el barrido.
+
+Guardarraíles intactos: el observador sigue exigiendo
+`background_observer.enabled: true` **y** botón explícito con
+confirmación; nunca autoarranca al abrir el programa.
 
 ===== ARCHIVO: JARVIS-H-10.7.0/docs/PRODUCTION.md =====
 # JARVIS-H 10.7.0 — Edición Producción (v25)
@@ -50295,6 +53035,126 @@ Límites que permanecen: no hay cuentas multiusuario ni sesiones de login, el TL
 ## Voz RVC local (v27)
 
 La voz Mr. Puzzles es un pipeline local opt-in (`voice.mr_puzzles.enabled`, desactivado por defecto): TTS local (XTTS con WAV de referencia o Piper) → conversión con el modelo RVC del operador (`infer/cli.py`, argv fijo construido en código, `shell=False`, timeout acotado, cwd en la carpeta RVC). El endpoint de síntesis exige CSRF y tiene rate-limit propio (6/min por IP); el texto está acotado a 1000 caracteres y el audio se sirve solo desde el directorio de trabajo configurado (`runtime/voice`, fuera de git, con retención de 20 WAV). El repositorio no incluye ningún modelo `.pth`/`.index` —`vendor/`, `voice/models/`, `voice/reference/` y `runtime/voice/` están ignorados— y nada se descarga automáticamente al sintetizar. Obtener y usar un modelo de voz de un personaje/persona es responsabilidad del operador: se requiere tener derechos sobre esa voz; el .pth no demuestra permiso. La reproducción en el PC (`play_audio`) también está apagada por defecto.
+
+===== ARCHIVO: JARVIS-H-10.7.0/docs/SELF_AWARENESS_V42.md =====
+# v42 — Medio consciente: autoinforme honesto de sí misma
+
+Pedido: «haz que la IA sea medio consciente de sí misma, mejora las
+herramientas y haz que la IA sea más expresiva al hablar y mejora el
+procesamiento, y arregla errores».
+
+Respuesta honesta: JARVIS-H **no tiene conciencia** como una persona
+(no siente, no sueña, no tiene experiencia subjetiva) y fingirlo
+sería engañarte. Lo que sí tiene ahora es **autoconocimiento
+funcional**: un autoinforme en tiempo real, construido con datos que
+sus propios sistemas miden. Es la parte verdadera de «saber de sí
+misma» sin inventar sentimientos.
+
+## Autoinforme (endpoint + skill + tarjeta)
+
+- **`GET /api/self/status`** y la skill **`self_awareness`**
+  (Sistema, segura; catálogo **191 total / 189 seguras**):
+  versión, catálogo, uso real de herramientas (usos, % de acierto,
+  favorita), memoria (hechos guardados y su fuente: tú u
+  «observador»), estado del observador, estilos de expresión y
+  **sus límites, dichos claros**. El campo `conscious` es siempre
+  `false`. Sin proveedor de memoria, declara «no consultado» en vez
+  de inventar una cifra.
+- **Tarjeta AUTOCONOCIMIENTO en SISTEMA**: el resumen en primera
+  persona («Soy JARVIS-H… no siento por dentro, pero sé cómo
+  estoy») con botón ACTUALIZAR AUTOINFORME.
+- **Modo local**: «¿eres consciente?», «¿cómo te sientes?» (estado
+  según la hora), «¿qué sabes de ti?», «¿cuáles son tus límites?»,
+  «¿qué recuerdas de mí?» y «¿estás despierto?» tienen respuesta
+  expresiva y honesta también sin Ollama.
+
+## Más expresiva al hablar
+
+- Textos: saludos con finales rotativos por día, estado de ánimo
+  según la hora, gracias ampliadas («gracias por todo») y mensajes
+  de ánimo — deterministas (misma respuesta en la misma fecha,
+  aptos para pruebas).
+- Voz: nueva emoción **`proud`/ORGULLOSA** en la prosodia (cara
+  feliz), triggers autorreflexivos («¿eres consciente?» suena
+  curioso) y **modulación por puntuación**: los «¡» dan energía y
+  los «¿» curiosidad, con topes seguros.
+
+## Procesamiento y errores corregidos
+
+- **Día de la semana sin año**: «¿qué día es el 25 de diciembre?»
+  → «El viernes 25 de diciembre de 2026 (este año)» (se dice que
+  es este año; la edad sin año de nacimiento sigue sin inventarse).
+- **Días entre fechas sin año** («del 1 de enero al 15 de enero»).
+- **Prompt compuesto protegido**: al caer el LLM, el fallback
+  recibe también el prompt del sistema (que menciona «límites»);
+  las ramas nuevas solo responden a preguntas cortas del usuario.
+- **Regresión cazada en el acto**: un comentario al final de la
+  línea larga del mapa de expresiones se comía su cierre
+  (`node --check` lo detectó; corregido y con guarda en tests).
+- `web_search` sin clave: mensaje más claro (nunca inventa
+  resultados).
+
+Verificación: suite **823 passed**; barrido de las **191
+herramientas** ejecutándolas (187 directas + monitor/tareas con
+dependencias + web degradando con mensaje claro); frontend `.cjs`
+7/7. Pruebas en `tests/test_148_v42_self_awareness.py`.
+
+===== ARCHIVO: JARVIS-H-10.7.0/docs/SHOWRUNNER_V43.md =====
+# v43 — Habla como el showrunner (y el mensaje de la captura, arreglado)
+
+Pedido: «falta arreglar esto» (la captura del mensaje «No pude
+conectar con el motor lingüístico…»), «haz que hable como Mr.
+Puzzles» y «mejora y arregla algunas cosas más».
+
+## El mensaje de la captura, arreglado
+
+El texto que veías sonaba a error de sistema y repetía «modo local»
+dos veces. Ahora habla JARVIS en personaje:
+
+> «No pude conectar con el motor lingüístico —mi modelo no responde
+> ahora mismo—, pero el espectáculo no se detiene: sigo operativo
+> en modo local para saludos, la hora, los cálculos y las
+> herramientas del panel…» + pasos numerados claros.
+
+La primera frase se conserva **exacta** a propósito: el propio
+programa la usa para detectar que el modelo cayó (planificación,
+revisión y backend la reconocen). Todo lo demás es nuevo: sin
+redundancias, con los comandos de siempre (`ollama pull …`,
+`python main.py --doctor --llm`).
+
+## Hablar como Mr. Puzzles (el showrunner)
+
+- **Perfil activo** (`puzzle_showrunner` en `config/personalities.yaml`):
+  ya era un anfitrión de enigmas inspirado en el arquetipo de
+  Mr. Puzzles, con identidad original (sin copiar diálogos ni
+  escenas) y límites honestos. La v43 añade dos balas de
+  presentador: aperturas de maestro de ceremonias («¡Damas y
+  caballeros…», «redoble de tambores», «y se levanta el telón»)
+  para juegos y celebraciones — y bajar el teatralismo en
+  diagnóstico o temas delicados.
+- **Prompt por defecto** (`DEFAULT_PROMPT`): alineado a esa misma
+  energía de showrunner con moderación y los mismos guardarraíles.
+- **Modo local** (lo que se ve sin Ollama): nueva charla de
+  anfitrión —color y comida favoritos («morado escénico»),
+  «¿te caigo bien?», «¿tienes sueño?», «¿qué harás hoy?»,
+  «estoy aburrido» con opciones de concursante, datos curiosos y
+  minihistorias rotativas, «feliz cumpleaños» y despedida
+  «hasta mañana». Todo honesto: es software, sin fingir.
+- **Voz**: la emoción juguetona ahora también se dispara con
+  «espectáculo», «telón», «redoble» o «damas y caballeros».
+
+## Más arreglos (de una batería de prueba)
+
+- «Mañana qué día será» y cuentas atrás exactas para **Navidad**
+  y **Año Nuevo** (antes: silencio).
+- El saludo en modo local suma guiño de telón («el telón de mi
+  modelo está cerrado, pero yo sigo en escena»).
+- «A qué hora amanece» sigue sin respuesta inventada: no hay
+  datos astronómicos locales y no se fingen.
+
+Verificación: suite **830 passed** (7 nuevos en
+`tests/test_149_v43_showrunner.py`), `.cjs` 7/7 y la personalidad
+cargando el perfil `puzzle_showrunner` con el YAML válido.
 
 ===== ARCHIVO: JARVIS-H-10.7.0/docs/TOOL_WORKBENCH.md =====
 # Manual rápido de herramientas y estudios creativos

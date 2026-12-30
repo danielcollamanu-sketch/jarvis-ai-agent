@@ -9,9 +9,10 @@
   <title>JARVIS-H | Intelligent Workspace</title>
   <link rel="icon" type="image/png" sizes="512x512" href="/static/jarvis_h_icon.png">
   <link rel="shortcut icon" href="/static/jarvis_h_icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=38">
+  <link rel="stylesheet" href="/static/style.css?v=51">
 </head>
 <body>
+  <a class="skip-link" href="#user-input" id="skip-link">Saltar al cuadro de escribir</a>
   <div class="app-shell">
     <header class="topbar">
       <div class="brand-wrap">
@@ -56,7 +57,7 @@
           <div class="panel-heading"><span>CAPACIDADES</span><span class="tiny-mark">02</span></div>
           <div class="capability"><span class="cap-icon">◈</span><div><b>RAZONAMIENTO</b><small>Modelos enrutados por tipo de tarea</small></div></div>
           <div class="capability"><span class="cap-icon">⌂</span><div><b>MEMORIA</b><small>Recuerdos relevantes y correcciones</small></div></div>
-          <div class="capability"><span class="cap-icon">⌘</span><div><b>HABILIDADES</b><small>186 herramientas adaptativas y verificables</small></div></div>
+          <div class="capability"><span class="cap-icon">⌘</span><div><b>HABILIDADES</b><small>191 herramientas adaptativas y verificables</small></div></div>
           <div class="capability"><span class="cap-icon">◇</span><div><b>ESTRATEGIA</b><small>Planificación, prioridades y riesgos</small></div></div>
           <div class="capability"><span class="cap-icon">♫</span><div><b>VOZ</b><small>Activación manual · navegador o local</small></div></div>
         </section>
@@ -144,7 +145,7 @@
               <div class="lab-view" id="lab-view-game" hidden>
                 <div class="lab-game-play">
                   <div class="lab-actions"><strong>2D ENGINE LAB — JUEGO JUGABLE</strong><a class="button neutral-button" href="/static/game/index.html" target="_blank" rel="noopener">PANTALLA COMPLETA</a><button id="lab-game-reload" class="button neutral-button" type="button">RECARGAR JUEGO</button></div>
-                  <iframe class="lab-game-frame" data-src="/static/game/index.html" title="2D Engine Lab: recoge cristales, evita los drones y llega a la salida" loading="lazy" allowfullscreen></iframe>
+                  <iframe id="lab-game-frame" class="lab-game-frame" data-src="/static/game/index.html" title="2D Engine Lab: recoge cristales, evita los drones y llega a la salida" loading="lazy" allowfullscreen></iframe>
                   <span class="tiny-status">WASD / flechas para moverte · P pausa · F3 diagnóstico · Recoge los cristales, evita los drones y alcanza la salida verde.</span>
                 </div>
                 <div class="lab-grid">
@@ -582,7 +583,7 @@
               </div>
             </section>
             <section class="panel skill-directory" aria-label="Biblioteca de herramientas">
-            <div class="panel-heading"><span>BUSCADOR DE HERRAMIENTAS</span><span class="tiny-mark">186 SKILLS</span></div>
+            <div class="panel-heading"><span>BUSCADOR DE HERRAMIENTAS</span><span class="tiny-mark">191 SKILLS</span></div>
             <div class="skill-directory-controls"><input id="skill-search" type="search" maxlength="120" placeholder="Busca por nombre o tarea: oleadas, logros, API, sonoridad, exportación…" aria-label="Buscar herramienta" title="Atajo de teclado: Ctrl+K"><select id="skill-category-filter" aria-label="Filtrar por categoría"><option value="">TODAS LAS CATEGORÍAS</option></select><span id="skill-directory-count">Cargando herramientas…</span></div>
             <div id="skill-directory-list" class="skill-directory-list" aria-live="polite"><p class="field-hint">Cargando biblioteca local de herramientas…</p></div>
             <pre id="skill-directory-output" class="skill-output">Selecciona «Probar ejemplo» o prepara una herramienta en el chat.</pre>
@@ -846,6 +847,36 @@
             <div id="desktop-scope-status" class="field-hint">Consultando permisos de escritorio…</div>
             <div id="desktop-region-list" class="region-list"></div>
           </div>
+          <div class="panel diagnostics-panel">
+            <div class="panel-heading"><span>OBSERVADOR EN SEGUNDO PLANO · APRENDIZAJE SUPERVISADO</span><span class="tiny-mark">OPT-IN · LOCAL</span></div>
+            <p class="field-hint">Minimiza la ventana y JARVIS sigue aprendiendo con tranquilidad: si lo enciendes, cada 30 segundos anota solo el nombre de la app que tienes en primer plano y su consumo, guardado en este equipo (data/background_observer.db). Sin capturas de pantalla, sin teclas, sin micrófono, sin títulos de ventanas y sin enviar nada a la red. Con esos datos aprende tus patrones (apps más usadas, horarios) y te los enseña aquí para que tú decidas qué guardar como recuerdo. Requiere <code>background_observer.enabled: true</code> en config/config.yaml y pulsar INICIAR: nunca arranca solo al abrir el programa. DETENER y BORRAR DATOS funcionan siempre.</p>
+            <div class="approval-buttons"><button id="btn-observer-start" class="button primary-button">INICIAR OBSERVACIÓN</button><button id="btn-observer-stop" class="button danger-button">DETENER</button></div>
+            <div id="observer-status" class="skill-output">Consultando estado del observador…</div>
+            <div class="panel-heading"><span>OPCIONES DEL OBSERVADOR</span><span class="tiny-mark">SE APLICAN AL MOMENTO</span></div>
+            <div class="region-form" id="observer-options">
+              <input id="opt-observer-interval" type="number" min="10" max="600" placeholder="Intervalo (s, 10-600)">
+              <input id="opt-observer-retention" type="number" min="0" max="365" placeholder="Retención (días, 0 = sin caducar)">
+              <input id="opt-observer-maxrows" type="number" min="100" max="100000" placeholder="Máx. muestras (100-100000)">
+              <label class="field-hint"><input id="opt-observer-sysmetrics" type="checkbox"> Anotar también el consumo total del sistema (CPU/RAM)</label>
+              <button id="btn-observer-options" class="button neutral-button">APLICAR OPCIONES</button>
+            </div>
+            <div id="observer-insights" class="diagnostic-list">Sin datos todavía: enciende el observador y deja pasar un rato. <button id="btn-observer-refresh" class="text-button">ACTUALIZAR ↻</button></div>
+            <p class="field-hint">Lo observado se convierte en recuerdo solo si tú lo apruebas (tu idea original, con la supervisión de la v40): elige una app de tus patrones y guárdala; queda en MEMORIA con fuente «observador» y puedes borrarla cuando quieras.</p>
+            <div class="approval-buttons">
+              <select id="observer-learn-select" class="text-input"><option value="">Sin patrones todavía</option></select>
+              <button id="btn-observer-learn" class="button primary-button">GUARDAR COMO RECUERDO</button>
+            </div>
+            <div id="observer-learn-status" class="field-hint"></div>
+            <div class="approval-buttons"><button id="btn-observer-purge" class="button danger-button">BORRAR TODOS LOS DATOS</button></div>
+            <p class="field-hint">Auto-mejora con tu permiso: JARVIS puede <b>preparar</b> propuestas en AUTOEVOLUCIÓN, pero solo se aplican tras tu aprobación, con copia de seguridad y pruebas — nunca se reescribe solo. Control del PC: solo las zonas que autorices más abajo y solo cuando tú lo pidas, acción por acción.</p>
+            <div class="approval-buttons"><button class="button neutral-button nav-tab" type="button" data-view="evolution-view">PREPARAR UNA PROPUESTA DE MEJORA</button></div>
+          </div>
+          <div class="panel diagnostics-panel">
+            <div class="panel-heading"><span>AUTOCONOCIMIENTO · AUTOINFORME</span><span class="tiny-mark">SIN CONCIENCIA REAL · DATOS LOCALES</span></div>
+            <p class="field-hint">JARVIS-H no tiene conciencia como una persona —no siente por dentro—, pero sí sabe cómo está: su versión, sus herramientas y su uso real, qué recuerda de ti y cuáles son sus límites. Este autoinforme se genera al momento con tus datos locales, sin inventar nada.</p>
+            <div id="self-awareness-status" class="skill-output">Pulsa ACTUALIZAR AUTOINFORME para que se describa a sí misma…</div>
+            <div class="approval-buttons"><button id="btn-self-refresh" class="button neutral-button">ACTUALIZAR AUTOINFORME ↻</button></div>
+          </div>
           <div class="panel safety-note"><div class="note-icon">i</div><div><b>APRENDIZAJE CONTROLADO</b><p>JARVIS-H conserva recuerdos explícitos, correcciones y resultados. Puede proponer mejoras de código cuando se lo pidas; solo aplica una propuesta tras tu aprobación y nunca puede editar sus permisos, autenticación ni núcleo de seguridad.</p></div></div>
         </section>
       </section>
@@ -956,8 +987,8 @@
       <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
     </div>
   </div>
-  <script src="/static/emotion_voice.js?v=38" defer></script>
-  <script src="/static/face_expressions.js?v=38" defer></script>
-  <script src="/static/app.js?v=38" defer></script>
+  <script src="/static/emotion_voice.js?v=51" defer></script>
+  <script src="/static/face_expressions.js?v=51" defer></script>
+  <script src="/static/app.js?v=51" defer></script>
 </body>
 </html>

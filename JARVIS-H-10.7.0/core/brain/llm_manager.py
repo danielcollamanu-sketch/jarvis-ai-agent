@@ -89,6 +89,8 @@ class LLMManager:
         self.api_key = os.getenv("JARVIS_LLM_API_KEY", ollama.get("api_key", "ollama"))
         self.client = None
         self._provider_down_until = 0.0
+        self._model_down_until: dict[str, float] = {}  # v45: salud por modelo
+        self._model_failures: dict[str, int] = {}
         if OpenAI is not None:
             client_kwargs: dict[str, Any] = {
                 "base_url": self.base_url,
@@ -176,14 +178,118 @@ class LLMManager:
         marker = "\n[CONTEXTO RECUPERADO RECORTADO POR EL LÍMITE CONFIGURADO; NO SE INCLUYÓ EL RESTO.]"
         return value[:max(0, limit - len(marker))] + marker
 
-    def select_model(self, task_type: str = "conversation") -> str:
-        """Enrutamiento explícito por tarea, con fallback al modelo principal."""
+    # ------------------------------------------------ v45: routing adaptativo
+    def _model_maps(self) -> tuple[dict[str, float], dict[str, int]]:
+        """Mapas de salud por modelo, tolerantes a managers sin __init__ (tests)."""
+        down = getattr(self, "_model_down_until", None)
+        if not isinstance(down, dict):
+            down = {}
+            self._model_down_until = down
+        fails = getattr(self, "_model_failures", None)
+        if not isinstance(fails, dict):
+            fails = {}
+            self._model_failures = fails
+        return down, fails
+
+    def _healthy_model(self, model: str | None) -> bool:
+        if not model:
+            return False
+        down, _fails = self._model_maps()
+        return time.monotonic() >= float(down.get(model, 0.0) or 0.0)
+
+    def _first_healthy(self, preferences: list[str]) -> str | None:
+        for model in preferences:
+            if model and self._healthy_model(model):
+                return model
+        return next((m for m in preferences if m), None)
+
+    def _mark_model_down(self, model: str) -> None:
+        down, fails = self._model_maps()
+        down[model] = time.monotonic() + _DOWN_COOLDOWN_SECONDS
+        fails[model] = int(fails.get(model, 0)) + 1
+
+    def _mark_model_ok(self, model: str) -> None:
+        down, fails = self._model_maps()
+        down.pop(model, None)
+        if model in fails:
+            fails[model] = 0
+
+    def _select_for_task(self, task_type: str, message: str) -> str:
+        """select_model con mensaje; tolera stubs antiguos de un solo argumento."""
+        try:
+            return self.select_model(task_type, message)
+        except TypeError:
+            return self.select_model(task_type)  # type: ignore[call-arg]
+
+    @staticmethod
+    def estimate_complexity(message: str) -> float:
+        """Complejidad superficial 0..1 (longitud, código, verbos de análisis, lista).
+
+        Es una heurística para elegir modelo, no una medición de dificultad real:
+        lo simple va al modelo rápido si existe; lo complejo, al principal.
+        """
+        text = str(message or "")
+        if not text.strip():
+            return 0.0
+        score = min(0.45, len(text.split()) / 220.0)
+        if "```" in text:
+            score += 0.25
+        lower = text.lower()
+        markers = ("analiza", "diseña", "disena", "planifica", "compara", "implementa",
+                   "arquitectura", "estrategia", "paso a paso", "detalladamente",
+                   "ventajas y desventajas", "evalúa", "evalua")
+        score += min(0.30, sum(1 for m in markers if m in lower) * 0.12)
+        extra_questions = max(0, text.count("?") - 1)
+        score += min(0.15, extra_questions * 0.05)
+        numbered = sum(1 for line in text.splitlines()
+                       if line.strip()[:1].isdigit() and line.strip()[1:2] in (".", ")"))
+        if numbered >= 2:
+            score += 0.10
+        return max(0.0, min(1.0, score))
+
+    def routing_report(self) -> dict[str, Any]:
+        """Estado del enrutamiento: modelos configurados y salud por modelo (sin secretos)."""
+        down, fails = self._model_maps()
+        now = time.monotonic()
+        roles = {k: self.models.get(k) for k in ("primary", "secondary", "technical", "fallback")
+                 if self.models.get(k)}
+        health: dict[str, Any] = {}
+        for name in sorted(set(roles.values())):
+            until = float(down.get(name, 0.0) or 0.0)
+            health[name] = {
+                "state": "cooldown" if until > now else "healthy",
+                "consecutive_failures": int(fails.get(name, 0)),
+                "cooldown_seconds_remaining": max(0, int(until - now)) if until > now else 0,
+            }
+        return {
+            "models": roles,
+            "health": health,
+            "last_health_status": getattr(self, "last_health_status", "unknown"),
+            "global_cooldown_active": now < float(getattr(self, "_provider_down_until", 0.0) or 0.0),
+            "complexity_routing": (
+                "por tarea (rápido/técnico) y, en conversación, por complejidad del mensaje: "
+                "simple → secundario si existe; los modelos en enfriamiento se evitan si hay alternativa sana"
+            ),
+        }
+
+    def select_model(self, task_type: str = "conversation", message: str = "") -> str:
+        """Enrutamiento por tarea + complejidad (v45), evitando modelos en enfriamiento.
+
+        Sin mensaje (compatibilidad) la conversación va al principal, como siempre.
+        """
         task_type = str(task_type or "conversation").strip().lower()
+        primary = self.models.get("primary", "llama3:8b")
+        secondary = self.models.get("secondary")
         if task_type in {"quick", "classification", "summary"}:
-            return self.models.get("secondary") or self.models.get("primary", "llama3:8b")
-        if task_type in {"technical", "coding", "game_dev", "reasoning", "planning"}:
-            return self.models.get("technical") or self.models.get("primary", "llama3:8b")
-        return self.models.get("primary", "llama3:8b")
+            preferences = [secondary, primary]
+        elif task_type in {"technical", "coding", "game_dev", "reasoning", "planning"}:
+            preferences = [self.models.get("technical"), primary]
+        elif message and secondary and secondary != primary \
+                and self.estimate_complexity(message) < 0.35:
+            preferences = [secondary, primary]
+        else:
+            preferences = [primary, secondary]
+        return self._first_healthy(preferences) or primary
 
     def _temperature_for(self, task_type: str) -> float:
         task_type = str(task_type or "conversation").strip().lower()
@@ -219,7 +325,7 @@ class LLMManager:
         if self.client is None:
             local = offline_response(message, model_name=self.select_model(task_type))
             return local or "No está instalada la biblioteca del motor lingüístico. Ejecuta: pip install -r requirements.txt."
-        chosen = model or self.select_model(task_type)
+        chosen = model or self._select_for_task(task_type, message)
         # Degradación elegante + cortocircuito: si el proveedor ya demostró
         # estar caído (o está en enfriamiento), lo simple se responde en
         # local al instante y lo demás recibe la guía sin tocar la red.
@@ -236,6 +342,9 @@ class LLMManager:
         attempts = [chosen]
         if fallback and fallback != chosen:
             attempts.append(fallback)
+        healthy_attempts = [m for m in attempts if self._healthy_model(m)]  # v45
+        if healthy_attempts:
+            attempts = healthy_attempts
 
         system_prompt = self.personality.get_system_prompt()
         system_prompt += (
@@ -287,6 +396,7 @@ class LLMManager:
                     self.last_health_error = None
                     self.last_health_status = "online"
                     self._provider_down_until = 0.0
+                    self._mark_model_ok(model_name)  # v45
                     usage = getattr(response, "usage", None)
                     prompt_tokens = getattr(usage, "prompt_tokens", None)
                     completion_tokens = getattr(usage, "completion_tokens", None)
@@ -304,6 +414,7 @@ class LLMManager:
                     self.last_health_error = f"{type(exc).__name__}: consulta el registro local para más detalle."
                     self.last_health_status = "degraded" if retryable else "offline"
                     if not retryable or retry_index >= retry_limit:
+                        self._mark_model_down(model_name)  # v45: salud por modelo
                         break
                     delay = min(2.0, retry_backoff * (2 ** retry_index))
                     if delay > 0:
@@ -354,7 +465,7 @@ class LLMManager:
             local = offline_response(message, model_name=self.select_model(task_type))
             yield local or "No está instalada la biblioteca del motor lingüístico. Ejecuta: pip install -r requirements.txt."
             return
-        chosen = model or self.select_model(task_type)
+        chosen = model or self._select_for_task(task_type, message)
         _down_until = float(getattr(self, "_provider_down_until", 0.0) or 0.0)
         if getattr(self, "last_health_status", "unknown") == "offline" \
                 or time.monotonic() < _down_until:
@@ -409,6 +520,7 @@ class LLMManager:
             self.last_health_error = None
             self.last_health_status = "online"
             self._provider_down_until = 0.0
+            self._mark_model_ok(chosen)  # v45
         except Exception as exc:
             self.last_health_error = f"{type(exc).__name__}: consulta el registro local para más detalle."
             self.last_health_status = "offline"
@@ -416,6 +528,7 @@ class LLMManager:
                 # Cortocircuito también aquí: el chat() de respaldo no
                 # debe reintentar todos los modelos otra vez.
                 self._provider_down_until = time.monotonic() + _DOWN_COOLDOWN_SECONDS
+                self._mark_model_down(chosen)  # v45
                 record_here = False  # chat() records the fallback call itself.
                 fallback = self.chat(message, model=chosen, memory_context=memory_context,
                                      task_type=task_type, session_id=session_id, profile_id=profile_id,

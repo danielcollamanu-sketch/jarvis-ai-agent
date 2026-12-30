@@ -27,6 +27,7 @@ from core.skills import v18_tools
 from core.skills import v19_tools
 from core.skills import v20_tools
 from core.skills import v22_tools
+from core.skills import runtime_tools
 from core.skills import v24_tools
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlencode, urlsplit
@@ -181,6 +182,7 @@ class SkillRegistry:
         self._usage_lock = threading.RLock()
         self._usage_path = PROJECT_ROOT / "data" / "skill_evolution.json"
         self._usage: dict[str, dict[str, Any]] = self._load_usage()
+        self._self_provider: Any = None  # v42: datos de memoria/observador (los pone el backend)
         self._register_builtins()
 
     def _register(self, skill: Skill) -> None:
@@ -207,6 +209,9 @@ class SkillRegistry:
         self._register(Skill("system_diagnostics", "Diagnóstico del equipo", "Sistema",
                              "Consulta métricas pasivas del sistema, sin modificar procesos ni ajustes.",
                              '{}', self._system_diagnostics))
+        self._register(Skill("self_awareness", "Autoconciencia (autoinforme)", "Sistema",
+                             "Se describe a sí misma con datos reales y locales: versión, catálogo, uso de herramientas, memoria y límites. No tiene conciencia real: es un autoinforme honesto.",
+                             '{"detail":"resumen"}', self._self_awareness))
         self._register(Skill("task_list", "Consultar tareas", "Productividad",
                              "Muestra tareas guardadas y su estado.",
                              '{"status":"pending","limit":20}', self._task_list))
@@ -381,6 +386,12 @@ class SkillRegistry:
             ))
         # v24 toolset: 2 skills (see v24_tools).
         for skill_id, name, category, description, hint, executor in v24_tools.V24_SKILL_SPECS:
+            self._register(Skill(
+                skill_id, name, category, description,
+                json.dumps(hint, ensure_ascii=False), executor,
+            ))
+        # v39 toolset: 4 runtime capability skills (see runtime_tools).
+        for skill_id, name, category, description, hint, executor in runtime_tools.RUNTIME_SKILL_SPECS:
             self._register(Skill(
                 skill_id, name, category, description,
                 json.dumps(hint, ensure_ascii=False), executor,
@@ -778,6 +789,48 @@ class SkillRegistry:
                 "helpfulness": round(helpful / max(1, feedback), 3), "leaderboard": leaderboard[:8],
                 "learning_mode": "telemetría + feedback + ranking contextual",
                 "code_mutation": False, "permissions_mutation": False}
+
+    # ---------------------------------------------------- v42: autoconciencia
+    def set_self_awareness_provider(self, provider: Any) -> None:
+        """El backend inyecta memoria/observador sin acoplar el registro."""
+        self._self_provider = provider
+
+    def self_awareness_report(self, detail: str = "completo") -> dict[str, Any]:
+        from core.brain.tools import SAFE_AGENT_SKILLS
+        from core.ops.self_awareness import build_self_status
+
+        try:
+            version = (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip() or "10.7.0"
+        except OSError:
+            version = "10.7.0"
+        extra: dict[str, Any] = {}
+        if self._self_provider is not None:
+            try:
+                extra = self._self_provider() or {}
+            except Exception:
+                extra = {}
+        report = build_self_status(
+            version=version,
+            catalog_total=len(self._skills),
+            catalog_safe=sum(1 for sid in SAFE_AGENT_SKILLS if sid in self._skills),
+            usage=self.evolution_summary(),
+            memory_facts=extra.get("memory_facts"),
+            memory_by_source=extra.get("memory_by_source"),
+            memory_facts_minimum=bool(extra.get("memory_facts_minimum")),
+            observer=extra.get("observer"),
+            routing=extra.get("routing"),
+        )
+        if str(detail).strip().lower() == "resumen":
+            return {"summary": report["summary"], "version": report["version"],
+                    "conscious": False, "catalog": report["catalog"],
+                    "memory": report["memory"], "usage": report["usage"]}
+        return report
+
+    def _self_awareness(self, args: dict[str, Any]) -> dict[str, Any]:
+        detail = str((args or {}).get("detail") or "resumen").strip().lower()
+        if detail not in {"resumen", "completo"}:
+            raise SkillError('detail debe ser "resumen" o "completo".')
+        return self.self_awareness_report(detail)
 
 
     @staticmethod
@@ -1521,7 +1574,7 @@ class SkillRegistry:
             raise SkillError("La consulta web debe tener entre 2 y 300 caracteres.")
         api_key = os.environ.get("BRAVE_SEARCH_API_KEY", "").strip()
         if not api_key:
-            raise SkillError("Búsqueda web no configurada. Define BRAVE_SEARCH_API_KEY en el entorno y reinicia JARVIS-H.")
+            raise SkillError("Búsqueda web no configurada. Define BRAVE_SEARCH_API_KEY en el entorno (clave gratuita de Brave Search) y reinicia JARVIS-H. Sin clave no hay resultados web — nunca los invento —; mientras tanto usa las herramientas locales del panel.")
         count = args.get("count", 5)
         if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= 8:
             raise SkillError("count debe ser un entero entre 1 y 8.")

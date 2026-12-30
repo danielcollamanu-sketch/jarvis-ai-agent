@@ -47,7 +47,7 @@ def test_face_preload():
 
 def test_game_iframe_lazy():
     assert 'data-src="/static/game/index.html"' in HTML
-    assert '<iframe class="lab-game-frame" data-src=' in HTML
+    assert '<iframe id="lab-game-frame" class="lab-game-frame" data-src=' in HTML  # v48: el id que ensureGameFrameLoaded busca
     assert 'lab-game-frame" src=' not in HTML
     assert 'id="lab-game-reload"' in HTML
     assert "ensureGameFrameLoaded" in APPJS

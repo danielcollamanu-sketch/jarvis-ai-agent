@@ -3,6 +3,19 @@
 La IA de tu carpeta **IA** de Google Drive ya está creada y ejecutándose en este
 repositorio, en la carpeta [`JARVIS-H-10.7.0/`](JARVIS-H-10.7.0/).
 
+## Instrucciones permanentes del usuario
+
+- **«Mejóralo» = mejora integral.** Cuando el usuario diga «mejoralo»
+  (o equivalente), perfeccionar y mejorar **absolutamente todo** el
+  proyecto: código, infraestructura, interfaz, voz, memoria, skills,
+  seguridad, documentación y empaque — en una pasada completa, con el
+  proceso habitual (implementar, probar, suite completa, docs, ZIP/TXT,
+  commit, tag, Release, comentario en el PR y preview). Sin recortar el
+  alcance a «lo más fácil»: todo lo verificable se mejora de verdad.
+  Lo único que sigue fuera es lo que exige el hardware real del usuario
+  (CUDA, Playwright/escritorio real, modelos de voz locales): eso se
+  declara como fase siguiente, jamás se simula ni se afirma sin pruebas.
+
 ## Procedencia y verificación
 
 - Origen: `JARVIS-H_10.7.0_Adaptive-Interaction-Showrunner-Tool-Workbench.zip`
@@ -624,3 +637,278 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   cifra falsa de 190 skills frente a las 186 reales y no se adoptaron.
   ZIP completo `JARVIS-H-10.7.0-v38-completo.zip` (349 archivos,
   12,14 MB) con instalación limpia verificada.
+- **v39 — capacidades del entorno (el «190» ahora es real).** La tanda
+  recibida (test_104…122) se verificó por md5/diff: 10 idénticos ya
+  integrados; 8 obsoletos/inflados rechazados (sprites 320 en
+  test_106/111, layout pre-v38 en test_109, conteo 190 sin
+  fundamento en test_116/117/118/119/122). El único archivo nuevo,
+  `test_105_runtime_capabilities.py`, probaba un módulo y 4 skills
+  que no existían en nuestro árbol: se implementaron de verdad
+  (`core/ops/runtime_capabilities.py` + `core/skills/runtime_tools.py`):
+  sonda CUDA/torch, navegador Playwright, informe de entorno y
+  preflight de voz de solo lectura, sonda del LLM local solo-loopback
+  (GET /api/tags, sin prompts ni redirecciones) e integridad del
+  proyecto con ast.parse sin ejecutar código. Catálogo: **190 skills
+  / 188 seguras** (las cifras 186/184 de 16 archivos de tests y del
+  HTML se actualizaron). Suite **800 passed**; pruebas adoptadas en
+  `tests/test_145_v39_runtime_capabilities.py`. ZIP completo
+  `JARVIS-H-10.7.0-v39-completo.zip` (352 archivos, 12,15 MB) con
+  instalación limpia verificada (la API sirve las 190).
+- **v40 — observador en segundo plano supervisado.** Pedido: aprender
+  con la ventana minimizada, auto-mejorarse y controlar la PC a
+  petición. Implementado con las reglas del proyecto: opt-in doble
+  (``background_observer.enabled`` en config + botón INICIAR con CSRF
+  y confirmación; nunca autoarranca), anota solo el nombre del proceso
+  en primer plano y su consumo cada 30 s en
+  ``data/background_observer.db`` (local, retención 30 días/5000
+  filas, borrado total desde el panel). Sin capturas de pantalla, sin
+  teclas, sin títulos de ventana, sin audio y sin red — fijado por
+  tests, incluida la revisión del código fuente. Con los datos aprende
+  patrones de uso (apps frecuentes, horarios) visibles en SISTEMA.
+  La auto-mejora **no** es autónoma: sigue el flujo existente
+  (propuesta → tu aprobación → backup → pruebas → aplicar o
+  restaurar) y el control del PC sigue limitado a zonas autorizadas
+  con confirmación por acción. Panel nuevo en SISTEMA con estado,
+  patrones y acceso a AUTOEVOLUCIÓN. Suite **808 passed**; pruebas en
+  `tests/test_146_v40_observer.py`; guía en
+  `docs/BACKGROUND_OBSERVER_V40.md`. ZIP completo
+  `JARVIS-H-10.7.0-v40-completo.zip` (355 archivos, 12,16 MB) con
+  instalación limpia verificada.
+- **v41 — tu idea + supervisión: mejores opciones, procesamiento y
+  herramientas.** Pedido: juntar tu idea original con las opciones
+  supervisadas de la v40 y mejorar opciones, procesamiento de la IA
+  y todas las herramientas. (1) Procesamiento sin modelo ampliado
+  en `core/brain/offline_fallback.py`: porcentajes («15% de 200»,
+  «200 más el 10%», «qué porcentaje es 50 de 200»), días entre dos
+  fechas también escritas («del 1 de enero al 15 de enero de 2026»),
+  edad calculada y hora futura/pasada («dentro de 90 minutos»,
+  «hace 2 horas»), aritmética natural («6 x 7», «12 por 3 más 5»);
+  textos al día con el catálogo real (190 habilidades, 188 seguras;
+  fuera el «186» y el «(v28)»). (2) Opciones del observador en
+  caliente desde SISTEMA (`POST /api/observer/options`, CSRF):
+  intervalo 10–600 s, retención 0–365 días, máximo de muestras y,
+  como opción separada y apagada por defecto, el consumo total del
+  sistema (CPU/RAM vía psutil); al detenerlo con muestras, aviso en
+  NOTIFICACIONES. (3) Tu idea de «aprender de lo observado» con
+  supervisión: botón GUARDAR COMO RECUERDO que guarda un patrón
+  (app más usada o consumo del sistema) en MEMORIA con fuente
+  «observador» solo si tú lo pulsas — sin botón no hay aprendizaje
+  silencioso ni autoedición. (4) Barrido real de las 190
+  herramientas con su ejemplo: todas responden (186 directas,
+  monitor/tareas con dependencias reales y web_search degradando
+  con mensaje claro sin clave Brave). Suite **815 passed**; pruebas
+  en `tests/test_147_v41_processing_options.py`; guía en
+  `docs/PROCESSING_OPTIONS_V41.md`. ZIP completo
+  `JARVIS-H-10.7.0-v41-completo.zip` (357 archivos, 12,17 MB) con
+  instalación limpia verificada (la API sirve las 190 y el panel
+  v41 responde con CSRF).
+- **v42 — autoconciencia honesta, voz expresiva y errores corregidos.**
+  Pedido: que sea «medio consciente de sí misma», mejores
+  herramientas, más expresiva al hablar, mejor procesamiento y
+  arreglar errores. Sin fingir conciencia real (no siente ni sueña;
+  el autoinforme lo dice siempre), ahora sí se conoce: la skill
+  `self_awareness` y `GET /api/self/status` (tarjeta
+  AUTOCONOCIMIENTO en SISTEMA) describen versión, catálogo
+  (**191 herramientas, 189 seguras**), uso real de cada herramienta,
+  memoria (hechos y su fuente) y límites, medidos al momento. El
+  modo local responde «¿eres consciente?»/«¿cómo te sientes?»/
+  «¿qué sabes de ti?»/«¿cuáles son tus límites?»/«¿qué recuerdas de
+  mí?» con variantes por día y estado según la hora. Voz: emoción
+  ORGULLOSA nueva, triggers autorreflexivos y prosodia modulada
+  por la puntuación (¡ da energía, ¿ da curiosidad). Errores
+  corregidos: fechas sin año («¿qué día es el 25 de diciembre?» →
+  este año, dicho expresamente), «gracias por todo» sin respuesta,
+  el prompt compuesto del sistema disparando la rama de límites al
+  caer el LLM (guarda de longitud: solo preguntas cortas) y un
+  comentario JS que se comía el cierre del mapa de expresiones
+  (cazado con `node --check` en el acto). Suite **823 passed**;
+  pruebas en `tests/test_148_v42_self_awareness.py`; guía en
+  `docs/SELF_AWARENESS_V42.md`. ZIP completo
+  `JARVIS-H-10.7.0-v42-completo.zip` (360 archivos, 12,18 MB) con
+  instalación limpia verificada.
+- **v43 — habla como el showrunner y mensaje de la captura arreglado.**
+  Pedido: arreglar el «No pude conectar…» de la captura, que hablara
+  como Mr. Puzzles y mejorar/arreglar más cosas. El mensaje sin
+  modelo conserva su prefijo exacto (el sistema lo usa para
+  detectar la caída) pero ahora habla en personaje —«el espectáculo
+  no se detiene»— sin repetir «modo local» y con pasos claros. El
+  perfil activo `puzzle_showrunner` (arquetipo de anfitrión de
+  enigmas, identidad original, sin copiar al personaje) suma
+  aperturas de maestro de ceremonias («¡Damas y caballeros…»,
+  «redoble de tambores», «y se levanta el telón») para juegos y
+  celebraciones, y el prompt por defecto se alinea a esa energía
+  teatral con moderación. El modo local gana charla de anfitrión:
+  color/comida favoritos, «¿te caigo bien?», «¿tienes sueño?»,
+  «estoy aburrido» con opciones de concursante, datos curiosos y
+  minihistorias rotativos, «feliz cumpleaños» y «hasta mañana»;
+  la voz suma triggers de espectáculo (telón, redoble) a la
+  emoción juguetona. Arreglos: «mañana qué día será» y cuentas
+  atrás exactas para Navidad y Año Nuevo; el saludo local suma
+  guiño de telón. Suite **830 passed**; pruebas en
+  `tests/test_149_v43_showrunner.py`; guía en
+  `docs/SHOWRUNNER_V43.md`. ZIP completo
+  `JARVIS-H-10.7.0-v43-completo.zip` (362 archivos, 12,19 MB) con
+  instalación limpia verificada.
+- **v44 — endurecimiento tras auditoría externa.** Una revisión
+  externa de la v43 apuntó datos personales en el paquete, doctor
+  con dependencias duras, workflows/lock ausentes, puerto de
+  escritorio desunificado, `VALIDATION.txt` desactualizado y voz
+  no «llave en mano». Verificado contra el repo: el ZIP v43 **no**
+  llevaba bases de datos (contenido y md5 comprobados; las 13
+  SQLite aparecen cuando la app o el doctor se ejecutan y las
+  crean en local), pero se blindó igual: el build excluye por
+  extensión (`*.db*`, `*.sqlite*`) en cualquier nivel y la
+  telemetría de uso, con aserción al empaquetar. El `--doctor`
+  separa obligatorias (fastapi/uvicorn/yaml/pydantic = error) de
+  opcionales (openai/psutil = aviso con la consecuencia exacta).
+  `desktop_app.py` usa el mismo `resolve_bind()` que el servidor
+  (`JARVIS_PORT` manda en ambos). El preflight de voz nombra la
+  pieza que falta. El ZIP incluye `.github/workflows/` y el nuevo
+  `requirements-6.lock` con hashes SHA-256; `VALIDATION.txt` se
+  regenera con la cuenta real. Suite **836 passed**; pruebas en
+  `tests/test_150_v44_hardening.py`; guía en
+  `docs/HARDENING_V44.md`. ZIP completo
+  `JARVIS-H-10.7.0-v44-completo.zip` (367 entradas, 12,23 MB) con
+  instalación limpia verificada y cero archivos de datos (sin
+  `.db`/sqlite/telemetría, aserción del build superada).
+- **v45 — infraestructura futurista.** Routing adaptativo de modelos
+  (`core/brain/llm_manager.py`): la conversación se enruta tambien por la
+  complejidad del mensaje (lo sencillo va al modelo rapido si existe; lo
+  complejo, al principal) y cada modelo tiene su propia salud — al fallar
+  entra en enfriamiento de 60 s y el routing lo evita mientras haya una
+  alternativa sana (`routing_report()` en `/api/status` y en el
+  autoinforme). Verificacion independiente (`core/brain/verification.py`):
+  la aritmetica afirmada se recalcula con un evaluador AST acotado (sin
+  `eval`) y el Python generado se parsea sin ejecutarlo; los avisos quedan
+  en `independent_checks`. La memoria ordena con decaimiento por antiguedad
+  (0,001/dia, tope 0,3: ordena, nunca borra) y el panel de metricas refresca
+  en vivo cada 5 s con la vista SISTEMA visible. Lo que exige hardware real
+  (Playwright y ventanas reales, RVC con CUDA, trocear el JS monolitico)
+  queda declarado como fase siguiente, sin simular. Suite **849 passed**;
+  pruebas en `tests/test_151_v45_futuristic_infrastructure.py`; guia en
+  `docs/FUTURE_INFRA_V45.md`. ZIP completo
+  `JARVIS-H-10.7.0-v45-completo.zip` (369 entradas, 12,24 MB) con
+  instalacion limpia verificada (191 herramientas, catalogo 191/189, cero
+  archivos de datos).
+- **v46 — mejora integral («mejoralo»).** Primera pasada completa
+  activada por la instruccion permanente del usuario (registrada arriba
+  en este mismo archivo): auditoria de todo el proyecto — pyflakes 0 en
+  el arbol, 89/89 rutas mutantes con CSRF, FileResponse confinados,
+  embeddings cableados, node --check limpio en los 5 JS y .cjs 7/7 — y
+  mejoras verificadas en cada zona debil: el modo local ya no calla ante
+  la division entre cero (la explica) y entiende modulo/mod/resto,
+  elevado a / a la potencia, raiz cuadrada y cubica, la mitad/el doble/
+  el triple/un tercio/un cuarto y «dentro de / hace N dias» sin secuestrar
+  el calculo de dias entre fechas; el verificador parsea tambien los
+  bloques JSON sin ejecutarlos y recalcula los porcentajes afirmados; la
+  memoria deduplica al guardar (variantes con otra capitalizacion o
+  puntuacion refuerzan el hecho con confianza maxima y recencia renovada)
+  y aplica el decaimiento por antiguedad tambien en la busqueda hibrida y
+  vectorial; el selector de patrones del observador se construye por DOM
+  con textContent (sin innerHTML interpolado) y el foco visible cubre las
+  tarjetas; se crea el LEEME_INSTALACION.txt que la cabecera del TXT ya
+  citaba y no existia, MANIFEST.txt se regenera con los hashes reales del
+  arbol (222 entradas) y la cabecera del TXT combinado dice por fin las
+  191 herramientas reales. Suite **862 passed**; pruebas en
+  `tests/test_152_v46_integral_improvement.py`; guia en
+  `docs/MEJORA_INTEGRAL_V46.md`. ZIP completo
+  `JARVIS-H-10.7.0-v46-completo.zip` (372 entradas, 12,25 MB) con
+  instalacion limpia verificada y reconstruction `--check` del TXT en
+  verde.
+- **v47 — segunda pasada integral («mejoralo» otra vez).** Nueva
+  auditoria completa con hallazgos nuevos: la raiz no aceptaba HEAD
+  (405; ahora GET+HEAD), «que hora es en Tokio» ignoraba la ciudad y
+  respondia la hora local (ahora zoneinfo con 16 ciudades y respuesta
+  honesta si una ciudad no esta en la lista), geometria y descuentos en
+  silencio (areas, perimetros, diagonal, volumen y precio final con
+  descuento), el verificador no contrastaba afirmaciones temporales
+  («hoy es martes», fechas y «son las HH:MM» ahora se recomputan contra
+  el reloj real), la busqueda de recuerdos devolvia irrelevantes por
+  stopwords sin filtrar (lista unica compartida; `remember_explicit_message`
+  deduplica con la misma clave normalizada que `add_fact`), CHANGELOG.md
+  seguia en las 461 pruebas del origen (ahora resume v39-v47 y apunta a
+  `VALIDATION.txt`) y la interfaz gana skip-link al cuadro de escribir
+  (486 ids). Verificado sin tocar por estar ya bien: cabeceras CSP
+  completas, pip check limpio, arranque en ~1,2 s y tope de 30 MB en
+  subidas. Suite **873 passed**; pruebas en
+  `tests/test_153_v47_second_pass.py`; guia en
+  `docs/MEJORA_INTEGRAL_V47.md`. ZIP completo
+  `JARVIS-H-10.7.0-v47-completo.zip` (374 entradas, 12,26 MB) con
+  instalacion limpia verificada (191 herramientas, catalogo 191/189,
+  cero archivos de datos, MANIFEST con hashes reales).
+- **v48 — correccion de errores («mejoralo y corrige errores»).** Caza de
+  errores ejecutando todo el proyecto: barrido de las 191 herramientas
+  (187 directas, 3 con monitor/gestor reales, web_search degradada con
+  honestidad sin clave: 191/191 dignas), cruce automatico de ids JS↔HTML
+  que destapo un bug real — el laboratorio de juegos nunca cargaba porque
+  ensureGameFrameLoaded busca el iframe por id="lab-game-frame" y al HTML
+  le faltaba (solo la clase; silencio total) — corregido y con red de
+  regresion que exige todo id estatico de app.js presente en el DOM
+  (487 ids); el verificador ignoraba los fences inline sin salto de linea
+  tras la etiqueta (python/json) y ahora los audita; la edad con
+  nacimiento futuro se explica («aun no ha llegado»); fuzz hostil del
+  modo local sin crashes y bordes de memoria correctos. Suite **878
+  passed**; pruebas en `tests/test_154_v48_error_hunt.py`; guia en
+  `docs/MEJORA_INTEGRAL_V48.md`. ZIP completo
+  `JARVIS-H-10.7.0-v48-completo.zip` (376 entradas, 12,26 MB) con
+  instalacion limpia verificada.
+- **v49 — pulido estetico sin cambiar el orden («mejora la interfaz mas
+  esteticamente, pero no cambies el orden»).** Solo acabado CSS al final
+  de style.css: sombras de panel en dos capas, marca y titulares en
+  degradado dorado/lila con clip de texto, hover con elevacion y easing
+  suave en botones/tarjetas/chips, burbujas de chat con degradado y
+  acento lateral (violeta usuario, dorado asistente), avatares con
+  anillo, halo de foco violeta mas visible y barras de desplazamiento
+  finas/redondeadas en toda la app. DOM identico (487 ids), orden visual
+  v38 intacto (fragmentos order:N fijados por test_144), ninguna
+  propiedad de layout en el bloque nuevo (vigilado por test_155), sin
+  blur de fondo ni transiciones genericas (anti-glitch v35) y todo
+  muere con prefers-reduced-motion. Assets ?v=49. Suite **883 passed**;
+  pruebas en `tests/test_155_v49_aesthetic_polish.py`; guia en
+  `docs/MEJORA_INTEGRAL_V49.md`. ZIP completo
+  `JARVIS-H-10.7.0-v49-completo.zip` (378 entradas, 12,26 MB) y TXT
+  (320 archivos) con instalacion limpia verificada.
+- **v50 — segunda capa estetica, mismo orden (orden repetida).** Nueva
+  pasada de acabado solo de pintura tras el bloque v49: halos radiales
+  ambientales en la carcasa, seleccion de texto violeta, resplandor
+  dorado en la marca (drop-shadow sobre el degradado recortado) y en el
+  emblema, linea superior de panel violeta→dorado y cabeceras con
+  lavado violeta, aura interior del escenario de llegada, vineta
+  profunda con filo luminoso en la pantalla del personaje, borde en
+  degradado de doble capa (padding-box/border-box) en las tarjetas del
+  lanzador que se intensifica al hover, brillo en iconos, pestana
+  activa dorada con subrayado, campos hundidos con sombra interior mas
+  el halo de foco, mini botones y boton de peligro con elevacion y
+  resplandores propios, primario de tres paradas, marco del juego y de
+  la paleta Ctrl+K con sombra profunda y foco visible dorado global.
+  DOM intacto (487 ids), orden v38 intacto, capa v49 conservada, sin
+  propiedades de layout en ninguno de los dos bloques (test_155 y
+  test_156), sin blur ni transiciones genericas, todo bajo el kill
+  switch global de prefers-reduced-motion. Assets ?v=50. Suite **888
+  passed**; guia en `docs/MEJORA_INTEGRAL_V50.md`; MANIFEST repara la
+  doc v49 omitida (230 entradas). ZIP completo
+  `JARVIS-H-10.7.0-v50-completo.zip` (380 entradas, 12,27 MB) y TXT
+  (322 archivos) con instalacion limpia verificada.
+- **v51 — mejora integral y correccion de errores («mejoralo y corrige
+  errores, mejora todo el programa»).** Auditoria completa ejecutando
+  todo antes de tocar nada: pyflakes 0, node --check x5 y .cjs 7/7,
+  doctor honesto (9 ok · 2 avisos · 0 errores), CSRF 89/89 por handler,
+  cruce JS↔DOM limpio, barrido de 191 skills (187 directas + 4
+  degradaciones honestas conocidas), HTTP correcto en todo (HEAD 200,
+  403 sin token, 422 ante JSON roto, nunca 500). Bug real corregido: el
+  verificador no cazaba afirmaciones aritmeticas entre parentesis
+  («es 7 (3 + 4 = 8)») porque la primera coincidencia se tragaba la
+  afirmacion; ahora reescanea y audita tambien el interior. Modo local
+  ampliado con familias exactas nuevas (antes silencio): media de una
+  lista, suma de rango, MCD/mcm, raiz enesima (cuarta/quinta/numerica),
+  fraccion de cantidad, factores encadenados, logaritmos (base 10,
+  natural, base N, con dominio explicado), trigonometria en grados,
+  esfera (area/volumen), area del cubo, hipotenusa, «dentro de una
+  semana» y «hace dos semanas» con palabras, cuenta atras generica a
+  cualquier fecha escrita, descuento con el precio primero, alias de
+  ciudades (Tokyo, Pekin/Beijing) y negativa honesta a convertir
+  monedas sin tasas (jamas inventar tipos de cambio). Pagina de
+  descarga al dia (191 herramientas, no 184) y CHANGELOG v39→v51.
+  Suite **894 passed**; guia en `docs/MEJORA_INTEGRAL_V51.md`. ZIP
+  completo `JARVIS-H-10.7.0-v51-completo.zip` (382 entradas, 12,28 MB)
+  y TXT (324 archivos) con instalacion limpia verificada.

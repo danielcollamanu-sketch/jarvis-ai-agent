@@ -33,7 +33,13 @@ from core.settings import (
     validate_runtime_config,
 )
 
-_CORE_DEPS = ("fastapi", "uvicorn", "yaml", "pydantic", "openai", "psutil")
+# v44: obligatorias (sin ellas no arranca el servidor) vs opcionales
+# (degradan una función y lo dicen con precisión, sin tumbar el doctor).
+_REQUIRED_DEPS = ("fastapi", "uvicorn", "yaml", "pydantic")
+_OPTIONAL_DEPS = {
+    "openai": "sin él no hay chat con el modelo (Ollama); el modo local y las herramientas del panel sí funcionan",
+    "psutil": "sin él, el diagnóstico del sistema y el consumo del observador quedan degradados",
+}
 _MIN_PYTHON = (3, 11)
 _MIN_FREE_BYTES = 256 * 1024 * 1024
 
@@ -119,11 +125,17 @@ def run_doctor(
                              f"Python {version_tuple[0]}.{version_tuple[1]} es menor que "
                              f"{_MIN_PYTHON[0]}.{_MIN_PYTHON[1]}; actualiza el intérprete."))
 
-    missing = [name for name in _CORE_DEPS if importlib.util.find_spec(name) is None]
-    if missing:
+    missing_required = [name for name in _REQUIRED_DEPS if importlib.util.find_spec(name) is None]
+    missing_optional = [name for name in _OPTIONAL_DEPS if importlib.util.find_spec(name) is None]
+    if missing_required:
         checks.append(_check("dependencies", "Dependencias base", "error",
-                             "Faltan: " + ", ".join(missing) +
+                             "Faltan obligatorias: " + ", ".join(missing_required) +
                              ". Instala con: pip install -r requirements.txt"))
+    elif missing_optional:
+        detail_bits = [f"{name} ({_OPTIONAL_DEPS[name]})" for name in missing_optional]
+        checks.append(_check("dependencies", "Dependencias opcionales", "warn",
+                             "Faltan opcionales: " + "; ".join(detail_bits) +
+                             ". Instala con: pip install -r requirements.txt (opcional)."))
     else:
         checks.append(_check("dependencies", "Dependencias base", "ok",
                              "fastapi, uvicorn, yaml, pydantic, openai y psutil importables."))

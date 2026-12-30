@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import ast
 import json
+import operator
 import re
+import unicodedata
+from datetime import datetime
 from typing import Any
 
 
@@ -27,6 +31,145 @@ class ResponseVerifier:
             return True
         except (ValueError, TypeError, json.JSONDecodeError, RecursionError):
             return False
+
+    _BINOPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
+               ast.Div: operator.truediv, ast.Mod: operator.mod}
+
+    @classmethod
+    def _safe_arith(cls, expr: str) -> float | None:
+        """Evalúa aritmética simple con AST acotado (sin eval). None si no aplica."""
+        cleaned = (expr.replace("×", "*").replace("÷", "/").replace("−", "-")
+                   .replace("^", "**").replace(",", ".").strip())
+        if not cleaned or len(cleaned) > 60 or not any(op in cleaned for op in ("+", "-", "*", "/", "%")):
+            return None
+        try:
+            tree = ast.parse(cleaned, mode="eval")
+        except (SyntaxError, ValueError, RecursionError):
+            return None
+
+        def walk(node: ast.AST) -> float:
+            if isinstance(node, ast.Expression):
+                return walk(node.body)
+            if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) \
+                    and not isinstance(node.value, bool):
+                return float(node.value)
+            if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
+                value = walk(node.operand)
+                return -value if isinstance(node.op, ast.USub) else value
+            if isinstance(node, ast.BinOp):
+                if isinstance(node.op, ast.Pow):
+                    base, exp = walk(node.left), walk(node.right)
+                    if abs(exp) > 6 or abs(base) > 1e6:
+                        raise ValueError("pow_out_of_bounds")
+                    return base ** exp
+                func = cls._BINOPS.get(type(node.op))
+                if func is None:
+                    raise ValueError("op_not_allowed")
+                return func(walk(node.left), walk(node.right))
+            raise ValueError("node_not_allowed")
+
+        try:
+            result = walk(tree)
+        except (ValueError, ZeroDivisionError, OverflowError, RecursionError):
+            return None
+        return result if abs(result) < 1e15 else None
+
+    @classmethod
+    def _arith_claims_mismatch(cls, answer: str) -> bool:
+        """Recomputa afirmaciones «expr = número» del texto; True si alguna no cuadra."""
+        pattern = re.compile(r"([0-9][0-9\s+\-*/×÷().%^]{1,60}?)\s*=\s*(-?\d+(?:[.,]\d+)?)")
+        pos = 0
+        while pos < len(answer):
+            found = pattern.search(answer, pos)
+            if not found:
+                break
+            expr, claimed = found.group(1), found.group(2)
+            expected = cls._safe_arith(expr)
+            if expected is None:
+                # v51: la primera coincidencia puede tragarse una afirmación real
+                # posterior («es 7 (3 + 4 = 8)»): reescanear desde la posición +1.
+                pos = found.start() + 1
+                continue
+            try:
+                claimed_value = float(claimed.replace(",", "."))
+            except ValueError:
+                pos = found.end()
+                continue
+            if abs(expected - claimed_value) > max(1e-9, abs(expected) * 1e-6):
+                return True
+            pos = found.end()
+        return False
+
+    @staticmethod
+    def _python_fences_invalid(answer: str) -> bool:
+        """Parsea (sin ejecutar) los bloques ```python; True si alguno no compila."""
+        for block in re.findall(r"```python\s*(.*?)```", answer, flags=re.I | re.S):  # v48: inline también
+            try:
+                ast.parse(block)
+            except (SyntaxError, ValueError, RecursionError, MemoryError):
+                return True
+        return False
+
+    @classmethod
+    def _json_fences_invalid(cls, answer: str) -> bool:
+        """Valida (sin ejecutar) los bloques ```json con las mismas reglas estrictas."""
+        for block in re.findall(r"```json\s*(.*?)```", answer, flags=re.I | re.S):  # v48: inline también
+            if not cls._is_valid_json(block):
+                return True
+        return False
+
+    @staticmethod
+    def _percentage_claims_mismatch(answer: str) -> bool:
+        """Recomputa «X % de Y es Z»; True si alguna afirmación no cuadra (v46)."""
+        pattern = re.compile(
+            r"(-?\d+(?:[.,]\d+)?)\s*%\s*(?:de|del)\s*(-?\d+(?:[.,]\d+)?)"
+            r"\s*(?:es|son|=)\s*(-?\d+(?:[.,]\d+)?)")
+        for pct, base, claimed in pattern.findall(answer):
+            try:
+                expected = float(pct.replace(",", ".")) / 100.0 * float(base.replace(",", "."))
+                claimed_value = float(claimed.replace(",", "."))
+            except ValueError:
+                continue
+            if abs(expected - claimed_value) > max(1e-9, abs(expected) * 0.005):
+                return True
+        return False
+
+    _WEEKDAY_NAMES = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
+    _MONTH_NAMES = ("enero", "febrero", "marzo", "abril", "mayo", "junio",
+                    "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
+
+    @staticmethod
+    def _strip_accents(text: str) -> str:
+        return "".join(ch for ch in unicodedata.normalize("NFKD", text)
+                       if not unicodedata.combining(ch))
+
+    @classmethod
+    def _temporal_claims_mismatch(cls, answer: str) -> list[str]:
+        """v47: «hoy es martes», «hoy es 1 de enero de 1999» y «son las 03:00»
+        recomputados contra el reloj real. Devuelve los tipos que no cuadran."""
+        found: list[str] = []
+        plain = cls._strip_accents(answer.lower())
+        today = datetime.now()
+        weekday_alt = "|".join(cls._strip_accents(d) for d in cls._WEEKDAY_NAMES)
+        for claimed in re.findall(rf"\bhoy es (?:dia )?({weekday_alt})\b", plain):
+            if claimed != cls._strip_accents(cls._WEEKDAY_NAMES[today.weekday()]):
+                found.append("weekday_claim_mismatch")
+                break
+        month_alt = "|".join(cls._MONTH_NAMES)
+        m = re.search(rf"\bhoy es (\d{{1,2}}) de ({month_alt})(?: de (\d{{4}}))?\b", plain)
+        if m:
+            day = int(m.group(1))
+            month = cls._MONTH_NAMES.index(m.group(2)) + 1
+            year = int(m.group(3)) if m.group(3) else today.year
+            if (day, month, year) != (today.day, today.month, today.year):
+                found.append("date_claim_mismatch")
+        m = re.search(r"\bson las (\d{1,2}):(\d{2})\b", plain)
+        if m:
+            claimed_minutes = int(m.group(1)) * 60 + int(m.group(2))
+            delta = abs(claimed_minutes - (today.hour * 60 + today.minute))
+            if min(delta, 1440 - delta) > 2:  # 2 min de tolerancia por latencia real
+                found.append("time_claim_mismatch")
+        return found
 
     def audit(self, request: str, answer: str, tool_trace: list[dict[str, Any]] | None = None,
               profile: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -79,6 +222,38 @@ class ResponseVerifier:
             table_lines = [line.strip() for line in answer.splitlines() if line.count("|") >= 2]
             if len(table_lines) < 2 or not any(re.fullmatch(r"\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?", line) for line in table_lines):
                 issues.append("requested_table_missing_or_malformed")
+        # v45: verificación independiente (recalcular y parsear, no fiarse del texto).
+        independent_checks: list[str] = []
+        if self._arith_claims_mismatch(answer):
+            checks.append("independent_arithmetic_recompute")
+            independent_checks.append("arithmetic_recompute")
+            issues.append("arithmetic_claim_mismatch")
+        elif re.search(r"[0-9]\s*[-+*/×÷]\s*[0-9]\s*=", answer):
+            checks.append("independent_arithmetic_recompute")
+            independent_checks.append("arithmetic_recompute")
+        if "```python" in answer.lower():
+            checks.append("independent_python_syntax_parse")
+            independent_checks.append("python_syntax_parse")
+            if self._python_fences_invalid(answer):
+                issues.append("generated_python_syntax_error")
+        if "```json" in answer.lower():
+            checks.append("independent_json_parse")
+            independent_checks.append("json_parse")
+            if self._json_fences_invalid(answer):
+                issues.append("generated_json_invalid")
+        if self._percentage_claims_mismatch(answer):
+            checks.append("independent_percentage_recompute")
+            independent_checks.append("percentage_recompute")
+            issues.append("percentage_claim_mismatch")
+        elif re.search(r"\d+(?:[.,]\d+)?\s*%\s*(?:de|del)\s*\d", answer):
+            checks.append("independent_percentage_recompute")
+            independent_checks.append("percentage_recompute")
+        temporal = self._temporal_claims_mismatch(answer)  # v47
+        if temporal:
+            checks.append("independent_temporal_recompute")
+            independent_checks.append("temporal_recompute")
+            issues.extend(temporal)
+
         if answer.count("```") % 2:
             checks.append("code_fence_balance")
             issues.append("unclosed_code_fence")
@@ -125,5 +300,6 @@ class ResponseVerifier:
             "partial_tool_count": len(partial_tools),
             "answer_characters": len(answer),
             "verification_type": "deterministic_output_contract_and_trace_audit",
+            "independent_checks": independent_checks,
             "fact_checking": False,
         }

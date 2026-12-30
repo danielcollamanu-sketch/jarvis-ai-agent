@@ -1,0 +1,46 @@
+JARVIS-H 10.7.0 — INSTALACIÓN
+==============================
+
+Requisitos
+----------
+- Python 3.11 o superior con pip.
+- (Opcional, para conversar con modelo) Ollama abierto en tu PC con un
+  modelo descargado; PLC: `ollama pull llama3:8b`. Sin modelo, JARVIS-H
+  funciona en modo local (herramientas, cálculos, fechas, memoria y voz
+  del navegador).
+
+Instalación (Windows, macOS o Linux)
+------------------------------------
+  1. Descomprime el paquete y entra en la carpeta JARVIS-H-10.7.0/.
+  2. Crea el entorno virtual e instala las dependencias base:
+         python -m venv .venv
+         .venv\Scripts\activate        (Windows)
+         source .venv/bin/activate     (macOS/Linux)
+         pip install -r requirements.txt
+  3. Comprueba la instalación (dependencias, config, bases y disco):
+         python main.py --doctor
+  4. Arranca el servidor:
+         python main.py
+  5. Abre http://127.0.0.1:8000 en tu navegador.
+
+El paquete NO trae datos personales: las bases SQLite (data/*.db) se
+crean solas en el primer arranque, en local, y están ignoradas por git.
+
+Extras opcionales (un archivo por familia, solo si los necesitas)
+-----------------------------------------------------------------
+- requirements-office.txt     apoyo de documentos (Pillow, openpyxl…)
+- requirements-media.txt      audio/vídeo local
+- requirements-browser.txt    navegación con Playwright (requiere además
+                              `playwright install chromium`)
+- requirements-desktop.txt    control de escritorio para tu escritorio real
+- requirements-voice-local.txt  TTS/STT locales
+- requirements-voice-clone.txt  voz RVC: requiere tus propios modelos
+                              .pth/.index y, para CUDA, tu GPU. Sin ellos,
+                              el preflight de voz nombra la pieza que falta.
+
+Reconstruir el proyecto desde el documento de texto completo
+-------------------------------------------------------------
+  python tools/reconstruir_jarvis.py JARVIS-H-10.7.0-v45-completo.txt --check
+  (quita --check para escribir el árbol en una carpeta nueva.)
+
+Más detalle: README.md, docs/PRODUCTION.md y el historial en IA.md.

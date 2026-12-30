@@ -69,6 +69,7 @@ from tools.app_control import AppControl, AppControlError
 from tools.media_processor import MediaProcessor, MediaError
 from tools.file_imports import FileImportService, FileImportError
 from core.brain.specialists import route_specialists, SPECIALISTS
+from core.ops.background_observer import BackgroundObserver
 from voice.background_listener import BackgroundVoiceListener
 from voice.mr_puzzles_pipeline import MrPuzzlesVoice, VoiceEngineError
 from backend.streaming import sse_event
@@ -125,6 +126,7 @@ class Runtime:
         self.learning = AdaptiveTrainer(PROJECT_ROOT / self.config.get("learning", {}).get("db_path", "data/learning.db"))
         self.tasks = TaskManager(self.config.get("tasks", {}).get("db_path", "data/tasks.db"))
         self.skills = SkillRegistry(self.system_monitor, self.tasks)
+        self.skills.set_self_awareness_provider(self._self_awareness_data)  # v42
         self.knowledge = KnowledgeVault(PROJECT_ROOT / self.config.get("knowledge", {}).get("db_path", "data/knowledge.db"))
         self.awareness = OperationalAwareness(self._operational_snapshot)
         self.agent = PersonalAgent(self.llm, self.memory, self.config,
@@ -146,6 +148,7 @@ class Runtime:
         self.media = MediaProcessor()
         self.file_imports = FileImportService()
         self.background_voice = BackgroundVoiceListener(self.config)
+        self.background_observer = BackgroundObserver(self.config)
         self.evolution = SelfImprovementEngine(self.llm)
         jobs_db = self.config.get("jobs", {}).get("db_path", "data/jobs.db")
         allowed = PersistentJobQueue.DEFAULT_SAFE_SKILLS.intersection(
@@ -184,6 +187,27 @@ class Runtime:
                     )
                 except Exception:
                     logger.exception("No se pudo crear la alerta de integridad para %s", label)
+
+    def _self_awareness_data(self) -> dict[str, Any]:
+        """Datos que el registro no tiene: memoria y observador (v42)."""
+        facts = self.memory.list_facts(250)
+        by_source: dict[str, int] = {}
+        for row in facts:
+            source = str(row.get("source") or "usuario")
+            by_source[source] = by_source.get(source, 0) + 1
+        observer = self.background_observer.status()
+        try:
+            routing = self.llm.routing_report()
+        except Exception:
+            routing = None
+        return {
+            "routing": routing,
+            "memory_facts": len(facts),
+            "memory_facts_minimum": len(facts) == 250,
+            "memory_by_source": by_source,
+            "observer": {"state": observer.get("state"),
+                         "observations": observer.get("observations")},
+        }
 
     def _operational_snapshot(self) -> dict[str, Any]:
         now = time.monotonic()
@@ -247,6 +271,10 @@ async def lifespan(app: FastAPI):
                     runtime.background_voice.stop()
                 except Exception:
                     logger.exception("No se pudo detener la escucha de voz en segundo plano.")
+                try:
+                    runtime.background_observer.stop()
+                except Exception:
+                    logger.exception("No se pudo detener el observador en segundo plano.")
                 scheduler_stopped = runtime.reminder_scheduler.stop(timeout=5.0)
                 if not scheduler_stopped:
                     logger.error("El planificador no terminó; se evita cerrar su almacén de recordatorios en uso.")
@@ -367,6 +395,14 @@ class MediaConvertRequest(BaseModel):
 
 class BackgroundVoiceRequest(BaseModel):
     session_id: str = Field(default="background-voice", min_length=1, max_length=128)
+
+
+class ObserverOptionsRequest(BaseModel):
+    # v41: opciones en caliente del observador (validadas y acotadas en el servicio).
+    interval_seconds: int | None = None
+    retention_days: int | None = None
+    max_rows: int | None = None
+    system_metrics: bool | None = None
 
 
 class ProfileCreateRequest(BaseModel):
@@ -907,6 +943,7 @@ async def system_capabilities(runtime: Runtime = Depends(get_runtime)):
         "media": runtime.media.status(),
         "pc_control_enabled": runtime.app_control.enabled,
         "background_voice": runtime.background_voice.status(),
+        "background_observer": runtime.background_observer.status(),
         "web_search_configured": bool(os.environ.get("BRAVE_SEARCH_API_KEY", "").strip()),
         "image_generation_configured": bool(os.environ.get("OPENAI_API_KEY", "").strip()),
         "voice_local": runtime.local_voice.status(),
@@ -1237,6 +1274,55 @@ async def start_background_voice(req: BackgroundVoiceRequest, runtime: Runtime =
 @app.post("/api/voice/background/stop")
 async def stop_background_voice(runtime: Runtime = Depends(require_csrf)):
     return runtime.background_voice.stop()
+
+
+# Observador en segundo plano (v40): opt-in doble (config + botón con CSRF).
+# Anota solo la app activa en local; sin capturas, teclas ni audio.
+@app.get("/api/observer/status")
+async def observer_status(runtime: Runtime = Depends(get_runtime)):
+    return runtime.background_observer.status()
+
+
+@app.post("/api/observer/start")
+async def start_observer(runtime: Runtime = Depends(require_csrf)):
+    try: return runtime.background_observer.start()
+    except RuntimeError as exc: raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/observer/stop")
+async def stop_observer(runtime: Runtime = Depends(require_csrf)):
+    result = runtime.background_observer.stop()
+    total = int(result.get("observations") or 0)
+    if total:
+        try:
+            runtime.notifications.create(
+                "Observador detenido",
+                f"JARVIS recopiló {total} muestras de patrones de uso en este equipo. "
+                "Revisa los patrones en SISTEMA antes de guardarlos como recuerdo.",
+                severity="info", category="observer", source_key=None)
+        except Exception:
+            logger.debug("No se pudo crear la notificación del observador.", exc_info=True)
+    return result
+
+
+@app.post("/api/observer/options")
+async def update_observer_options(req: ObserverOptionsRequest, runtime: Runtime = Depends(require_csrf)):
+    try:
+        return runtime.background_observer.update_options(
+            interval_seconds=req.interval_seconds, retention_days=req.retention_days,
+            max_rows=req.max_rows, system_metrics=req.system_metrics)
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/observer/insights")
+async def observer_insights(runtime: Runtime = Depends(get_runtime)):
+    return runtime.background_observer.insights()
+
+
+@app.post("/api/observer/purge")
+async def purge_observer(runtime: Runtime = Depends(require_csrf)):
+    return runtime.background_observer.purge()
 
 
 @app.get("/api/jobs")
@@ -1809,7 +1895,7 @@ async def delete_face_asset(expression: str, runtime: Runtime = Depends(require_
 index_path = PROJECT_ROOT / "frontend" / "templates" / "index.html"
 
 
-@app.get("/", response_class=HTMLResponse)
+@app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)  # v47: HEAD/ también
 async def read_root(runtime: Runtime = Depends(get_runtime)):
     if not index_path.exists():
         return HTMLResponse("<h1>JARVIS-H</h1><p>No se encontró la interfaz.</p>", status_code=500, headers={"Cache-Control": "no-cache"})
@@ -2373,6 +2459,13 @@ async def list_skills(runtime: Runtime = Depends(get_runtime)):
 @app.get("/api/skills/evolution")
 async def skill_evolution(runtime: Runtime = Depends(get_runtime)):
     return await run_in_threadpool(runtime.skills.evolution_summary)
+
+
+@app.get("/api/self/status")
+async def self_status(runtime: Runtime = Depends(get_runtime)):
+    """v42: autoinforme honesto (sin conciencia real): versión, catálogo,
+    uso, memoria, observador y límites, con datos locales del momento."""
+    return await run_in_threadpool(runtime.skills.self_awareness_report)
 
 
 @app.post("/api/skills/run")

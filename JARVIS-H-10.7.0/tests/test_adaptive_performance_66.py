@@ -75,7 +75,12 @@ def test_memory_consolidation_removes_vectors_for_deduplicated_facts(tmp_path):
     memory.attach_embeddings(EmbeddingService(vector_provider, enabled=True,
                                               base_url="http://127.0.0.1:11434/v1"))
     memory.add_fact("Preferencia de respuestas claras", "test", 0.8)
-    memory.add_fact("preferencia de respuestas claras", "test", 0.9)
+    # v46: add_fact ya deduplica al guardar; el duplicado preexistente llega por SQL.
+    with memory._connection() as conn:
+        dup_id = int(conn.execute(
+            "INSERT INTO long_term_facts(fact,source,confidence) "
+            "VALUES('preferencia de respuestas claras','test',0.9)").lastrowid)
+    memory._store_embedding("fact", dup_id, "preferencia de respuestas claras")
     with memory._connection() as conn:
         before = conn.execute("SELECT COUNT(*) FROM memory_embeddings WHERE kind='fact'").fetchone()[0]
     result = memory.consolidate_memories()
