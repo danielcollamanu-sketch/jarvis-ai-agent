@@ -53,7 +53,7 @@ def test_showrunner_smalltalk_offline():
     assert "morado" in offline_response("¿cuál es tu color favorito?")
     assert "No como" in offline_response("¿cuál es tu comida favorita?")
     assert "espectáculo" in offline_response("¿qué te gusta hacer?")
-    assert "267 herramientas" in offline_response("¿tienes amigos?")
+    assert "268 herramientas" in offline_response("¿tienes amigos?")
     assert "Me caes bien" in offline_response("¿te caigo bien?")
     assert "no dormimos" in offline_response("¿tienes sueño?")
     assert "guion" in offline_response("¿qué harás hoy?")
@@ -106,4 +106,4 @@ def test_personality_showrunner_default_and_profile():
 def test_frontend_showrunner_triggers_and_assets():
     for word in ("damas y caballeros", "espectáculo", "telón", "redoble", "showrunner"):
         assert word in EMOTION_JS, word
-    assert "emotion_voice.js?v=63" in HTML
+    assert "emotion_voice.js?v=64" in HTML

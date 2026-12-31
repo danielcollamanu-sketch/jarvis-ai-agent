@@ -492,6 +492,77 @@ class MemoryEngine:
         self._store_embedding("fact", fact_id, fact)
         return fact
 
+    def learn_from_message(self, message: str) -> list[str]:
+        """v65: aprende datos declarados en primera persona (nombre, edad, ciudad…).
+
+        Complemento gradual de remember_explicit_message: solo patrones
+        declarativos estrictos, confianza 0.6 (los hechos explícitos valen
+        1.0) y con la misma red anti-secretos de add_fact. Repetir un dato
+        lo refuerza vía la deduplicación por clave ya existente.
+        Devuelve los hechos aprendidos (sin duplicar en la lista).
+        """
+        try:
+            text = self._validate_text(message, "message", 12000)
+        except ValueError:
+            return []
+
+        def _clean(value: str) -> str:
+            value = re.sub(r"\s+", " ", value).strip(" \t\r\n.!?;:,\"'«»")
+            value = re.split(r"\s+y\s+(?:tengo|soy|vivo|trabajo|me)\b", value, flags=re.I)[0]
+            return value.strip(" \t\r\n.!?;:,\"'«»")
+
+        patterns = [
+            (r"(?i)\b(?:me llamo|mi nombre es)\s+([A-ZÁÉÍÓÚÑ][\wáéíóúñü'’\- ]{1,40})", "name"),
+            (r"(?i)\btengo\s+(\d{1,3})\s+años\b", "age"),
+            (r"(?i)\bvivo en\s+([A-ZÁÉÍÓÚÑ][^.!?\n]{1,60})", "city"),
+            (r"(?i)\bsoy de\s+([A-ZÁÉÍÓÚÑ][^.!?\n]{1,60})", "origin"),
+            (r"(?i)\btrabajo\s+((?:como|de)\s+[^.!?\n]{1,60})", "job"),
+            (r"(?i)\bmi\s+(\w+)\s+(favorit[oa])\s+es\s+([^.!?\n]{1,60})", "favorite"),
+        ]
+        learned: list[str] = []
+        for pattern, kind in patterns:
+            match = re.search(pattern, text)
+            if not match:
+                continue
+            fact = None
+            try:
+                if kind == "age":
+                    years = int(match.group(1))
+                    if 1 <= years <= 119:
+                        fact = f"El usuario tiene {years} años"
+                elif kind == "favorite":
+                    thing, fav, value = _clean(match.group(1)), match.group(2).lower(), _clean(match.group(3))
+                    if len(thing) >= 3 and len(value) >= 2:
+                        fact = f"Preferencia del usuario: su {thing} {fav} es {value}"
+                elif kind == "name":
+                    _words = []
+                    for _word in _clean(match.group(1)).split()[:3]:
+                        if _word.lower().strip(".,") in {"y", "e", "con", "mi", "tengo", "soy", "vivo", "trabajo"}:
+                            break
+                        _words.append(_word)
+                    name = " ".join(_words)
+                    if len(name) >= 2 and not any(ch.isdigit() for ch in name):
+                        fact = f"El usuario se llama {name}"
+                elif kind == "city":
+                    value = _clean(match.group(1))
+                    if len(value) >= 2:
+                        fact = f"El usuario vive en {value}"
+                elif kind == "origin":
+                    value = _clean(match.group(1))
+                    if len(value) >= 2:
+                        fact = f"El usuario es de {value}"
+                elif kind == "job":
+                    value = _clean(match.group(1))
+                    if len(value) >= 4:
+                        fact = f"El usuario trabaja {value}"
+                if fact:
+                    self.add_fact(fact, "conversacion_declarada", 0.6)
+                    if fact not in learned:
+                        learned.append(fact)
+            except ValueError:
+                continue
+        return learned
+
     def get_facts(self, query: str = "", limit: int = 5) -> list[str]:
         limit = max(1, min(int(limit), 20))
         terms = [t for t in re.findall(r"[\wáéíóúñü]{3,}", query.lower()) if t and t not in _STOPWORDS][:8]  # v47

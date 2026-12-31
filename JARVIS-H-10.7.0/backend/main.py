@@ -915,7 +915,7 @@ _DOCS_ENABLED = not _IS_PRODUCTION or os.environ.get("JARVIS_ENABLE_DOCS") == "1
 app = FastAPI(
     title="JARVIS-H",
     description="Agente IA local de un solo usuario (edición producción): "
-                "conversación, 267 herramientas locales y memoria propia.",
+                "conversación, 268 herramientas locales y memoria propia.",
     version=APP_VERSION,
     openapi_tags=[
         {"name": "API pública v1",
@@ -1591,6 +1591,13 @@ async def stream_agent(req: ChatRequest, request: Request, runtime: Runtime = De
         saved_fact = await run_in_threadpool(runtime.memory.remember_explicit_message, req.message)
     except ValueError:
         saved_fact = None
+    if not saved_fact:  # v65: aprendizaje declarativo si no hubo orden explícita
+        try:
+            _learned = await run_in_threadpool(runtime.memory.learn_from_message, req.message)
+            if _learned:
+                saved_fact = "; ".join(_learned)
+        except (ValueError, AttributeError):
+            pass
     desktop_result = await run_in_threadpool(_prepare_desktop_intent, runtime, req.message)
     if desktop_result:
         persisted = await _persist_desktop_intent(runtime, req, desktop_result)
@@ -2136,6 +2143,13 @@ async def chat_endpoint(req: ChatRequest, request: Request, runtime: Runtime = D
         memory_saved = await run_in_threadpool(runtime.memory.remember_explicit_message, message)
     except ValueError:
         memory_saved = None
+    if not memory_saved:  # v65: aprende datos declarados (nombre, edad, ciudad…)
+        try:
+            _learned = await run_in_threadpool(runtime.memory.learn_from_message, message)
+            if _learned:
+                memory_saved = "; ".join(_learned)
+        except (ValueError, AttributeError):
+            pass
 
     desktop_result = await run_in_threadpool(_prepare_desktop_intent, runtime, message)
     if desktop_result:

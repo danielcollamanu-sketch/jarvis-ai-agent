@@ -36,8 +36,8 @@ def _open_client(monkeypatch):
 # ---------------------------------------------------------------- catálogo
 def test_catalog_267_265():
     ids = {s["id"] for s in SkillRegistry().list_skills()}
-    assert len(ids) == 267
-    assert len(ids & SAFE_AGENT_SKILLS) == 265
+    assert len(ids) == 268
+    assert len(ids & SAFE_AGENT_SKILLS) == 266
     assert ids - SAFE_AGENT_SKILLS == {"secure_token", "task_create"}
     assert NEW_IDS <= ids and NEW_IDS <= SAFE_AGENT_SKILLS
 

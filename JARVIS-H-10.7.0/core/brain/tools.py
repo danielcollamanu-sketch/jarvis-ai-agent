@@ -81,6 +81,7 @@ SAFE_AGENT_SKILLS = frozenset({
     "sleep_cycles", "roi_calculator", "eisenhower_matrix", "unit_price_compare",
     "race_pace", "decibel_convert", "interval_timer", "beaufort_wind",
     "dew_point", "earthquake_energy", "grade_curve",
+    "usage_insights",
     "country_info", "element_info", "planet_info", "historical_events", "knowledge_search",
     "syllable_counter", "verb_conjugator", "synonym_dictionary", "rhyme_finder",
     "json_summarizer", "data_histogram", "sequence_predictor",

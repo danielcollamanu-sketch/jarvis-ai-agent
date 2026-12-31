@@ -1,6 +1,6 @@
 # Changelog — JARVIS-H 10.7.0
 
-## Actualizaciones posteriores a la 10.7.0 (v39 → v64)
+## Actualizaciones posteriores a la 10.7.0 (v39 → v65)
 
 El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
 
@@ -187,6 +187,25 @@ El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
   por la ruta agente; offline: ángulo «cuantos», «fahrenheit a
   grados» y percentil hablado. Assets `?v=63`.
   Suite: **1025 passed** (`test_172`).
+
+- **v65 (aprende)**: la IA mejora su aprendizaje en tres bucles.
+  Ranking con **recencia**: la tasa de los últimos 20 resultados
+  pesa en la elección de herramientas y lo no usado en >45 días se
+  enfría hacia el prior (antes `recent_outcomes` se guardaba sin
+  usarse). **Memoria declarativa**: «me llamo X», «tengo N años»,
+  «vivo en…», «trabajo como…» o «mi X favorito es…» se aprenden con
+  confianza 0.6 y red anti-secretos (la orden explícita sigue a
+  1.0), cableados en web y API. **Feedback por API v1**:
+  `POST /api/v1/feedback`, `GET /learning/stats`,
+  `GET|POST /learning/examples` (contrato honesto:
+  `model_weights_changed: false`). API: `GET /api/v1/skills` con
+  búsqueda/filtro/paginación, `POST /api/v1/chat/stream` (SSE,
+  mismos eventos que la web) y `offset` en el listado de jobs.
+  Procesamiento: caché de 60 s para respuestas offline
+  deterministas (fuera las de hora/fecha). Nueva skill
+  `usage_insights` (catálogo **268/266**; descripción ajustada tras
+  cazar el alias «recientes»→`search`). Assets `?v=64`.
+  Suite: **1037 passed** (`test_173`).
 
 Validación vigente: `VALIDATION.txt` (suite completa en verde).
 

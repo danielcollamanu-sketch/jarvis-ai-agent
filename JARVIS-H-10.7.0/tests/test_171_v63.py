@@ -30,8 +30,8 @@ def _run(skill_id, args):
 # ---------------------------------------------------------------- catálogo
 def test_catalog_252_250():
     ids = {s["id"] for s in SkillRegistry().list_skills()}
-    assert len(ids) == 267
-    assert len(ids & SAFE_AGENT_SKILLS) == 265
+    assert len(ids) == 268
+    assert len(ids & SAFE_AGENT_SKILLS) == 266
     assert ids - SAFE_AGENT_SKILLS == {"secure_token", "task_create"}
     assert NEW_IDS <= ids and NEW_IDS <= SAFE_AGENT_SKILLS
 
@@ -228,7 +228,7 @@ def test_v1_health_and_capabilities_v63(monkeypatch):
         c = client.get("/api/v1/capabilities")
         assert c.status_code == 200, c.text
         caps = c.json()
-        assert caps["skills_total"] == 267 and caps["skills_safe"] == 265
+        assert caps["skills_total"] == 268 and caps["skills_safe"] == 266
         assert caps["options"]["job_workers"]["current"] >= 1
         assert caps["options"]["rate_limit_per_minute"] == 60
 

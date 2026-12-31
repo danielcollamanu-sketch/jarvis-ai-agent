@@ -27,6 +27,9 @@ from typing import Any, Literal
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
+from fastapi.responses import StreamingResponse
+from backend.streaming import sse_event
+from core.learning import LearningError
 
 from core.brain.tools import SAFE_AGENT_SKILLS
 from core.runtime.hybrid_runtime import JobError
@@ -127,6 +130,30 @@ class JobV1Request(BaseModel):
     arguments: dict[str, Any] = Field(default_factory=dict)
 
 
+class FeedbackV1Request(BaseModel):
+    """v65: feedback supervisado (espejo de la sesión web)."""
+    session_id: str = Field(min_length=1, max_length=128)
+    user_input: str = Field(min_length=1, max_length=12000)
+    assistant_output: str = Field(min_length=1, max_length=12000)
+    rating: int = Field(ge=1, le=5)
+    corrected_output: str | None = Field(default=None, max_length=12000)
+    task_type: Literal["conversation", "quick", "classification", "summary",
+                       "technical", "coding", "reasoning", "planning",
+                       "creative", "study", "translation"] = "conversation"
+    notes: str = Field(default="", max_length=1000)
+    skill_ids: list[str] = Field(default_factory=list, max_length=8)
+
+
+class ExampleV1Request(BaseModel):
+    """v65: ejemplo ideal para el almacén de aprendizaje supervisado."""
+    user_input: str = Field(min_length=1, max_length=12000)
+    ideal_output: str = Field(min_length=1, max_length=12000)
+    task_type: Literal["conversation", "quick", "classification", "summary",
+                       "technical", "coding", "reasoning", "planning",
+                       "creative", "study", "translation"] = "conversation"
+    notes: str = Field(default="", max_length=1000)
+
+
 @router.get("/health")
 async def v1_health(request: Request, response: Response):
     runtime = _runtime(request)
@@ -198,6 +225,13 @@ async def v1_chat(req: ChatV1Request, request: Request, response: Response):
             runtime.memory.remember_explicit_message, req.message)
     except ValueError:
         memory_saved = None
+    if not memory_saved:  # v65: aprende datos declarados si no hubo orden explícita
+        try:
+            _learned = await run_in_threadpool(runtime.memory.learn_from_message, req.message)
+            if _learned:
+                memory_saved = "; ".join(_learned)
+        except (ValueError, AttributeError):
+            pass
     respond = runtime.agent.respond
     try:
         respond_parameters = inspect.signature(respond).parameters
@@ -262,13 +296,13 @@ async def v1_get_job(job_id: str, request: Request, response: Response):
 
 @router.get("/jobs")
 async def v1_list_jobs(request: Request, response: Response,
-                       status: str | None = None, limit: int = 20):
+                       status: str | None = None, limit: int = 20, offset: int = 0):
     """v64: lista trabajos recientes (filtro por estado opcional)."""
     _check_rate(request)
     _apply_rate_headers(response, request)
     runtime = _runtime(request)
     try:
-        jobs = await run_in_threadpool(runtime.job_queue.list, status, max(1, min(int(limit), 100)))
+        jobs = await run_in_threadpool(runtime.job_queue.list, status, max(1, min(int(limit), 100)), max(0, int(offset)))
     except JobError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {"jobs": jobs, "count": len(jobs), "api_version": "v1"}
@@ -312,3 +346,163 @@ async def v1_me(request: Request, response: Response):
         kind = "open_local"
     fingerprint = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:12] if raw else None
     return {"api_version": "v1", "auth": kind or "unknown", "key_fingerprint": fingerprint}
+
+
+@router.get("/skills")
+async def v1_list_skills(request: Request, response: Response, q: str = "",
+                         category: str | None = None, safe_only: bool = False,
+                         limit: int = 50, offset: int = 0):
+    """v65: catálogo de habilidades con búsqueda, filtro y paginación."""
+    _security_headers(response)
+    runtime = _runtime(request)
+    items = await run_in_threadpool(runtime.skills.list_skills)
+    needle = q.strip().lower()
+    filtered = []
+    for item in items:
+        if safe_only and str(item.get("id")) not in SAFE_AGENT_SKILLS:
+            continue
+        if category and str(item.get("category") or "") != category:
+            continue
+        if needle:
+            haystack = " ".join(str(item.get(k) or "")
+                                for k in ("id", "name", "category", "description")).lower()
+            if needle not in haystack:
+                continue
+        filtered.append({
+            "id": item.get("id"), "name": item.get("name"),
+            "category": item.get("category"), "description": item.get("description"),
+        })
+    total = len(filtered)
+    start = max(0, int(offset))
+    stop = start + max(1, min(int(limit), 200))
+    page = filtered[start:stop]
+    return {"skills": page, "count": len(page), "total": total, "api_version": "v1"}
+
+
+@router.post("/feedback", status_code=201)
+async def v1_feedback(req: FeedbackV1Request, request: Request, response: Response):
+    """v65: enseña al sistema (ejemplo supervisado + feedback de skills)."""
+    _check_rate(request)
+    _apply_rate_headers(response, request)
+    runtime = _runtime(request)
+    try:
+        example = await run_in_threadpool(
+            runtime.learning.record_feedback,
+            session_id=req.session_id, user_input=req.user_input,
+            assistant_output=req.assistant_output, rating=req.rating,
+            corrected_output=req.corrected_output, task_type=req.task_type, notes=req.notes)
+    except LearningError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    skill_feedback = (await run_in_threadpool(
+        runtime.skills.record_feedback, req.skill_ids, req.rating >= 4)
+        if req.skill_ids else {"updated": [], "helpful": req.rating >= 4})
+    return {"status": "saved", "example": example, "skill_feedback": skill_feedback,
+            "learning_mode": "supervised_retrieval + skill_outcomes",
+            "model_weights_changed": False, "api_version": "v1"}
+
+
+@router.get("/learning/stats")
+async def v1_learning_stats(request: Request, response: Response):
+    """v65: estado del almacén de aprendizaje supervisado."""
+    _security_headers(response)
+    runtime = _runtime(request)
+    stats = await run_in_threadpool(runtime.learning.stats)
+    if isinstance(stats, dict):
+        return {**stats, "api_version": "v1"}
+    return {"stats": stats, "api_version": "v1"}
+
+
+@router.get("/learning/examples")
+async def v1_learning_examples(request: Request, response: Response, limit: int = 20):
+    """v65: últimos ejemplos de aprendizaje (sin credenciales)."""
+    _security_headers(response)
+    runtime = _runtime(request)
+    examples = await run_in_threadpool(
+        runtime.learning.list_examples, max(1, min(int(limit), 100)))
+    return {"examples": examples, "api_version": "v1"}
+
+
+@router.post("/learning/examples", status_code=201)
+async def v1_add_learning_example(req: ExampleV1Request, request: Request, response: Response):
+    """v65: añade un ejemplo ideal al almacén supervisado."""
+    _check_rate(request)
+    _apply_rate_headers(response, request)
+    runtime = _runtime(request)
+    try:
+        example = await run_in_threadpool(
+            runtime.learning.add_training_example,
+            user_input=req.user_input, ideal_output=req.ideal_output,
+            task_type=req.task_type, notes=req.notes)
+    except LearningError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"status": "saved", "example": example,
+            "learning_mode": "supervised_retrieval",
+            "model_weights_changed": False, "api_version": "v1"}
+
+
+@router.post("/chat/stream")
+async def v1_chat_stream(req: ChatV1Request, request: Request):
+    """v65: chat en streaming (SSE) con el mismo agente que POST /chat."""
+    _check_rate(request)
+    runtime = _runtime(request)
+    if not await run_in_threadpool(runtime.profiles.exists, req.profile_id):
+        raise HTTPException(status_code=404, detail="Perfil no encontrado.")
+    runtime.profiles.touch(req.profile_id)
+    session_id = req.session_id or f"api-v1-{uuid.uuid4().hex[:12]}"
+    saved_fact = None
+    try:
+        saved_fact = await run_in_threadpool(runtime.memory.remember_explicit_message, req.message)
+    except ValueError:
+        saved_fact = None
+    if not saved_fact:
+        try:
+            _learned = await run_in_threadpool(runtime.memory.learn_from_message, req.message)
+            if _learned:
+                saved_fact = "; ".join(_learned)
+        except (ValueError, AttributeError):
+            pass
+    stream_method = getattr(runtime.agent, "respond_stream", None)
+    if not callable(stream_method):
+        raise HTTPException(status_code=501, detail="Streaming no disponible en este agente.")
+    try:
+        params = inspect.signature(stream_method).parameters
+    except (TypeError, ValueError):
+        params = {}
+    kwargs: dict[str, Any] = {"thinking_mode": req.thinking_mode}
+    if "response_style" in params:
+        kwargs["response_style"] = req.response_style
+    if "initiative_level" in params:
+        kwargs["initiative_level"] = req.initiative_level
+    generator = stream_method(req.message, session_id, req.task_type, req.model,
+                              req.profile_id, saved_fact, **kwargs)
+
+    def _next(iterator):
+        try:
+            return True, next(iterator)
+        except StopIteration:
+            return False, None
+
+    async def events():
+        try:
+            while True:
+                if await request.is_disconnected():
+                    break
+                has_item, item = await run_in_threadpool(_next, generator)
+                if not has_item:
+                    break
+                if isinstance(item, dict):
+                    event = str(item.get("event", "message"))
+                    data = item.get("data", {})
+                else:
+                    event, data = "chunk", {"text": str(item)}
+                yield sse_event(event, data if isinstance(data, dict) else {"value": data})
+        except Exception:
+            yield sse_event("error", {"message": "Error interno en el flujo de chat."})
+        finally:
+            close = getattr(generator, "close", None)
+            if callable(close):
+                close()
+
+    return StreamingResponse(events(), media_type="text/event-stream", headers={
+        "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+        "X-Accel-Buffering": "no", "Connection": "keep-alive"})

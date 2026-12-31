@@ -32,6 +32,7 @@ from core.skills import v24_tools
 from core.skills import v61_tools
 from core.skills import v63_tools
 from core.skills import v64_tools
+from core.skills import v65_tools
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlencode, urlsplit
 from urllib.request import Request, urlopen
@@ -457,6 +458,12 @@ class SkillRegistry:
                 skill_id, name, category, description,
                 json.dumps(hint, ensure_ascii=False), executor,
             ))
+        # v65 toolset: aprendizaje (see v65_tools).
+        for skill_id, name, category, description, hint, executor in v65_tools.V65_SKILL_SPECS:
+            self._register(Skill(
+                skill_id, name, category, description,
+                json.dumps(hint, ensure_ascii=False), executor,
+            ))
         # v39 toolset: 4 runtime capability skills (see runtime_tools).
         for skill_id, name, category, description, hint, executor in runtime_tools.RUNTIME_SKILL_SPECS:
             self._register(Skill(
@@ -790,6 +797,11 @@ class SkillRegistry:
             # Smooth small samples toward a neutral prior; feedback carries a little extra weight.
             uses = int(row.get("uses", 0))
             success_rate = (int(row.get("successes", 0)) + 2.0) / (uses + 3.0)
+            _recent = row.get("recent_outcomes") or []  # v65: lo reciente pesa más
+            if len(_recent) >= 5:
+                _window = _recent[-20:]
+                _recent_rate = (sum(1 for _ok in _window if _ok) + 1.0) / (len(_window) + 2.0)
+                success_rate = 0.5 * success_rate + 0.5 * _recent_rate
             feedback_count = int(row.get("feedback_count", 0))
             helpful_rate = (int(row.get("helpful", 0)) + 2.0) / (feedback_count + 3.0)
             latency = max(0.0, min(float(row.get("avg_ms", 0.0)), 600000.0))
@@ -798,6 +810,14 @@ class SkillRegistry:
             # A user rating must influence selection even when a tool is new or
             # has only been invoked a few times; one signal must not gate the other.
             success_confidence = min(1.0, uses / 8.0)
+            _last_used = row.get("last_used")  # v65: lo no usado se enfría hacia el prior
+            if isinstance(_last_used, str) and _last_used:
+                try:
+                    _age_days = (datetime.now().astimezone() - datetime.fromisoformat(_last_used)).days
+                    if _age_days > 45:
+                        success_confidence *= 0.5
+                except (TypeError, ValueError):
+                    pass
             feedback_confidence = min(1.0, feedback_count / 4.0)
             success_quality = 0.67 * (1.0 - success_confidence) + success_rate * success_confidence
             feedback_quality = 0.67 * (1.0 - feedback_confidence) + helpful_rate * feedback_confidence

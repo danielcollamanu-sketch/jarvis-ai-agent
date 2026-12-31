@@ -87,4 +87,4 @@ def test_received_test_batch_already_present():
                  "test_90_advanced_cognitive.py"):
         assert (ROOT / "tests" / name).is_file(), name
     # catálogo vivo: 238 (creció en la v61)
-    assert "267 SKILLS" in HTML
+    assert "268 SKILLS" in HTML

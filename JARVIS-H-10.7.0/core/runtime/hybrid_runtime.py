@@ -254,18 +254,19 @@ class PersistentJobQueue:
             raise JobError("Trabajo no encontrado.")
         return self._decode(row)
 
-    def list(self, status: str | None = None, limit: int = 50) -> list[dict[str, Any]]:
+    def list(self, status: str | None = None, limit: int = 50, offset: int = 0) -> list[dict[str, Any]]:  # offset v65
         if status is not None and status not in self.STATUSES:
             raise JobError("Estado de trabajo inválido.")
         limit = max(1, min(int(limit), 100))
+        offset = max(0, min(int(offset), 100000))
         with self._lock:
             self._ensure_open()
             if status:
-                rows = self._db.execute("SELECT * FROM hybrid_jobs WHERE status=? ORDER BY created_at DESC LIMIT ?",
-                                        (status, limit)).fetchall()
+                rows = self._db.execute("SELECT * FROM hybrid_jobs WHERE status=? ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                                        (status, limit, offset)).fetchall()
             else:
-                rows = self._db.execute("SELECT * FROM hybrid_jobs ORDER BY created_at DESC LIMIT ?",
-                                        (limit,)).fetchall()
+                rows = self._db.execute("SELECT * FROM hybrid_jobs ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                                        (limit, offset)).fetchall()
         return [self._decode(row) for row in rows]
 
     def events(self, job_id: str, limit: int = 100) -> list[dict[str, Any]]:

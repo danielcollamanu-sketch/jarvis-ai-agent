@@ -170,6 +170,34 @@ class LLMManager:
             parsed = default
         return max(256, min(parsed, 12000))
 
+    def _cached_offline(self, message: str, model_name: str = "llama3:8b") -> str | None:
+        """v65: caché corta (60 s, 256 entradas) de respuestas locales.
+
+        offline_response es determinista salvo en preguntas de hora/fecha
+        (excluidas abajo); la caché solo guarda aciertos, nunca None.
+        """
+        cache = getattr(self, "_local_cache", None)
+        if cache is None:
+            try:
+                cache = self._local_cache = {}
+            except Exception:
+                cache = None
+        key = None
+        now = time.monotonic()
+        if cache is not None and isinstance(message, str) and 0 < len(message) <= 500:
+            lowered = message.lower()
+            if not any(word in lowered for word in ("hora", "fecha", "hoy", "ahora", "día", "dia de")):
+                key = (str(model_name), " ".join(lowered.split()))
+                hit = cache.get(key)
+                if hit is not None and hit[0] > now:
+                    return hit[1]
+        result = offline_response(message, model_name=model_name)
+        if cache is not None and key is not None and result is not None:
+            if len(cache) >= 256:
+                cache.clear()
+            cache[key] = (now + 60.0, result)
+        return result
+
     def _clip_memory_context(self, value: Any) -> str:
         """Bound retrieved context while retaining its priority-ordered prefix."""
         if not isinstance(value, str) or not value:
@@ -353,7 +381,7 @@ class LLMManager:
         memory_context = memory_context if isinstance(memory_context, str) else ""
         system_addendum = system_addendum if isinstance(system_addendum, str) else ""
         if self.client is None:
-            local = offline_response(message, model_name=self.select_model(task_type))
+            local = self._cached_offline(message, model_name=self.select_model(task_type))
             return local or "No está instalada la biblioteca del motor lingüístico. Ejecuta: pip install -r requirements.txt."
         chosen = model or self._select_for_task(task_type, message)
         # Degradación elegante + cortocircuito: si el proveedor ya demostró
@@ -364,7 +392,7 @@ class LLMManager:
             and getattr(self, "last_health_status", "unknown") == "offline"  # v64: sonda semiabierta
         if getattr(self, "last_health_status", "unknown") == "offline" \
                 or time.monotonic() < _down_until:
-            local = offline_response(message, model_name=chosen)
+            local = self._cached_offline(message, model_name=chosen)
             if local is not None:
                 return local
             if time.monotonic() < _down_until:
@@ -459,7 +487,7 @@ class LLMManager:
         # demás reciba la guía sin reintentos durante el enfriamiento.
         self.last_health_status = "offline"
         self._provider_down_until = time.monotonic() + self._next_cooldown()
-        local = offline_response(message, model_name=chosen)
+        local = self._cached_offline(message, model_name=chosen)
         if local is not None:
             return local
         return unavailable_message(chosen)
@@ -495,7 +523,7 @@ class LLMManager:
         memory_context = memory_context if isinstance(memory_context, str) else ""
         system_addendum = system_addendum if isinstance(system_addendum, str) else ""
         if self.client is None:
-            local = offline_response(message, model_name=self.select_model(task_type))
+            local = self._cached_offline(message, model_name=self.select_model(task_type))
             yield local or "No está instalada la biblioteca del motor lingüístico. Ejecuta: pip install -r requirements.txt."
             return
         chosen = model or self._select_for_task(task_type, message)
@@ -504,7 +532,7 @@ class LLMManager:
             and getattr(self, "last_health_status", "unknown") == "offline"  # v64: sonda semiabierta
         if getattr(self, "last_health_status", "unknown") == "offline" \
                 or time.monotonic() < _down_until:
-            local = offline_response(message, model_name=chosen)
+            local = self._cached_offline(message, model_name=chosen)
             if local is not None:
                 yield local
                 return

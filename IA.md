@@ -1151,3 +1151,22 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   ambos sentidos, «fahrenheit a grados» y percentil hablado.
   Conteos 252->267 barridos, assets ?v=63, DOM 500 ids. Suite
   **1025 passed** (test_172); guia `docs/MEJORA_INTEGRAL_V64.md`.
+  **v65 (aprende)**: tres bucles de aprendizaje nuevos sobre la
+  infraestructura existente. Ranking con recencia: los ultimos 20
+  resultados pesan en la calidad de cada herramienta y lo no usado
+  en >45 dias se enfria (antes recent_outcomes no se usaba).
+  Memoria declarativa `learn_from_message`: «me llamo X», «tengo N
+  anos», «vivo en...», «trabajo como...», «mi X favorito es...» se
+  aprenden con confianza 0.6 y red anti-secretos (la orden
+  explicita sigue a 1.0), en web y API — verificado en vivo con
+  memory_saved=true. Feedback por API: POST /api/v1/feedback
+  (201, con model_weights_changed=false honesto), GET
+  /learning/stats y GET|POST /learning/examples. API: GET
+  /api/v1/skills con busqueda/filtro/paginacion, POST
+  /api/v1/chat/stream SSE (eventos start/cognition/phase/tool/
+  chunk/end) y offset en GET /jobs. Procesamiento: cache de 60 s
+  para respuestas offline deterministas (fuera hora/fecha). Nueva
+  skill usage_insights (268/266; descripcion ajustada tras cazar
+  el alias «recientes»->search que secuestraba web_search).
+  Assets ?v=64, DOM 500 ids. Suite **1037 passed** (test_173);
+  guia `docs/MEJORA_INTEGRAL_V65.md`.
