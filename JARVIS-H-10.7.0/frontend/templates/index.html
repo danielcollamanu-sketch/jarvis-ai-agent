@@ -9,7 +9,10 @@
   <title>JARVIS-H | Intelligent Workspace</title>
   <link rel="icon" type="image/png" sizes="512x512" href="/static/jarvis_h_icon.png">
   <link rel="shortcut icon" href="/static/jarvis_h_icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=53">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=DM+Sans:wght@400;600;800&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css?v=54">
 </head>
 <body>
   <a class="skip-link" href="#user-input" id="skip-link">Saltar al cuadro de escribir</a>
@@ -22,6 +25,7 @@
       <div class="top-center"><span class="pulse-dot"></span><span id="system-label">INICIALIZANDO SISTEMAS</span></div>
       <div class="top-right"><button id="btn-command-palette" class="button neutral-button" type="button" title="Buscar laboratorio, pestaña o herramienta (Ctrl+K)">⌘K BUSCAR</button><button type="button" class="button neutral-button shortcuts-open-btn" title="Atajos de teclado (Ctrl+/)">? ATAJOS</button><span class="local-badge" id="backend-badge" title="Estado del motor de lenguaje (Ollama)">BACKEND LOCAL</span><button id="btn-goto-background" class="button neutral-button nav-tab" type="button" data-view="settings-view" title="Segundo plano y continuidad">SEGUNDO PLANO</button><span id="clock">--:--:--</span></div>
     </header>
+    <div class="studio-marquee" id="studio-marquee" aria-hidden="true"><div class="studio-marquee-track"><span>✦ 16 SPRITES · 24 EMOCIONES · HABILIDADES REALES, NO PROMPTS · EL TELÓN SUBE ✦ 191 HERRAMIENTAS REALES · MODO LOCAL HONESTO&nbsp;</span><span>✦ 16 SPRITES · 24 EMOCIONES · HABILIDADES REALES, NO PROMPTS · EL TELÓN SUBE ✦ 191 HERRAMIENTAS REALES · MODO LOCAL HONESTO&nbsp;</span></div></div>
     <nav class="nav-tabs tools-bar" aria-label="Herramientas">
       <button class="nav-tab active" data-view="chat-view">CONVERSACIÓN</button>
       <button class="nav-tab" data-view="workspace-view">WORKSPACE 10.5</button>
@@ -66,11 +70,65 @@
             <div id="session-list" class="fact-list">Cargando sesiones…</div>
           </div>
         <div class="rail-foot">J-H / BUILD 10.7.0<br><span>SEGURIDAD POR DEFECTO</span><br><span>EDICIÓN PRODUCCIÓN</span></div>
-      </aside>
+              <section class="panel studio-panel-rail" aria-label="Estudio y apariencia">
+          <h3><span class="tick">✂</span> ESTUDIO</h3>
+          <div class="studio-tv"><span class="studio-tv-live" aria-hidden="true"></span><img id="studio-face" src="/static/faces/studio/normal.webp" alt="Cara del estudio según el momento de la conversación"></div>
+          <div class="studio-row" role="group" aria-label="Color de acento del estudio">
+            <button type="button" class="studio-accent-btn" id="accent-ember" data-accent-btn="ember"><span class="dot dot-ember"></span>EMBER</button>
+            <button type="button" class="studio-accent-btn" id="accent-gold" data-accent-btn="gold"><span class="dot dot-gold"></span>GOLD</button>
+            <button type="button" class="studio-accent-btn" id="accent-mint" data-accent-btn="mint"><span class="dot dot-mint"></span>MINT</button>
+          </div>
+          <label class="studio-toggle"><input type="checkbox" id="toggle-calm"> Modo calma (sin animaciones)</label>
+          <label class="studio-toggle"><input type="checkbox" id="toggle-sound" checked> Sonidos del estudio</label>
+        </section>
+</aside>
 
       <section class="main-stage">
         <section id="chat-view" class="view active-view">
           <div class="view-heading"><div><div class="eyebrow">CENTRO DE MANDO / 001</div><h1>El tablero está listo.</h1><p>Tu centro de operaciones: ideas, estrategia, herramientas y ejecución en un mismo escenario.</p></div><div class="session-toolbar"><div class="session-chip">SESIÓN <span id="session-label">LOCAL</span></div><label class="thinking-control">PROCESO <select id="thinking-mode" aria-label="Profundidad de procesamiento"><option value="auto">AUTO</option><option value="fast">RÁPIDO</option><option value="deep">PROFUNDO</option></select></label><label class="profile-control">PERFIL <select id="profile-select" aria-label="Perfil activo"><option value="default">Predeterminado</option></select></label><button id="btn-new-profile" class="button neutral-button" type="button">+ PERFIL</button><button id="btn-new-session" class="button neutral-button" type="button">NUEVA SESIÓN</button></div></div>
+    <div class="studio-dock">
+      <section class="studio-panel" aria-label="Laboratorios que funcionan">
+        <h3><span class="tick">✂</span> LABS QUE FUNCIONAN</h3>
+        <div class="studio-lab-list">
+          <button type="button" class="studio-lab-link" data-lab="research"><span>01</span> Investigación · Wikipedia y web</button>
+          <button type="button" class="studio-lab-link" data-lab="app_web"><span>02</span> Aplicaciones web</button>
+          <button type="button" class="studio-lab-link" data-lab="learning"><span>03</span> Tarjetas de estudio y aprendizaje</button>
+          <button type="button" class="studio-lab-link" data-lab="creative"><span>04</span> Creatividad y código</button>
+          <button type="button" class="studio-lab-link" data-lab="game"><span>05</span> Juego del estudio</button>
+          <button type="button" class="studio-lab-link" data-lab="voice"><span>06</span> Voice Lab · voz</button>
+          <button type="button" class="studio-lab-link" data-lab="audio"><span>07</span> Audio</button>
+          <button type="button" class="studio-lab-link" data-lab="video"><span>08</span> Vídeo</button>
+          <button type="button" class="studio-lab-link" data-lab="office"><span>09</span> Oficina y documentos</button>
+          <button type="button" class="studio-lab-link" data-lab="projects"><span>10</span> Proyectos</button>
+          <button type="button" class="studio-lab-link" data-lab="pc_control"><span>11</span> Control del PC</button>
+          <button type="button" class="studio-lab-link" data-view="workflows-view"><span>12</span> Flujos de trabajo</button>
+        </div>
+        <button type="button" class="button neutral-button studio-enter" data-view="skills-view">Entrar a los labs →</button>
+      </section>
+      <section class="studio-panel" aria-label="Memoria de bolsillo">
+        <h3><span class="tick">✂</span> MEMORIA DE BOLSILLO</h3>
+        <div class="pocket-counts">
+          <div><b id="pocket-count-memories">0</b><small>RECUERDOS</small></div>
+          <div><b id="pocket-count-reminders">0</b><small>PENDIENTES</small></div>
+          <div><b id="pocket-count-alerts">0</b><small>AVISOS</small></div>
+        </div>
+        <p class="studio-note">«Recuerda que…» guarda el dato en este navegador; «recuérdame en 10 minutos…» lanza un temporizador real que avisa con sonido y voz. Nada de esto sale de tu equipo.</p>
+        <div class="studio-row">
+          <button type="button" class="button neutral-button" id="btn-pocket-memory" data-view="memory-view">Ver memoria</button>
+          <button type="button" class="button neutral-button" id="btn-pocket-tasks" data-view="tasks-view">Ver tareas</button>
+        </div>
+      </section>
+      <section class="studio-panel studio-manifesto" aria-label="Menos rígido, más vivo">
+        <h3 class="serif-accent"><span class="tick">✂</span> Menos rígido, más vivo</h3>
+        <p class="studio-note">Marquesina, papel y foco rojo: la interfaz se mueve como un estudio, no como un formulario. Todo se maneja con teclado y en móvil también cabe.</p>
+        <ul class="studio-keys">
+          <li><kbd>Ctrl</kbd> <kbd>K</kbd> Abre la paleta: vistas, labs, habilidades y acciones.</li>
+          <li><kbd>Enter</kbd> Envía el mensaje; con Shift hace salto de línea.</li>
+          <li><kbd>Esc</kbd> Cierra paneles y diálogos.</li>
+        </ul>
+        <p class="studio-foot" id="studio-skill-note">191 HABILIDADES REALES · 10.7.0</p>
+      </section>
+    </div>
           <section class="arrival-stage" aria-label="Bienvenida de JARVIS-H">
             <div class="arrival-orbit" aria-hidden="true"><span class="orbit-ring ring-one"></span><span class="orbit-ring ring-two"></span><span class="orbit-core">JH</span><span class="orbit-spark spark-one"></span><span class="orbit-spark spark-two"></span></div>
             <div class="arrival-copy"><div class="arrival-overline"><span class="arrival-live"></span> PUZZLE SHOWRUNNER · STRATEGIC INTELLIGENCE</div>
@@ -330,7 +388,7 @@
               <button type="button" class="suggestion-chip" data-objective="Dame ideas creativas y originales para este reto, con pros y contras de cada una: ">♫ Idea creativa</button>
               <button type="button" class="suggestion-chip" data-objective="Propónme un acertijo y dame pistas poco a poco hasta que lo resuelva: ">★ Un acertijo</button>
             </div>
-            <div class="composer"><textarea id="user-input" rows="1" placeholder="Escribe, pregunta, analiza o crea algo…" maxlength="12000"></textarea><button id="btn-stop-generation" class="text-button" title="Detener la generación en curso" aria-label="Detener la generación" hidden>DETENER ■</button><button id="btn-voice" class="icon-button" title="Dictar mensaje" aria-label="Dictar mensaje">◉</button><button id="btn-send" class="send-button">Enviar <span>↗</span></button></div>
+            <div class="composer"><textarea id="user-input" rows="1" placeholder="Escribe, pregunta, calcula o pide que recuerde algo…" maxlength="12000"></textarea><button id="btn-stop-generation" class="text-button" title="Detener la generación en curso" aria-label="Detener la generación" hidden>DETENER ■</button><button id="btn-voice" class="icon-button" title="Dictar mensaje" aria-label="Dictar mensaje">◉</button><button id="btn-send" class="send-button">Enviar <span>↗</span></button></div><div class="composer-hint">MODO LOCAL HONESTO · ENTER ENVÍA · SHIFT+ENTER SALTO</div>
             <div class="composer-foot voice-controls">
               <label><input type="checkbox" id="toggle-auto-speak"> RESPUESTAS HABLADAS</label><label><input type="checkbox" id="toggle-emotion-voice" checked> VOZ ADAPTATIVA</label><span id="voice-emotion-indicator" class="session-chip">EMOCIÓN: NEUTRA</span>
               <label for="voice-input-mode">ENTRADA DE VOZ <select id="voice-input-mode"><option value="browser">Navegador</option><option value="local">Local (Whisper)</option></select></label>
@@ -987,8 +1045,8 @@
       <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
     </div>
   </div>
-  <script src="/static/emotion_voice.js?v=53" defer></script>
-  <script src="/static/face_expressions.js?v=53" defer></script>
+  <script src="/static/emotion_voice.js?v=54" defer></script>
+  <script src="/static/face_expressions.js?v=54" defer></script>
   <div class="shortcuts-overlay" hidden>
     <div class="shortcuts-box" role="dialog" aria-label="Atajos de teclado">
       <div class="shortcuts-head"><img class="shortcuts-icon" src="/static/jarvis_h_icon.png" alt=""><div><b>Atajos de teclado</b><span>JARVIS-H · MODO TERMINAL</span></div><button type="button" class="mini-button shortcuts-close">Cerrar ✕</button></div>
@@ -1002,6 +1060,6 @@
       <div class="shortcut-row"><span>Limpiar la conversación visible</span><kbd>Ctrl L</kbd></div>
     </div>
   </div>
-  <script src="/static/app.js?v=53" defer></script>
+  <script src="/static/app.js?v=54" defer></script>
 </body>
 </html>

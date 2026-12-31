@@ -1234,4 +1234,46 @@ button:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 }
 
 
-
+/* v54 · capa estudio: marquesina, dock, bolsillo, acentos y escenario. */
+body{font-family:"DM Sans",system-ui,sans-serif}
+.view-heading h1{font-family:"Anton","Arial Narrow",sans-serif;letter-spacing:.01em}
+.serif-accent{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400}
+.studio-marquee{overflow:hidden;background:linear-gradient(90deg,#b81f17,#ff4438 55%,#b81f17);border-block:1px solid rgba(245,236,221,.28);color:#f5ecdd}
+.studio-marquee-track{display:flex;width:max-content;animation:studio-marquee-scroll 40s linear infinite}
+.studio-marquee-track>span{font-family:"Anton","Arial Narrow",sans-serif;letter-spacing:.14em;font-size:.78rem;line-height:1.9;white-space:nowrap}
+@keyframes studio-marquee-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+html[data-calm="1"] .studio-marquee-track{animation:none}
+html[data-calm="1"] .studio-tv-live{animation:none}
+@media (prefers-reduced-motion:reduce){.studio-marquee-track{animation:none}.studio-tv-live{animation:none}}
+html[data-accent="ember"]{--violet:#ff4438;--violet-deep:#b81f17;--violet-soft:#ff8a80}
+html[data-accent="gold"]{--violet:#e5b95f;--violet-deep:#b9832f;--violet-soft:#f0d48a}
+html[data-accent="mint"]{--violet:#56e0b6;--violet-deep:#1d8d6e;--violet-soft:#8fe9cd}
+.studio-dock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:.9rem 0}
+.studio-panel{background:linear-gradient(180deg,#17121f,#100c18);border:1px solid rgba(245,236,221,.14);border-radius:14px;padding:.85rem 1rem}
+.studio-panel h3{font-family:"Anton","Arial Narrow",sans-serif;letter-spacing:.12em;font-size:.95rem;color:#f5ecdd;margin:0 0 .55rem}
+.studio-panel h3 .tick{color:#ff4438}
+.studio-lab-list{display:grid;grid-template-columns:1fr 1fr;gap:.3rem .6rem;margin-bottom:.55rem}
+.studio-lab-link{display:flex;gap:.5rem;align-items:baseline;background:none;border:0;color:inherit;text-align:left;padding:.18rem .1rem;cursor:pointer;font-size:.86rem}
+.studio-lab-link span{color:#ff4438;font-family:"Anton","Arial Narrow",sans-serif;font-size:.75rem}
+.studio-lab-link:hover{text-decoration:underline;text-underline-offset:3px}
+.studio-enter{margin-top:.2rem}
+.pocket-counts{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;text-align:center;margin-bottom:.5rem}
+.pocket-counts b{font-family:"Anton","Arial Narrow",sans-serif;font-size:1.6rem;font-weight:400;display:block;color:#f5ecdd}
+.pocket-counts small{letter-spacing:.14em;font-size:.62rem;opacity:.75}
+.studio-note{font-size:.82rem;line-height:1.45;opacity:.88;margin:.3rem 0 .6rem}
+.studio-row{display:flex;gap:.45rem;flex-wrap:wrap}
+.studio-keys{list-style:none;margin:.2rem 0 .5rem;padding:0;font-size:.82rem;line-height:1.7}
+.studio-keys kbd{font-family:"JetBrains Mono",monospace;font-size:.68rem;border:1px solid rgba(245,236,221,.35);border-bottom-width:2px;border-radius:5px;padding:.05rem .32rem;margin-right:.15rem;background:rgba(245,236,221,.08)}
+.studio-foot{letter-spacing:.14em;font-size:.68rem;opacity:.8;margin:.2rem 0 0}
+.studio-panel-rail{padding:.85rem 1rem}
+.studio-tv{position:relative;border:5px solid #241a33;border-radius:18px;overflow:hidden;background:#0b0812;margin-bottom:.6rem}
+.studio-tv img{display:block;width:100%;height:auto}
+.studio-tv-live{position:absolute;top:8px;right:10px;width:10px;height:10px;border-radius:50%;background:#ff4438;box-shadow:0 0 10px #ff4438;animation:studio-live-pulse 1.6s ease-in-out infinite alternate}
+@keyframes studio-live-pulse{from{opacity:.45}to{opacity:1}}
+.studio-accent-btn{display:inline-flex;align-items:center;gap:.35rem;background:none;border:1px solid rgba(245,236,221,.25);color:inherit;border-radius:999px;padding:.22rem .55rem;cursor:pointer;font-size:.68rem;letter-spacing:.1em}
+.studio-accent-btn .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot-ember{background:#ff4438}.dot-gold{background:#e5b95f}.dot-mint{background:#56e0b6}
+.studio-toggle{display:flex;gap:.5rem;align-items:center;font-size:.82rem;margin-top:.55rem;cursor:pointer}
+.composer-hint{font-size:.64rem;letter-spacing:.16em;opacity:.62;margin-top:.35rem}
+.showrunner-face-panel .face-bundled-image{border-radius:18px;border:5px solid #241a33}
+@media (max-width:900px){.studio-dock{grid-template-columns:1fr}.studio-lab-list{grid-template-columns:1fr}}

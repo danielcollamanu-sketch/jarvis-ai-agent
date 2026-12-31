@@ -25,7 +25,7 @@ def test_icon_from_files_is_the_visible_brand():
 
 def test_dom_inventory_unchanged_no_new_ids():
     ids = re.findall(r'id="([^"]+)"', HTML)
-    assert len(ids) == 487 and len(ids) == len(set(ids))
+    assert len(ids) == 500 and len(ids) == len(set(ids))
     assert len(re.findall(r"data-objective=", HTML)) == 12
     assert HTML.index('<aside class="left-rail">') < \
         HTML.index('<section class="main-stage">') < \

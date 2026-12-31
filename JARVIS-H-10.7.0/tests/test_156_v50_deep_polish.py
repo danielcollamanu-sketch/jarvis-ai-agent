@@ -1,4 +1,4 @@
-"""v50 — segunda capa de acabado estetico, orden intacto: mismo DOM (487
+"""v50 — segunda capa de acabado estetico, orden intacto: mismo DOM (500
 ids), mismos fragmentos order:N v38, bloque v49 conservado y bloque v50
 exclusivamente de pintura (sin propiedades de reparto/posicion, sin
 desenfoque de fondo ni animaciones genericas)."""
@@ -14,7 +14,7 @@ V52_MARKER = "v52 — reconstruccion total estilo terminal"
 
 def test_dom_and_visual_order_unchanged_v50():
     ids = re.findall(r'id="([^"]+)"', HTML)
-    assert len(ids) == 487 and len(ids) == len(set(ids))
+    assert len(ids) == 500 and len(ids) == len(set(ids))
     assert len(re.findall(r"data-objective=", HTML)) == 12
     assert HTML.index('<aside class="left-rail">') < \
         HTML.index('<section class="main-stage">') < \

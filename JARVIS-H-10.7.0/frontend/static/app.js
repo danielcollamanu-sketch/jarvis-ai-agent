@@ -338,6 +338,7 @@ function decorateBubble(bubble) {
 }
 
 function appendMessage(text, sender, label = '') {
+  try { estudioFaceFromText(text, sender); } catch (error) { /* v54: la cara nunca rompe el chat */ }
   const row = document.createElement('div');
   row.className = `message ${sender}`;
   const avatar = document.createElement('div');
@@ -418,6 +419,7 @@ async function sendMessage(fromVoice = false) {
   const message = attachment
     ? `${visibleMessage || 'Analiza el documento adjunto y prepara un resumen estructurado.'}\n\nArchivo adjunto: ${attachment.name}\nUsa el contenido de este documento como fuente prioritaria y señala si no contiene la información solicitada.`
     : visibleMessage;
+  if (!attachment && pocketHandle(visibleMessage)) { $('user-input').value = ''; $('user-input').style.height = 'auto'; return; } // v54: bolsillo local antes que nada
   const praisePattern = /\b(te felicito|felicidades|bien hecho|buen trabajo|excelente trabajo|lo hiciste genial|muy bien jarvis|eres genial|me encanto|me encant[oó]|perfecto jarvis)\b/i;
   if (praisePattern.test(visibleMessage) && lastCompletedTurn && !lastCompletedTurn.rewarded) {
     try {
@@ -3576,3 +3578,163 @@ $('toggle-emotion-voice')?.addEventListener('change', (event) => { adaptiveVoice
 // 10.1: initialize creative planning and user-supplied original face sprites.
 loadCreatorStudioCatalog();
 refreshFaceAssetManager();
+
+// v54 · Estudio: bolsillo local (memoria/aviso en este navegador), acentos,
+// modo calma, sonidos cortos y escenario de caras del estudio.
+const estudioState = {
+  accent: localStorage.getItem('jarvisH.accent') || 'ember',
+  calm: localStorage.getItem('jarvisH.calm') === '1',
+  sound: localStorage.getItem('jarvisH.sound') !== '0',
+};
+function applyEstudioPrefs() {
+  document.documentElement.dataset.accent = estudioState.accent;
+  document.documentElement.dataset.calm = estudioState.calm ? '1' : '0';
+  const calmToggle = $('toggle-calm'); if (calmToggle) calmToggle.checked = estudioState.calm;
+  const soundToggle = $('toggle-sound'); if (soundToggle) soundToggle.checked = estudioState.sound;
+}
+const estudioAudio = { ctx: null };
+function chimeEstudio(kind = 'notify') {
+  if (!estudioState.sound) return;
+  try {
+    const Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return;
+    if (!estudioAudio.ctx) estudioAudio.ctx = new Ctor();
+    const audio = estudioAudio.ctx;
+    if (audio.state === 'suspended') audio.resume().catch(() => undefined);
+    const now = audio.currentTime;
+    const seqs = {
+      boot: [[523.25, 0, 0.16], [659.25, 0.14, 0.16], [783.99, 0.28, 0.22]],
+      notify: [[880, 0, 0.16], [880, 0.22, 0.2]],
+      ok: [[659.25, 0, 0.12]],
+      click: [[320, 0, 0.05]],
+    };
+    for (const [freq, offset, dur] of (seqs[kind] || seqs.notify)) {
+      const osc = audio.createOscillator(); const gain = audio.createGain();
+      osc.type = 'sine'; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, now + offset);
+      gain.gain.exponentialRampToValueAtTime(kind === 'click' ? 0.05 : 0.12, now + offset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
+      osc.connect(gain); gain.connect(audio.destination);
+      osc.start(now + offset); osc.stop(now + offset + dur + 0.02);
+    }
+  } catch (error) { /* sin audio: no pasa nada */ }
+}
+function estudioSetFace(sprite) {
+  const img = $('studio-face');
+  if (!img) return;
+  const next = `/static/faces/studio/${sprite}.webp`;
+  if (!img.src.endsWith(next)) img.src = next;
+}
+function estudioFaceFromText(text, sender) {
+  const t = String(text || '').toLowerCase();
+  let sprite = 'normal';
+  if (sender === 'user') {
+    if (/gracias/.test(t)) sprite = 'blushing';
+    else if (/jaj|risas/.test(t)) sprite = 'laughing';
+    else if (/chiste|broma/.test(t)) sprite = 'evil_smile';
+    else if (/\?/.test(t)) sprite = 'curious';
+    else sprite = 'confused';
+  } else if (/error|no pude|fall/i.test(t)) sprite = 'annoyed';
+  else if (/felicidades|enhorabuena|excelente|perfecto/i.test(t)) sprite = 'happy_normal';
+  else if (/recuerda|guardado|anotado|recordatorio/i.test(t)) sprite = 'wink';
+  estudioSetFace(sprite);
+}
+const pocketData = (() => {
+  try { return JSON.parse(localStorage.getItem('jarvisH.pocket.v54')) || { memories: [], reminders: [], alerts: 0 }; }
+  catch (error) { return { memories: [], reminders: [], alerts: 0 }; }
+})();
+function pocketSave() {
+  try { localStorage.setItem('jarvisH.pocket.v54', JSON.stringify(pocketData)); } catch (error) { /* sin espacio: se sigue en memoria */ }
+}
+function pocketRenderCounts() {
+  const m = $('pocket-count-memories'), r = $('pocket-count-reminders'), a = $('pocket-count-alerts');
+  if (m) m.textContent = String(pocketData.memories.length);
+  if (r) r.textContent = String(pocketData.reminders.length);
+  if (a) a.textContent = String(pocketData.alerts);
+}
+function pocketFire(item, missed) {
+  pocketData.reminders = pocketData.reminders.filter((entry) => entry.id !== item.id);
+  pocketData.alerts += 1; pocketSave(); pocketRenderCounts();
+  chimeEstudio('notify');
+  try {
+    if (estudioState.sound && 'speechSynthesis' in window) {
+      const voice = new SpeechSynthesisUtterance(`Recordatorio: ${item.text}`);
+      voice.lang = 'es-ES'; window.speechSynthesis.speak(voice);
+    }
+  } catch (error) { /* la voz es opcional */ }
+  appendMessage(`⏰ Recordatorio${missed ? ' (estaba programado mientras no estabas)' : ''}: ${item.text}`, 'assistant', 'BOLSILLO');
+  estudioSetFace('happy_normal');
+}
+function pocketSchedule(item) {
+  const delay = item.at - Date.now();
+  if (delay <= 0) { pocketFire(item, true); return; }
+  const chunk = Math.min(delay, 2147483647);
+  setTimeout(() => pocketSchedule(item), chunk);
+}
+function pocketHandle(rawText) {
+  const text = String(rawText || '').trim();
+  if (!text) return false;
+  const remind = text.match(/^recu[eé]rdame en (\d+(?:[.,]\d+)?)\s*(segundos?|seg|minutos?|min|horas?|h)\b\s*(.*)$/i)
+    || text.match(/^(?:pon|crea|inicia)(?:\s+un)?\s+temporizador(?:\s+de)?\s+(\d+(?:[.,]\d+)?)\s*(segundos?|seg|minutos?|min|horas?|h)\b\s*(?:para|de|:)?\s*(.*)$/i);
+  if (remind) {
+    const amount = parseFloat(remind[1].replace(',', '.'));
+    const unit = remind[2].toLowerCase();
+    const factor = unit.startsWith('h') ? 3600000 : unit.startsWith('seg') || unit === 'seg' ? 1000 : 60000;
+    const label = (remind[3] || '').trim() || 'Tu recordatorio';
+    const item = { id: `pocket-${Date.now()}`, text: label, at: Date.now() + amount * factor };
+    pocketData.reminders.push(item); pocketSave(); pocketRenderCounts(); pocketSchedule(item);
+    appendMessage(text, 'user');
+    appendMessage(`De acuerdo. Te aviso dentro de ${remind[1]} ${unit} sobre «${label}». Queda en tu bolsillo, solo en este navegador.`, 'assistant', 'BOLSILLO');
+    chimeEstudio('ok');
+    return true;
+  }
+  const list = text.match(/^(?:¿)?\s*(?:qu[ée] recuerdas(?: de m[íi])?|qu[ée] sabes de m[íi]|muestra(?:me)? tu memoria|lista tus recuerdos|mis recuerdos(?: de bolsillo)?)\s*\??$/i);
+  if (list) {
+    appendMessage(text, 'user');
+    if (!pocketData.memories.length) {
+      appendMessage('Todavía no guardo recuerdos tuyos en el bolsillo. Dime «recuerda que…» y lo apuntaré en este navegador.', 'assistant', 'BOLSILLO');
+    } else {
+      appendMessage(`En tu bolsillo guardo ${pocketData.memories.length} recuerdo(s):\n${pocketData.memories.map((m, i) => `${i + 1}. ${m}`).join('\n')}`, 'assistant', 'BOLSILLO');
+    }
+    return true;
+  }
+  const saveMatch = text.match(/^(?:acu[eé]rdate(?:\s+de)?|recu[eé]rdame|recuerda|memoriza|guarda|no olvides)\s+(?:que\s+|:\s*)?(.{3,})$/i);
+  if (saveMatch) {
+    const note = saveMatch[1].trim();
+    pocketData.memories.push(note); pocketSave(); pocketRenderCounts();
+    appendMessage(text, 'user');
+    appendMessage(`Guardado en tu bolsillo (este navegador): «${note}». Ya llevamos ${pocketData.memories.length} recuerdo(s).`, 'assistant', 'BOLSILLO');
+    chimeEstudio('ok');
+    return true;
+  }
+  return false;
+}
+function pocketInit() {
+  applyEstudioPrefs();
+  pocketRenderCounts();
+  for (const item of [...pocketData.reminders]) pocketSchedule(item);
+  ['ember', 'gold', 'mint'].forEach((name) => {
+    $(`accent-${name}`)?.addEventListener('click', () => {
+      estudioState.accent = name;
+      localStorage.setItem('jarvisH.accent', name);
+      applyEstudioPrefs(); chimeEstudio('click'); estudioSetFace('wink');
+    });
+  });
+  $('toggle-calm')?.addEventListener('change', (event) => {
+    estudioState.calm = event.target.checked;
+    localStorage.setItem('jarvisH.calm', estudioState.calm ? '1' : '0');
+    applyEstudioPrefs(); chimeEstudio('click');
+  });
+  $('toggle-sound')?.addEventListener('change', (event) => {
+    estudioState.sound = event.target.checked;
+    localStorage.setItem('jarvisH.sound', estudioState.sound ? '1' : '0');
+    applyEstudioPrefs(); if (estudioState.sound) chimeEstudio('ok');
+  });
+  document.querySelectorAll('.studio-panel [data-view], .studio-dock [data-view]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const tab = document.querySelector(`.nav-tab[data-view="${button.dataset.view}"]`);
+      if (tab) tab.click();
+    });
+  });
+}
+pocketInit();

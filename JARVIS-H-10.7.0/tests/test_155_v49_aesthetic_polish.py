@@ -1,4 +1,4 @@
-"""v49 — pulido estético sin cambiar el orden: mismo DOM (487 ids), mismos
+"""v49 — pulido estético sin cambiar el orden: mismo DOM (500 ids), mismos
 fragmentos order:N del layout v38 y bloque v49 exclusivamente cosmético
 (sin propiedades de layout, sin backdrop-filter ni transition:all)."""
 import re
@@ -13,7 +13,7 @@ V50_MARKER = "v50 — segunda capa de acabado visual"
 
 def test_dom_and_visual_order_unchanged():
     ids = re.findall(r'id="([^"]+)"', HTML)
-    assert len(ids) == 487 and len(ids) == len(set(ids))
+    assert len(ids) == 500 and len(ids) == len(set(ids))
     assert len(re.findall(r"data-objective=", HTML)) == 12
     assert HTML.index('<aside class="left-rail">') < \
         HTML.index('<section class="main-stage">') < \

@@ -425,6 +425,8 @@ def _greeting_reply(hour: int, seed: int = 0) -> str:
 
 _UNIT_FACTORS: dict[str, tuple[str, float]] = {
     "km": ("m", 1000.0), "metros": ("m", 1.0),
+    "kilometros": ("m", 1000.0), "kilometro": ("m", 1000.0), "milla": ("m", 1609.344),
+    "kilos": ("g", 1000.0), "kilo": ("g", 1000.0), "gramo": ("g", 1.0),
     "millas": ("m", 1609.344),
     "centimetros": ("m", 0.01), "centimetro": ("m", 0.01),
     "milimetros": ("m", 0.001), "milimetro": ("m", 0.001),
@@ -450,7 +452,7 @@ _UNIT_FACTORS: dict[str, tuple[str, float]] = {
     "kg": ("g", 1000.0), "gramos": ("g", 1.0), "g": ("g", 1.0),
     "litros": ("ml", 1000.0), "litro": ("ml", 1000.0), "ml": ("ml", 1.0),
 }
-_UNIT_RE = r"(km|centimetros?|milimetros?|pulgadas?|galones?|metros|millas|pies|pie|horas?|segundos?|minutos|min|dias|dia|kg|gramos|litros?|ml|g)"
+_UNIT_RE = r"(km|kilometros?|centimetros?|milimetros?|pulgadas?|galones?|metros?|millas?|pies|pie|horas?|segundos?|minutos|min|dias|dia|kg|kilos?|gramos?|litros?|ml|g)"
 
 
 def _date_phrase(moment: datetime) -> str:
@@ -581,6 +583,8 @@ def _try_text_transform(raw: str, text: str) -> str | None:
         for prefix in prefixes:
             if text.startswith(prefix):
                 remainder = _remainder_after(raw, prefix)
+                if prefixes[0] == "escribe al reves" and remainder:
+                    remainder = re.sub(r"^(el texto|la frase|el mensaje|un texto|texto|frase)\s+", "", remainder, flags=re.IGNORECASE)
                 return transform(remainder) if remainder else None
     for prefix in ("cuenta las palabras de", "cuantas palabras tiene", "cuenta las palabras"):
         if text.startswith(prefix):
@@ -897,6 +901,227 @@ def _feeling_state(now: datetime) -> str:
     return _pick(states, now)
 
 
+def _try_statistics(text: str) -> str | None:
+    # v54: media/mediana/moda de una lista de numeros.
+    match = re.fullmatch(r"(?:cual es )?(?:la )?(media|promedio|mediana|moda)(?: aritmetica)? de (.+)", text)
+    if not match:
+        return None
+    kind, rest = match.group(1), match.group(2)
+    if not re.fullmatch(r"[0-9\s,.\-y]+", rest):
+        return None
+    values = [float(v.replace(",", ".")) for v in re.findall(r"-?\d+(?:[.,]\d+)?", rest)]
+    if len(values) < 2:
+        return None
+    if kind in ("media", "promedio"):
+        lista = ", ".join(_format_number(v) for v in values)
+        return f"La media de {lista} es {_format_number(sum(values) / len(values))}."
+    ordered = sorted(values)
+    if kind == "mediana":
+        n = len(ordered)
+        mid = ordered[n // 2] if n % 2 else (ordered[n // 2 - 1] + ordered[n // 2]) / 2
+        return f"La mediana es {_format_number(mid)}."
+    counts: dict[float, int] = {}
+    for v in values:
+        counts[v] = counts.get(v, 0) + 1
+    top = max(counts.values())
+    if top == 1:
+        return "No hay una moda única: todos los valores aparecen una sola vez."
+    modes = sorted(v for v, c in counts.items() if c == top)
+    return f"La moda es {', '.join(_format_number(v) for v in modes)} (aparece {top} veces)."
+
+
+def _is_prime(n: int) -> bool:
+    if n < 2:
+        return False
+    if n % 2 == 0:
+        return n == 2
+    r = int(n ** 0.5)
+    f = 3
+    while f <= r:
+        if n % f == 0:
+            return False
+        f += 2
+    return True
+
+
+def _factorize_text(n: int) -> str:
+    factors: list[int] = []
+    x, p = n, 2
+    while p * p <= x:
+        while x % p == 0:
+            factors.append(p)
+            x //= p
+        p += 1 if p == 2 else 2
+    if x > 1:
+        factors.append(x)
+    parts = []
+    for f in sorted(set(factors)):
+        c = factors.count(f)
+        parts.append(f"{f}^{c}" if c > 1 else str(f))
+    return " x ".join(parts)
+
+
+def _try_primes_factor(text: str) -> str | None:
+    # v54: comprobacion de primos y factorización prima (limite honesto).
+    m = (re.search(r"\bes primo (?:el )?(\d{1,12})\b", text)
+         or re.search(r"\b(\d{1,12}) es primo\b", text))
+    if m:
+        n = int(m.group(1))
+        if _is_prime(n):
+            return f"El {n} es primo."
+        if n < 2:
+            return f"El {n} no es primo: los números primos empiezan en 2."
+        return f"El {n} no es primo: {n} = {_factorize_text(n)}."
+    m2 = re.search(r"(?:factoriza(?:cion)? de |factoriza el |factores primos de |descompon de )(\d{1,12})\b", text)
+    if m2:
+        n = int(m2.group(1))
+        if n <= 1:
+            return f"El {n} no tiene factores primos."
+        return f"La factorización prima de {n} es {_factorize_text(n)}."
+    return None
+
+
+def _try_rule_of_three(text: str) -> str | None:
+    # v54: regla de tres directa y variante inversa de obreros/dias.
+    obreros = re.search(
+        r"si (\d+(?:[.,]\d+)?) obreros? tardan (\d+(?:[.,]\d+)?) dias?[^.]*?cuantos? dias? tardan (\d+(?:[.,]\d+)?) obreros?",
+        text)
+    if obreros:
+        a, b, c = (float(v.replace(",", ".")) for v in obreros.groups())
+        if a == 0 or c == 0:
+            return "No puedo dividir entre cero en una regla de tres."
+        return (f"Por regla de tres inversa (más obreros, menos días): "
+                f"{_format_number(b)} x {_format_number(a)} / {_format_number(c)} = {_format_number(b * a / c)} días.")
+    directa = re.search(
+        r"si (\d+(?:[.,]\d+)?) [\w ]+? (?:cuestan|valen|son|cuesta|vale) (\d+(?:[.,]\d+)?)(?: \w+)?[,.]? (?:cuanto|cuanta) (?:cuestan|valen|son|cuesta|vale) (\d+(?:[.,]\d+)?)",
+        text)
+    if directa:
+        a, b, c = (float(directa.group(i).replace(",", ".")) for i in (1, 2, 3))
+        if a == 0:
+            return "No puedo dividir entre cero en una regla de tres."
+        return (f"Por regla de tres directa: {_format_number(b)} x {_format_number(c)} / "
+                f"{_format_number(a)} = {_format_number(b * c / a)}.")
+    return None
+
+
+def _money2(value: float) -> str:
+    from decimal import Decimal, ROUND_HALF_UP
+    return format(Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP), "f")
+
+
+def _try_compound_interest(text: str) -> str | None:
+    # v54: interes compuesto y simple con redondeo escolar a centimos.
+    m = re.search(
+        r"interes (compuesto|simple) de (\d+(?:[.,]\d+)?)(?:\s*(?:euros?|dolares?))?\s+(?:al|a un interes del|con un interes del)\s*(\d+(?:[.,]\d+)?)\s*(?:por ciento|%)?(?: anual)?\s+(?:durante|por)\s+(\d+(?:[.,]\d+)?)\s*anos?",
+        text)
+    if not m:
+        return None
+    kind = m.group(1)
+    capital = float(m.group(2).replace(",", "."))
+    rate = float(m.group(3).replace(",", ".")) / 100
+    years = float(m.group(4).replace(",", "."))
+    if kind == "compuesto":
+        total = capital * (1 + rate) ** years
+    else:
+        total = capital * (1 + rate * years)
+    return (f"Interés {kind}: {_money2(capital)} al {_format_number(rate * 100)}% "
+            f"durante {_format_number(years)} años da {_money2(total)}.")
+
+
+def _try_temperature(text: str) -> str | None:
+    # v54: celsius/fahrenheit/kelvin (conversiones afines exactas).
+    unit_re = r"(celsius|centigrados|fahrenheit|kelvin)"
+    def to_celsius(v: float, u: str) -> float:
+        if u in ("celsius", "centigrados"):
+            return v
+        if u == "fahrenheit":
+            return (v - 32) * 5 / 9
+        return v - 273.15
+    def from_celsius(c: float, u: str) -> float:
+        if u in ("celsius", "centigrados"):
+            return c
+        if u == "fahrenheit":
+            return c * 9 / 5 + 32
+        return c + 273.15
+    def label(u: str) -> str:
+        return {"celsius": "°C", "centigrados": "°C", "fahrenheit": "°F", "kelvin": "K"}[u]
+    m = re.search(r"(-?\d+(?:[.,]\d+)?)\s*(?:grados?\s*)?" + unit_re + r"\s+(?:a|en)\s*(?:grados?\s*)?" + unit_re + r"\b", text)
+    if m:
+        value = float(m.group(1).replace(",", "."))
+        src, dst = m.group(2), m.group(3)
+        result = from_celsius(to_celsius(value, src), dst)
+        return f"{_format_number(value)} {label(src)} = {_format_number(result)} {label(dst)}."
+    m = re.search(r"cuantos?\s+(?:grados?\s*)?" + unit_re + r"\s+(?:son|es)?\s*(-?\d+(?:[.,]\d+)?)\s*(?:grados?\s*)?" + unit_re + r"\b", text)
+    if m:
+        dst = m.group(1)
+        value = float(m.group(2).replace(",", "."))
+        src = m.group(3)
+        result = from_celsius(to_celsius(value, src), dst)
+        return f"{_format_number(value)} {label(src)} = {_format_number(result)} {label(dst)}."
+    return None
+
+
+_MORSE_MAP = {
+    "a": ".-", "b": "-...", "c": "-.-.", "d": "-..", "e": ".", "f": "..-.",
+    "g": "--.", "h": "....", "i": "..", "j": ".---", "k": "-.-", "l": ".-..",
+    "m": "--", "n": "-.", "o": "---", "p": ".--.", "q": "--.-", "r": ".-.",
+    "s": "...", "t": "-", "u": "..-", "v": "...-", "w": ".--", "x": "-..-",
+    "y": "-.--", "z": "--..", "1": ".----", "2": "..---", "3": "...--",
+    "4": "....-", "5": ".....", "6": "-....", "7": "--...", "8": "---..",
+    "9": "----.", "0": "-----", ".": ".-.-.-", ",": "--..--", "?": "..--..",
+    "'": ".----.", "!": "-.-.--", "/": "-..-.", "(": "-.--.", ")": "-.--.-",
+    "&": ".-...", ":": "---...", ";": "-.-.-.", "=": "-...-", "+": ".-.-.",
+    "-": "-....-", "_": "..--.-", '"': ".-..-.", "$": "...-..-", "@": ".--.-.",
+}
+
+
+def _try_encoding(text: str, raw: str = "") -> str | None:
+    # v54: base64 (ida y vuelta validada), morse y slug; todo exacto.
+    # La ida/vuelta usa el texto crudo: normalizar baja las mayusculas y el
+    # base64 es sensible a ellas.
+    import base64 as _b64
+    m = re.fullmatch(r"(?:codifica(?:lo)?|convierte|pasa) en base64 (.+)", text) or \
+        re.fullmatch(r"base64 de (.+)", text)
+    if m:
+        mraw = (re.search(r"(?i)(?:codifica(?:lo)?|convierte|pasa)\s+en\s+base64\s+(.+)$", raw or "", re.S)
+                or re.search(r"(?i)base64\s+de\s+(.+)$", raw or "", re.S))
+        payload = mraw.group(1).strip() if mraw else m.group(1)
+        return _b64.b64encode(payload.encode("utf-8")).decode("ascii")
+    m = re.fullmatch(r"(?:decodifica(?:lo)?|descifra)(?:lo)? (?:desde )?base64 (\S+)", text) or \
+        re.fullmatch(r"base64 (\S+) a texto", text)
+    if m:
+        mraw = re.search(r"(?i)(?:decodifica(?:lo)?|descifra)(?:lo)?\s+(?:desde\s+)?base64\s+(\S+)", raw or "")
+        token = mraw.group(1) if mraw else m.group(1)
+        try:
+            decoded = _b64.b64decode(token, validate=True).decode("utf-8")
+        except Exception:
+            return "Eso no es base64 válido: revisa que no falte ningún carácter."
+        return decoded
+    m = re.fullmatch(r"(?:convierte|pasa|traduce)(?:lo)? (.+) a (?:codigo )?morse", text) or \
+        re.fullmatch(r"(?:codigo )?morse de (.+)", text)
+    if m:
+        words, skipped = [], False
+        for word in m.group(1).split():
+            codes = []
+            for ch in word:
+                code = _MORSE_MAP.get(ch)
+                if code is None:
+                    skipped = True
+                else:
+                    codes.append(code)
+            if codes:
+                words.append(" ".join(codes))
+        if not words:
+            return "No hay caracteres con código morse en ese texto."
+        out = " / ".join(words)
+        return out + (" (omití los caracteres sin código morse)" if skipped else "")
+    m = re.fullmatch(r"slug (?:de|para) (.+)", text)
+    if m:
+        slug = re.sub(r"[^a-z0-9]+", "-", m.group(1)).strip("-")
+        return slug or "No queda ningún slug: el texto no tiene letras ni números."
+    return None
+
+
 def _try_weekday(text: str, now: datetime) -> str | None:
     """«¿Qué día es el 25 de diciembre?» (sin año: este año, y se dice)."""
     if len(text) > 120:  # idem prompts compuestos: no son preguntas de calendario
@@ -1129,6 +1354,12 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     city_time = _try_city_time(text)  # v47: «¿qué hora es en Tokio?» ya no ignora la ciudad
     if city_time:
         return city_time
+
+    studio_math = (_try_statistics(text) or _try_primes_factor(text)
+                   or _try_rule_of_three(text) or _try_compound_interest(text)
+                   or _try_temperature(text) or _try_encoding(text, raw))  # v54: familias exactas del estudio
+    if studio_math:
+        return studio_math
 
     arithmetic = _try_arithmetic(text)
     if arithmetic:

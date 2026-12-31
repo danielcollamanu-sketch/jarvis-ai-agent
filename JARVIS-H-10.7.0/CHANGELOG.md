@@ -1,6 +1,6 @@
 # Changelog — JARVIS-H 10.7.0
 
-## Actualizaciones posteriores a la 10.7.0 (v39 → v53)
+## Actualizaciones posteriores a la 10.7.0 (v39 → v54)
 
 El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
 
@@ -56,6 +56,17 @@ El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
   diámetro/equilátero, meses entre meses), verificador con coma
   decimal española, resto con palabra y porcentaje inverso, e
   historial ↑/↓ del prompt con Ctrl+L en el frontend.
+- **v54**: fusión de las dos versiones refinadas entregadas por el
+  usuario desde Google Drive («refine-jarvis-ai-agent.zip» y su
+  variante) con el motor v53 — la interfaz del estudio (marquesina
+  roja, tipografía Anton/DM Sans/Instrument Serif, dock con labs que
+  funcionan, memoria de bolsillo con temporizadores reales que suenan
+  y hablan, panel ESTUDIO con mini-TV de 16 caras WebP, tres acentos,
+  modo calma y sonidos cortos) trasplantada sobre las 191 habilidades
+  reales del servidor en vez de sus 52 herramientas de navegador, más
+  las familias exactas de su calculadora (estadística, primos,
+  regla de tres, interés compuesto/simple, Base64/morse/slug,
+  unidades largas y temperaturas) y el arreglo del volteo de texto.
 
 Validación vigente: `VALIDATION.txt` (suite completa en verde).
 
