@@ -167,13 +167,79 @@ class ResponseVerifier:
             factor = {"doble": 2.0, "triple": 3.0, "mitad": 0.5}[m.group(1)]
             if abs(num(m.group(3)) - factor * num(m.group(2))) > 0.011:
                 return True
+        # v58: raíz cúbica, símbolo √, superíndices ²/³ y «mod/modulo» con palabras.
+        m = re.search(r"raiz cubica de (\d+(?:[.,]\d+)?) es (\d+(?:[.,]\d+)?)", plain)
+        if m:
+            import math as _m58
+            if abs(num(m.group(2)) - num(m.group(1)) ** (1.0 / 3.0)) > 0.06:
+                return True
+        m = re.search(r"√\s*(\d+(?:[.,]\d+)?)\s*(?:=|es)\s*(\d+(?:[.,]\d+)?)", plain)
+        if m:
+            import math as _m58
+            if abs(num(m.group(2)) - _m58.sqrt(num(m.group(1)))) > 0.06:
+                return True
+        # (sobre el texto crudo: NFKD convierte «²»/«³» en «2»/«3» y el patrón no vería nada)
+        m = re.search(r"(-?\d+(?:[.,]\d+)?)\s*([²³])\s*(?:=|es)\s*(-?\d+(?:[.,]\d+)?)", str(answer or "").lower())
+        if m:
+            expected = num(m.group(1)) ** (2 if m.group(2) == "²" else 3)
+            if abs(num(m.group(3)) - expected) > 0.011:
+                return True
+        m = re.search(r"(-?\d+)\s+(?:mod|modulo)\s+(-?\d+)\s*(?:=|es)\s*(-?\d+)", plain)
+        if m and int(m.group(2)) != 0:
+            if int(m.group(1)) % int(m.group(2)) != int(m.group(3)):
+                return True
         return False
+
+    @classmethod
+    def _spoken_number_claims_mismatch(cls, answer: str) -> bool:
+        """v58: «dos mas dos es cinco» (números hablados, 0–100) recomputado."""
+        plain = cls._strip_accents(str(answer or "").lower())
+        units = {"cero": 0, "uno": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5,
+                 "seis": 6, "siete": 7, "ocho": 8, "nueve": 9, "diez": 10, "once": 11,
+                 "doce": 12, "trece": 13, "catorce": 14, "quince": 15, "dieciseis": 16,
+                 "diecisiete": 17, "dieciocho": 18, "diecinueve": 19, "veinte": 20,
+                 "veintiuno": 21, "veintidos": 22, "veintitres": 23, "veinticuatro": 24,
+                 "veinticinco": 25, "veintiseis": 26, "veintisiete": 27, "veintiocho": 28,
+                 "veintinueve": 29, "treinta": 30, "cuarenta": 40, "cincuenta": 50,
+                 "sesenta": 60, "setenta": 70, "ochenta": 80, "noventa": 90, "cien": 100}
+
+        def word_num(fragment: str):
+            fragment = fragment.strip()
+            if fragment in units:
+                return float(units[fragment])
+            cm = re.fullmatch(r"(treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa) y (uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)", fragment)
+            if cm:
+                return float(units[cm.group(1)] + units[cm.group(2)])
+            return None
+
+        alt = "|".join(sorted(units, key=len, reverse=True))
+        compound = rf"(?:(?:treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa) y (?:uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)|{alt})"
+        m = re.search(rf"\b({compound}) (mas|menos|por|entre|dividido entre) ({compound}) es ({compound})\b", plain)
+        if not m:
+            return False
+        va = word_num(m.group(1))
+        vb = word_num(m.group(3))
+        vc = word_num(m.group(4))
+        if va is None or vb is None or vc is None:
+            return False
+        op = m.group(2)
+        if op == "mas":
+            expected = va + vb
+        elif op == "menos":
+            expected = va - vb
+        elif op == "por":
+            expected = va * vb
+        elif vb == 0:
+            return False
+        else:
+            expected = va / vb
+        return abs(vc - expected) > 0.011
 
     @staticmethod
     def _percentage_claims_mismatch(answer: str) -> bool:
         """Recomputa «X % de Y es Z»; True si alguna afirmación no cuadra (v46)."""
         pattern = re.compile(
-            r"(-?\d+(?:[.,]\d+)?)\s*%\s*(?:de|del)\s*(-?\d+(?:[.,]\d+)?)"
+            r"(-?\d+(?:[.,]\d+)?)\s*(?:%|por ciento)\s*(?:de|del)\s*(-?\d+(?:[.,]\d+)?)"
             r"\s*(?:es|son|=)\s*(-?\d+(?:[.,]\d+)?)")
         for pct, base, claimed in pattern.findall(answer):
             try:
@@ -185,7 +251,7 @@ class ResponseVerifier:
                 return True
         # v53: forma inversa («50 es el 25% de 200»); antes solo se auditaba «X% de Y es Z».
         reverse = re.compile(
-            r"(-?\d+(?:[.,]\d+)?)\s+(?:es|son)\s+el\s+(-?\d+(?:[.,]\d+)?)\s*%\s*(?:de|del)\s*(-?\d+(?:[.,]\d+)?)")
+            r"(-?\d+(?:[.,]\d+)?)\s+(?:es|son)\s+el\s+(-?\d+(?:[.,]\d+)?)\s*(?:%|por ciento)\s*(?:de|del)\s*(-?\d+(?:[.,]\d+)?)")
         for claimed, pct, base in reverse.findall(answer):
             try:
                 expected = float(pct.replace(",", ".")) / 100.0 * float(base.replace(",", "."))
@@ -193,6 +259,20 @@ class ResponseVerifier:
             except ValueError:
                 continue
             if abs(expected - claimed_value) > max(1e-9, abs(expected) * 0.005):
+                return True
+        # v58: «el 15% mas que 200 es …» / «el 10% menos que 50 es …» (también «por ciento»).
+        change = re.compile(
+            r"(-?\d+(?:[.,]\d+)?)\s*(?:%|por ciento)\s+(mas|más|menos)\s+que\s+(-?\d+(?:[.,]\d+)?)"
+            r"\s*(?:es|son|=)\s*(-?\d+(?:[.,]\d+)?)")
+        for pct, sign_word, base, claimed in change.findall(answer):
+            try:
+                pct_v = float(pct.replace(",", "."))
+                base_v = float(base.replace(",", "."))
+                claimed_v = float(claimed.replace(",", "."))
+            except ValueError:
+                continue
+            expected = base_v * (1 - pct_v / 100) if sign_word == "menos" else base_v * (1 + pct_v / 100)
+            if abs(expected - claimed_v) > max(1e-9, abs(expected) * 0.005):
                 return True
         return False
 
@@ -326,6 +406,11 @@ class ResponseVerifier:
         if self._word_math_claims_mismatch(answer):  # v57: palabras matemáticas
             checks.append("independent_word_math_recompute")
             independent_checks.append("word_math_recompute")
+            if "arithmetic_claim_mismatch" not in issues:
+                issues.append("arithmetic_claim_mismatch")
+        if self._spoken_number_claims_mismatch(answer):  # v58: números hablados
+            checks.append("independent_spoken_number_recompute")
+            independent_checks.append("spoken_number_recompute")
             if "arithmetic_claim_mismatch" not in issues:
                 issues.append("arithmetic_claim_mismatch")
         temporal = self._temporal_claims_mismatch(answer)  # v47

@@ -1039,3 +1039,15 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   doble/mitad/triple). Bolsillo: cancelar temporizador limpia el
   setTimeout real y «vacia el bolsillo». Suite **937 passed**
   (test_163); guia `docs/MEJORA_INTEGRAL_V57.md`. Assets ?v=57.
+- **v58 — arreglo del bug «entre» y lote exacto 4.** «100 entre 4 mas
+  5» respondia 5 porque entre se traducia a modulo %: ahora divide
+  (30) y el resto tiene familia propia («resto de 10 entre 3» = 1).
+  Imperativos suma/resta/multiplica, mcd/mcm, primo como «es 17 un
+  numero primo», aumentar/reducir en %, porcentaje inverso, valor
+  absoluto, perimetros de triangulo, «en N dias que fecha sera»,
+  extraer dominios («extrae el dominio de www.google.com») y «cuanto
+  queda para las HH:MM». Verificador: por ciento escrito, % mas/
+  menos que, raiz cubica, simbolo √, 2²/3³ (sobre texto crudo: NFKD
+  los descompone), mod y numeros hablados («dos mas dos es cinco»).
+  Suite **943 passed** (test_164); guia `docs/MEJORA_INTEGRAL_V58.md`.
+  Assets ?v=58.

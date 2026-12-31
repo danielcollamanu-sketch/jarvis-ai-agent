@@ -22,7 +22,7 @@ def test_offline_division_by_zero_is_explained_not_silent():
 def test_offline_word_operators():
     assert _off("10 modulo 3") == "10%3 = 1."
     assert _off("10 mod 3") == "10%3 = 1."
-    assert _off("resto de 10 entre 3") == "10%3 = 1."
+    assert _off("resto de 10 entre 3") == "El resto de dividir 10 entre 3 es 1."  # v58: formato resto (ya no depende de entre->%)
     assert _off("2 elevado a 10") == "2^10 = 1024."
     assert _off("3 a la potencia 3") == "3^3 = 27."
     assert _off("20 dividido entre 4") == "20÷4 = 5."

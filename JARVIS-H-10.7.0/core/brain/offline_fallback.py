@@ -113,6 +113,26 @@ def _try_arithmetic(normalized: str) -> str | None:
             return ("No se puede calcular el resto al dividir entre cero: "
                     "no existe un número que, multiplicado por 0, dé el dividendo.")
         return f"El resto de dividir {_format_number(_ra)} entre {_format_number(_rb)} es {_format_number(_ra % _rb)}."
+    # v58: «el resto de 10 entre 3» sin infinitivo (antes dependía de que «entre» fuera %).
+    resto2_m = re.fullmatch(r"(?:el )?resto de (-?\d+(?:[.,]\d+)?) entre (-?\d+(?:[.,]\d+)?)", text)
+    if resto2_m:
+        _ra = float(resto2_m.group(1).replace(",", "."))
+        _rb = float(resto2_m.group(2).replace(",", "."))
+        if _rb == 0:
+            return ("No se puede calcular el resto al dividir entre cero: "
+                    "no existe un número que, multiplicado por 0, dé el dividendo.")
+        return f"El resto de dividir {_format_number(_ra)} entre {_format_number(_rb)} es {_format_number(_ra % _rb)}."
+    # v58: imperativos «suma 12 y 18», «resta 50 menos 20», «multiplica 6 por 7»
+    # (sobre el texto sin transformar; «divide» lo cubre div_m tras los reemplazos).
+    imp_suma = re.fullmatch(r"(?:suma|sumar|anade|anadir) (-?\d+(?:[.,]\d+)?) (?:y|con) (-?\d+(?:[.,]\d+)?)", text)
+    imp_resta = re.fullmatch(r"(?:resta|restar) (-?\d+(?:[.,]\d+)?) (?:menos|y) (-?\d+(?:[.,]\d+)?)", text)
+    imp_mult = re.fullmatch(r"(?:multiplica|multiplicar) (-?\d+(?:[.,]\d+)?) (?:por|x) (-?\d+(?:[.,]\d+)?)", text)
+    for _imp, _sign in ((imp_suma, "+"), (imp_resta, "-"), (imp_mult, "×")):
+        if _imp:
+            _ia = float(_imp.group(1).replace(",", "."))
+            _ib = float(_imp.group(2).replace(",", "."))
+            _res = _ia + _ib if _sign == "+" else (_ia - _ib if _sign == "-" else _ia * _ib)
+            return f"{_format_number(_ia)} {_sign} {_format_number(_ib)} = {_format_number(_res)}."
     cero_word = bool(re.search(r"\b(entre|por) cero\b", text))  # v46: «entre cero» con palabras
     text = (text.replace("×", "*").replace("÷", "/").replace("^", "**")
             .replace(" x ", " * ").replace(" por ", " * ")
@@ -121,7 +141,7 @@ def _try_arithmetic(normalized: str) -> str | None:
             .replace(" modulo ", " % ").replace(" mod ", " % ")
             .replace(" elevado a ", " ** ").replace(" a la potencia de ", " ** ")
             .replace(" a la potencia ", " ** ")
-            .replace("resto de ", "").replace(" entre ", " % "))  # v46: operadores con palabras
+            .replace("resto de ", "").replace(" entre ", " / "))  # v46: operadores con palabras; v58: «entre» divide (el resto ya se resolvió arriba)
     # v46: fracciones y raíces expresadas con palabras.
     word = re.fullmatch(
         r"(la mitad|el doble|el triple|un tercio|la tercera parte|un cuarto|la cuarta parte)"
@@ -344,9 +364,9 @@ def _try_arithmetic(normalized: str) -> str | None:
     if neigh_m:
         _nv = int(neigh_m.group(2)) + (1 if neigh_m.group(1) == "siguiente" else -1)
         return f"El número {neigh_m.group(1)} a {neigh_m.group(2)} es {_nv}."
-    # v53: imperativo «divide 100 entre 4» (tras el reemplazo de operadores llega como «divide 100 % 4»;
-    # el infinitivo «dividir» queda para el resto-de-dividir de v46, que ya evalúa %).
-    div_m = re.fullmatch(r"(?:divide) (-?\d+(?:[.,]\d+)?) % (-?\d+(?:[.,]\d+)?)", text)
+    # v53: imperativo «divide 100 entre 4» (v58: «entre» ya llega como «/», no como «%» — se
+    # aceptan ambos; el infinitivo «dividir» queda para el resto-de-dividir, que ya evaluó %).
+    div_m = re.fullmatch(r"(?:divide) (-?\d+(?:[.,]\d+)?) (?:%|/) (-?\d+(?:[.,]\d+)?)", text)
     if div_m:
         _da = float(div_m.group(1).replace(",", "."))
         _db = float(div_m.group(2).replace(",", "."))
@@ -636,6 +656,13 @@ def _try_percent(text: str) -> str | None:
         if whole:
             return f"{_format_number(part)} es el {_fmt_pct(part / whole * 100)}% de {_format_number(whole)}."
         return None
+    # v58: forma inversa («50 de 200 es que porcentaje»); la directa ya estaba arriba.
+    match = re.search(_NUM + r"\s+(?:de|del)\s+" + _NUM + r"\s+es\s+(?:que|cuanto)\s+(?:porcentaje|por ciento|%)", text)
+    if match:
+        part, whole = _num_value(match.group(1)), _num_value(match.group(2))
+        if whole:
+            return f"{_format_number(part)} es el {_fmt_pct(part / whole * 100)}% de {_format_number(whole)}."
+        return None
     # v53: dos porcentajes encadenados («el 10% de 50 mas el 10% de 50» = 10; sin esto, el patrón
     # «50 mas el 10%» respondía 55 ignorando la primera cláusula).
     match = re.search(_NUM + r"\s*(?:%|por ciento)\s+(?:de|del)\s+" + _NUM + r"\s+(mas|menos)\s+(?:el\s+)?" + _NUM + r"\s*(?:%|por ciento)\s+(?:de|del)\s+" + _NUM + r"\b", text)
@@ -856,6 +883,13 @@ def _try_geometry(text: str) -> str | None:
     m = re.search(r"(?:area|superficie) (?:de|del) (?:un )?triangulo equilatero(?: de| con) lado " + n, text)
     if m and (v := num(m.group(1))) is not None:
         return sentence(f"El área del triángulo equilátero de lado {_format_number(v)}", math.sqrt(3) / 4 * v * v)
+    # v58: perímetros de triángulo (equilátero y tres lados cualesquiera, sin trigonometría falsa).
+    m = re.search(r"perimetro (?:de|del) (?:un )?triangulo equilatero(?: de| con) lado " + n, text)
+    if m and (v := num(m.group(1))) is not None:
+        return sentence(f"El perímetro del triángulo equilátero de lado {_format_number(v)}", 3 * v)
+    m = re.search(r"perimetro (?:de|del) (?:un )?triangulo(?: de| con) lados? " + n + r"(?:\s*,\s*|\s+y\s+)" + n + r"(?:\s*,\s*|\s+y\s+)" + n, text)
+    if m and (a := num(m.group(1))) is not None and (b := num(m.group(2))) is not None and (c := num(m.group(3))) is not None:
+        return sentence(f"El perímetro del triángulo de lados {_format_number(a)}, {_format_number(b)} y {_format_number(c)}", a + b + c)
     return None
 
 
@@ -967,7 +1001,9 @@ def _factorize_text(n: int) -> str:
 
 def _try_primes_factor(text: str) -> str | None:
     # v54: comprobacion de primos y factorización prima (limite honesto).
-    m = (re.search(r"\bes primo (?:el )?(\d{1,12})\b", text)
+    m = (re.search(r"\bes (?:el |un )?(?:numero )?primo (?:el )?(\d{1,12})\b", text)
+         or re.search(r"\bes (?:el |un )?(\d{1,12}) (?:un )?numero primo\b", text)
+         or re.search(r"\b(\d{1,12}) es (?:un )?numero primo\b", text)
          or re.search(r"\b(\d{1,12}) es primo\b", text))
     if m:
         n = int(m.group(1))
@@ -1128,11 +1164,16 @@ def _try_encoding(text: str, raw: str = "") -> str | None:
 
 def _try_date_offset(text: str, now: datetime) -> str | None:
     # v55: fechas relativas (dentro de N dias / suma N dias a hoy / hace N dias).
+    # v58: también «en N dias que fecha sera» y «que fecha sera en N dias» (días y semanas).
     from datetime import timedelta as _td
-    future = (re.search(r"(?:que fecha (?:sera|es)|que dia sera) dentro de (\d+) dias", text)
+    future = (re.search(r"(?:que fecha (?:sera|es)|que dia sera) (?:dentro de|en) (\d+) (dias|semanas)", text)
+              or re.search(r"\ben (\d+) (dias|semanas) que (?:fecha|dia) (?:sera|es)", text)
               or re.fullmatch(r"suma (\d+) dias(?: a hoy| a la fecha actual)?", text))
     if future:
-        return f"Será el {_date_phrase(now + _td(days=int(future.group(1))))}."
+        amount = int(future.group(1))
+        unit = future.group(2) if future.lastindex and future.lastindex >= 2 else "dias"
+        offset = amount * (7 if unit == "semanas" else 1)
+        return f"Será el {_date_phrase(now + _td(days=offset))}."
     past = (re.search(r"que fecha era hace (\d+) dias", text)
             or re.fullmatch(r"hace (\d+) dias que fecha era", text))
     if past:
@@ -1146,7 +1187,7 @@ def _try_extract(text: str, raw: str = "") -> str | None:
     if m:
         count = sum(1 for ch in m.group(1) if ch in "aeiou")
         return f"«{m.group(1)}» tiene {count} vocal(es)."
-    m = re.search(r"(?i)extrae (?:los |las )?(numeros|correos(?: electronicos)?|urls?) (?:de|en) (.+)$", raw or "", re.S)
+    m = re.search(r"(?i)extrae (?:los |las |el |la )?(numeros|correos(?: electronicos)?|urls?|dominios?) (?:de|en) (.+)$", raw or "", re.S)
     if not m:
         return None
     kind = m.group(1).lower()
@@ -1157,6 +1198,18 @@ def _try_extract(text: str, raw: str = "") -> str | None:
     elif kind.startswith("correo"):
         found = re.findall(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+", payload)
         label = "Correos encontrados"
+    elif kind.startswith("dominio"):
+        # v58: dominios pelados (host con TLD alfabético), sin esquema ni ruta.
+        found = []
+        for cand in re.findall(r"https?://[^\s\"']+|www\.[^\s\"']+|[\w\-]+(?:\.[\w\-]+)+", payload):
+            host = re.sub(r"(?i)^https?://", "", cand).split("/")[0].split("?")[0].split("#")[0]
+            host = re.sub(r":\d+$", "", host)
+            if host.lower().startswith("www."):
+                host = host[4:]
+            tld = host.rsplit(".", 1)[-1] if "." in host else ""
+            if host.count(".") >= 1 and tld.isalpha() and len(tld) >= 2 and host not in found:
+                found.append(host)
+        label = "Dominios encontrados"
     else:
         found = re.findall(r"https?://[^\s]+|www\.[^\s]+", payload)
         label = "URLs encontradas"
@@ -1264,8 +1317,9 @@ def _try_polygon_sides(text: str) -> str | None:
 
 def _try_clock_countdown(text: str, now: datetime) -> str | None:
     # v57: «cuanto falta para las 18:00» (hoy o manana, sin secuestrar el reloj).
+    # v58: también «cuanto queda para las 18:00».
     from datetime import timedelta as _td
-    m = re.search(r"cuanto falta para las (\d{1,2}):(\d{2})", text)
+    m = re.search(r"(?:cuanto|que) (?:falta|queda) para las (\d{1,2}):(\d{2})", text)
     if not m:
         return None
     hh, mm = int(m.group(1)), int(m.group(2))
@@ -1284,6 +1338,49 @@ def _try_clock_countdown(text: str, now: datetime) -> str | None:
     if minutes:
         parts.append(f"{minutes} minuto(s)")
     return f"Faltan {' y '.join(parts)} para las {hh:02d}:{mm:02d}."
+
+
+def _try_gcd_lcm(text: str) -> str | None:
+    # v58: máximo común divisor y mínimo común múltiplo («saca el mcd de 12 y 18»).
+    m = re.search(r"\b(?:mcd|maximo comun divisor)\b[^.\d]*?(\d+)\s*(?:y|,|e|entre)\s*(\d+)", text)
+    if m:
+        a, b = int(m.group(1)), int(m.group(2))
+        if a == 0 and b == 0:
+            return "El máximo común divisor de 0 y 0 no está definido."
+        return f"El máximo común divisor de {a} y {b} es {math.gcd(a, b)}."
+    m = re.search(r"\b(?:mcm|minimo comun multiplo)\b[^.\d]*?(\d+)\s*(?:y|,|e|entre)\s*(\d+)", text)
+    if m:
+        a, b = int(m.group(1)), int(m.group(2))
+        if a == 0 or b == 0:
+            return f"El mínimo común múltiplo de {a} y {b} es 0."
+        return f"El mínimo común múltiplo de {a} y {b} es {a * b // math.gcd(a, b)}."
+    return None
+
+
+def _try_percent_change(text: str) -> str | None:
+    # v58: «aumenta 200 en un 15 por ciento» / «reduce 50 en un 10%».
+    m = re.search(r"\b(aumenta|incrementa|sube|reduce|disminuye|baja)\s+(\d+(?:[.,]\d+)?)\s+(?:en\s+)?(?:un\s+|el\s+)?(\d+(?:[.,]\d+)?)\s*(?:%|por ciento)\b", text)
+    if not m:
+        return None
+    base = float(m.group(2).replace(",", "."))
+    pct = float(m.group(3).replace(",", "."))
+    if m.group(1) in ("aumenta", "incrementa", "sube"):
+        result = base * (1 + pct / 100)
+        return f"{_format_number(base)} aumentado en un {_format_number(pct)}% es {_format_number(result)}."
+    result = base * (1 - pct / 100)
+    return f"{_format_number(base)} reducido en un {_format_number(pct)}% es {_format_number(result)}."
+
+
+def _try_abs_value(text: str) -> str | None:
+    # v58: «valor absoluto de menos 5» / «valor absoluto de -5».
+    m = (re.search(r"valor absoluto de (menos\s+|-)?(\d+(?:[.,]\d+)?)", text)
+         or re.search(r"\babs de (menos\s+|-)?(\d+(?:[.,]\d+)?)", text))
+    if not m:
+        return None
+    value = float(m.group(2).replace(",", "."))
+    if m.group(1):
+        value = -value
+    return f"El valor absoluto de {_format_number(value)} es {_format_number(abs(value))}."
 
 
 def _try_weekday(text: str, now: datetime) -> str | None:
@@ -1526,7 +1623,9 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
                    or _try_hash_password(text, raw)  # v55 lote 2
                    or _try_reparte(text) or _try_geometry_more(text)
                    or _try_year_parts(text) or _try_discount_price(text)
-                   or _try_polygon_sides(text) or _try_clock_countdown(text, now))  # v57 lote 3  # v54: familias exactas del estudio
+                   or _try_polygon_sides(text) or _try_clock_countdown(text, now)  # v57 lote 3
+                   or _try_gcd_lcm(text) or _try_percent_change(text)
+                   or _try_abs_value(text))  # v58 lote 4  # v54: familias exactas del estudio
     if studio_math:
         return studio_math
 

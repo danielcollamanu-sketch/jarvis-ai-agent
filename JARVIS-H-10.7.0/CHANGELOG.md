@@ -1,6 +1,6 @@
 # Changelog — JARVIS-H 10.7.0
 
-## Actualizaciones posteriores a la 10.7.0 (v39 → v57)
+## Actualizaciones posteriores a la 10.7.0 (v39 → v58)
 
 El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
 
@@ -94,6 +94,14 @@ El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
   cuadrada, potencias, «1/2 de…», doble/mitad/triple) recomputadas;
   bolsillo con cancelar que limpia el temporizador real y vaciado
   completo. Suite: **937 passed** (`test_163`).
+- **v58**: arreglo del bug «entre» (respondía módulo: «100 entre 4
+  más 5» daba 5; ahora divide: 30) con familia propia de resto;
+  imperativos suma/resta/multiplica, mcd/mcm, primo en más frases,
+  aumentar/reducir en %, porcentaje inverso, valor absoluto,
+  perímetros de triángulo, «en N días» para fechas, dominios
+  extraíbles y «cuánto queda para las…». Verificador: «por ciento»
+  escrito, «% más/menos que», raíz cúbica, «√», «²/³», «mod» y
+  números hablados. Suite: **943 passed** (`test_164`).
 
 Validación vigente: `VALIDATION.txt` (suite completa en verde).
 
