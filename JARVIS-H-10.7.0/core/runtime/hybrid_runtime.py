@@ -330,27 +330,49 @@ class _Transaction:
 
 
 class JobWorker:
-    """Worker de un hilo; no reintenta tareas y respeta parada y cancelación."""
+    """Pool de workers (v62: `workers` hilos, 1..8); no reintenta tareas.
+
+    El claim de jobs es transaccional (BEGIN IMMEDIATE + UPDATE con
+    rowcount), así que varios hilos pueden reclamar trabajos distintos
+    en paralelo sin duplicar ejecuciones. Con el valor histórico de 1
+    el comportamiento es idéntico al anterior.
+    """
 
     def __init__(self, queue: PersistentJobQueue,
                  skill_runner: Callable[[str, dict[str, Any]], dict[str, Any]],
-                 emergency_stopped: Callable[[], bool], poll_seconds: float = 0.5) -> None:
+                 emergency_stopped: Callable[[], bool], poll_seconds: float = 0.5,
+                 workers: int = 1) -> None:
         self.queue, self.skill_runner = queue, skill_runner
         self.emergency_stopped = emergency_stopped
         self.poll_seconds = max(0.1, min(float(poll_seconds), 5.0))
+        try:
+            self.workers = max(1, min(int(workers), 8))
+        except (TypeError, ValueError):
+            self.workers = 1
         self._stop, self._wake = threading.Event(), threading.Event()
-        self._thread: threading.Thread | None = None
+        self._threads: list[threading.Thread] = []
+        self._thread: threading.Thread | None = None  # compat: primer hilo
 
     @property
     def alive(self) -> bool:
-        return bool(self._thread and self._thread.is_alive())
+        return any(thread.is_alive() for thread in self._threads)
+
+    @property
+    def worker_count(self) -> int:
+        return len(self._threads)
 
     def start(self) -> None:
         if self.alive:
             return
         self._stop.clear()
-        self._thread = threading.Thread(target=self._run, name="jarvis-job-worker", daemon=False)
-        self._thread.start()
+        self._threads = [
+            threading.Thread(target=self._run, name=f"jarvis-job-worker-{index + 1}",
+                             daemon=False)
+            for index in range(self.workers)
+        ]
+        self._thread = self._threads[0] if self._threads else None
+        for thread in self._threads:
+            thread.start()
 
     def notify(self) -> None:
         self._wake.set()
@@ -358,8 +380,13 @@ class JobWorker:
     def stop(self, timeout: float = 10.0) -> bool:
         self._stop.set()
         self._wake.set()
-        if self._thread and self._thread.is_alive():
-            self._thread.join(max(0.1, min(float(timeout), 30.0)))
+        budget = max(0.1, min(float(timeout), 30.0))
+        deadline = time.monotonic() + budget
+        for thread in self._threads:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            thread.join(remaining)
         return not self.alive
 
     def _run(self) -> None:

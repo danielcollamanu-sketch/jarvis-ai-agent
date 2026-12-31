@@ -1,0 +1,199 @@
+"""API pública versionada de JARVIS-H (`/api/v1`) — v62.
+
+Superficie propia para clientes externos: chat del agente, capacidades,
+salud y trabajos pesados asíncronos (cola de jobs con pool de workers).
+
+Autenticación: claves dedicadas en cabecera `X-API-Key` (o
+`Authorization: Bearer <clave>`), configuradas con JARVIS_API_KEYS y
+verificadas en ApiTokenMiddleware solo para /api/v1/*. Sin claves
+configuradas, /api/v1 sigue el comportamiento local histórico (abierta
+en loopback) o el del token maestro JARVIS_API_TOKEN si está activo.
+El token maestro también se acepta como clave equivalente en v1.
+
+Las mutaciones v1 no usan `require_csrf`: la credencial viaja en
+cabecera y no es un secreto ambiental del navegador, así que el vector
+CSRF no aplica; a cambio, con claves configuradas se exigen siempre.
+La API de sesión web (/api/*) conserva token + CSRF intactos.
+"""
+from __future__ import annotations
+
+import hashlib
+import inspect
+import time
+import uuid
+from typing import Any, Literal
+
+from fastapi import APIRouter, HTTPException, Request
+from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
+
+from core.brain.tools import SAFE_AGENT_SKILLS
+from core.runtime.hybrid_runtime import JobError
+from core.settings import PROJECT_ROOT
+
+APP_VERSION = (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip() or "unknown"
+
+router = APIRouter(prefix="/api/v1", tags=["API pública v1"])
+
+_limiter = None
+
+
+def _v1_limiter():
+    """Rate limiter por clave (huella, nunca la clave en claro)."""
+    global _limiter
+    if _limiter is None:
+        from backend.main import SessionRateLimiter
+
+        _limiter = SessionRateLimiter(max_per_minute=60, max_sessions=512)
+    return _limiter
+
+
+def _runtime(request: Request):
+    runtime = getattr(request.app.state, "runtime", None)
+    if runtime is None:
+        raise HTTPException(status_code=503, detail="El núcleo todavía está iniciándose.")
+    return runtime
+
+
+def _key_fingerprint(request: Request) -> str:
+    raw = request.headers.get("x-api-key", "").strip()
+    if not raw:
+        auth = request.headers.get("authorization", "")
+        if auth.lower().startswith("bearer "):
+            raw = auth[7:].strip()
+    if raw:
+        return "key:" + hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+    return "ip:" + (request.client.host if request.client else "unknown")
+
+
+class ChatV1Request(BaseModel):
+    message: str = Field(min_length=1, max_length=12000)
+    session_id: str | None = Field(default=None, max_length=128)
+    profile_id: str = Field(default="default", min_length=1, max_length=80)
+    task_type: Literal["conversation", "quick", "classification", "summary",
+                       "technical", "coding", "reasoning", "planning", "creative"] = "conversation"
+    model: str | None = Field(default=None, max_length=120)
+    thinking_mode: Literal["auto", "fast", "deep"] = "auto"
+    response_style: Literal["adaptive", "executive", "scholarly", "creative"] = "adaptive"
+    initiative_level: Literal["balanced", "proactive", "bold"] = "proactive"
+
+
+class JobV1Request(BaseModel):
+    skill_id: str = Field(min_length=1, max_length=120)
+    arguments: dict[str, Any] = Field(default_factory=dict)
+
+
+@router.get("/health")
+async def v1_health(request: Request):
+    runtime = _runtime(request)
+    started = getattr(runtime, "started_at", None)
+    return {
+        "status": "ok",
+        "api_version": "v1",
+        "app_version": APP_VERSION,
+        "uptime_seconds": int(time.time() - started) if started else None,
+        "jobs": {
+            "workers": runtime.job_worker.workers,
+            "worker_alive": runtime.job_worker.alive,
+        },
+    }
+
+
+@router.get("/capabilities")
+async def v1_capabilities(request: Request):
+    runtime = _runtime(request)
+    skills = await run_in_threadpool(runtime.skills.list_skills)
+    ids = [str(item.get("id", "")) for item in skills]
+    safe = sum(1 for item_id in ids if item_id in SAFE_AGENT_SKILLS)
+    categories: dict[str, int] = {}
+    for item in skills:
+        name = str(item.get("category") or "otros")
+        categories[name] = categories.get(name, 0) + 1
+    queued = await run_in_threadpool(runtime.job_queue.list, "queued", 1000)
+    running = await run_in_threadpool(runtime.job_queue.list, "running", 1000)
+    return {
+        "api_version": "v1",
+        "app_version": APP_VERSION,
+        "skills_total": len(ids),
+        "skills_safe": safe,
+        "skills_excluded": len(ids) - safe,
+        "categories": dict(sorted(categories.items())),
+        "jobs": {
+            "workers": runtime.job_worker.workers,
+            "worker_alive": runtime.job_worker.alive,
+            "queued": len(queued),
+            "running": len(running),
+        },
+    }
+
+
+@router.post("/chat")
+async def v1_chat(req: ChatV1Request, request: Request):
+    runtime = _runtime(request)
+    _v1_limiter().check(_key_fingerprint(request))
+    if not await run_in_threadpool(runtime.profiles.exists, req.profile_id):
+        raise HTTPException(status_code=404, detail="Perfil no encontrado.")
+    session_id = req.session_id or f"api-v1-{uuid.uuid4().hex[:12]}"
+    memory_saved = None
+    try:
+        memory_saved = await run_in_threadpool(
+            runtime.memory.remember_explicit_message, req.message)
+    except ValueError:
+        memory_saved = None
+    respond = runtime.agent.respond
+    try:
+        respond_parameters = inspect.signature(respond).parameters
+    except (TypeError, ValueError):
+        respond_parameters = {}
+    respond_kwargs = {}
+    for key, value in (("thinking_mode", req.thinking_mode),
+                       ("response_style", req.response_style),
+                       ("initiative_level", req.initiative_level)):
+        if key in respond_parameters:
+            respond_kwargs[key] = value
+    try:
+        reply = await run_in_threadpool(
+            respond, req.message, session_id, req.task_type, req.model,
+            memory_saved, req.profile_id, **respond_kwargs)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {
+        "response": reply.response,
+        "session_id": session_id,
+        "memory_used": reply.memory_used,
+        "memory_saved": bool(memory_saved),
+        "duration_ms": reply.duration_ms,
+        "api_version": "v1",
+    }
+
+
+@router.post("/jobs", status_code=202)
+async def v1_enqueue_job(req: JobV1Request, request: Request):
+    from backend.main import SkillError  # import perezoso: evita el ciclo
+
+    runtime = _runtime(request)
+    _v1_limiter().check(_key_fingerprint(request))
+    try:
+        job = runtime.job_queue.enqueue(req.skill_id, req.arguments)
+        runtime.job_worker.notify()
+        return {
+            "job": job,
+            "worker_alive": runtime.job_worker.alive,
+            "workers": runtime.job_worker.workers,
+            "api_version": "v1",
+        }
+    except (JobError, SkillError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/jobs/{job_id}")
+async def v1_get_job(job_id: str, request: Request):
+    runtime = _runtime(request)
+    try:
+        return {
+            "job": runtime.job_queue.get(job_id),
+            "events": runtime.job_queue.events(job_id),
+            "api_version": "v1",
+        }
+    except JobError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc

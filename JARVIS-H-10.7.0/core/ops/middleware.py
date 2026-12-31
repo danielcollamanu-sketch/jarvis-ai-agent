@@ -36,6 +36,34 @@ def configured_api_token(environ: Any = None) -> str:
     return str(env.get("JARVIS_API_TOKEN", "") or "").strip()
 
 
+def configured_api_keys(environ: Any = None) -> list[str]:
+    """Claves dedicadas de la API pública v1: JARVIS_API_KEYS (por comas).
+
+    Se leen en cada petición (rotación sin reiniciar el servidor) y las
+    claves nunca se escriben en logs.
+    """
+    import os
+    env = os.environ if environ is None else environ
+    seen: list[str] = []
+    for part in str(env.get("JARVIS_API_KEYS", "") or "").split(","):
+        key = part.strip()
+        if key and key not in seen:
+            seen.append(key)
+    return seen
+
+
+async def _send_json(send: Any, status: int, body: bytes) -> None:
+    await send({
+        "type": "http.response.start",
+        "status": status,
+        "headers": [
+            (b"content-type", b"application/json"),
+            (b"content-length", str(len(body)).encode("ascii")),
+        ],
+    })
+    await send({"type": "http.response.body", "body": body})
+
+
 def _header(scope: dict[str, Any], name: bytes) -> str:
     for key, value in scope.get("headers", []) or []:
         if key.lower() == name:
@@ -93,10 +121,37 @@ class ApiTokenMiddleware:
         self.token = token or ""
 
     async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
-        if scope.get("type") != "http" or not self.token:
+        if scope.get("type") != "http":
             await self.app(scope, receive, send)
             return
         path = str(scope.get("path", ""))
+        # v62: la API pública /api/v1 se protege con claves dedicadas
+        # (X-API-Key o Authorization: Bearer) cuando JARVIS_API_KEYS está
+        # configurado; el token maestro sigue valiendo como equivalente.
+        # Sin claves, /api/v1 cae en la lógica histórica (abierta en
+        # local o protegida por JARVIS_API_TOKEN).
+        if path.startswith("/api/v1/"):
+            keys = configured_api_keys()
+            if keys:
+                provided_key = _header(scope, b"x-api-key").strip()
+                if not provided_key:
+                    auth = _header(scope, b"authorization").strip()
+                    if auth.lower().startswith("bearer "):
+                        provided_key = auth[7:].strip()
+                if provided_key and any(
+                        hmac.compare_digest(provided_key, key) for key in keys):
+                    await self.app(scope, receive, send)
+                    return
+                if self.token and hmac.compare_digest(
+                        _header(scope, b"x-jarvis-api-token").strip(), self.token):
+                    await self.app(scope, receive, send)
+                    return
+                await _send_json(send, 401,
+                                 b'{"detail":"Clave de API invalida o ausente (X-API-Key)."}')
+                return
+        if not self.token:
+            await self.app(scope, receive, send)
+            return
         if not path.startswith("/api/") or path in _PUBLIC_API_PATHS:
             await self.app(scope, receive, send)
             return
@@ -104,13 +159,4 @@ class ApiTokenMiddleware:
         if provided and hmac.compare_digest(provided, self.token):
             await self.app(scope, receive, send)
             return
-        body = b'{"detail":"Token de API invalido o ausente."}'
-        await send({
-            "type": "http.response.start",
-            "status": 401,
-            "headers": [
-                (b"content-type", b"application/json"),
-                (b"content-length", str(len(body)).encode("ascii")),
-            ],
-        })
-        await send({"type": "http.response.body", "body": body})
+        await _send_json(send, 401, b'{"detail":"Token de API invalido o ausente."}')

@@ -1,6 +1,6 @@
 # Changelog — JARVIS-H 10.7.0
 
-## Actualizaciones posteriores a la 10.7.0 (v39 → v61)
+## Actualizaciones posteriores a la 10.7.0 (v39 → v62)
 
 El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
 
@@ -143,6 +143,17 @@ El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
   cerebro desambigua «1010 en decimal» (ambas lecturas) y convierte
   «255 en decimal» a binario.
   Suite: **973 passed** (`test_167`, `test_168`, `test_169`).
+- **v62 (eficiente)**: la IA estrena **API pública propia** `/api/v1`
+  con claves dedicadas (`X-API-Key`/`Bearer`, `JARVIS_API_KEYS` leídas
+  por petición —rotación sin reinicio; el token maestro también vale—):
+  `GET /health`, `GET /capabilities` (238/236 y categorías),
+  `POST /chat` y jobs asíncronos (`POST /jobs` 202 + `GET /jobs/{id}`),
+  con rate limit por clave (huella SHA-256) y tags OpenAPI. Y las
+  **tareas pesadas** ganan un pool de workers configurable
+  (`JARVIS_JOB_WORKERS`, 1..8, defecto 1) sobre el claim transaccional
+  de la cola: varios jobs en paralelo sin duplicar ejecuciones. La API
+  de sesión web conserva token + CSRF intactos.
+  Suite: **978 passed** (`test_170`).
 
 Validación vigente: `VALIDATION.txt` (suite completa en verde).
 

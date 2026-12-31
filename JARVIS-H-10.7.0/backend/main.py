@@ -33,6 +33,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from core.settings import APP_EDITION, environment_name, get_config, PROJECT_ROOT
 from core.ops.logging_config import configure_logging, log_settings_from_env
 from core.ops.middleware import ApiTokenMiddleware, RequestIdMiddleware, configured_api_token
+from backend.api_v1 import router as api_v1_router  # v62: API pública /api/v1
 from core.brain.llm_manager import LLMManager
 from core.brain.agent import PersonalAgent
 from core.brain import agent_method
@@ -90,6 +91,14 @@ configure_logging(
     backups=_log_settings["backups"],
 )
 logger = logging.getLogger("jarvis.backend")
+
+
+def _job_workers_from_env() -> int:
+    """v62: hilos del pool de jobs (JARVIS_JOB_WORKERS, 1..8; defecto 1)."""
+    try:
+        return max(1, min(int(os.environ.get("JARVIS_JOB_WORKERS", "1") or "1"), 8))
+    except ValueError:
+        return 1
 
 
 class Runtime:
@@ -159,6 +168,7 @@ class Runtime:
             self.job_queue,
             skill_runner=lambda skill_id, arguments: self.skills.run(skill_id, arguments),
             emergency_stopped=self.actions.is_emergency_stopped,
+            workers=_job_workers_from_env(),
         )
         self.job_worker.start()
         self.notifications = NotificationCenter(PROJECT_ROOT / self.config.get("notifications", {}).get("db_path", "data/notifications.db"))
@@ -891,8 +901,16 @@ _DOCS_ENABLED = not _IS_PRODUCTION or os.environ.get("JARVIS_ENABLE_DOCS") == "1
 app = FastAPI(
     title="JARVIS-H",
     description="Agente IA local de un solo usuario (edición producción): "
-                "conversación, 186 herramientas locales y memoria propia.",
+                "conversación, 238 herramientas locales y memoria propia.",
     version=APP_VERSION,
+    openapi_tags=[
+        {"name": "API pública v1",
+         "description": "API propia versionada con claves dedicadas X-API-Key "
+                              "(JARVIS_API_KEYS): chat, capacidades, salud y trabajos "
+                              "pesados asíncronos con pool de workers."},
+        {"name": "Sesión web",
+         "description": "API interna de la interfaz (token X-Jarvis-Api-Token + CSRF)."},
+    ],
     lifespan=lifespan,
     docs_url="/docs" if _DOCS_ENABLED else None,
     redoc_url="/redoc" if _DOCS_ENABLED else None,
@@ -927,6 +945,7 @@ app.add_middleware(SecurityHeadersMiddleware)
 # peticiones con log de acceso sin cuerpos (RequestId queda el más externo).
 app.add_middleware(ApiTokenMiddleware, token=configured_api_token())
 app.add_middleware(RequestIdMiddleware)
+app.include_router(api_v1_router)  # v62: claves X-API-Key (ver backend/api_v1.py)
 
 
 @app.get("/api/system/capabilities")

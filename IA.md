@@ -1099,3 +1099,17 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   gana vena arrogante teatral acotada. DOM 500 ids, assets ?v=61.
   Suite **973 passed** (test_167, test_168, test_169); guia
   `docs/MEJORA_INTEGRAL_V61.md`.
+- **v62 — API propia /api/v1 y tareas pesadas en paralelo.**
+  El usuario pidio que la IA tenga su api propia (con claves) y sea
+  mas eficiente en tareas pesadas y complejas. Nueva superficie
+  versionada en `backend/api_v1.py`: salud, capacidades (238/236),
+  chat y jobs asincronos 202/polling, con claves dedicadas
+  X-API-Key/Bearer (`JARVIS_API_KEYS`, leidas por peticion: rotacion
+  sin reinicio; el token maestro tambien vale) verificadas en
+  ApiTokenMiddleware solo para /api/v1/*, rate limit por clave
+  (huella SHA-256) y tags OpenAPI. El JobWorker pasa a pool
+  configurable (`JARVIS_JOB_WORKERS` 1..8, defecto 1) sobre el claim
+  transaccional: trabajos pesados en paralelo sin ejecuciones
+  duplicadas. La API de sesion web conserva token + CSRF intactos.
+  DOM 500 ids, assets ?v=61 (sin cambios de frontend). Suite
+  **978 passed** (test_170); guia `docs/MEJORA_INTEGRAL_V62.md`.
