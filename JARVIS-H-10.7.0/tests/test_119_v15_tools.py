@@ -22,7 +22,7 @@ def _run(registry, skill_id, args):
 def test_v15_skills_registered_safe_and_hints_run() -> None:
     registry = SkillRegistry()
     by_id = {s["id"]: s for s in registry.list_skills()}
-    assert len(by_id) == 238
+    assert len(by_id) == 252
     for skill_id in V15_IDS:
         assert skill_id in by_id and skill_id in SAFE_AGENT_SKILLS
         result = _run(registry, skill_id, json.loads(by_id[skill_id]["input_hint"]))

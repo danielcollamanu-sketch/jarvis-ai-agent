@@ -15,6 +15,7 @@ local de un solo usuario (loopback + host confiable + CSRF) no cambia.
 """
 from __future__ import annotations
 
+import hashlib
 import hmac
 import logging
 import re
@@ -146,6 +147,9 @@ class ApiTokenMiddleware:
                         _header(scope, b"x-jarvis-api-token").strip(), self.token):
                     await self.app(scope, receive, send)
                     return
+                _fp = (hashlib.sha256(provided_key.encode("utf-8")).hexdigest()[:12]
+                       if provided_key else "sin-clave")
+                logger.warning("API v1: acceso rechazado path=%s fingerprint=%s", path, _fp)
                 await _send_json(send, 401,
                                  b'{"detail":"Clave de API invalida o ausente (X-API-Key)."}')
                 return

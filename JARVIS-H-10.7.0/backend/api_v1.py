@@ -18,18 +18,20 @@ La API de sesión web (/api/*) conserva token + CSRF intactos.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import inspect
 import time
 import uuid
 from typing import Any, Literal
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from core.brain.tools import SAFE_AGENT_SKILLS
 from core.runtime.hybrid_runtime import JobError
 from core.settings import PROJECT_ROOT
+from core.ops.middleware import configured_api_keys, configured_api_token
 
 APP_VERSION = (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip() or "unknown"
 
@@ -66,6 +68,41 @@ def _key_fingerprint(request: Request) -> str:
     return "ip:" + (request.client.host if request.client else "unknown")
 
 
+def _llm_health(runtime) -> dict:
+    manager = getattr(runtime, "llm", None)
+    provider_health = getattr(manager, "provider_health", None)
+    if callable(provider_health):
+        try:
+            return provider_health()
+        except Exception:
+            pass
+    return {"status": getattr(manager, "last_health_status", "unknown")}
+
+
+def _check_rate(request: Request) -> None:
+    """Rate limit v63: 429 con Retry-After y cabeceras X-RateLimit-*."""
+    key = _key_fingerprint(request)
+    try:
+        _v1_limiter().check(key)
+    except HTTPException as exc:
+        if exc.status_code == 429:
+            limit, _remaining, reset = _v1_limiter().status(key)
+            exc.headers = {
+                **(exc.headers or {}),
+                "Retry-After": str(max(1, int(reset))),
+                "X-RateLimit-Limit": str(limit),
+                "X-RateLimit-Remaining": "0",
+            }
+        raise
+
+
+def _apply_rate_headers(response: Response, request: Request) -> None:
+    limit, remaining, reset = _v1_limiter().status(_key_fingerprint(request))
+    response.headers["X-RateLimit-Limit"] = str(limit)
+    response.headers["X-RateLimit-Remaining"] = str(remaining)
+    response.headers["X-RateLimit-Reset"] = str(int(reset))
+
+
 class ChatV1Request(BaseModel):
     message: str = Field(min_length=1, max_length=12000)
     session_id: str | None = Field(default=None, max_length=128)
@@ -92,6 +129,7 @@ async def v1_health(request: Request):
         "api_version": "v1",
         "app_version": APP_VERSION,
         "uptime_seconds": int(time.time() - started) if started else None,
+        "llm": _llm_health(runtime),
         "jobs": {
             "workers": runtime.job_worker.workers,
             "worker_alive": runtime.job_worker.alive,
@@ -124,13 +162,19 @@ async def v1_capabilities(request: Request):
             "queued": len(queued),
             "running": len(running),
         },
+        "options": {
+            "job_workers": {"current": runtime.job_worker.workers, "min": 1, "max": 8,
+                            "env": "JARVIS_JOB_WORKERS"},
+            "rate_limit_per_minute": 60,
+            "api_keys_configured": bool(configured_api_keys()),
+        },
     }
 
 
 @router.post("/chat")
-async def v1_chat(req: ChatV1Request, request: Request):
+async def v1_chat(req: ChatV1Request, request: Request, response: Response):
     runtime = _runtime(request)
-    _v1_limiter().check(_key_fingerprint(request))
+    _check_rate(request)
     if not await run_in_threadpool(runtime.profiles.exists, req.profile_id):
         raise HTTPException(status_code=404, detail="Perfil no encontrado.")
     session_id = req.session_id or f"api-v1-{uuid.uuid4().hex[:12]}"
@@ -157,6 +201,7 @@ async def v1_chat(req: ChatV1Request, request: Request):
             memory_saved, req.profile_id, **respond_kwargs)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    _apply_rate_headers(response, request)
     return {
         "response": reply.response,
         "session_id": session_id,
@@ -168,14 +213,15 @@ async def v1_chat(req: ChatV1Request, request: Request):
 
 
 @router.post("/jobs", status_code=202)
-async def v1_enqueue_job(req: JobV1Request, request: Request):
+async def v1_enqueue_job(req: JobV1Request, request: Request, response: Response):
     from backend.main import SkillError  # import perezoso: evita el ciclo
 
     runtime = _runtime(request)
-    _v1_limiter().check(_key_fingerprint(request))
+    _check_rate(request)
     try:
         job = runtime.job_queue.enqueue(req.skill_id, req.arguments)
         runtime.job_worker.notify()
+        _apply_rate_headers(response, request)
         return {
             "job": job,
             "worker_alive": runtime.job_worker.alive,
@@ -197,3 +243,23 @@ async def v1_get_job(job_id: str, request: Request):
         }
     except JobError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.get("/me")
+async def v1_me(request: Request):
+    """v63: quién llama (huella de clave, tipo de credencial) sin exponerla."""
+    raw = request.headers.get("x-api-key", "").strip()
+    kind = None
+    if not raw:
+        auth = request.headers.get("authorization", "")
+        if auth.lower().startswith("bearer "):
+            raw = auth[7:].strip()
+    if raw and raw in configured_api_keys():
+        kind = "api_key"
+    if kind is None and configured_api_token() and hmac.compare_digest(
+            request.headers.get("x-jarvis-api-token", ""), configured_api_token()):
+        kind = "master_token"
+    if kind is None and not configured_api_keys() and not configured_api_token():
+        kind = "open_local"
+    fingerprint = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:12] if raw else None
+    return {"api_version": "v1", "auth": kind or "unknown", "key_fingerprint": fingerprint}

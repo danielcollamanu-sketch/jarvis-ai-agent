@@ -30,6 +30,7 @@ from core.skills import v22_tools
 from core.skills import runtime_tools
 from core.skills import v24_tools
 from core.skills import v61_tools
+from core.skills import v63_tools
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlencode, urlsplit
 from urllib.request import Request, urlopen
@@ -103,6 +104,23 @@ class _VisibleHTMLText(HTMLParser):
                 self._link_text.append(clean)
 
 
+_WORD_MATH_OPS = (
+    (" multiplicado por ", " * "), (" dividido entre ", " / "), (" dividido por ", " / "),
+    (" elevado a ", " ** "),
+    (" por ", " * "), (" más ", " + "), (" mas ", " + "), (" menos ", " - "), (" entre ", " / "),
+    (" al cuadrado", " ** 2"), (" al cubo", " ** 3"),
+)
+
+
+def _normalize_worded_math(expression: str) -> str:
+    """v63: «6 por 7» / «calcula 10 entre 4» -> sintaxis del evaluador seguro."""
+    text = " " + str(expression).strip().lower() + " "
+    text = re.sub(r"\s+(?:calcula|calcular|resuelve|cuanto es|cuánto es)\s+", " ", text, count=1)
+    for word, symbol in _WORD_MATH_OPS:
+        text = text.replace(word, symbol)
+    return " ".join(text.split())
+
+
 class _SafeCalculator:
     """Evaluador aritmético AST: nunca usa eval/exec ni permite acceso a atributos."""
 
@@ -131,6 +149,7 @@ class _SafeCalculator:
             normalized = (expression.replace("×", "*").replace("÷", "/")
                           .replace("−", "-").replace("^", "**"))
             normalized = re.sub(r"(?<=\d),(?=\d)", ".", normalized)
+            normalized = _normalize_worded_math(normalized)  # v63: palabras a operadores
             tree = ast.parse(normalized, mode="eval")
             result = cls._node(tree.body, 0)
         except (SyntaxError, TypeError, ValueError, ZeroDivisionError, OverflowError) as exc:
@@ -393,6 +412,12 @@ class SkillRegistry:
             ))
         # v61 toolset: 47 habilidades (see v61_tools).
         for skill_id, name, category, description, hint, executor in v61_tools.V61_SKILL_SPECS:
+            self._register(Skill(
+                skill_id, name, category, description,
+                json.dumps(hint, ensure_ascii=False), executor,
+            ))
+        # v63 toolset: 14 habilidades (see v63_tools).
+        for skill_id, name, category, description, hint, executor in v63_tools.V63_SKILL_SPECS:
             self._register(Skill(
                 skill_id, name, category, description,
                 json.dumps(hint, ensure_ascii=False), executor,

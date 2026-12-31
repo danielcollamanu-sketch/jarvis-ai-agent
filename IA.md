@@ -1113,3 +1113,21 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   duplicadas. La API de sesion web conserva token + CSRF intactos.
   DOM 500 ids, assets ?v=61 (sin cambios de frontend). Suite
   **978 passed** (test_170); guia `docs/MEJORA_INTEGRAL_V62.md`.
+  **v63 (pesado)**: catalogo 252/250 con 14 skills nuevas puras
+  (`core/skills/v63_tools.py`, `tests/test_171_v63.py`): TOTP
+  RFC 6238 (vector oficial verificado), MAC/EUI-64, transferencias,
+  grafico ASCII, impuestos IGV/IVA por pais, presupuesto 50/30/20,
+  fisica guiada, triangulos rectangulos, complejos, GPA, Cesar,
+  citas APA/MLA, zonas cardiacas y coordenadas DMS; descripciones
+  ajustadas para no robar la promocion de calculator/web_search.
+  Fixes: la calculadora del agente normaliza aritmetica con
+  palabras («calcula 10 entre 4» -> 2.5 tambien via /api/v1) y
+  «212 grados» a secas ya se lee como Celsius declarado. Cerebro
+  offline: impuesto %, DMS<->decimal, zonas por edad y MAC.
+  Robustez LLM: cortocircuito con retroceso 60->120->240->300 s y
+  `provider_health()`; API v1 con cabeceras X-RateLimit-* +
+  Retry-After, `GET /me` (huella, nunca la clave), salud LLM en
+  /health, options en /capabilities y log de rechazos solo con
+  huella. Conteos 238->252 barridos, assets ?v=62, DOM 500 ids.
+  Suite **1001 passed** (test_171); guia
+  `docs/MEJORA_INTEGRAL_V63.md`.

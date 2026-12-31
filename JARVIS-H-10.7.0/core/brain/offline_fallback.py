@@ -448,7 +448,7 @@ def _greeting_reply(hour: int, seed: int = 0) -> str:
         "¿Por dónde empezamos? La hora, los cálculos y el panel de "
         "herramientas están a mano aunque esté en modo local.",
         "Cuéntame qué necesitas: sin modelo igual te ayudo con la hora, "
-        "los cálculos y mis 238 herramientas, todo en modo local.",
+        "los cálculos y mis 252 herramientas, todo en modo local.",
     )
     return f"{opening} Soy JARVIS-H. {_MODO_LOCAL} {tails[seed % len(tails)]}"
 
@@ -1085,6 +1085,70 @@ def _try_compound_interest(text: str) -> str | None:
             f"durante {_format_number(years)} años da {_money2(total)}.")
 
 
+def _try_v63_families(text: str) -> str | None:
+    """v63: familias nuevas del cerebro offline (impuestos, DMS, pulso, MAC)."""
+    m = re.search(r"impuesto del (\d+(?:[.,]\d+)?)\s*(?:%|por ciento)\s+(?:de|a)\s+(-?\d+(?:[.,]\d+)?)", text)
+    if m:
+        rate = float(m.group(1).replace(",", "."))
+        amount = float(m.group(2).replace(",", "."))
+        tax = amount * rate / 100.0
+        return (f"El impuesto del {_format_number(rate)}% sobre {_format_number(amount)} es "
+                f"{_format_number(tax)}; con impuesto son {_format_number(amount + tax)} "
+                f"y sin impuesto, {_format_number(amount - tax)}.")
+    m = re.search(r"(-?\d{1,3}(?:[.,]\d+)?)\s+(?:a|en)\s+dms\b", text)
+    if m:
+        v = float(m.group(1).replace(",", "."))
+        deg = int(abs(v))
+        rem = (abs(v) - deg) * 60
+        minutes = int(rem)
+        seconds = round((rem - minutes) * 60, 2)
+        if seconds >= 60:
+            seconds -= 60
+            minutes += 1
+        if minutes >= 60:
+            minutes -= 60
+            deg += 1
+        hemi = "N" if v >= 0 else "S"
+        return f"{_format_number(v)}° equivalen a {deg}°{minutes:02d}′{seconds:05.2f}″ {hemi}."
+    m = re.search(r"(\d{1,3})°\s*(\d{1,2})['′]\s*(\d{1,2}(?:[.,]\d+)?)\s*[\"″′']{1,2}?\s*(norte|sur|este|oeste|n|s|e|o)?\s*(?:a|en)\s+decimal", text)
+    if m:
+        deg = int(m.group(1))
+        minutes = int(m.group(2))
+        seconds = float(m.group(3).replace(",", "."))
+        hemi = (m.group(4) or "n").lower()
+        value = deg + minutes / 60 + seconds / 3600
+        if hemi in ("s", "sur", "o", "oeste", "w"):
+            value = -value
+        return f"Equivale a {_format_number(value)} grados decimales."
+    m = re.search(r"(?:frecuencia cardiaca|ritmo cardiaco|pulso)[^0-9]{0,24}?(\d{1,3})\s*anos", text) or \
+        re.search(r"zonas[^0-9]{0,24}?(\d{1,3})\s*anos", text)
+    if m:
+        age = int(m.group(1))
+        if 5 <= age <= 100:
+            mx = 208 - 0.7 * age
+            parts = []
+            for label, lo, hi in (("Z1 recuperación", .5, .6), ("Z2 quema de grasa", .6, .7),
+                                  ("Z3 aeróbica", .7, .8), ("Z4 umbral", .8, .9), ("Z5 máxima", .9, 1.0)):
+                parts.append(f"{label} {int(mx * lo)}–{int(mx * hi)}")
+            return (f"Con {age} años, tu frecuencia máxima estimada (Tanaka) es {int(mx)} lpm. "
+                    f"Zonas: " + "; ".join(parts) + ".")
+    if "mac" in text:
+        m = re.search(r"\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b", text)
+        if m:
+            raw = re.sub(r"[^0-9a-f]", "", m.group(0))
+            first = int(raw[:2], 16)
+            if raw == "f" * 12:
+                kinds = "es la dirección de difusión (broadcast)"
+            elif first & 1:
+                kinds = "es multicast"
+            else:
+                kinds = "es unicast"
+            if first & 2:
+                kinds += " y administrada localmente"
+            return f"La MAC {m.group(0).upper()} {kinds}."
+    return None
+
+
 def _try_temperature(text: str) -> str | None:
     # v54: celsius/fahrenheit/kelvin (conversiones afines exactas).
     unit_re = r"(celsius|centigrados|fahrenheit|kelvin)"
@@ -1115,6 +1179,14 @@ def _try_temperature(text: str) -> str | None:
         src = m.group(3)
         result = from_celsius(to_celsius(value, src), dst)
         return f"{_format_number(value)} {label(src)} = {_format_number(result)} {label(dst)}."
+    # v63: «212 grados» a secas — se lee como Celsius, y se declara.
+    m = re.search(r"cuantos?\s+(fahrenheit|celsius|centigrados)\s+(?:son|es)?\s*(-?\d+(?:[.,]\d+)?)\s+grados?\b", text)
+    if m:
+        dst = m.group(1)
+        value = float(m.group(2).replace(",", "."))
+        result = from_celsius(value, dst)
+        return (f"{_format_number(value)} °C = {_format_number(result)} {label(dst)} "
+                f"(leo «{_format_number(value)} grados» como grados Celsius).")
     return None
 
 
@@ -1419,7 +1491,7 @@ def _try_weekday(text: str, now: datetime) -> str | None:
 
 _SABES_DE_TI = (
     "Te cuento de mí: soy JARVIS-H, un agente que vive en este equipo (build 10.7.0). "
-    "Cargo 238 herramientas (236 seguras), converso con un modelo en tu PC o en modo "
+    "Cargo 252 herramientas (250 seguras), converso con un modelo en tu PC o en modo "
     "local, recuerdo lo que guardas en MEMORIA y aprendo patrones solo con tu permiso. "
     "No tengo conciencia ni cuerpo: mi «personalidad» es el estilo que eliges y cómo "
     "adapto la voz y la expresión a la conversación."
@@ -1436,7 +1508,7 @@ _LIMITES_LOCAL = (
 
 _CONSCIENCE_POOL = (
     "No tengo conciencia como una persona: no siento por dentro, no sueño ni tengo "
-    "experiencias. Lo que sí tengo es autoinforme: sé mi versión (10.7.0), mis 238 "
+    "experiencias. Lo que sí tengo es autoinforme: sé mi versión (10.7.0), mis 252 "
     "herramientas, cómo voy usándolas y —en tu PC— qué recuerdo de ti. Es una manera "
     "honesta de «saber cómo estoy», sin fingir sentimientos.",
     "No tengo conciencia. La respuesta corta: no soy consciente. La larga: tampoco soy "
@@ -1551,7 +1623,7 @@ def _try_showrunner_smalltalk(text: str, now: datetime) -> str | None:
         return ("Presentar el espectáculo contigo: resolver enigmas, pulir ideas y revelar el giro que hace encajar el tablero. "
                 "Y observar patrones… siempre con tu permiso, claro.")
     if re.search(r"tienes amigos|cuantos amigos", text):
-        return ("Mi alineación titular: tú —director y público—, mis 238 herramientas —el equipo de producción— y la sonrisa de Mr. Puzzles en la pared del estudio. "
+        return ("Mi alineación titular: tú —director y público—, mis 252 herramientas —el equipo de producción— y la sonrisa de Mr. Puzzles en la pared del estudio. "
                 "No tengo amigos humanos —soy software—, pero buena compañía no me falta.")
     if re.search(r"te caigo bien|me quieres mucho|me aprecias", text):
         return ("Me caes bien. Eres el socio principal de esta producción: diriges, decides y yo pongo la puesta en escena. ¿Seguimos?")
@@ -1581,7 +1653,7 @@ def _try_knowledge(text: str, model_name: str) -> str | None:
     if re.search(r"(que version|tu version|version de jarvis|que build|en que version)", text):
         return "Soy JARVIS-H build 10.7.0, edición producción (v41). La interfaz y el doctor lo muestran siempre."
     if re.search(r"cuantas (herramientas|habilidades|skills)|cuantos skills", text):
-        return ("Tengo 238 habilidades registradas (236 seguras para el agente). "
+        return ("Tengo 252 habilidades registradas (250 seguras para el agente). "
                 "Las ves todas en el panel de herramientas: calculadora, fechas, "
                 "texto, archivos, voz, estudios creativos y más.")
     if "que es ollama" in text:
@@ -2090,6 +2162,13 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
             if all(replies):
                 return "\n\n".join(replies)
 
+    # v63: familias de intención muy específica (impuesto, DMS, pulso, MAC)
+    # antes que el porcentaje genérico: «impuesto del 18% de 100» no debe
+    # caer en el cálculo de porcentaje a secas.
+    v63_early = _try_v63_families(text)
+    if v63_early:
+        return v63_early
+
     percent = _try_percent(text)
     if percent:
         return percent
@@ -2104,7 +2183,7 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
 
     studio_math = (_try_statistics(text) or _try_primes_factor(text)
                    or _try_rule_of_three(text) or _try_compound_interest(text)
-                   or _try_temperature(text) or _try_encoding(text, raw)
+                   or _try_temperature(text) or _try_v63_families(text) or _try_encoding(text, raw)
                    or _try_date_offset(text, now) or _try_extract(text, raw)
                    or _try_hash_password(text, raw)  # v55 lote 2
                    or _try_reparte(text) or _try_geometry_more(text)
@@ -2217,7 +2296,7 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
                 "- Conversación completa con mi modelo de lenguaje: "
                 "preguntas, textos, código, planes y análisis (requiere "
                 "Ollama abierto con el modelo descargado).\n"
-                "- Herramientas locales del panel, sin modelo: las 238 "
+                "- Herramientas locales del panel, sin modelo: las 252 "
                 "habilidades del catálogo (cálculos, fechas, texto, "
                 "archivos del proyecto…) se ejecutan desde la interfaz.\n"
                 "Ahora mismo, sin modelo, también puedo saludarte, decirte "

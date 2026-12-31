@@ -89,6 +89,7 @@ class LLMManager:
         self.api_key = os.getenv("JARVIS_LLM_API_KEY", ollama.get("api_key", "ollama"))
         self.client = None
         self._provider_down_until = 0.0
+        self._provider_outages = 0
         self._model_down_until: dict[str, float] = {}  # v45: salud por modelo
         self._model_failures: dict[str, int] = {}
         if OpenAI is not None:
@@ -213,6 +214,28 @@ class LLMManager:
         down.pop(model, None)
         if model in fails:
             fails[model] = 0
+
+    def _next_cooldown(self) -> float:
+        """v63: enfriamiento con retroceso (60s → 120 → 240 → 300 máx).
+
+        Cada caída completa del proveedor suma una racha; un éxito la
+        resetea. Así, si el backend local sigue caído, las pausas entre
+        tormentas de reintentos crecen en vez de repetirse cada minuto.
+        """
+        outages = int(getattr(self, "_provider_outages", 0) or 0) + 1
+        self._provider_outages = outages
+        return min(300.0, _DOWN_COOLDOWN_SECONDS * (2 ** min(outages - 1, 3)))
+
+    def provider_health(self) -> dict[str, Any]:
+        """v63: salud del proveedor para /api/v1/health (sin tocar la red)."""
+        until = float(getattr(self, "_provider_down_until", 0.0) or 0.0)
+        remaining = max(0.0, until - time.monotonic())
+        return {
+            "status": getattr(self, "last_health_status", "unknown"),
+            "circuit_open": remaining > 0,
+            "cooldown_remaining_s": int(remaining),
+            "consecutive_outages": int(getattr(self, "_provider_outages", 0) or 0),
+        }
 
     def _select_for_task(self, task_type: str, message: str) -> str:
         """select_model con mensaje; tolera stubs antiguos de un solo argumento."""
@@ -396,6 +419,7 @@ class LLMManager:
                     self.last_health_error = None
                     self.last_health_status = "online"
                     self._provider_down_until = 0.0
+                    self._provider_outages = 0
                     self._mark_model_ok(model_name)  # v45
                     usage = getattr(response, "usage", None)
                     prompt_tokens = getattr(usage, "prompt_tokens", None)
@@ -425,7 +449,7 @@ class LLMManager:
         # cortocircuito para que lo simple se responda al instante y lo
         # demás reciba la guía sin reintentos durante el enfriamiento.
         self.last_health_status = "offline"
-        self._provider_down_until = time.monotonic() + _DOWN_COOLDOWN_SECONDS
+        self._provider_down_until = time.monotonic() + self._next_cooldown()
         local = offline_response(message, model_name=chosen)
         if local is not None:
             return local
@@ -520,6 +544,7 @@ class LLMManager:
             self.last_health_error = None
             self.last_health_status = "online"
             self._provider_down_until = 0.0
+            self._provider_outages = 0
             self._mark_model_ok(chosen)  # v45
         except Exception as exc:
             self.last_health_error = f"{type(exc).__name__}: consulta el registro local para más detalle."
@@ -527,7 +552,7 @@ class LLMManager:
             if not pieces:
                 # Cortocircuito también aquí: el chat() de respaldo no
                 # debe reintentar todos los modelos otra vez.
-                self._provider_down_until = time.monotonic() + _DOWN_COOLDOWN_SECONDS
+                self._provider_down_until = time.monotonic() + self._next_cooldown()
                 self._mark_model_down(chosen)  # v45
                 record_here = False  # chat() records the fallback call itself.
                 fallback = self.chat(message, model=chosen, memory_context=memory_context,

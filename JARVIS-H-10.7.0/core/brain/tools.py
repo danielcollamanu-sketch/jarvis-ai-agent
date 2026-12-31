@@ -73,6 +73,10 @@ SAFE_AGENT_SKILLS = frozenset({
     # dataset lookups; no I/O, no network, no side effects):
     "quadratic_solver", "linear_system_2x2", "statistics_lab", "probability_tools",
     "geometry_solver", "ecuaciones_tools", "logarithm_tools", "fraction_tools", "matrix_ops",
+    "totp_generator", "mac_address", "transfer_time", "ascii_chart",
+    "tax_tools", "budget_503020", "physics_tools", "trig_solver",
+    "complex_numbers", "gpa_calculator", "caesar_codec", "citation_format",
+    "heart_rate_zones", "coordinate_convert",
     "country_info", "element_info", "planet_info", "historical_events", "knowledge_search",
     "syllable_counter", "verb_conjugator", "synonym_dictionary", "rhyme_finder",
     "json_summarizer", "data_histogram", "sequence_predictor",

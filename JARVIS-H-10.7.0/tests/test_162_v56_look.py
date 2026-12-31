@@ -53,6 +53,6 @@ def test_labs_salta_a_su_rejilla_y_assets():
     assert "data-lab-jump" in JS
     assert "#skills-view [data-lab]" in JS
     assert "Enviar <span>↑</span>" in HTML
-    assert HTML.count("?v=61") == 4
+    assert HTML.count("?v=62") == 4
     # La marquesina de la v54 sigue siendo la del estudio.
     assert 'id="studio-marquee"' in HTML and "EL TELÓN SUBE" in HTML

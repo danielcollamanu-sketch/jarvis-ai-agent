@@ -1,6 +1,6 @@
 # Changelog — JARVIS-H 10.7.0
 
-## Actualizaciones posteriores a la 10.7.0 (v39 → v62)
+## Actualizaciones posteriores a la 10.7.0 (v39 → v63)
 
 El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
 
@@ -154,6 +154,24 @@ El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
   de la cola: varios jobs en paralelo sin duplicar ejecuciones. La API
   de sesión web conserva token + CSRF intactos.
   Suite: **978 passed** (`test_170`).
+
+- **v63 (pesado)**: el catálogo crece a **252 herramientas (250
+  seguras)** con 14 skills puras nuevas (`core/skills/v63_tools.py`):
+  TOTP RFC 6238, análisis MAC, tiempos de transferencia, gráfico
+  ASCII, impuestos IGV/IVA con presets por país, presupuesto
+  50/30/20, física guiada (velocidad→presión), triángulos
+  rectángulos, complejos, GPA, cifrado César, citas APA/MLA, zonas
+  de frecuencia cardíaca y coordenadas DMS — sin secuestrar la
+  promoción histórica de `calculator`/`web_search`. Errores
+  corregidos: la aritmética con palabras («calcula 10 entre 4»)
+  ya funciona en la ruta agente (antes: error de skill) y
+  «¿cuántos fahrenheit son 212 grados?» ya no devuelve vacío.
+  Robustez LLM: el cortocircuito retrocede 60→120→240→300 s por
+  racha y expone `provider_health()`. API v1: cabeceras
+  `X-RateLimit-*` + `Retry-After`, `GET /me` con huella de clave,
+  salud LLM en `/health`, `options` en `/capabilities` y registro
+  de rechazos 401 solo con huella. Assets `?v=62`.
+  Suite: **1001 passed** (`test_171`).
 
 Validación vigente: `VALIDATION.txt` (suite completa en verde).
 

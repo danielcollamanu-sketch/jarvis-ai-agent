@@ -882,6 +882,20 @@ class SessionRateLimiter:
                 raise HTTPException(status_code=429, detail="Demasiadas solicitudes al agente. Inténtalo de nuevo más tarde.")
             bucket.append(now)
 
+    def status(self, session_id: str) -> tuple[int, int, float]:
+        """v63: (límite, restantes, segundos al reset) sin consumir cupo."""
+        now = time.monotonic()
+        key = str(session_id)[:128] or "default"
+        with self.lock:
+            bucket = self.calls.get(key)
+            if not bucket:
+                return self.max_per_minute, self.max_per_minute, 0.0
+            while bucket and bucket[0] <= now - self.window_seconds:
+                bucket.popleft()
+            remaining = max(0, self.max_per_minute - len(bucket))
+            reset = max(0.0, (bucket[0] + self.window_seconds) - now) if bucket else 0.0
+            return self.max_per_minute, remaining, reset
+
 
 CHAT_RATE_LIMITER = SessionRateLimiter()
 # The per-IP bucket prevents trivial bypass by generating unlimited new session IDs.
@@ -901,7 +915,7 @@ _DOCS_ENABLED = not _IS_PRODUCTION or os.environ.get("JARVIS_ENABLE_DOCS") == "1
 app = FastAPI(
     title="JARVIS-H",
     description="Agente IA local de un solo usuario (edición producción): "
-                "conversación, 238 herramientas locales y memoria propia.",
+                "conversación, 252 herramientas locales y memoria propia.",
     version=APP_VERSION,
     openapi_tags=[
         {"name": "API pública v1",

@@ -63,7 +63,7 @@ def test_offline_natural_arithmetic_and_current_counts():
     assert offline_response("cuánto es 6 por 7") == "6×7 = 42."
     assert offline_response("calcula 12 por 3 más 5") == "12×3+5 = 41."
     tools = offline_response("¿cuántas herramientas tienes?")
-    assert tools and "238 habilidades" in tools and "236 seguras" in tools
+    assert tools and "252 habilidades" in tools and "250 seguras" in tools
     assert "186" not in tools and "(v28)" not in (tools or "")
     version = offline_response("qué versión eres") or ""
     assert "10.7.0" in version and "(v41)" in version and "(v28)" not in version
