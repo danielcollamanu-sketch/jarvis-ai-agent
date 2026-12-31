@@ -19,7 +19,7 @@ JS = (ROOT / "frontend/static/app.js").read_text(encoding="utf-8")
 def test_marquesina_estudio():
     assert 'id="studio-marquee"' in HTML
     assert "46 SPRITES" in HTML and "24 EMOCIONES" in HTML
-    assert "EL TELÓN SUBE" in HTML and "252 HERRAMIENTAS REALES" in HTML
+    assert "EL TELÓN SUBE" in HTML and "267 HERRAMIENTAS REALES" in HTML
     assert "@keyframes studio-marquee-scroll" in CSS
     assert 'html[data-calm="1"] .studio-marquee-track{animation:none}' in CSS
 
@@ -137,6 +137,6 @@ def test_volteo_sin_relleno():
 
 def test_assets_v54_y_composer():
     for asset in ("style.css", "app.js", "emotion_voice.js", "face_expressions.js"):
-        assert f"/static/{asset}?v=62" in HTML, asset
+        assert f"/static/{asset}?v=63" in HTML, asset
     assert 'placeholder="Escribe, pregunta, calcula o pide que recuerde algo…"' in HTML
     assert "MODO LOCAL HONESTO · ENTER ENVÍA · SHIFT+ENTER SALTO" in HTML

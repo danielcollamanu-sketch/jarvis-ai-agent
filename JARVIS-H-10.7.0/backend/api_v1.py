@@ -96,7 +96,14 @@ def _check_rate(request: Request) -> None:
         raise
 
 
+def _security_headers(response: Response) -> None:
+    """v64: cabeceras duras en toda respuesta v1 (sin datos sensibles en caché)."""
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Cache-Control"] = "no-store"
+
+
 def _apply_rate_headers(response: Response, request: Request) -> None:
+    _security_headers(response)
     limit, remaining, reset = _v1_limiter().status(_key_fingerprint(request))
     response.headers["X-RateLimit-Limit"] = str(limit)
     response.headers["X-RateLimit-Remaining"] = str(remaining)
@@ -121,9 +128,12 @@ class JobV1Request(BaseModel):
 
 
 @router.get("/health")
-async def v1_health(request: Request):
+async def v1_health(request: Request, response: Response):
     runtime = _runtime(request)
+    _security_headers(response)
     started = getattr(runtime, "started_at", None)
+    queued = await run_in_threadpool(runtime.job_queue.list, "queued", 1000)
+    running = await run_in_threadpool(runtime.job_queue.list, "running", 1000)
     return {
         "status": "ok",
         "api_version": "v1",
@@ -133,12 +143,15 @@ async def v1_health(request: Request):
         "jobs": {
             "workers": runtime.job_worker.workers,
             "worker_alive": runtime.job_worker.alive,
+            "queued": len(queued),
+            "running": len(running),
         },
     }
 
 
 @router.get("/capabilities")
-async def v1_capabilities(request: Request):
+async def v1_capabilities(request: Request, response: Response):
+    _security_headers(response)
     runtime = _runtime(request)
     skills = await run_in_threadpool(runtime.skills.list_skills)
     ids = [str(item.get("id", "")) for item in skills]
@@ -167,6 +180,7 @@ async def v1_capabilities(request: Request):
                             "env": "JARVIS_JOB_WORKERS"},
             "rate_limit_per_minute": 60,
             "api_keys_configured": bool(configured_api_keys()),
+            "down_cooldown_max_s": {"env": "JARVIS_DOWN_COOLDOWN_MAX", "default_s": 300, "min_s": 60, "max_s": 3600},
         },
     }
 
@@ -233,7 +247,8 @@ async def v1_enqueue_job(req: JobV1Request, request: Request, response: Response
 
 
 @router.get("/jobs/{job_id}")
-async def v1_get_job(job_id: str, request: Request):
+async def v1_get_job(job_id: str, request: Request, response: Response):
+    _security_headers(response)
     runtime = _runtime(request)
     try:
         return {
@@ -245,8 +260,42 @@ async def v1_get_job(job_id: str, request: Request):
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
+@router.get("/jobs")
+async def v1_list_jobs(request: Request, response: Response,
+                       status: str | None = None, limit: int = 20):
+    """v64: lista trabajos recientes (filtro por estado opcional)."""
+    _check_rate(request)
+    _apply_rate_headers(response, request)
+    runtime = _runtime(request)
+    try:
+        jobs = await run_in_threadpool(runtime.job_queue.list, status, max(1, min(int(limit), 100)))
+    except JobError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"jobs": jobs, "count": len(jobs), "api_version": "v1"}
+
+
+@router.delete("/jobs/{job_id}")
+async def v1_cancel_job(job_id: str, request: Request, response: Response):
+    """v64: cancela un trabajo en cola; si ya corre, marca la petición."""
+    _check_rate(request)
+    _apply_rate_headers(response, request)
+    runtime = _runtime(request)
+    try:
+        job = runtime.job_queue.cancel(job_id)
+    except JobError as exc:
+        code = 404 if "no encontrado" in str(exc) else 400
+        raise HTTPException(status_code=code, detail=str(exc)) from exc
+    return {
+        "job": job,
+        "cancelled": job.get("status") == "cancelled",
+        "cancel_requested": bool(job.get("cancel_requested")),
+        "api_version": "v1",
+    }
+
+
 @router.get("/me")
-async def v1_me(request: Request):
+async def v1_me(request: Request, response: Response):
+    _security_headers(response)
     """v63: quién llama (huella de clave, tipo de credencial) sin exponerla."""
     raw = request.headers.get("x-api-key", "").strip()
     kind = None

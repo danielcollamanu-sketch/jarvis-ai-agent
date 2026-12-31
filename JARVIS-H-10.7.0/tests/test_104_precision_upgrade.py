@@ -83,7 +83,7 @@ def test_llm_retry_policy_only_retries_transient_failures(monkeypatch):
     result = manager.chat("Hola")
     assert result == "Respuesta recuperada"
     assert manager.client.calls == 2
-    assert sleeps == [0.01]
+    assert len(sleeps) == 1 and 0.008 <= sleeps[0] <= 0.012  # v64: backoff con jitter ±15%
     assert manager.last_health_status == "online"
 
 

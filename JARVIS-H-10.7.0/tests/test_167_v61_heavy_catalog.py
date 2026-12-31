@@ -42,8 +42,8 @@ def _executor(skill_id):
 
 def test_catalog_238_236_with_new_safe_ids():
     ids = {s["id"] for s in SkillRegistry().list_skills()}
-    assert len(ids) == 252
-    assert len(ids & SAFE_AGENT_SKILLS) == 250
+    assert len(ids) == 267
+    assert len(ids & SAFE_AGENT_SKILLS) == 265
     assert ids - SAFE_AGENT_SKILLS == set(AGENT_EXCLUDED_SKILLS)
     assert NEW_IDS <= ids
     assert NEW_IDS <= SAFE_AGENT_SKILLS

@@ -915,7 +915,7 @@ _DOCS_ENABLED = not _IS_PRODUCTION or os.environ.get("JARVIS_ENABLE_DOCS") == "1
 app = FastAPI(
     title="JARVIS-H",
     description="Agente IA local de un solo usuario (edición producción): "
-                "conversación, 252 herramientas locales y memoria propia.",
+                "conversación, 267 herramientas locales y memoria propia.",
     version=APP_VERSION,
     openapi_tags=[
         {"name": "API pública v1",

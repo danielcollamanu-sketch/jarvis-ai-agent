@@ -7,6 +7,7 @@ import os
 import time
 import json
 import math
+import random
 
 from core.runtime.usage import UsageMeter
 
@@ -224,7 +225,12 @@ class LLMManager:
         """
         outages = int(getattr(self, "_provider_outages", 0) or 0) + 1
         self._provider_outages = outages
-        return min(300.0, _DOWN_COOLDOWN_SECONDS * (2 ** min(outages - 1, 3)))
+        try:
+            cap = float(os.environ.get("JARVIS_DOWN_COOLDOWN_MAX", "300"))
+        except (TypeError, ValueError):
+            cap = 300.0
+        cap = min(3600.0, max(_DOWN_COOLDOWN_SECONDS, cap))
+        return min(cap, _DOWN_COOLDOWN_SECONDS * (2 ** min(outages - 1, 3)))
 
     def provider_health(self) -> dict[str, Any]:
         """v63: salud del proveedor para /api/v1/health (sin tocar la red)."""
@@ -235,6 +241,7 @@ class LLMManager:
             "circuit_open": remaining > 0,
             "cooldown_remaining_s": int(remaining),
             "consecutive_outages": int(getattr(self, "_provider_outages", 0) or 0),
+            "half_open_ready": remaining <= 0 and int(getattr(self, "_provider_outages", 0) or 0) > 0,
         }
 
     def _select_for_task(self, task_type: str, message: str) -> str:
@@ -353,6 +360,8 @@ class LLMManager:
         # estar caído (o está en enfriamiento), lo simple se responde en
         # local al instante y lo demás recibe la guía sin tocar la red.
         _down_until = float(getattr(self, "_provider_down_until", 0.0) or 0.0)
+        _probing = bool(_down_until) and time.monotonic() >= _down_until \
+            and getattr(self, "last_health_status", "unknown") == "offline"  # v64: sonda semiabierta
         if getattr(self, "last_health_status", "unknown") == "offline" \
                 or time.monotonic() < _down_until:
             local = offline_response(message, model_name=chosen)
@@ -396,7 +405,7 @@ class LLMManager:
             {"role": "user", "content": message},
         ]
         for index, model_name in enumerate(attempts):
-            retry_limit = self._bounded_int(getattr(self, "max_retries", 0), 0, 0, 2)
+            retry_limit = 0 if _probing else self._bounded_int(getattr(self, "max_retries", 0), 0, 0, 2)  # v64
             retry_backoff = self._bounded_float(getattr(self, "retry_backoff_seconds", 0.0), 0.0, 0.0, 2.0)
             for retry_index in range(retry_limit + 1):
                 try:
@@ -440,7 +449,7 @@ class LLMManager:
                     if not retryable or retry_index >= retry_limit:
                         self._mark_model_down(model_name)  # v45: salud por modelo
                         break
-                    delay = min(2.0, retry_backoff * (2 ** retry_index))
+                    delay = min(2.0, retry_backoff * (2 ** retry_index)) * random.uniform(0.85, 1.15)  # v64: jitter ±15%
                     if delay > 0:
                         time.sleep(delay)
         # Sin modelo: lo simple se responde en local; lo demás recibe la
@@ -491,6 +500,8 @@ class LLMManager:
             return
         chosen = model or self._select_for_task(task_type, message)
         _down_until = float(getattr(self, "_provider_down_until", 0.0) or 0.0)
+        _probing = bool(_down_until) and time.monotonic() >= _down_until \
+            and getattr(self, "last_health_status", "unknown") == "offline"  # v64: sonda semiabierta
         if getattr(self, "last_health_status", "unknown") == "offline" \
                 or time.monotonic() < _down_until:
             local = offline_response(message, model_name=chosen)

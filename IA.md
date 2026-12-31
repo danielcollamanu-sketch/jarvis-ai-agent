@@ -1131,3 +1131,23 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   huella. Conteos 238->252 barridos, assets ?v=62, DOM 500 ids.
   Suite **1001 passed** (test_171); guia
   `docs/MEJORA_INTEGRAL_V63.md`.
+  **v64 (robusto)**: mejora integral de todo el codigo. 15 skills
+  nuevas (267/265): atipicos IQR, percentiles, gas ideal,
+  decibelios, energia sismica, nota<->Hz (solfeo incluido), ciclos
+  de sueno, ritmo de carrera Riegel, ROI/CAGR, precio por unidad,
+  Eisenhower, intervalos, Beaufort, punto de rocio y curva de
+  notas — auditado antes para no duplicar lo existente (haversine,
+  ISBN, regex, readability...). Robustez: cortocircuito semiabierto
+  (sonda de un intento al expirar el enfriamiento) con
+  `half_open_ready`, jitter +-15% en el backoff (pin de test_104
+  actualizado al nuevo contrato), enfriamiento maximo por entorno
+  (`JARVIS_DOWN_COOLDOWN_MAX`, anunciado en capabilities), jobs
+  listables/cancelables por API (`GET`/`DELETE /api/v1/jobs`, con
+  404/400 segun estado), cabeceras nosniff/no-store en toda v1 y
+  conteos de cola en /health. Calculadora: tolera el articulo que
+  deja el agente («la raiz cuadrada de 81» -> 9 por API) y entiende
+  cuadrado/cubo/percentil hablados (nueva funcion percentile del
+  evaluador seguro, nargs solo para ella). Offline: angulo en
+  ambos sentidos, «fahrenheit a grados» y percentil hablado.
+  Conteos 252->267 barridos, assets ?v=63, DOM 500 ids. Suite
+  **1025 passed** (test_172); guia `docs/MEJORA_INTEGRAL_V64.md`.

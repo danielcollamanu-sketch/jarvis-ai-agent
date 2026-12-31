@@ -31,6 +31,7 @@ from core.skills import runtime_tools
 from core.skills import v24_tools
 from core.skills import v61_tools
 from core.skills import v63_tools
+from core.skills import v64_tools
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlencode, urlsplit
 from urllib.request import Request, urlopen
@@ -104,6 +105,26 @@ class _VisibleHTMLText(HTMLParser):
                 self._link_text.append(clean)
 
 
+def _percentile_fn(pct, *vals):  # v64: percentil interpolado dentro del calculador
+    if not vals:
+        raise SkillError("percentile necesita datos.")
+    ordered = sorted(float(v) for v in vals)
+    if len(ordered) == 1:
+        return ordered[0]
+    rank = (float(pct) / 100.0) * (len(ordered) - 1)
+    low = int(rank)
+    high = min(low + 1, len(ordered) - 1)
+    return ordered[low] + (rank - low) * (ordered[high] - ordered[low])
+
+
+def _percentile_worded_repl(match):  # v64: «percentil 90 de 1 2 3» -> percentile(90,1,2,3)
+    numbers = re.findall(r"-?\d+(?:[.,]\d+)?", match.group(2))
+    if not numbers:
+        return match.group(0)
+    pct = match.group(1).replace(",", ".")
+    return "percentile(" + pct + "," + ",".join(n.replace(",", ".") for n in numbers) + ")"
+
+
 _WORD_MATH_OPS = (
     (" multiplicado por ", " * "), (" dividido entre ", " / "), (" dividido por ", " / "),
     (" elevado a ", " ** "),
@@ -115,7 +136,13 @@ _WORD_MATH_OPS = (
 def _normalize_worded_math(expression: str) -> str:
     """v63: «6 por 7» / «calcula 10 entre 4» -> sintaxis del evaluador seguro."""
     text = " " + str(expression).strip().lower() + " "
-    text = re.sub(r"\s+(?:calcula|calcular|resuelve|cuanto es|cuánto es)\s+", " ", text, count=1)
+    text = re.sub(r"\s+(?:calcula|calcular|resuelve|cuanto es|cuánto es)(?:\s+(?:la|el|los|las))?\s+", " ", text, count=1)
+    text = re.sub(r"^ (?:la|el|los|las) ", " ", text, count=1)  # v64: el agente ya quitó el verbo
+    text = re.sub(r"ra[ií]z cuadrada de\s*(-?\d+(?:[.,]\d+)?)", r"sqrt(\1)", text)  # v64
+    text = re.sub(r"\bcuadrado de\s*(-?\d+(?:[.,]\d+)?)", r"(\1 ** 2)", text)  # v64
+    text = re.sub(r"\bcubo de\s*(-?\d+(?:[.,]\d+)?)", r"(\1 ** 3)", text)  # v64
+    text = re.sub(r"ra[ií]z c[uú]bica de\s*(\d+(?:[.,]\d+)?)", r"(\1 ** (1/3))", text)  # v64
+    text = re.sub(r"percentil\s+(\d+(?:[.,]\d+)?)\s+de\s+([0-9.,\s\-]+)", _percentile_worded_repl, text)  # v64
     for word, symbol in _WORD_MATH_OPS:
         text = text.replace(word, symbol)
     return " ".join(text.split())
@@ -138,6 +165,7 @@ class _SafeCalculator:
         "floor": math.floor, "ceil": math.ceil, "fabs": math.fabs,
         "factorial": math.factorial, "degrees": math.degrees, "radians": math.radians,
         "log2": math.log2, "sinh": math.sinh, "cosh": math.cosh, "tanh": math.tanh, "abs": abs,
+        "percentile": _percentile_fn,  # v64
     }
 
     @classmethod
@@ -183,7 +211,8 @@ class _SafeCalculator:
             return cls.UNARY[type(node.op)](cls._node(node.operand, depth + 1))
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             func = cls.FUNCTIONS.get(node.func.id)
-            if func is None or node.keywords or len(node.args) not in (1, 2):
+            _variadic_ok = node.func.id == "percentile" and 2 <= len(node.args) <= 101  # v64
+            if func is None or node.keywords or (len(node.args) not in (1, 2) and not _variadic_ok):
                 raise SkillError("Función matemática no permitida o argumentos incorrectos.")
             args = [cls._node(arg, depth + 1) for arg in node.args]
             if node.func.id == "factorial" and (len(args) != 1 or int(args[0]) != args[0] or args[0] < 0 or args[0] > 170):
@@ -418,6 +447,12 @@ class SkillRegistry:
             ))
         # v63 toolset: 14 habilidades (see v63_tools).
         for skill_id, name, category, description, hint, executor in v63_tools.V63_SKILL_SPECS:
+            self._register(Skill(
+                skill_id, name, category, description,
+                json.dumps(hint, ensure_ascii=False), executor,
+            ))
+        # v64 toolset: 15 habilidades (see v64_tools).
+        for skill_id, name, category, description, hint, executor in v64_tools.V64_SKILL_SPECS:
             self._register(Skill(
                 skill_id, name, category, description,
                 json.dumps(hint, ensure_ascii=False), executor,

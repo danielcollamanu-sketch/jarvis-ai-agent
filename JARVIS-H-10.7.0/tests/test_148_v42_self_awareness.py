@@ -33,8 +33,8 @@ FACE_JS = (ROOT / "frontend" / "static" / "face_expressions.js").read_text(encod
 
 def test_catalog_191_189_invariant():
     ids = {s["id"] for s in SkillRegistry().list_skills()}
-    assert len(ids) == 252
-    assert len(ids & SAFE_AGENT_SKILLS) == 250
+    assert len(ids) == 267
+    assert len(ids & SAFE_AGENT_SKILLS) == 265
     assert ids - SAFE_AGENT_SKILLS == set(AGENT_EXCLUDED_SKILLS)
 
 
@@ -43,8 +43,8 @@ def test_self_awareness_skill_honest_without_provider():
     assert "self_awareness" in {s["id"] for s in registry.list_skills()}
     resumen = registry.run("self_awareness", {"detail": "resumen"})["result"]
     assert resumen["conscious"] is False
-    assert resumen["catalog"] == {"total": 252, "safe": 250}
-    assert "252" in resumen["summary"]
+    assert resumen["catalog"] == {"total": 267, "safe": 265}
+    assert "267" in resumen["summary"]
     # sin proveedor, la memoria se declara no consultada (no se inventa)
     assert resumen["memory"]["facts"] is None
     completo = registry.run("self_awareness", {"detail": "completo"})["result"]
@@ -72,7 +72,7 @@ def test_self_status_endpoint():
         assert response.status_code == 200
         body = response.json()
         assert body["conscious"] is False
-        assert body["catalog"] == {"total": 252, "safe": 250}
+        assert body["catalog"] == {"total": 267, "safe": 265}
         assert isinstance(body["memory"]["facts"], int)  # runtime real: medido
         assert body["limits"] and body["usage"] is not None
         assert "JARVIS-H" in body["summary"] and "no soy consciente" in body["summary"].lower()
@@ -85,7 +85,7 @@ def test_offline_self_awareness_answers():
     feeling = offline_response("¿cómo te sientes?")
     assert feeling and "Me siento" in feeling and "modo local" in feeling
     about = offline_response("¿qué sabes de ti?")
-    assert about and "252 herramientas" in about and "250 seguras" in about
+    assert about and "267 herramientas" in about and "265 seguras" in about
     limits = offline_response("¿cuáles son tus límites?")
     assert limits and "Mis límites" in limits
     memory = offline_response("¿qué recuerdas de mí?")
@@ -125,7 +125,7 @@ def test_frontend_v42_expression_and_self_panel():
         assert f'id="{element_id}"' in HTML, element_id
         assert f"$('{element_id}')" in JS, element_id
     assert "AUTOCONOCIMIENTO" in HTML and "SIN CONCIENCIA REAL" in HTML
-    assert "252 herramientas" in HTML and "252 SKILLS" in HTML
+    assert "267 herramientas" in HTML and "267 SKILLS" in HTML
     assert "/api/self/status" in JS and "loadSelfStatus" in JS
     # voz expresiva v42: emoción orgullosa + modulación por puntuación
     assert "proud" in EMOTION_JS and "ORGULLOSA" in EMOTION_JS

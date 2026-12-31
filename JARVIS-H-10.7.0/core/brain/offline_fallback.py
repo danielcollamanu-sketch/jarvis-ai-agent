@@ -448,7 +448,7 @@ def _greeting_reply(hour: int, seed: int = 0) -> str:
         "¿Por dónde empezamos? La hora, los cálculos y el panel de "
         "herramientas están a mano aunque esté en modo local.",
         "Cuéntame qué necesitas: sin modelo igual te ayudo con la hora, "
-        "los cálculos y mis 252 herramientas, todo en modo local.",
+        "los cálculos y mis 267 herramientas, todo en modo local.",
     )
     return f"{opening} Soy JARVIS-H. {_MODO_LOCAL} {tails[seed % len(tails)]}"
 
@@ -1087,6 +1087,27 @@ def _try_compound_interest(text: str) -> str | None:
 
 def _try_v63_families(text: str) -> str | None:
     """v63: familias nuevas del cerebro offline (impuestos, DMS, pulso, MAC)."""
+    m = re.search(r"cuantos grados (?:son|es)\s+(-?\d+(?:[.,]\d+)?)\s+radianes", text)
+    if m:
+        rad = float(m.group(1).replace(",", "."))
+        return f"{_format_number(rad)} radianes = {_format_number(rad * 180 / 3.141592653589793)} grados."
+    m = re.search(r"cuantos radianes (?:son|es)\s+(-?\d+(?:[.,]\d+)?)\s+grados", text)
+    if m:
+        deg = float(m.group(1).replace(",", "."))
+        return f"{_format_number(deg)} grados = {_format_number(deg * 3.141592653589793 / 180)} radianes."
+    m = re.search(r"percentil\s+(\d{1,3}(?:[.,]\d+)?)\s+de\s+(.+)$", text)
+    if m:
+        pct = float(m.group(1).replace(",", "."))
+        values = [float(x.replace(",", ".")) for x in re.findall(r"-?\d+(?:[.,]\d+)?", m.group(2))]
+        if values and 0 <= pct <= 100:
+            ordered = sorted(values)
+            rank = (pct / 100.0) * (len(ordered) - 1)
+            low = int(rank)
+            high = min(low + 1, len(ordered) - 1)
+            value_at = ordered[low] + (rank - low) * (ordered[high] - ordered[low])
+            return (f"El percentil {_format_number(pct)} de {len(values)} valores es "
+                    f"{_format_number(value_at)} (mínimo {_format_number(ordered[0])}, "
+                    f"máximo {_format_number(ordered[-1])}).")
     m = re.search(r"impuesto del (\d+(?:[.,]\d+)?)\s*(?:%|por ciento)\s+(?:de|a)\s+(-?\d+(?:[.,]\d+)?)", text)
     if m:
         rate = float(m.group(1).replace(",", "."))
@@ -1187,6 +1208,14 @@ def _try_temperature(text: str) -> str | None:
         result = from_celsius(value, dst)
         return (f"{_format_number(value)} °C = {_format_number(result)} {label(dst)} "
                 f"(leo «{_format_number(value)} grados» como grados Celsius).")
+    # v64: «212 fahrenheit a grados» — destino «grados» a secas = Celsius.
+    m = re.search(r"(-?\d+(?:[.,]\d+)?)\s+(fahrenheit|celsius|centigrados|kelvin)\s+(?:a|en)\s+grados\b", text)
+    if m:
+        value = float(m.group(1).replace(",", "."))
+        src = m.group(2)
+        result = from_celsius(to_celsius(value, src), "celsius")
+        return (f"{_format_number(value)} {label(src)} = {_format_number(result)} °C "
+                f"(leo «grados» como grados Celsius).")
     return None
 
 
@@ -1491,7 +1520,7 @@ def _try_weekday(text: str, now: datetime) -> str | None:
 
 _SABES_DE_TI = (
     "Te cuento de mí: soy JARVIS-H, un agente que vive en este equipo (build 10.7.0). "
-    "Cargo 252 herramientas (250 seguras), converso con un modelo en tu PC o en modo "
+    "Cargo 267 herramientas (265 seguras), converso con un modelo en tu PC o en modo "
     "local, recuerdo lo que guardas en MEMORIA y aprendo patrones solo con tu permiso. "
     "No tengo conciencia ni cuerpo: mi «personalidad» es el estilo que eliges y cómo "
     "adapto la voz y la expresión a la conversación."
@@ -1508,7 +1537,7 @@ _LIMITES_LOCAL = (
 
 _CONSCIENCE_POOL = (
     "No tengo conciencia como una persona: no siento por dentro, no sueño ni tengo "
-    "experiencias. Lo que sí tengo es autoinforme: sé mi versión (10.7.0), mis 252 "
+    "experiencias. Lo que sí tengo es autoinforme: sé mi versión (10.7.0), mis 267 "
     "herramientas, cómo voy usándolas y —en tu PC— qué recuerdo de ti. Es una manera "
     "honesta de «saber cómo estoy», sin fingir sentimientos.",
     "No tengo conciencia. La respuesta corta: no soy consciente. La larga: tampoco soy "
@@ -1623,7 +1652,7 @@ def _try_showrunner_smalltalk(text: str, now: datetime) -> str | None:
         return ("Presentar el espectáculo contigo: resolver enigmas, pulir ideas y revelar el giro que hace encajar el tablero. "
                 "Y observar patrones… siempre con tu permiso, claro.")
     if re.search(r"tienes amigos|cuantos amigos", text):
-        return ("Mi alineación titular: tú —director y público—, mis 252 herramientas —el equipo de producción— y la sonrisa de Mr. Puzzles en la pared del estudio. "
+        return ("Mi alineación titular: tú —director y público—, mis 267 herramientas —el equipo de producción— y la sonrisa de Mr. Puzzles en la pared del estudio. "
                 "No tengo amigos humanos —soy software—, pero buena compañía no me falta.")
     if re.search(r"te caigo bien|me quieres mucho|me aprecias", text):
         return ("Me caes bien. Eres el socio principal de esta producción: diriges, decides y yo pongo la puesta en escena. ¿Seguimos?")
@@ -1653,7 +1682,7 @@ def _try_knowledge(text: str, model_name: str) -> str | None:
     if re.search(r"(que version|tu version|version de jarvis|que build|en que version)", text):
         return "Soy JARVIS-H build 10.7.0, edición producción (v41). La interfaz y el doctor lo muestran siempre."
     if re.search(r"cuantas (herramientas|habilidades|skills)|cuantos skills", text):
-        return ("Tengo 252 habilidades registradas (250 seguras para el agente). "
+        return ("Tengo 267 habilidades registradas (265 seguras para el agente). "
                 "Las ves todas en el panel de herramientas: calculadora, fechas, "
                 "texto, archivos, voz, estudios creativos y más.")
     if "que es ollama" in text:
@@ -2296,7 +2325,7 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
                 "- Conversación completa con mi modelo de lenguaje: "
                 "preguntas, textos, código, planes y análisis (requiere "
                 "Ollama abierto con el modelo descargado).\n"
-                "- Herramientas locales del panel, sin modelo: las 252 "
+                "- Herramientas locales del panel, sin modelo: las 267 "
                 "habilidades del catálogo (cálculos, fechas, texto, "
                 "archivos del proyecto…) se ejecutan desde la interfaz.\n"
                 "Ahora mismo, sin modelo, también puedo saludarte, decirte "

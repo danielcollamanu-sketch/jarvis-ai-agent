@@ -1,6 +1,6 @@
 # Changelog — JARVIS-H 10.7.0
 
-## Actualizaciones posteriores a la 10.7.0 (v39 → v63)
+## Actualizaciones posteriores a la 10.7.0 (v39 → v64)
 
 El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
 
@@ -172,6 +172,21 @@ El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
   salud LLM en `/health`, `options` en `/capabilities` y registro
   de rechazos 401 solo con huella. Assets `?v=62`.
   Suite: **1001 passed** (`test_171`).
+
+- **v64 (robusto)**: mejora integral del código. 15 skills nuevas
+  (catálogo **267/265**, `core/skills/v64_tools.py`): atípicos IQR,
+  percentiles, gas ideal, decibelios, energía sísmica, nota↔Hz,
+  ciclos de sueño, ritmo de carrera (Riegel), ROI/CAGR, precio por
+  unidad, Eisenhower, intervalos, Beaufort, punto de rocío y curva
+  de notas. Robustez: cortocircuito semiabierto (sonda de un
+  intento al expirar), jitter en el backoff, enfriamiento máx.
+  configurable (`JARVIS_DOWN_COOLDOWN_MAX`), jobs listables y
+  cancelables por API (`GET`/`DELETE /api/v1/jobs`), cabeceras
+  `nosniff`/`no-store` en v1 y cola en `/health`. La calculadora
+  entiende «la raíz cuadrada de 81» y «el percentil 90 de…» también
+  por la ruta agente; offline: ángulo «cuantos», «fahrenheit a
+  grados» y percentil hablado. Assets `?v=63`.
+  Suite: **1025 passed** (`test_172`).
 
 Validación vigente: `VALIDATION.txt` (suite completa en verde).
 
