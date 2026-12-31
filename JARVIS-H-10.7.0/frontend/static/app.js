@@ -3654,6 +3654,7 @@ function pocketRenderCounts() {
   if (a) a.textContent = String(pocketData.alerts);
 }
 function pocketFire(item, missed) {
+  delete pocketTimers[item.id];
   pocketData.reminders = pocketData.reminders.filter((entry) => entry.id !== item.id);
   pocketData.alerts += 1; pocketSave(); pocketRenderCounts();
   chimeEstudio('notify');
@@ -3666,15 +3667,42 @@ function pocketFire(item, missed) {
   appendMessage(`⏰ Recordatorio${missed ? ' (estaba programado mientras no estabas)' : ''}: ${item.text}`, 'assistant', 'BOLSILLO');
   estudioSetFace('happy_normal');
 }
+const pocketTimers = {};
 function pocketSchedule(item) {
   const delay = item.at - Date.now();
   if (delay <= 0) { pocketFire(item, true); return; }
   const chunk = Math.min(delay, 2147483647);
-  setTimeout(() => pocketSchedule(item), chunk);
+  pocketTimers[item.id] = setTimeout(() => pocketSchedule(item), chunk);
 }
 function pocketHandle(rawText) {
   const text = String(rawText || '').trim();
   if (!text) return false;
+  if (/^(?:borra|limpia|olvida)(?:\s+todo)?(?:\s|,)?\s*(?:el bolsillo|mis recuerdos(?: del bolsillo)?|los recuerdos del bolsillo)\s*\??$/i.test(text)) {
+    for (const item of pocketData.reminders) { if (pocketTimers[item.id]) clearTimeout(pocketTimers[item.id]); }
+    pocketData.memories = []; pocketData.reminders = []; pocketData.alerts = 0;
+    pocketSave(); pocketRenderCounts();
+    appendMessage(text, 'user');
+    appendMessage('Bolsillo vaciado: he borrado tus recuerdos y recordatorios guardados en este navegador.', 'assistant', 'BOLSILLO');
+    chimeEstudio('ok');
+    return true;
+  }
+  const cancelMatch = text.match(/^(?:cancela|anula|quita)(?:\s+el)?\s+(?:temporizador|recordatorio|aviso)(?:\s+de\s+(.+))?$/i);
+  if (cancelMatch) {
+    const label = (cancelMatch[1] || '').trim().toLowerCase();
+    const idx = pocketData.reminders.findIndex((entry) => !label || entry.text.toLowerCase().includes(label));
+    appendMessage(text, 'user');
+    if (idx < 0) {
+      appendMessage('No tienes recordatorios pendientes en el bolsillo para cancelar.', 'assistant', 'BOLSILLO');
+    } else {
+      const [item] = pocketData.reminders.splice(idx, 1);
+      if (pocketTimers[item.id]) clearTimeout(pocketTimers[item.id]);
+      delete pocketTimers[item.id];
+      pocketSave(); pocketRenderCounts();
+      appendMessage(`Cancelado: «${item.text}».`, 'assistant', 'BOLSILLO');
+      chimeEstudio('ok');
+    }
+    return true;
+  }
   const remind = text.match(/^recu[eé]rdame en (\d+(?:[.,]\d+)?)\s*(segundos?|seg|minutos?|min|horas?|h)\b\s*(.*)$/i)
     || text.match(/^(?:pon|crea|inicia)(?:\s+un)?\s+temporizador(?:\s+de)?\s+(\d+(?:[.,]\d+)?)\s*(segundos?|seg|minutos?|min|horas?|h)\b\s*(?:para|de|:)?\s*(.*)$/i);
   if (remind) {
@@ -3689,7 +3717,7 @@ function pocketHandle(rawText) {
     chimeEstudio('ok');
     return true;
   }
-  const list = text.match(/^(?:¿)?\s*(?:qu[ée] recuerdas(?: de m[íi])?|qu[ée] sabes de m[íi]|muestra(?:me)? tu memoria|lista tus recuerdos|mis recuerdos(?: de bolsillo)?)\s*\??$/i);
+  const list = text.match(/^(?:¿)?\s*(?:qu[ée] recuerdas(?: de m[íi])?|qu[ée] sabes de m[íi]|muestra(?:me)? tu memoria|lista tus recuerdos|mis recuerdos(?: de bolsillo)?|qu[ée] tienes en el bolsillo|muestra(?:me)? el bolsillo|ense(?:ñ|n)ame el bolsillo|que hay en el bolsillo)\s*\??$/i);
   if (list) {
     appendMessage(text, 'user');
     if (!pocketData.memories.length) {

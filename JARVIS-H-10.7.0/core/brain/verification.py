@@ -127,6 +127,48 @@ class ResponseVerifier:
                 return True
         return False
 
+    @classmethod
+    def _word_math_claims_mismatch(cls, answer: str) -> bool:
+        """v57: afirmaciones con palabras (raiz cuadrada, potencias, doble/
+        mitad/triple, fraccion de cantidad) recomputadas sin fiarse del texto."""
+        plain = cls._strip_accents(str(answer or "").lower())
+
+        def num(s: str) -> float:
+            return float(s.replace(",", "."))
+
+        m = re.search(r"raiz cuadrada de (\d+(?:[.,]\d+)?) es (\d+(?:[.,]\d+)?)", plain)
+        if m:
+            import math as _math
+            if abs(num(m.group(2)) - _math.sqrt(num(m.group(1)))) > 0.06:
+                return True
+        pow_cases: list[tuple[int, int, float]] = []
+        m = re.search(r"(\d{1,7})\s*\^\s*(\d{1,3})\s*=\s*(\d+(?:[.,]\d+)?)", plain)
+        if m:
+            pow_cases.append((int(m.group(1)), int(m.group(2)), num(m.group(3))))
+        m = re.search(r"(\d{1,7}) elevado a (\d{1,3}) es (\d+(?:[.,]\d+)?)", plain)
+        if m:
+            pow_cases.append((int(m.group(1)), int(m.group(2)), num(m.group(3))))
+        m = re.search(r"(\d{1,7}) al cuadrado es (\d+(?:[.,]\d+)?)", plain)
+        if m:
+            pow_cases.append((int(m.group(1)), 2, num(m.group(2))))
+        m = re.search(r"(\d{1,7}) al cubo es (\d+(?:[.,]\d+)?)", plain)
+        if m:
+            pow_cases.append((int(m.group(1)), 3, num(m.group(2))))
+        for base, exp, claimed in pow_cases:
+            if exp <= 30 and float(base ** exp) != claimed:
+                return True
+        m = re.search(r"(\d+)\s*/\s*(\d+) de (\d+(?:[.,]\d+)?) es (\d+(?:[.,]\d+)?)", plain)
+        if m and int(m.group(2)) != 0:
+            expected = num(m.group(1)) / int(m.group(2)) * num(m.group(3))
+            if abs(num(m.group(4)) - expected) > 0.06:
+                return True
+        m = re.search(r"\b(doble|triple|mitad) de (\d+(?:[.,]\d+)?) es (\d+(?:[.,]\d+)?)", plain)
+        if m:
+            factor = {"doble": 2.0, "triple": 3.0, "mitad": 0.5}[m.group(1)]
+            if abs(num(m.group(3)) - factor * num(m.group(2))) > 0.011:
+                return True
+        return False
+
     @staticmethod
     def _percentage_claims_mismatch(answer: str) -> bool:
         """Recomputa «X % de Y es Z»; True si alguna afirmación no cuadra (v46)."""
@@ -281,6 +323,11 @@ class ResponseVerifier:
         elif re.search(r"\d+(?:[.,]\d+)?\s*%\s*(?:de|del)\s*\d", answer):
             checks.append("independent_percentage_recompute")
             independent_checks.append("percentage_recompute")
+        if self._word_math_claims_mismatch(answer):  # v57: palabras matemáticas
+            checks.append("independent_word_math_recompute")
+            independent_checks.append("word_math_recompute")
+            if "arithmetic_claim_mismatch" not in issues:
+                issues.append("arithmetic_claim_mismatch")
         temporal = self._temporal_claims_mismatch(answer)  # v47
         if temporal:
             checks.append("independent_temporal_recompute")

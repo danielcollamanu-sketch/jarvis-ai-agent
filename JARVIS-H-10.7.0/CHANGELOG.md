@@ -1,6 +1,6 @@
 # Changelog — JARVIS-H 10.7.0
 
-## Actualizaciones posteriores a la 10.7.0 (v39 → v56)
+## Actualizaciones posteriores a la 10.7.0 (v39 → v57)
 
 El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
 
@@ -86,6 +86,14 @@ El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
   con cola de estudio, composer redondeado con «Enviar ↑» rojo y
   marquesina con desvanecido lateral. Capa CSS final: el DOM no cambia
   (500 ids) y el motor sigue siendo el real de 191 habilidades.
+- **v57**: lote exacto tras sondas frescas — offline: repartos
+  equitativos, perímetro del rectángulo, «pasa 13 a binario», «ff en
+  decimal», semanas/días/meses por año con convención declarada,
+  precio final con descuento, lados de polígonos y «¿cuánto falta
+  para las 18:00?»; verificador de afirmaciones con palabras (raíz
+  cuadrada, potencias, «1/2 de…», doble/mitad/triple) recomputadas;
+  bolsillo con cancelar que limpia el temporizador real y vaciado
+  completo. Suite: **937 passed** (`test_163`).
 
 Validación vigente: `VALIDATION.txt` (suite completa en verde).
 

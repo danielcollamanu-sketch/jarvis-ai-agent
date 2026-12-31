@@ -1030,3 +1030,12 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   **931 passed** (test_162); guia `docs/MEJORA_INTEGRAL_V56.md`. Assets
   ?v=56. MANIFEST: recalcular TODOS los hashes al regenerar (la v55
   dejo 8 viejos por anadir solo entradas nuevas: ya corregido el habito).
+- **v57 — lote exacto tras sondas frescas.** Offline: repartos
+  equitativos, perimetro del rectangulo, «pasa 13 a binario», «ff en
+  decimal», semanas/dias/meses por ano con convencion declarada,
+  precio final con descuento, lados de poligonos y «cuanto falta para
+  las 18:00?». Verificador: afirmaciones con palabras recomputadas
+  (raiz cuadrada, potencias 2^10/elevado a/al cuadrado, 1/2 de 80,
+  doble/mitad/triple). Bolsillo: cancelar temporizador limpia el
+  setTimeout real y «vacia el bolsillo». Suite **937 passed**
+  (test_163); guia `docs/MEJORA_INTEGRAL_V57.md`. Assets ?v=57.

@@ -319,14 +319,18 @@ def _try_arithmetic(normalized: str) -> str | None:
             return f"{roman_from.group(1).upper()} es el número {_rv}."
         return None
     # v53: bases numéricas (binario/hexadecimal desde decimal; binario → decimal).
-    bin_m = re.fullmatch(r"(?:cual es )?(-?\d+) en binario", text)
+    bin_m = re.fullmatch(r"(?:cual es )?(?:pasa |convierte )?(-?\d+) (?:en binario|a binario)", text)
     if bin_m:
         _bv = int(bin_m.group(1))
         return f"{_bv} en binario es {'-' if _bv < 0 else ''}{bin(abs(_bv))[2:]}."
     dec_m = re.fullmatch(r"([01]{1,1024}) en decimal", text)
     if dec_m:
         return f"{dec_m.group(1)} en binario es {int(dec_m.group(1), 2)} en decimal."
-    hex_m = re.fullmatch(r"(?:cual es )?(-?\d+) en hexadecimal", text)
+    # v57: hexadecimal con letras a decimal («ff en decimal», «pasa FF a decimal»).
+    hexdec_m = re.fullmatch(r"(?:cual es )?(?:pasa |convierte )?([0-9a-fA-F]*[a-fA-F][0-9a-fA-F]*) (?:en decimal|a decimal)", text)
+    if hexdec_m:
+        return f"{hexdec_m.group(1).upper()} en hexadecimal es {int(hexdec_m.group(1), 16)} en decimal."
+    hex_m = re.fullmatch(r"(?:cual es )?(?:pasa |convierte )?(-?\d+) (?:en hexadecimal|a hexadecimal)", text)
     if hex_m:
         _hv = int(hex_m.group(1))
         return f"{_hv} en hexadecimal es {'-' if _hv < 0 else ''}{format(abs(_hv), 'X')}."
@@ -1186,6 +1190,102 @@ def _try_hash_password(text: str, raw: str = "") -> str | None:
     return None
 
 
+def _try_reparte(text: str) -> str | None:
+    # v57: reparto equitativo («reparte 100 entre 4 personas»).
+    m = re.search(r"\breparte (\d+(?:[.,]\d+)?) entre (\d+(?:[.,]\d+)?)(?: personas| alumnos| hijos| partes)?\b", text)
+    if not m:
+        return None
+    total = float(m.group(1).replace(",", "."))
+    people = float(m.group(2).replace(",", "."))
+    if people == 0:
+        return "No puedo repartir entre cero."
+    return (f"Cada parte recibe {_format_number(total / people)} "
+            f"(reparto de {_format_number(total)} entre {_format_number(people)}).")
+
+
+def _try_geometry_more(text: str) -> str | None:
+    # v57: perimetro del rectangulo (el resto de figuras ya estaba en v47/v51/v53).
+    m = re.search(r"perimetro de un rectangulo de (\d+(?:[.,]\d+)?) por (\d+(?:[.,]\d+)?)", text)
+    if not m:
+        return None
+    a = float(m.group(1).replace(",", "."))
+    b = float(m.group(2).replace(",", "."))
+    return (f"El perímetro del rectángulo de base {_format_number(a)} y altura "
+            f"{_format_number(b)} es {_format_number(2 * (a + b))}.")
+
+
+def _try_year_parts(text: str) -> str | None:
+    # v57: semanas/dias/meses por ano con convencion declarada (sin bisiestos).
+    m = re.search(r"cuantas semanas hay en (\d+(?:[.,]\d+)?) anos", text)
+    if m:
+        n = float(m.group(1).replace(",", "."))
+        return (f"{_format_number(n)} año(s) son {_format_number(n * 52)} semanas "
+                f"(convención de 52 semanas por año).")
+    m = re.search(r"cuantos dias hay en (\d+(?:[.,]\d+)?) anos", text)
+    if m:
+        n = float(m.group(1).replace(",", "."))
+        return (f"{_format_number(n)} año(s) son {_format_number(n * 365)} días "
+                f"(convención de 365 días, sin contar bisiestos).")
+    m = re.search(r"cuantos meses hay en (\d+(?:[.,]\d+)?) anos", text)
+    if m:
+        n = float(m.group(1).replace(",", "."))
+        return f"{_format_number(n)} año(s) son {_format_number(n * 12)} meses."
+    return None
+
+
+def _try_discount_price(text: str) -> str | None:
+    # v57: precio final «200 con un 15% de descuento» (la forma % de X ya estaba).
+    m = re.search(r"(\d+(?:[.,]\d+)?) con (?:un |el )?(?:descuento del )?(\d+(?:[.,]\d+)?)(?: por ciento|%) de descuento", text)
+    if not m:
+        return None
+    price = float(m.group(1).replace(",", "."))
+    pct = float(m.group(2).replace(",", "."))
+    final = price * (1 - pct / 100)
+    return (f"Con un {_format_number(pct)}% de descuento, {_format_number(price)} queda en "
+            f"{_format_number(final)} (ahorras {_format_number(price - final)}).")
+
+
+_POLYGON_SIDES = {"triangulo": 3, "cuadrado": 4, "pentagono": 5, "hexagono": 6,
+                  "heptagono": 7, "octagono": 8, "eneagono": 9, "decagono": 10,
+                  "undecagono": 11, "dodecagono": 12}
+
+
+def _try_polygon_sides(text: str) -> str | None:
+    # v57: lados de poligonos conocidos (sin inventar fuera de la tabla).
+    m = re.fullmatch(r"cuantos lados tiene un(una)? (\w+)", text)
+    if not m:
+        return None
+    name = m.group(2)
+    sides = _POLYGON_SIDES.get(name)
+    if sides is None:
+        return None
+    return f"Un {name} tiene {sides} lados."
+
+
+def _try_clock_countdown(text: str, now: datetime) -> str | None:
+    # v57: «cuanto falta para las 18:00» (hoy o manana, sin secuestrar el reloj).
+    from datetime import timedelta as _td
+    m = re.search(r"cuanto falta para las (\d{1,2}):(\d{2})", text)
+    if not m:
+        return None
+    hh, mm = int(m.group(1)), int(m.group(2))
+    if hh > 23 or mm > 59:
+        return None
+    target = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
+    if target <= now:
+        target += _td(days=1)
+    delta_min = int((target - now).total_seconds() // 60)
+    if delta_min <= 0:
+        return "¡Es ahora mismo!"
+    hours, minutes = divmod(delta_min, 60)
+    parts = []
+    if hours:
+        parts.append(f"{hours} hora(s)")
+    if minutes:
+        parts.append(f"{minutes} minuto(s)")
+    return f"Faltan {' y '.join(parts)} para las {hh:02d}:{mm:02d}."
+
+
 def _try_weekday(text: str, now: datetime) -> str | None:
     """«¿Qué día es el 25 de diciembre?» (sin año: este año, y se dice)."""
     if len(text) > 120:  # idem prompts compuestos: no son preguntas de calendario
@@ -1423,7 +1523,10 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
                    or _try_rule_of_three(text) or _try_compound_interest(text)
                    or _try_temperature(text) or _try_encoding(text, raw)
                    or _try_date_offset(text, now) or _try_extract(text, raw)
-                   or _try_hash_password(text, raw))  # v55 lote 2  # v54: familias exactas del estudio
+                   or _try_hash_password(text, raw)  # v55 lote 2
+                   or _try_reparte(text) or _try_geometry_more(text)
+                   or _try_year_parts(text) or _try_discount_price(text)
+                   or _try_polygon_sides(text) or _try_clock_countdown(text, now))  # v57 lote 3  # v54: familias exactas del estudio
     if studio_math:
         return studio_math
 

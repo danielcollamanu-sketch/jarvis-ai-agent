@@ -100,4 +100,4 @@ def test_frontend_hash_cumpleanos_y_aviso():
     historial = JS.count('history.replaceState')
     assert historial >= 1
     # Assets cache-busted a ?v=55 en las 4 referencias.
-    assert HTML.count("?v=56") == 4 and "?v=55" not in HTML
+    assert HTML.count("?v=57") == 4 and "?v=56" not in HTML
