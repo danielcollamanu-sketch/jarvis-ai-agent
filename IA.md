@@ -1012,3 +1012,21 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   guia `docs/MEJORA_INTEGRAL_V55.md`. Assets ?v=55. Al entregar: dejar la
   vista previa CORRIENDO con el codigo nuevo (start_process) y no
   repetir el patron de pararla; para la suite si pararla antes.
+- **v56 — la interfaz como la captura amada.** El usuario pidio que la
+  interfaz fuera mas parecida a la que mostro (captura movil del ZIP):
+  la v54 solo anadia paneles sobre la terminal v52. Esta capa final
+  re-identifica la superficie con los tokens del prototipo (ink-950
+  #09070a, paneles #141017, bordes #261f2a, crema #f5ecdd): pestanas
+  pildora CHAT/HABILIDADES/LABS/MEMORIA/TAREAS/SISTEMA en ese orden
+  (LABS = skills-view + scroll a su rejilla via data-lab-jump; las
+  demas vistas quedan .nav-tab-secondary, ninguna se pierde), subtitulo
+  SHOWRUNNER 10.7.0 dorado, marca Anton, fondo con resplandores
+  ember/violeta, .panel ink, burbujas 20px con cola (user ember suave
+  esquina inf. der., assistant tinta inf. izq.), composer tarjeta 20px
+  con «Enviar ↑» rojo Anton, marquesina con mascara+hover-pause,
+  botones pildora y campos tinta en toda la app. Sin ids nuevos (DOM
+  500); renombrar pestanas no rompe pines (test_136 usa el set de
+  data-view; HABILIDADES va antes que LABS para el restore). Suite
+  **931 passed** (test_162); guia `docs/MEJORA_INTEGRAL_V56.md`. Assets
+  ?v=56. MANIFEST: recalcular TODOS los hashes al regenerar (la v55
+  dejo 8 viejos por anadir solo entradas nuevas: ya corregido el habito).

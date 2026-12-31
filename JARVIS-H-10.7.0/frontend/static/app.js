@@ -3818,3 +3818,11 @@ document.querySelectorAll('.nav-tab[data-view]').forEach((tab) => {
   });
 });
 applyHashRoute();
+
+// v56 · la pestaña LABS abre Habilidades y salta a su rejilla de laboratorios.
+document.querySelector('[data-lab-jump]')?.addEventListener('click', () => {
+  setTimeout(() => {
+    const firstLab = document.querySelector('#skills-view [data-lab]');
+    if (firstLab) firstLab.scrollIntoView({ behavior: 'auto', block: 'start' });
+  }, 80);
+});

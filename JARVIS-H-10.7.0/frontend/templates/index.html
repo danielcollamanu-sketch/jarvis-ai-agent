@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=DM+Sans:wght@400;600;800&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css?v=55">
+  <link rel="stylesheet" href="/static/style.css?v=56">
 </head>
 <body>
   <a class="skip-link" href="#user-input" id="skip-link">Saltar al cuadro de escribir</a>
@@ -20,24 +20,25 @@
     <header class="topbar">
       <div class="brand-wrap">
         <div class="brand-mark"><img class="brand-icon" src="/static/jarvis_h_icon.png" alt="JARVIS-H"><i></i></div>
-        <div><div class="brand-name">JARVIS-H</div><div class="brand-subtitle">PUZZLE SHOWRUNNER / ADVANCED COGNITIVE CORE <span>10.5</span></div></div>
+        <div><div class="brand-name">JARVIS-H</div><div class="brand-subtitle">SHOWRUNNER <span>10.7.0</span></div></div>
       </div>
       <div class="top-center"><span class="pulse-dot"></span><span id="system-label">INICIALIZANDO SISTEMAS</span></div>
       <div class="top-right"><button id="btn-command-palette" class="button neutral-button" type="button" title="Buscar laboratorio, pestaña o herramienta (Ctrl+K)">⌘K BUSCAR</button><button type="button" class="button neutral-button shortcuts-open-btn" title="Atajos de teclado (Ctrl+/)">? ATAJOS</button><span class="local-badge" id="backend-badge" title="Estado del motor de lenguaje (Ollama)">BACKEND LOCAL</span><button id="btn-goto-background" class="button neutral-button nav-tab" type="button" data-view="settings-view" title="Segundo plano y continuidad">SEGUNDO PLANO</button><span id="clock">--:--:--</span></div>
     </header>
     <div class="studio-marquee" id="studio-marquee" aria-hidden="true"><div class="studio-marquee-track"><span>✦ 16 SPRITES · 24 EMOCIONES · HABILIDADES REALES, NO PROMPTS · EL TELÓN SUBE ✦ 191 HERRAMIENTAS REALES · MODO LOCAL HONESTO&nbsp;</span><span>✦ 16 SPRITES · 24 EMOCIONES · HABILIDADES REALES, NO PROMPTS · EL TELÓN SUBE ✦ 191 HERRAMIENTAS REALES · MODO LOCAL HONESTO&nbsp;</span></div></div>
     <nav class="nav-tabs tools-bar" aria-label="Herramientas">
-      <button class="nav-tab active" data-view="chat-view">CONVERSACIÓN</button>
-      <button class="nav-tab" data-view="workspace-view">WORKSPACE 10.5</button>
-      <button class="nav-tab" data-view="actions-view">ACCIONES</button>
-      <button class="nav-tab" data-view="skills-view">HERRAMIENTAS</button>
-      <button class="nav-tab" data-view="tasks-view">TAREAS</button>
+      <button class="nav-tab active" data-view="chat-view">CHAT</button>
+      <button class="nav-tab" data-view="skills-view">HABILIDADES</button>
+      <button class="nav-tab" data-view="skills-view" data-lab-jump="1">LABS</button>
       <button class="nav-tab" data-view="memory-view">MEMORIA</button>
-      <button class="nav-tab" data-view="automation-view">AUTOMATIZACIÓN</button>
-      <button class="nav-tab" data-view="knowledge-view">CONOCIMIENTO</button>
-      <button class="nav-tab" data-view="workflows-view">FLUJOS</button>
-      <button class="nav-tab" data-view="evolution-view">AUTOEVOLUCIÓN</button>
+      <button class="nav-tab" data-view="tasks-view">TAREAS</button>
       <button class="nav-tab" data-view="settings-view">SISTEMA</button>
+      <button class="nav-tab nav-tab-secondary" data-view="workspace-view">WORKSPACE 10.5</button>
+      <button class="nav-tab nav-tab-secondary" data-view="actions-view">ACCIONES</button>
+      <button class="nav-tab nav-tab-secondary" data-view="automation-view">AUTOMATIZACIÓN</button>
+      <button class="nav-tab nav-tab-secondary" data-view="knowledge-view">CONOCIMIENTO</button>
+      <button class="nav-tab nav-tab-secondary" data-view="workflows-view">FLUJOS</button>
+      <button class="nav-tab nav-tab-secondary" data-view="evolution-view">AUTOEVOLUCIÓN</button>
     </nav>
 
 
@@ -388,7 +389,7 @@
               <button type="button" class="suggestion-chip" data-objective="Dame ideas creativas y originales para este reto, con pros y contras de cada una: ">♫ Idea creativa</button>
               <button type="button" class="suggestion-chip" data-objective="Propónme un acertijo y dame pistas poco a poco hasta que lo resuelva: ">★ Un acertijo</button>
             </div>
-            <div class="composer"><textarea id="user-input" rows="1" placeholder="Escribe, pregunta, calcula o pide que recuerde algo…" maxlength="12000"></textarea><button id="btn-stop-generation" class="text-button" title="Detener la generación en curso" aria-label="Detener la generación" hidden>DETENER ■</button><button id="btn-voice" class="icon-button" title="Dictar mensaje" aria-label="Dictar mensaje">◉</button><button id="btn-send" class="send-button">Enviar <span>↗</span></button></div><div class="composer-hint">MODO LOCAL HONESTO · ENTER ENVÍA · SHIFT+ENTER SALTO</div>
+            <div class="composer"><textarea id="user-input" rows="1" placeholder="Escribe, pregunta, calcula o pide que recuerde algo…" maxlength="12000"></textarea><button id="btn-stop-generation" class="text-button" title="Detener la generación en curso" aria-label="Detener la generación" hidden>DETENER ■</button><button id="btn-voice" class="icon-button" title="Dictar mensaje" aria-label="Dictar mensaje">◉</button><button id="btn-send" class="send-button">Enviar <span>↑</span></button></div><div class="composer-hint">MODO LOCAL HONESTO · ENTER ENVÍA · SHIFT+ENTER SALTO</div>
             <div class="composer-foot voice-controls">
               <label><input type="checkbox" id="toggle-auto-speak"> RESPUESTAS HABLADAS</label><label><input type="checkbox" id="toggle-emotion-voice" checked> VOZ ADAPTATIVA</label><span id="voice-emotion-indicator" class="session-chip">EMOCIÓN: NEUTRA</span>
               <label for="voice-input-mode">ENTRADA DE VOZ <select id="voice-input-mode"><option value="browser">Navegador</option><option value="local">Local (Whisper)</option></select></label>
@@ -1045,8 +1046,8 @@
       <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
     </div>
   </div>
-  <script src="/static/emotion_voice.js?v=55" defer></script>
-  <script src="/static/face_expressions.js?v=55" defer></script>
+  <script src="/static/emotion_voice.js?v=56" defer></script>
+  <script src="/static/face_expressions.js?v=56" defer></script>
   <div class="shortcuts-overlay" hidden>
     <div class="shortcuts-box" role="dialog" aria-label="Atajos de teclado">
       <div class="shortcuts-head"><img class="shortcuts-icon" src="/static/jarvis_h_icon.png" alt=""><div><b>Atajos de teclado</b><span>JARVIS-H · MODO TERMINAL</span></div><button type="button" class="mini-button shortcuts-close">Cerrar ✕</button></div>
@@ -1060,6 +1061,6 @@
       <div class="shortcut-row"><span>Limpiar la conversación visible</span><kbd>Ctrl L</kbd></div>
     </div>
   </div>
-  <script src="/static/app.js?v=55" defer></script>
+  <script src="/static/app.js?v=56" defer></script>
 </body>
 </html>

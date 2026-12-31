@@ -1,6 +1,6 @@
 # Changelog — JARVIS-H 10.7.0
 
-## Actualizaciones posteriores a la 10.7.0 (v39 → v55)
+## Actualizaciones posteriores a la 10.7.0 (v39 → v56)
 
 El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
 
@@ -78,6 +78,14 @@ El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
   extracción de vocales/números/correos/URLs, SHA-256, contraseñas
   seguras al momento y verificador con mes numérico y fechas
   imposibles.
+- **v56**: la interfaz, como la captura del estudio que enseñó el
+  usuario — pestañas píldora CHAT · HABILIDADES · LABS · MEMORIA ·
+  TAREAS · SISTEMA (LABS abre Habilidades y salta a su rejilla; las
+  demás vistas quedan como secundarias), cabecera «SHOWRUNNER 10.7.0»,
+  fondo ink-950 con resplandores, paneles ink-850, burbujas de 20px
+  con cola de estudio, composer redondeado con «Enviar ↑» rojo y
+  marquesina con desvanecido lateral. Capa CSS final: el DOM no cambia
+  (500 ids) y el motor sigue siendo el real de 191 habilidades.
 
 Validación vigente: `VALIDATION.txt` (suite completa en verde).
 

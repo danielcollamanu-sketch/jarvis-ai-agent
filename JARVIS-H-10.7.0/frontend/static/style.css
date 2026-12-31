@@ -1277,3 +1277,33 @@ html[data-accent="mint"]{--violet:#56e0b6;--violet-deep:#1d8d6e;--violet-soft:#8
 .composer-hint{font-size:.64rem;letter-spacing:.16em;opacity:.62;margin-top:.35rem}
 .showrunner-face-panel .face-bundled-image{border-radius:18px;border:5px solid #241a33}
 @media (max-width:900px){.studio-dock{grid-template-columns:1fr}.studio-lab-list{grid-template-columns:1fr}}
+
+
+/* v56 · capa estudio total: fondo ink, pildoras, burbujas y composer. */
+body{background-color:#09070a;background-image:radial-gradient(900px 520px at 88% -6%,rgba(255,68,56,.10),transparent 62%),radial-gradient(820px 620px at -12% 112%,rgba(169,127,232,.12),transparent 62%)}
+.topbar{background-color:rgba(15,12,17,.92);border-bottom:1px solid #261f2a}
+.brand-name{font-family:"Anton","Arial Narrow",sans-serif;font-size:1.28rem;letter-spacing:.05em;color:#f5ecdd}
+.brand-subtitle{font-family:"JetBrains Mono",monospace;color:#e5b95f;letter-spacing:.18em;font-size:.62rem}
+.brand-mark{border-radius:14px;border:1px solid rgba(245,236,221,.16)}
+.tools-bar{background-color:rgba(20,16,23,.88);border-bottom:1px solid #261f2a}
+.nav-tab{border-radius:999px;border:1px solid rgba(245,236,221,.14);background-color:rgba(245,236,221,.05);color:#cabfab;font-family:"Anton","Arial Narrow",sans-serif;letter-spacing:.1em;font-size:.8rem;padding:.42rem 1rem}
+.nav-tab:hover{color:#f5ecdd;border-color:rgba(245,236,221,.35)}
+.nav-tab.active{background-image:linear-gradient(180deg,#ff5a3c,#d92b1e);border-color:transparent;color:#fff7e8}
+.nav-tab-secondary{opacity:.72;font-size:.7rem;padding:.34rem .8rem}
+.panel{background-color:#141017;border:1px solid #261f2a;border-radius:16px}
+.view-heading h1{color:#f5ecdd}
+.eyebrow{color:#e5b95f}
+.message-bubble{border-radius:20px;border:1px solid rgba(245,236,221,.12);background-color:rgba(26,21,29,.88);color:#f5ecdd;padding:.7rem 1rem}
+.message.user .message-bubble{border-bottom-right-radius:6px;background-color:rgba(255,68,56,.13);border-color:rgba(255,68,56,.35)}
+.message.assistant .message-bubble{border-bottom-left-radius:6px}
+.message-label{font-family:"JetBrains Mono",monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:#95899c}
+.message-avatar{border-radius:12px;background-color:#1a151d;border:1px solid #3a2f3f;color:#f5ecdd}
+.composer{background-image:linear-gradient(180deg,#1c1526,#120d1d);border:1px solid rgba(245,236,221,.16);border-radius:20px;padding:.55rem}
+.composer textarea{background-color:transparent;color:#f5ecdd}
+.composer textarea::placeholder{color:#95899c}
+.send-button{border-radius:999px;background-image:linear-gradient(180deg,#ff5a3c,#d92b1e);color:#fff7e8;font-family:"Anton","Arial Narrow",sans-serif;letter-spacing:.12em;padding:.55rem 1.35rem}
+.button{border-radius:999px}
+input:not([type="checkbox"]):not([type="radio"]),select{background-color:#1a151d;border-color:#3a2f3f;color:#f5ecdd;border-radius:10px}
+.studio-marquee{-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.studio-marquee-track:hover{animation-play-state:paused}
+html[data-calm="1"] .studio-marquee-track{animation:none}
