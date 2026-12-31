@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=DM+Sans:wght@400;600;800&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css?v=58">
+  <link rel="stylesheet" href="/static/style.css?v=59">
 </head>
 <body>
   <a class="skip-link" href="#user-input" id="skip-link">Saltar al cuadro de escribir</a>
@@ -73,7 +73,7 @@
         <div class="rail-foot">J-H / BUILD 10.7.0<br><span>SEGURIDAD POR DEFECTO</span><br><span>EDICIÓN PRODUCCIÓN</span></div>
               <section class="panel studio-panel-rail" aria-label="Estudio y apariencia">
           <h3><span class="tick">✂</span> ESTUDIO</h3>
-          <div class="studio-tv"><span class="studio-tv-live" aria-hidden="true"></span><img id="studio-face" src="/static/faces/studio/normal.webp" alt="Cara del estudio según el momento de la conversación"></div>
+          <div class="studio-tv"><span class="studio-tv-live" aria-hidden="true"></span><span class="studio-tv-live-badge" aria-hidden="true"><i></i>EN DIRECTO</span><img id="studio-face" src="/static/faces/studio/normal.webp" alt="Cara del estudio según el momento de la conversación"></div>
           <div class="studio-row" role="group" aria-label="Color de acento del estudio">
             <button type="button" class="studio-accent-btn" id="accent-ember" data-accent-btn="ember"><span class="dot dot-ember"></span>EMBER</button>
             <button type="button" class="studio-accent-btn" id="accent-gold" data-accent-btn="gold"><span class="dot dot-gold"></span>GOLD</button>
@@ -950,7 +950,7 @@
               <div class="face-tv-shell">
                 <div class="face-screen">
                   <img id="showrunner-original-face" class="face-original-image" alt="" aria-hidden="true" hidden>
-                  <span class="face-screen-glint"></span><span class="face-test-pattern" aria-hidden="true"></span>
+                  <span class="face-screen-glint"></span><span class="face-test-pattern" aria-hidden="true"></span><span class="face-live-badge" aria-hidden="true"><i></i>EN DIRECTO</span>
                   
                 </div>
                 <div class="face-tv-side"><i></i><i></i><i></i></div>
@@ -1046,8 +1046,8 @@
       <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
     </div>
   </div>
-  <script src="/static/emotion_voice.js?v=58" defer></script>
-  <script src="/static/face_expressions.js?v=58" defer></script>
+  <script src="/static/emotion_voice.js?v=59" defer></script>
+  <script src="/static/face_expressions.js?v=59" defer></script>
   <div class="shortcuts-overlay" hidden>
     <div class="shortcuts-box" role="dialog" aria-label="Atajos de teclado">
       <div class="shortcuts-head"><img class="shortcuts-icon" src="/static/jarvis_h_icon.png" alt=""><div><b>Atajos de teclado</b><span>JARVIS-H · MODO TERMINAL</span></div><button type="button" class="mini-button shortcuts-close">Cerrar ✕</button></div>
@@ -1061,6 +1061,6 @@
       <div class="shortcut-row"><span>Limpiar la conversación visible</span><kbd>Ctrl L</kbd></div>
     </div>
   </div>
-  <script src="/static/app.js?v=58" defer></script>
+  <script src="/static/app.js?v=59" defer></script>
 </body>
 </html>

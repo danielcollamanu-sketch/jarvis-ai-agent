@@ -1051,3 +1051,14 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   los descompone), mod y numeros hablados («dos mas dos es cinco»).
   Suite **943 passed** (test_164); guia `docs/MEJORA_INTEGRAL_V58.md`.
   Assets ?v=58.
+- **v59 — el marco de la TV como en tu captura.** El usuario enseño
+  su captura y pidio el marco de la TV como el de la imagen: monitor
+  CRT plano flotante con bisel oscuro y reborde claro en el hero y
+  en el panel del Showrunner, pantalla con barrido de lineas y
+  viñeta, insignia EN DIRECTO con punto rojo pulsante dentro de la
+  pantalla (calma y reduced-motion lo apagan). Los adornos de
+  personaje CSS (sombrero, antenas, pajarita, mandos) salen de
+  escena; markup e ids intactos (500), sprites reales y --talk
+  igual. Reloj en rojo ember. La tarjeta roja sigue con el catalogo
+  real (191), no el 52 del prototipo. Suite **946 passed**
+  (test_165); guia `docs/MEJORA_INTEGRAL_V59.md`. Assets ?v=59.

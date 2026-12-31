@@ -1,6 +1,6 @@
 # Changelog — JARVIS-H 10.7.0
 
-## Actualizaciones posteriores a la 10.7.0 (v39 → v58)
+## Actualizaciones posteriores a la 10.7.0 (v39 → v59)
 
 El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
 
@@ -102,6 +102,13 @@ El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
   extraíbles y «cuánto queda para las…». Verificador: «por ciento»
   escrito, «% más/menos que», raíz cúbica, «√», «²/³», «mod» y
   números hablados. Suite: **943 passed** (`test_164`).
+- **v59**: el marco de la TV reemplazado por el de la captura del
+  usuario — CRT plano con bisel oscuro y reborde claro en el hero y
+  en el panel del Showrunner, barrido de líneas y viñeta sobre la
+  pantalla, insignia «EN DIRECTO» con punto pulsante dentro de la
+  pantalla (se apaga en modo calma y con movimiento reducido);
+  adornos de personaje CSS fuera de escena (markup e ids intactos,
+  500); reloj en rojo ember. Suite: **946 passed** (`test_165`).
 
 Validación vigente: `VALIDATION.txt` (suite completa en verde).
 
