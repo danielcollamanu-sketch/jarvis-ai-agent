@@ -36,7 +36,8 @@ def test_offline_bases_imperativo_y_hex():
     assert off("ff en decimal") == "FF en hexadecimal es 255 en decimal."
     assert off("pasa FF a decimal") == "FF en hexadecimal es 255 en decimal."
     assert off("pasa 255 a hexadecimal") == "255 en hexadecimal es FF."
-    assert off("1010 en decimal") == "1010 en binario es 10 en decimal."
+    assert off("1010 en decimal") == ("1010 en binario es 10 en decimal; "
+                                      "y 1010 en decimal es 1111110010 en binario.")
 
 
 def test_offline_ano_partes_descuento_poligonos():
@@ -113,5 +114,5 @@ def test_bolsillo_cancelar_y_vaciar():
     assert "delete pocketTimers[item.id]" in JS
     assert "Bolsillo vaciado" in JS
     assert "qu[ée] tienes en el bolsillo" in JS
-    # Los assets van en ?v=60.
-    assert HTML.count("?v=60") == 4
+    # Los assets van en ?v=61.
+    assert HTML.count("?v=61") == 4

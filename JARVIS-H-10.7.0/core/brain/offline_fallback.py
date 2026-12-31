@@ -21,6 +21,8 @@ import re
 import unicodedata
 from datetime import datetime
 
+from core.knowledge import datasets  # v61: base local (países, elementos, hechos…)
+
 _MAX_MESSAGE = 600
 _WEEKDAYS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
 _MONTHS = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
@@ -345,7 +347,13 @@ def _try_arithmetic(normalized: str) -> str | None:
         return f"{_bv} en binario es {'-' if _bv < 0 else ''}{bin(abs(_bv))[2:]}."
     dec_m = re.fullmatch(r"([01]{1,1024}) en decimal", text)
     if dec_m:
-        return f"{dec_m.group(1)} en binario es {int(dec_m.group(1), 2)} en decimal."
+        _db = dec_m.group(1)
+        return (f"{_db} en binario es {int(_db, 2)} en decimal; "
+                f"y {_db} en decimal es {bin(int(_db))[2:]} en binario.")
+    decany_m = re.fullmatch(r"(-?\d{1,400}) en decimal", text)
+    if decany_m:
+        _dv = int(decany_m.group(1))
+        return f"{_dv} en decimal es {'-' if _dv < 0 else ''}{bin(abs(_dv))[2:]} en binario."
     # v57: hexadecimal con letras a decimal («ff en decimal», «pasa FF a decimal»).
     hexdec_m = re.fullmatch(r"(?:cual es )?(?:pasa |convierte )?([0-9a-fA-F]*[a-fA-F][0-9a-fA-F]*) (?:en decimal|a decimal)", text)
     if hexdec_m:
@@ -440,7 +448,7 @@ def _greeting_reply(hour: int, seed: int = 0) -> str:
         "¿Por dónde empezamos? La hora, los cálculos y el panel de "
         "herramientas están a mano aunque esté en modo local.",
         "Cuéntame qué necesitas: sin modelo igual te ayudo con la hora, "
-        "los cálculos y mis 191 herramientas, todo en modo local.",
+        "los cálculos y mis 238 herramientas, todo en modo local.",
     )
     return f"{opening} Soy JARVIS-H. {_MODO_LOCAL} {tails[seed % len(tails)]}"
 
@@ -475,8 +483,17 @@ _UNIT_FACTORS: dict[str, tuple[str, float]] = {
     "dias": ("min", 1440.0), "dia": ("min", 1440.0),
     "kg": ("g", 1000.0), "gramos": ("g", 1.0), "g": ("g", 1.0),
     "litros": ("ml", 1000.0), "litro": ("ml", 1000.0), "ml": ("ml", 1.0),
+    # v61: velocidad, presión, energía y datos (bases m/s, pa, j, b).
+    "m/s": ("m/s", 1.0), "km/h": ("m/s", 1000 / 3600), "mph": ("m/s", 0.44704),
+    "nudos": ("m/s", 0.514444), "pa": ("pa", 1.0), "kpa": ("pa", 1000.0),
+    "bar": ("pa", 100000.0), "atm": ("pa", 101325.0), "psi": ("pa", 6894.757293168),
+    "j": ("j", 1.0), "julios": ("j", 1.0), "kj": ("j", 1000.0),
+    "cal": ("j", 4.184), "kcal": ("j", 4184.0), "kwh": ("j", 3600000.0),
+    "bit": ("b", 0.125), "bits": ("b", 0.125), "b": ("b", 1.0),
+    "byte": ("b", 1.0), "bytes": ("b", 1.0), "kb": ("b", 1000.0),
+    "mb": ("b", 1000000.0), "gb": ("b", 1000000000.0), "tb": ("b", 1000000000000.0),
 }
-_UNIT_RE = r"(km|kilometros?|centimetros?|milimetros?|pulgadas?|galones?|metros?|millas?|pies|pie|horas?|segundos?|minutos|min|dias|dia|kg|kilos?|gramos?|litros?|ml|g)"
+_UNIT_RE = r"(km/h|m/s|kilometros?|centimetros?|milimetros?|pulgadas?|galones?|metros?|millas?|pies|pie|horas?|segundos?|minutos|min|dias|dia|kg|kilos?|gramos?|litros?|ml|mph|nudos|kpa|psi|bar|atm|pa|julios?|kj|kcal|kwh|cal|bits?|bytes?|kb|mb|gb|tb|km|g)"
 
 
 def _date_phrase(moment: datetime) -> str:
@@ -1402,7 +1419,7 @@ def _try_weekday(text: str, now: datetime) -> str | None:
 
 _SABES_DE_TI = (
     "Te cuento de mí: soy JARVIS-H, un agente que vive en este equipo (build 10.7.0). "
-    "Cargo 191 herramientas (189 seguras), converso con un modelo en tu PC o en modo "
+    "Cargo 238 herramientas (236 seguras), converso con un modelo en tu PC o en modo "
     "local, recuerdo lo que guardas en MEMORIA y aprendo patrones solo con tu permiso. "
     "No tengo conciencia ni cuerpo: mi «personalidad» es el estilo que eliges y cómo "
     "adapto la voz y la expresión a la conversación."
@@ -1419,7 +1436,7 @@ _LIMITES_LOCAL = (
 
 _CONSCIENCE_POOL = (
     "No tengo conciencia como una persona: no siento por dentro, no sueño ni tengo "
-    "experiencias. Lo que sí tengo es autoinforme: sé mi versión (10.7.0), mis 191 "
+    "experiencias. Lo que sí tengo es autoinforme: sé mi versión (10.7.0), mis 238 "
     "herramientas, cómo voy usándolas y —en tu PC— qué recuerdo de ti. Es una manera "
     "honesta de «saber cómo estoy», sin fingir sentimientos.",
     "No tengo conciencia. La respuesta corta: no soy consciente. La larga: tampoco soy "
@@ -1534,7 +1551,7 @@ def _try_showrunner_smalltalk(text: str, now: datetime) -> str | None:
         return ("Presentar el espectáculo contigo: resolver enigmas, pulir ideas y revelar el giro que hace encajar el tablero. "
                 "Y observar patrones… siempre con tu permiso, claro.")
     if re.search(r"tienes amigos|cuantos amigos", text):
-        return ("Mi alineación titular: tú —director y público—, mis 191 herramientas —el equipo de producción— y la sonrisa de Mr. Puzzles en la pared del estudio. "
+        return ("Mi alineación titular: tú —director y público—, mis 238 herramientas —el equipo de producción— y la sonrisa de Mr. Puzzles en la pared del estudio. "
                 "No tengo amigos humanos —soy software—, pero buena compañía no me falta.")
     if re.search(r"te caigo bien|me quieres mucho|me aprecias", text):
         return ("Me caes bien. Eres el socio principal de esta producción: diriges, decides y yo pongo la puesta en escena. ¿Seguimos?")
@@ -1564,7 +1581,7 @@ def _try_knowledge(text: str, model_name: str) -> str | None:
     if re.search(r"(que version|tu version|version de jarvis|que build|en que version)", text):
         return "Soy JARVIS-H build 10.7.0, edición producción (v41). La interfaz y el doctor lo muestran siempre."
     if re.search(r"cuantas (herramientas|habilidades|skills)|cuantos skills", text):
-        return ("Tengo 191 habilidades registradas (189 seguras para el agente). "
+        return ("Tengo 238 habilidades registradas (236 seguras para el agente). "
                 "Las ves todas en el panel de herramientas: calculadora, fechas, "
                 "texto, archivos, voz, estudios creativos y más.")
     if "que es ollama" in text:
@@ -1596,6 +1613,464 @@ def _try_knowledge(text: str, model_name: str) -> str | None:
     return None
 
 
+
+# ------------------------------------------------------------- v61: conocimiento
+def _try_capital(text: str) -> str | None:
+    match = re.search(r"capital de (.+)$", text)
+    if not match:
+        return None
+    query = re.sub(r"\s+(por favor|hoy|actual)$", "", match.group(1).strip())
+    country = datasets.find_country(query)
+    if not country:
+        return None
+    return f"La capital de {country['name']} es {country['capital']}."
+
+
+def _try_country_info(text: str) -> str | None:
+    match = re.search(r"(?:en que continente (?:esta|queda)|continente de) (.+)$", text)
+    if match:
+        country = datasets.find_country(re.sub(r"\s+por favor$", "", match.group(1)))
+        if country:
+            return f"{country['name']} está en {country['continent']} (su capital es {country['capital']})."
+        return None
+    match = re.search(r"que idioma hablan en (.+)$", text) \
+        or re.search(r"(?:que idioma|idioma principal de|idioma de) (.+)$", text)
+    if match:
+        country = datasets.find_country(re.sub(r"\s+por favor$", "", match.group(1).strip()))
+        if country:
+            return f"En {country['name']} el idioma principal es el {country['language']}."
+    return None
+
+
+def _try_element_q(text: str) -> str | None:
+    match = re.search(r"simbolo (?:quimico )?(?:del|de la) (?:elemento )?(.+)$", text)
+    if match:
+        el = datasets.element_by_name(re.sub(r"\s+por favor$", "", match.group(1)))
+        if el:
+            return f"El símbolo del {el['name']} es {el['symbol']} (elemento {el['n']}, según mi tabla local de 118)."
+        return None
+    match = re.search(r"numero atomico (?:del|de la) (?:elemento )?(.+)$", text)
+    if match:
+        el = datasets.element_by_name(re.sub(r"\s+por favor$", "", match.group(1)))
+        if el:
+            return f"El número atómico del {el['name']} es {el['n']} ({el['symbol']})."
+        return None
+    match = re.search(r"que elemento es (?:el|la) ([a-z]+)$", text)
+    if match:
+        el = datasets.element_by_symbol(match.group(1)) or datasets.element_by_name(match.group(1))
+        if el:
+            return f"Ese es el {el['name']}, elemento {el['n']} de símbolo {el['symbol']}."
+    return None
+
+
+_PLANET_WORDS = {"primero": 1, "segundo": 2, "tercero": 3, "cuarto": 4,
+                 "quinto": 5, "sexto": 6, "septimo": 7, "octavo": 8}
+
+
+def _try_planet(text: str) -> str | None:
+    match = re.search(r"cuantas lunas (?:tiene|conoce) ([a-z ]+?)(?: por favor)?$", text)
+    if match:
+        planet = datasets.find_planet(re.sub(r"^(el|la) ", "", match.group(1).strip()))
+        if planet:
+            moons = planet['moons_known']
+            noun = "luna conocida" if moons == 1 else "lunas conocidas"
+            return (f"{planet['name']} tiene {moons} {noun} "
+                    f"(recuento astronómico habitual; los catálogos crecen con el tiempo).")
+        return None
+    match = re.search(r"(?:que planeta es el|el planeta) (\w+) (?:desde|contando)|"
+                      r"(\w+) planeta (?:desde el sol|del sistema solar)", text)
+    if match:
+        word = match.group(1) or match.group(2)
+        order = _PLANET_WORDS.get(word) or (int(word) if word.isdigit() else None)
+        if order:
+            planet = datasets.planet_by_order(order)
+            if planet:
+                moons = planet['moons_known']
+                noun = "luna conocida" if moons == 1 else "lunas conocidas"
+                return (f"El {word} desde el Sol es {planet['name']}: planeta {planet['type']}, "
+                        f"con {moons} {noun}.")
+    return None
+
+
+def _try_synonym_word(text: str) -> str | None:
+    match = re.search(r"(sinonimo|antonimo) de ([a-z]+)", text)
+    if not match:
+        return None
+    found = datasets.find_synonyms(match.group(2))
+    if not found:
+        return f"No tengo «{match.group(2)}» en mi tesoro local de {len(datasets.synonym_index())} entradas."
+    word, entry = found
+    items = entry.get("syn" if match.group(1) == "sinonimo" else "ant", [])
+    label = "Sinónimos" if match.group(1) == "sinonimo" else "Antónimos"
+    if not items:
+        return f"No tengo {label.lower()} registrados para «{word}» en mi base local."
+    return f"{label} de «{word}»: {', '.join(items)}."
+
+
+def _try_conjugate_q(text: str) -> str | None:
+    match = re.search(r"(?:conjuga(?:r)?|como se conjuga|conjugacion de) ([a-z]+)"
+                      r"(?: en (presente|futuro|preterito))?", text)
+    if not match:
+        return None
+    try:
+        from core.skills.v61_tools import verb_conjugator
+        res = verb_conjugator({"verb": match.group(1), "tense": match.group(2) or "presente"})
+    except Exception:
+        return None
+    forms = ", ".join(f"{f['person'].split('/')[0]} {f['form']}" for f in res["forms"])
+    return f"«{res['verb']}» en {res['tense']}: {forms}."
+
+
+def _try_historical_year(text: str) -> str | None:
+    match = re.search(r"que (?:paso|ocurrio) en (?:el ano |el a o )?(-?\d{3,4})\b", text)
+    if not match:
+        return None
+    year = int(match.group(1))
+    found = datasets.events_by_year(year)
+    if not found:
+        return (f"Mi cronología local (63 hitos, del año −44 a 2022) no registra un evento "
+                f"destacado en {year}; si es una fecha clave dímela con el tema y lo busco.")
+    return " ".join(f"En {year}: {e['event']}" for e in found)
+
+
+def _try_syllables_word(text: str) -> str | None:
+    match = re.search(r"cuantas silabas tiene (?:la palabra )?([a-z]+)", text)
+    if not match:
+        return None
+    word = match.group(1)
+    return f"«{word}» tiene {datasets.count_syllables(word)} sílabas (estimación heurística)."
+
+
+def _try_iso_week_q(text: str, now: datetime) -> str | None:
+    if "semana" not in text:
+        return None
+    day = None
+    match = re.search(r"(\d{1,2}) de (\w+) de (\d{4})", text)
+    if match and match.group(2) in _MONTHS:
+        try:
+            day = datetime(int(match.group(3)), _MONTHS.index(match.group(2)) + 1,
+                           int(match.group(1))).date()
+        except ValueError:
+            return None
+    elif re.search(r"que semana (?:es hoy|es esta)|en que semana estamos", text):
+        day = now.date()
+    if day is None:
+        return None
+    iso = day.isocalendar()
+    return (f"El {day.day} de {_MONTHS[day.month - 1]} de {day.year} cae en la semana "
+            f"ISO {iso[1]} del año {iso[0]} ({_WEEKDAYS[iso[2] - 1]}).")
+
+
+def _try_age_at_date(text: str) -> str | None:
+    target = re.search(r"edad (?:tenia|tendra|tendria) en (\d{4})", text) \
+        or re.search(r"en (\d{4}) (?:tenia|tendria)", text)
+    birth = re.search(r"naci\w* en (\d{4})", text)
+    if not (target and birth):
+        return None
+    years = int(target.group(1)) - int(birth.group(1))
+    if years < 0 or years > 130:
+        return None
+    return (f"Si naciste en {birth.group(1)}, en {target.group(1)} cumplías {years} años "
+            f"(según el mes exacto puede variar en uno).")
+
+
+def _try_bmi_worded(text: str) -> str | None:
+    if "imc" not in text and "indice de masa corporal" not in text:
+        return None
+    peso = re.search(r"peso (\d+(?:[.,]\d+)?)", text)
+    mido = re.search(r"mido (\d+(?:[.,]\d+)?)(?:\s*(cm|metros|m))?\b", text)
+    if not (peso and mido):
+        return None
+    weight = float(peso.group(1).replace(",", "."))
+    height_val = float(mido.group(1).replace(",", "."))
+    unit = mido.group(2)
+    if unit == "cm" or (unit is None and height_val > 3):
+        height = height_val / 100
+    else:
+        height = height_val
+    if not (0 < weight < 500 and 0.5 <= height <= 2.8):
+        return None
+    bmi = weight / height ** 2
+    category = ("bajo peso" if bmi < 18.5 else "normal" if bmi < 25 else
+                "sobrepeso" if bmi < 30 else "obesidad")
+    lo, hi = 18.5 * height ** 2, 24.9 * height ** 2
+    return (f"Tu IMC es {_format_number(round(bmi, 1))} ({category}). "
+            f"Para tu altura ({_format_number(height)} m), el peso saludable habitual "
+            f"está entre {_format_number(round(lo, 1))} y {_format_number(round(hi, 1))} kg.")
+
+
+def _try_topic_retrieval(text: str) -> str | None:
+    match = re.search(r"(?:hablame de|cuentame algo (?:sobre|de)|dime algo (?:sobre|de)|"
+                      r"que sabes (?:de|sobre)|informame (?:de|sobre)) (.+)$", text)
+    if not match:
+        return None
+    topic = re.sub(r"\s+por favor$", "", match.group(1).strip())
+    planet = datasets.find_planet(topic)
+    if planet:
+        return (f"{planet['name']}: {planet['fact']} "
+                f"Tiene {planet['moons_known']} lunas conocidas.")
+    country = datasets.find_country(topic)
+    if country:
+        return (f"{country['name']}: su capital es {country['capital']}, está en "
+                f"{country['continent']} y su idioma principal es el {country['language']}.")
+    element = datasets.element_by_name(topic) or datasets.element_by_symbol(topic)
+    if element:
+        return f"El {element['name']} ({element['symbol']}) es el elemento número {element['n']}."
+    fact = datasets.search_facts(topic)
+    if fact:
+        return f"De mi base local: {fact['text']}"
+    for word in datasets.normalize_key(topic).split():
+        hits = datasets.search_events(word)
+        if hits:
+            e = hits[0]
+            return f"De mi cronología local: en {e['year']}, {e['event']}"
+    return None
+
+
+# --------------------------------------------------------------- v61: matemáticas
+def _number_list(text: str) -> list[float] | None:
+    if not re.fullmatch(r"[0-9\s,.\-y]+", text):
+        return None
+    values = [float(v.replace(",", ".")) for v in re.findall(r"-?\d+(?:[.,]\d+)?", text)]
+    return values if len(values) >= 2 else None
+
+
+def _try_variance(text: str) -> str | None:
+    match = re.fullmatch(r"(?:cual es )?(?:la )?(varianza|desviacion tipica|desviacion estandar) de (.+)", text)
+    if not match:
+        return None
+    values = _number_list(match.group(2))
+    if not values:
+        return None
+    mean = sum(values) / len(values)
+    var = sum((v - mean) ** 2 for v in values) / len(values)
+    lista = ", ".join(_format_number(v) for v in values)
+    if match.group(1) == "varianza":
+        return (f"La varianza (poblacional) de {lista} es {_format_number(var)} "
+                f"(media {_format_number(mean)}).")
+    return (f"La desviación típica (poblacional) de {lista} es "
+            f"{_format_number(math.sqrt(var))} (varianza {_format_number(var)}).")
+
+
+def _try_combinatorics(text: str) -> str | None:
+    match = re.search(r"combinaciones de (\d+) en (\d+)", text)
+    if match:
+        n, r = int(match.group(1)), int(match.group(2))
+        if 0 <= r <= n:
+            return f"Combinaciones de {n} en {r}: {math.comb(n, r)} (sin importar el orden)."
+        return None
+    match = re.search(r"permutaciones de (\d+) en (\d+)", text)
+    if match:
+        n, r = int(match.group(1)), int(match.group(2))
+        if 0 <= r <= n:
+            return f"Permutaciones de {n} en {r}: {math.perm(n, r)} (el orden importa)."
+        return None
+    match = re.fullmatch(r"(?:cuales son las )?permutaciones de (\d+)", text)
+    if match:
+        n = int(match.group(1))
+        return f"Permutaciones completas de {n}: {math.factorial(n)}."
+    return None
+
+
+def _try_logarithm_q(text: str) -> str | None:
+    match = re.search(r"logaritmo en base (\d+(?:[.,]\d+)?) de (\d+(?:[.,]\d+)?)", text)
+    if match:
+        base = float(match.group(1).replace(",", "."))
+        value = float(match.group(2).replace(",", "."))
+        if value > 0 and base > 0 and base != 1:
+            return f"El logaritmo en base {_format_number(base)} de {_format_number(value)} es {_format_number(math.log(value, base))}."
+        return None
+    match = re.search(r"\bln de (\d+(?:[.,]\d+)?)", text)
+    if match:
+        value = float(match.group(1).replace(",", "."))
+        if value > 0:
+            return f"El logaritmo natural de {_format_number(value)} es {_format_number(math.log(value))}."
+        return None
+    match = re.search(r"logaritmo de (\d+(?:[.,]\d+)?)", text)
+    if match:
+        value = float(match.group(1).replace(",", "."))
+        if value > 0:
+            return f"El logaritmo de {_format_number(value)} es {_format_number(math.log10(value))}."
+    return None
+
+
+def _try_progression_q(text: str) -> str | None:
+    match = re.search(r"termino (\d+) de (?:la )?(?:sucesion|progresion|serie) ([0-9\s,.]+)", text)
+    want_next = False
+    if not match:
+        match = re.search(r"siguiente (?:numero|termino) de (?:la )?(?:sucesion|serie) ([0-9\s,.]+)", text)
+        want_next = bool(match)
+        if not match:
+            return None
+    values = _number_list(match.group(2) if not want_next else match.group(1))
+    if not values or len(values) < 3:
+        return None
+
+    def nth(idx: int) -> float | None:
+        diffs = [values[i + 1] - values[i] for i in range(len(values) - 1)]
+        if len(set(diffs)) == 1:
+            return values[0] + (idx - 1) * diffs[0]
+        if all(v != 0 for v in values):
+            ratios = [values[i + 1] / values[i] for i in range(len(values) - 1)]
+            if len(set(round(r, 9) for r in ratios)) == 1:
+                return values[0] * ratios[0] ** (idx - 1)
+        return None
+
+    idx = len(values) + 1 if want_next else int(match.group(1))
+    term = nth(idx)
+    if term is None:
+        return None
+    kind = "aritmética" if len({values[i + 1] - values[i] for i in range(len(values) - 1)}) == 1 else "geométrica"
+    return f"En esa progresión {kind}, el término {idx} es {_format_number(term)}."
+
+
+def _try_volumes(text: str) -> str | None:
+    def num(fragment: str) -> float:
+        return float(fragment.replace(",", "."))
+
+    match = re.search(r"volumen de (?:una |la )?esfera(?: de)?(?: radio)? (\d+(?:[.,]\d+)?)", text)
+    if match:
+        r = num(match.group(1))
+        return f"El volumen de la esfera de radio {_format_number(r)} es {_format_number(4 / 3 * math.pi * r ** 3)}."
+    match = re.search(r"volumen de (?:un |el )?(cilindro|cono).*?radio (\d+(?:[.,]\d+)?).*?altura (\d+(?:[.,]\d+)?)", text) \
+        or re.search(r"volumen de (?:un |el )?(cilindro|cono).*?altura (\d+(?:[.,]\d+)?).*?radio (\d+(?:[.,]\d+)?)", text)
+    if match:
+        shape = match.group(1)
+        first, second = num(match.group(2)), num(match.group(3))
+        # el orden radio/altura depende de la alternativa que haya casado
+        if "radio" in text[match.start():match.start() + 60].split("altura")[0] and \
+                text.find("radio", match.start()) < text.find("altura", match.start()):
+            r, h = first, second
+        else:
+            r, h = second, first
+        volume = math.pi * r * r * h if shape == "cilindro" else math.pi * r * r * h / 3
+        return f"El volumen del {shape} de radio {_format_number(r)} y altura {_format_number(h)} es {_format_number(volume)}."
+    match = re.search(r"volumen de (?:un |el )?cubo(?: de lado)? (\d+(?:[.,]\d+)?)", text)
+    if match:
+        side = num(match.group(1))
+        return f"El volumen del cubo de lado {_format_number(side)} es {_format_number(side ** 3)}."
+    return None
+
+
+def _try_angles_q(text: str) -> str | None:
+    match = re.search(r"(\d+(?:[.,]\d+)?) grados? (?:en|a) radianes", text)
+    if match:
+        value = float(match.group(1).replace(",", "."))
+        return f"{_format_number(value)} grados = {_format_number(value * math.pi / 180)} radianes."
+    match = re.search(r"(\d+(?:[.,]\d+)?) radianes (?:en|a) grados", text)
+    if match:
+        value = float(match.group(1).replace(",", "."))
+        return f"{_format_number(value)} radianes = {_format_number(value * 180 / math.pi)} grados."
+    return None
+
+
+def _poly_coeffs(side: str, variables: tuple[str, ...]) -> dict[str, float] | None:
+    """Coeficientes de un lado polinómico simple (suma de términos con x/y)."""
+    compact = side.replace(" ", "").replace("·", "*")
+    if not compact or any(ch.isalpha() and ch not in variables and ch not in "xXyY" for ch in compact):
+        return None
+    terms = re.findall(r"[+-]?[^+-]+", compact)
+    if not terms:
+        return None
+    coeffs: dict[str, float] = {v: 0.0 for v in variables}
+    coeffs["c"] = 0.0
+    for term in terms:
+        key = "c"
+        core = term
+        for var in variables:
+            if var + "^2" in term or var + "**2" in term:
+                key = var + "2"
+                core = term.replace(var + "^2", "").replace(var + "**2", "")
+                break
+            if var in term:
+                key = var
+                core = term.replace(var, "")
+                break
+        if core in ("", "+"):
+            value = 1.0
+        elif core == "-":
+            value = -1.0
+        else:
+            try:
+                value = float(core)
+            except ValueError:
+                return None
+        coeffs[key] = coeffs.get(key, 0.0) + value
+    return coeffs
+
+
+def _try_quadratic_q(text: str) -> str | None:
+    if "x" not in text:
+        return None
+    if not ("resuelve" in text or "ecuacion" in text or "raices" in text
+            or "al cuadrado" in text or "x^2" in text or "x**2" in text):
+        return None
+    expr = text
+    if "al cuadrado" in text:
+        expr = (expr.replace("al cuadrado", "^2").replace("menos", "-")
+                .replace(" mas ", "+").replace("igual a", "=").replace("igual", "="))
+    if "=" not in expr:
+        return None
+    lhs_raw, rhs_raw = expr.split("=", 1)
+    lhs_match = re.search(r"([0-9x+\-*/().^ ]+)$", lhs_raw)
+    rhs_match = re.match(r"\s*([\-0-9x+*/().^]+)", rhs_raw)
+    if not lhs_match or not rhs_match:
+        return None
+    lhs = _poly_coeffs(lhs_match.group(1), ("x",))
+    rhs = _poly_coeffs(rhs_match.group(1), ("x",))
+    if not lhs or not rhs or rhs.get("x") or rhs.get("x2"):
+        return None
+    a = lhs.get("x2", 0.0)
+    b = lhs.get("x", 0.0)
+    c = lhs.get("c", 0.0) - rhs.get("c", 0.0)
+    if a == 0:
+        return None
+    disc = b * b - 4 * a * c
+    if disc < 0:
+        return (f"Esa cuadrática no tiene raíces reales: el discriminante es "
+                f"{_format_number(disc)} (negativo).")
+    root = math.sqrt(disc)
+    r1 = (-b + root) / (2 * a)
+    r2 = (-b - root) / (2 * a)
+    if abs(r1 - r2) < 1e-12:
+        return f"La raíz doble es {_format_number(r1)} (discriminante {_format_number(disc)})."
+    return (f"Las raíces son {_format_number(r1)} y {_format_number(r2)} "
+            f"(discriminante {_format_number(disc)}).")
+
+
+def _try_system_q(text: str) -> str | None:
+    if "sistema" not in text and text.count("=") < 2:
+        return None
+    chunks = [c.strip() for c in text.split(";") if "=" in c]
+    if len(chunks) < 2:
+        found = re.findall(r"([0-9xy+\-*/().^ ]+=[\-0-9.+ ]+)", text)
+        chunks = found[:2]
+    if len(chunks) < 2:
+        return None
+    rows = []
+    for chunk in chunks[:2]:
+        lhs_raw, rhs_raw = chunk.split("=", 1)
+        lhs_m = re.search(r"([0-9xy+\-*/().^ ]+)$", lhs_raw)
+        rhs_m = re.match(r"\s*([\-0-9.+]+)", rhs_raw)
+        if not lhs_m or not rhs_m:
+            return None
+        coeffs = _poly_coeffs(lhs_m.group(1), ("x", "y"))
+        if not coeffs:
+            return None
+        try:
+            rhs_val = float(rhs_m.group(1))
+        except ValueError:
+            return None
+        rows.append((coeffs.get("x", 0.0), coeffs.get("y", 0.0), rhs_val - coeffs.get("c", 0.0)))
+    (a1, b1, c1), (a2, b2, c2) = rows
+    det = a1 * b2 - a2 * b1
+    if abs(det) < 1e-12:
+        return ("Ese sistema es singular: las rectas son paralelas (sin solución única; "
+                "o infinitas si coinciden).")
+    x = (c1 * b2 - c2 * b1) / det
+    y = (a1 * c2 - a2 * c1) / det
+    return f"La solución del sistema es x = {_format_number(x)}, y = {_format_number(y)}."
+
 def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | None:
     """Respuesta local sin modelo para intenciones simples; None si no aplica."""
     raw = _bounded(message)
@@ -1603,6 +2078,17 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
         return None
     text = _normalize(raw)
     now = datetime.now()
+
+    # v61: multi-intención temprana — si un separador explícito («;»,
+    # «y también», «y además») parte la pregunta y TODAS las partes tienen
+    # respuesta en el dispatcher completo, se responden juntas; si no, el
+    # flujo normal sigue (p. ej. un sistema de ecuaciones con «;»).
+    if ";" in text or " y tambien " in text or " y ademas " in text:
+        parts = [p.strip() for p in re.split(r";\s*|\s+y tambien\s+|\s+y ademas\s+", text) if p.strip()]
+        if len(parts) >= 2 and all(part != text for part in parts):
+            replies = [offline_response(part, model_name=model_name) for part in parts]
+            if all(replies):
+                return "\n\n".join(replies)
 
     percent = _try_percent(text)
     if percent:
@@ -1628,6 +2114,13 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
                    or _try_abs_value(text))  # v58 lote 4  # v54: familias exactas del estudio
     if studio_math:
         return studio_math
+
+    # v61 lote matemático/conocimiento (antes que la aritmética genérica).
+    v61_math = (_try_quadratic_q(text) or _try_system_q(text) or _try_variance(text)
+                or _try_combinatorics(text) or _try_logarithm_q(text)
+                or _try_progression_q(text) or _try_volumes(text) or _try_angles_q(text))
+    if v61_math:
+        return v61_math
 
     arithmetic = _try_arithmetic(text)
     if arithmetic:
@@ -1694,6 +2187,15 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     if knowledge:
         return knowledge
 
+    # v61 lote de conocimiento local (base verificable, sin red).
+    v61_knowledge = (_try_capital(text) or _try_country_info(text) or _try_element_q(text)
+                     or _try_planet(text) or _try_synonym_word(text) or _try_conjugate_q(text)
+                     or _try_historical_year(text) or _try_syllables_word(text)
+                     or _try_iso_week_q(text, now) or _try_age_at_date(text)
+                     or _try_bmi_worded(text) or _try_topic_retrieval(text))
+    if v61_knowledge:
+        return v61_knowledge
+
     if re.search(r"\b(chiste|algo gracioso|hazme reir)\b", text):
         return _JOKES[sum(ord(c) for c in text) % len(_JOKES)]
 
@@ -1715,7 +2217,7 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
                 "- Conversación completa con mi modelo de lenguaje: "
                 "preguntas, textos, código, planes y análisis (requiere "
                 "Ollama abierto con el modelo descargado).\n"
-                "- Herramientas locales del panel, sin modelo: las 191 "
+                "- Herramientas locales del panel, sin modelo: las 238 "
                 "habilidades del catálogo (cálculos, fechas, texto, "
                 "archivos del proyecto…) se ejecutan desde la interfaz.\n"
                 "Ahora mismo, sin modelo, también puedo saludarte, decirte "
@@ -1736,6 +2238,20 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     if re.fullmatch(r"(prueba|test|estas|hola\?)[?! ]*", text):
         return ("Aquí estoy: te leo bien. " + _MODO_LOCAL +
                 " Escríbeme qué necesitas.")
+
+    # v61: multi-intención — reparte la pregunta por separadores explícitos
+    # («;», «y también», «y además») y responde cada parte con su familia.
+    if ";" in text or " y tambien " in text or " y ademas " in text:
+        parts = [p.strip() for p in re.split(r";\s*|\s+y tambien\s+|\s+y ademas\s+", text) if p.strip()]
+        answers = []
+        for part in parts:
+            if part == text:
+                continue
+            reply = offline_response(part, model_name=model_name)
+            if reply:
+                answers.append(reply)
+        if answers:
+            return "\n\n".join(answers)
     return None
 
 

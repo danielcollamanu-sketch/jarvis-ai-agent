@@ -280,6 +280,79 @@ class ResponseVerifier:
     _MONTH_NAMES = ("enero", "febrero", "marzo", "abril", "mayo", "junio",
                     "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
 
+    # ------------------------------------------------ v61: conocimiento local
+    @classmethod
+    def _knowledge_claims_mismatch(cls, answer: str) -> bool:
+        """«La capital de Francia es Londres» / «el símbolo del oro es Ag».
+
+        Se ancla en el dataset (cada país/elemento conocido): si la frase
+        afirma una capital distinta de la registrada, es un mismatch. Una
+        afirmación correcta seguida de más texto («…es Madrid y …») no
+        cuenta como error (regla de prefijo sobre la capital esperada).
+        """
+        try:
+            from core.knowledge import datasets
+        except Exception:
+            return False
+        plain = cls._strip_accents(answer).lower()
+        for country in datasets.countries():
+            norm_name = datasets.normalize_key(country["name"])
+            norm_cap = datasets.normalize_key(country["capital"])
+            cap_flex = re.escape(norm_cap).replace(r"\.", r"\.?")
+            correct = re.compile(
+                r"capital de " + re.escape(norm_name)
+                + r"\b[^.!?\n]*?\b(?:es|queda)\s+" + cap_flex + r"\b")
+            if correct.search(plain):
+                continue
+            pattern = re.compile(
+                r"capital de " + re.escape(norm_name)
+                + r"\b[^.!?\n]*?\b(?:es|queda)\s+([a-z][a-z. ]*?)(?:[.!?,]|$)")
+            match = pattern.search(plain)
+            if match:
+                claimed = datasets.normalize_key(match.group(1)).replace(".", "")
+                expected = norm_cap.replace(".", "")
+                if claimed != expected and not claimed.startswith(expected + " "):
+                    return True
+        for match in re.finditer(r"simbolo (?:quimico )?del ([a-z]+) es ([a-z]{1,2})\b", plain):
+            el = datasets.element_by_name(match.group(1))
+            if el and el["symbol"].lower() != match.group(2).lower():
+                return True
+        for match in re.finditer(r"numero atomico (?:del|de la) ([a-z]+) es (\d+)", plain):
+            el = datasets.element_by_name(match.group(1))
+            if el and el["n"] != int(match.group(2)):
+                return True
+        return False
+
+    _V61_UNIT_FACTORS = {
+        "m/s": ("m/s", 1.0), "km/h": ("m/s", 1000 / 3600), "mph": ("m/s", 0.44704),
+        "nudos": ("m/s", 0.514444),
+        "pa": ("pa", 1.0), "kpa": ("pa", 1000.0), "bar": ("pa", 100000.0),
+        "atm": ("pa", 101325.0), "psi": ("pa", 6894.757293168),
+        "j": ("j", 1.0), "kj": ("j", 1000.0), "cal": ("j", 4.184),
+        "kcal": ("j", 4184.0), "kwh": ("j", 3600000.0),
+        "bit": ("b", 0.125), "bits": ("b", 0.125), "b": ("b", 1.0),
+        "kb": ("b", 1000.0), "mb": ("b", 1000000.0), "gb": ("b", 1000000000.0),
+    }
+
+    @classmethod
+    def _new_unit_claims_mismatch(cls, answer: str) -> bool:
+        """«100 km/h son 50 m/s» (falso) en las unidades nuevas de v61."""
+        plain = cls._strip_accents(answer).lower()
+        units = "|".join(re.escape(u) for u in sorted(cls._V61_UNIT_FACTORS, key=len, reverse=True))
+        pattern = re.compile(r"(-?\d+(?:[.,]\d+)?)\s*(" + units + r")\s*(?:son|es|equivalen a|=)\s*(-?\d+(?:[.,]\d+)?)\s*(" + units + r")\b")
+        for match in pattern.finditer(plain):
+            src = cls._V61_UNIT_FACTORS.get(match.group(2))
+            dst = cls._V61_UNIT_FACTORS.get(match.group(4))
+            if not src or not dst or src[0] != dst[0]:
+                continue
+            value = float(match.group(1).replace(",", "."))
+            claimed = float(match.group(3).replace(",", "."))
+            expected = value * src[1] / dst[1]
+            tolerance = max(0.02 * abs(expected), 0.02 * abs(claimed), 0.01)
+            if abs(expected - claimed) > tolerance:
+                return True
+        return False
+
     @staticmethod
     def _strip_accents(text: str) -> str:
         return "".join(ch for ch in unicodedata.normalize("NFKD", text)
@@ -408,6 +481,16 @@ class ResponseVerifier:
             independent_checks.append("word_math_recompute")
             if "arithmetic_claim_mismatch" not in issues:
                 issues.append("arithmetic_claim_mismatch")
+        if self._knowledge_claims_mismatch(answer):  # v61: capitales y elementos
+            checks.append("independent_knowledge_recompute")
+            independent_checks.append("knowledge_recompute")
+            if "knowledge_claim_mismatch" not in issues:
+                issues.append("knowledge_claim_mismatch")
+        if self._new_unit_claims_mismatch(answer):  # v61: velocidad/presión/energía/datos
+            checks.append("independent_unit_recompute")
+            independent_checks.append("unit_recompute")
+            if "unit_claim_mismatch" not in issues:
+                issues.append("unit_claim_mismatch")
         if self._spoken_number_claims_mismatch(answer):  # v58: números hablados
             checks.append("independent_spoken_number_recompute")
             independent_checks.append("spoken_number_recompute")

@@ -1076,3 +1076,26 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   tareas, cara de 3 fuentes y las vistas secundarias siguen
   iguales; DOM 500 ids. Suite **954 passed** (test_166); guia
   `docs/MEJORA_INTEGRAL_V60.md`. Assets ?v=60.
+- **v61 — el lote pesado: 238 habilidades y cerebro con conocimiento.**
+  El usuario pidio extender cada herramienta, potenciar el procesamiento
+  (la IA se sentia «muy liviana») y que pesara muchisimo mas. El catalogo
+  pasa de 191 a 238 (236 seguras) con 47 skills nuevas en
+  `core/skills/v61_tools.py`: matematicas profundas, conocimiento
+  verificable sobre la nueva base local `core/knowledge/` (113 paises,
+  los 118 elementos, planetas con lunas conocidas, 63 hitos, 115 hechos
+  recuperables, 147 entradas de sinonimos), texto avanzado (silabas,
+  conjugacion, rimas), finanzas, fechas ISO, razonamiento formal,
+  educacion, seguridad y salud. Las existentes se extienden (conversor
+  con velocidad/presion/energia/datos/angulo, analizador extended,
+  divisores, foco en resumenes, pago extra en prestamos, IMC prime).
+  El cerebro offline suma 19 familias (capitales, elementos, lunas,
+  sinonimos, conjugacion hablada, «que paso en 1492», IMC hablado,
+  recuperacion de hechos, cuadraticas con palabras, sistemas, varianza,
+  combinatoria, logaritmos, progresiones, volumenes, angulos,
+  conversiones nuevas) y multi-intencion con separadores explicitos.
+  El verificador recomputa afirmaciones de conocimiento y de unidades
+  nuevas. El estudio suma las 30 caras de Mr. Puzzles de la lamina D-H aportada
+  por el usuario (46 sprites con mapeos nuevos) y la personalidad
+  gana vena arrogante teatral acotada. DOM 500 ids, assets ?v=61.
+  Suite **973 passed** (test_167, test_168, test_169); guia
+  `docs/MEJORA_INTEGRAL_V61.md`.

@@ -61,7 +61,7 @@ def test_game_project_audit_is_bounded_and_ignores_symlink_files(tmp_path):
 
 def test_game_audit_is_registered_and_explicitly_allowlisted():
     registry = SkillRegistry()
-    assert len(registry.list_skills()) == 191
+    assert len(registry.list_skills()) == 238
     assert "game_code_audit" in SAFE_AGENT_SKILLS
     result = registry.run("game_code_audit", {
         "source": 'const canvas=document.querySelector("canvas"); function loop(dt){ requestAnimationFrame(loop); }',

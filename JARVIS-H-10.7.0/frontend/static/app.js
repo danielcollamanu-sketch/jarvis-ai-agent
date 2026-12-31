@@ -3620,7 +3620,7 @@ function chimeEstudio(kind = 'notify') {
     }
   } catch (error) { /* sin audio: no pasa nada */ }
 }
-const STUDIO_SPRITES = ['annoyed', 'blushing', 'clenched', 'confused', 'curious', 'evil_smile', 'happy_normal', 'laughing', 'maniacal', 'narcissistic', 'normal', 'sad', 'shocked', 'what', 'wink', 'worried'];
+const STUDIO_SPRITES = ['annoyed', 'blushing', 'clenched', 'confused', 'curious', 'evil_smile', 'happy_normal', 'laughing', 'maniacal', 'mp_depressed', 'mp_derpy', 'mp_devious', 'mp_disappointment', 'mp_disgust1', 'mp_disgust2', 'mp_disgust3', 'mp_disgust4', 'mp_dizzy', 'mp_embarrassed', 'mp_erm', 'mp_eye', 'mp_gasp', 'mp_gaspopen', 'mp_glassescool', 'mp_glassesnerd', 'mp_glassesreading', 'mp_goku', 'mp_goofy', 'mp_ha', 'mp_happy', 'mp_heartbroken', 'mp_heh', 'mp_hehe', 'mp_hm', 'mp_hmm', 'mp_hot', 'mp_huh', 'mp_hypnotize1', 'mp_hypnotize2', 'narcissistic', 'normal', 'sad', 'shocked', 'what', 'wink', 'worried']; // v61: +30 caras Mr. Puzzles (lámina D-H) en adición a las 16 de tinta
 function estudioSetFace(sprite) {
   const img = $('studio-face');
   if (!img) return;
@@ -3650,9 +3650,17 @@ function estudioFaceFromText(text, sender) {
     else if (/jaj|risas/.test(t)) sprite = 'laughing';
     else if (/chiste|broma/.test(t)) sprite = 'evil_smile';
     else if (/\?/.test(t)) sprite = 'curious';
+    else if (/cansad|dormir|sue.o/.test(t)) sprite = 'mp_hmm';
+    else if (/piensa|pensando|reflexion/.test(t)) sprite = 'mp_hm';
+    else if (/aburrid/.test(t)) sprite = 'mp_derpy';
+    else if (/nervios|ansiedad/.test(t)) sprite = 'mp_embarrassed';
+    else if (/miedo|asust/.test(t)) sprite = 'mp_gasp';
     else sprite = 'confused';
   } else if (/error|no pude|fall/i.test(t)) sprite = 'annoyed';
   else if (/felicidades|enhorabuena|excelente|perfecto/i.test(t)) sprite = 'happy_normal';
+  else if (/orgullos|jugada maestra|brillante/i.test(t)) sprite = 'mp_glassescool';
+  else if (/ganamos|victoria|lo logramos|objetivo conseguido/i.test(t)) sprite = 'mp_goku';
+  else if (/increible|asombroso|alucinante/i.test(t)) sprite = 'mp_hypnotize1';
   else if (/recuerda|guardado|anotado|recordatorio/i.test(t)) sprite = 'wink';
   estudioSetFace(sprite);
 }

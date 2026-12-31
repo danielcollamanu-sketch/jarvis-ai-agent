@@ -3,7 +3,7 @@
 El ZIP amado (interfaz de estudio) reemplaza lo obsoleto de la interfaz:
 marquesina roja, dock con labs/bolsillo/manifiesto, panel ESTUDIO con
 escenario de caras WebP, tres acentos, modo calma y sonidos cortos, todo
-sobre el motor v53 (191 habilidades reales del servidor, no del navegador).
+sobre el motor v53 (habilidades reales del servidor, no del navegador).
 El cerebro offline suma las familias que la calculadora refinada traia y
 v53 no tenia: estadistica, primos/factorizacion, regla de tres, interes
 compuesto/simple, unidades largas y temperaturas.
@@ -18,8 +18,8 @@ JS = (ROOT / "frontend/static/app.js").read_text(encoding="utf-8")
 
 def test_marquesina_estudio():
     assert 'id="studio-marquee"' in HTML
-    assert "16 SPRITES" in HTML and "24 EMOCIONES" in HTML
-    assert "EL TELÓN SUBE" in HTML and "191 HERRAMIENTAS REALES" in HTML
+    assert "46 SPRITES" in HTML and "24 EMOCIONES" in HTML
+    assert "EL TELÓN SUBE" in HTML and "238 HERRAMIENTAS REALES" in HTML
     assert "@keyframes studio-marquee-scroll" in CSS
     assert 'html[data-calm="1"] .studio-marquee-track{animation:none}' in CSS
 
@@ -45,7 +45,7 @@ def test_panel_estudio_acentos_calma_sonido():
     assert 'id="studio-face"' in HTML
     assert 'src="/static/faces/studio/normal.webp"' in HTML
     faces = sorted((ROOT / "frontend/static/faces/studio").glob("*.webp"))
-    assert len(faces) == 16, [f.name for f in faces]
+    assert len(faces) == 46, [f.name for f in faces]
     for frag in ('id="accent-ember"', 'id="accent-gold"', 'id="accent-mint"',
                  'id="toggle-calm"', 'id="toggle-sound"'):
         assert frag in HTML, frag
@@ -137,6 +137,6 @@ def test_volteo_sin_relleno():
 
 def test_assets_v54_y_composer():
     for asset in ("style.css", "app.js", "emotion_voice.js", "face_expressions.js"):
-        assert f"/static/{asset}?v=60" in HTML, asset
+        assert f"/static/{asset}?v=61" in HTML, asset
     assert 'placeholder="Escribe, pregunta, calcula o pide que recuerde algo…"' in HTML
     assert "MODO LOCAL HONESTO · ENTER ENVÍA · SHIFT+ENTER SALTO" in HTML

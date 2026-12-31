@@ -1,6 +1,6 @@
 # Changelog — JARVIS-H 10.7.0
 
-## Actualizaciones posteriores a la 10.7.0 (v39 → v60)
+## Actualizaciones posteriores a la 10.7.0 (v39 → v61)
 
 El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
 
@@ -121,6 +121,28 @@ El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
   Se conserva todo lo nuestro (191 habilidades, bolsillo, labs,
   memoria/tareas, 3 fuentes de cara, vistas secundarias, 500 ids).
   Suite: **954 passed** (`test_166`).
+- **v61 (pesado)**: el catálogo crece de 191 a **238 habilidades**
+  (236 seguras) con 47 nuevas — matemáticas profundas, conocimiento
+  verificable (113 países, 118 elementos, planetas, historia, 115
+  hechos recuperables), texto avanzado (sílabas, conjugación,
+  sinónimos, rimas), finanzas, fechas ISO, razonamiento formal,
+  educación, seguridad y salud — y las existentes se extienden
+  (conversor con velocidad/presión/energía/datos/ángulo, analizador
+  extended, divisores, foco en resúmenes, pago extra en préstamos,
+  IMC prime). El cerebro offline gana 19 familias (capitales,
+  elementos, lunas, sinónimos, conjugación, historia, IMC hablado,
+  recuperación de hechos, cuadráticas con palabras, sistemas,
+  varianza, combinatoria, logaritmos, progresiones, volúmenes,
+  ángulos), conversiones nuevas en lenguaje natural y
+  multi-intención («;», «y también», «y además»). El verificador
+  recomputa afirmaciones de conocimiento y de las unidades nuevas.
+  El estudio suma además las 30 caras de Mr. Puzzles (lámina D-H
+  recortada de la imagen aportada por el usuario) —46 sprites en
+  total, con mapeos de texto nuevos— y la personalidad
+  puzzle_showrunner gana una vena arrogante teatral acotada. El
+  cerebro desambigua «1010 en decimal» (ambas lecturas) y convierte
+  «255 en decimal» a binario.
+  Suite: **973 passed** (`test_167`, `test_168`, `test_169`).
 
 Validación vigente: `VALIDATION.txt` (suite completa en verde).
 

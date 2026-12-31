@@ -69,6 +69,23 @@ SAFE_AGENT_SKILLS = frozenset({
     # loopback-only, sends no prompts and follows no redirects):
     "runtime_capability_audit", "voice_stack_preflight", "local_llm_preflight",
     "project_integrity_audit",
+    # v61 lote pesado (reviewed: pure deterministic computations and local
+    # dataset lookups; no I/O, no network, no side effects):
+    "quadratic_solver", "linear_system_2x2", "statistics_lab", "probability_tools",
+    "geometry_solver", "ecuaciones_tools", "logarithm_tools", "fraction_tools", "matrix_ops",
+    "country_info", "element_info", "planet_info", "historical_events", "knowledge_search",
+    "syllable_counter", "verb_conjugator", "synonym_dictionary", "rhyme_finder",
+    "json_summarizer", "data_histogram", "sequence_predictor",
+    "iso_week", "calendar_month", "birthday_countdown",
+    "port_info", "user_agent_parse",
+    "ean_upc_check", "fuel_cost", "aspect_ratio_calc", "temperature_feels_like", "tip_split",
+    "pomodoro_plan", "habit_streak",
+    "correlation_analysis", "trend_analyzer",
+    "truth_table", "bayes_calculator", "fallacy_detector",
+    "flashcard_generator", "study_plan", "mental_math_drills",
+    "password_generator", "password_entropy",
+    "compound_growth", "savings_goal", "discount_stack",
+    "tmb_calculator",
 })
 
 

@@ -26,8 +26,8 @@ def registry():
 # ---------------------------------------------------------------- counts/tools
 
 def test_counts_190_188(registry):
-    assert len(registry.list_skills()) == 191
-    assert len(SAFE_AGENT_SKILLS) == 189
+    assert len(registry.list_skills()) == 238
+    assert len(SAFE_AGENT_SKILLS) == 236
     for skill_id in ("emotion_analyze", "tone_rewrite", "speech_script"):
         assert skill_id in SAFE_AGENT_SKILLS
 
@@ -172,7 +172,7 @@ def test_app_wires_last_user_message_everywhere():
 
 
 def test_html_v22_cards_and_counts():
-    assert "191 SKILLS" in HTML
+    assert "238 SKILLS" in HTML
     assert "EMOCIÓN Y VOZ · V22" in HTML
     # v30: las tarjetas abren la herramienta (data-tool), no un prompt.
     assert 'data-tool="emotion_analyze"' in HTML

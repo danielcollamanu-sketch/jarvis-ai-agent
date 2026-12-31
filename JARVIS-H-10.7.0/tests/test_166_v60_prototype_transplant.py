@@ -4,7 +4,7 @@ La interfaz adopta el sistema visual del prototipo `refine-jarvis-ai-agent`
 (que el usuario mandó en su ZIP): escenario con viñeta global, cabecera con
 nav píldora centrada y lámpara «En directo», bienvenida con cinta/papel/
 tarjeta roja, TVs CRT con contador y EQ de voz. Todo lo nuestro se conserva:
-191 habilidades reales, bolsillo, labs, memoria/tareas, cara de 3 fuentes,
+238 habilidades reales, bolsillo, labs, memoria/tareas, cara de 3 fuentes,
 los 500 ids y el DOM de la cara (decorado oculto por CSS).
 """
 
@@ -18,7 +18,7 @@ FACE = (ROOT / "frontend/static/face_expressions.js").read_text(encoding="utf-8"
 
 
 def test_v60_assets_60():
-    assert HTML.count("?v=60") == 4
+    assert HTML.count("?v=61") == 4
     assert "?v=59" not in HTML
 
 
@@ -49,7 +49,7 @@ def test_v60_welcome_and_real_191():
     assert HTML.count("welcome-chip") >= 6
     assert "Quiero que recuerdes" not in HTML  # nuestros chips envían de verdad
     assert "Recuerda que me gusta el café solo" in HTML
-    assert 'class="welcome-accent-count">191<' in HTML
+    assert 'class="welcome-accent-count">238<' in HTML
     assert 'class="studio-tv hero-tv"' in HTML
     assert HTML.index('id="studio-face"') > HTML.index('class="session-toolbar"')
     # la TV vive en el hero; el panel del estudio conserva sus controles

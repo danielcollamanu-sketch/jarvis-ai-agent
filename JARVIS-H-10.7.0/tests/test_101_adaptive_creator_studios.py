@@ -28,7 +28,7 @@ def _registry(tmp_path, monkeypatch):
 def test_all_registered_skill_examples_are_valid_json_and_registry_matches_allowlist(tmp_path, monkeypatch):
     registry = _registry(tmp_path, monkeypatch)
     skills = registry.list_skills()
-    assert len(skills) == 191
+    assert len(skills) == 238
     registered = {item["id"] for item in skills}
     assert SAFE_AGENT_SKILLS <= registered
     assert {"task_create", "secure_token"} <= registered - SAFE_AGENT_SKILLS

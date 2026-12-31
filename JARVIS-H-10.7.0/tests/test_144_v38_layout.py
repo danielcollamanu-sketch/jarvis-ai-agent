@@ -86,5 +86,5 @@ def test_received_test_batch_already_present():
                  "test_70_workspace.py", "test_81_complex_work.py",
                  "test_90_advanced_cognitive.py"):
         assert (ROOT / "tests" / name).is_file(), name
-    # catálogo vivo: 191 (la skill de autoconciencia llegó en la v42)
-    assert "191 SKILLS" in HTML
+    # catálogo vivo: 238 (creció en la v61)
+    assert "238 SKILLS" in HTML

@@ -5,7 +5,7 @@ herramientas, hazla más expresiva al hablar, mejora el procesamiento
 y arregla errores». Implementación sin fingir conciencia real:
 
 - Autoinforme (``/api/self/status`` + skill ``self_awareness``):
-  versión, catálogo 191/189, uso real de herramientas, memoria y
+  versión, catálogo 238/236, uso real de herramientas, memoria y
   límites — medidos, nunca inventados. ``conscious: False`` siempre.
 - Modo local: respuestas de autoconciencia («¿eres consciente?»,
   «¿cómo te sientes?», «¿qué sabes de ti?», límites, memoria),
@@ -33,8 +33,8 @@ FACE_JS = (ROOT / "frontend" / "static" / "face_expressions.js").read_text(encod
 
 def test_catalog_191_189_invariant():
     ids = {s["id"] for s in SkillRegistry().list_skills()}
-    assert len(ids) == 191
-    assert len(ids & SAFE_AGENT_SKILLS) == 189
+    assert len(ids) == 238
+    assert len(ids & SAFE_AGENT_SKILLS) == 236
     assert ids - SAFE_AGENT_SKILLS == set(AGENT_EXCLUDED_SKILLS)
 
 
@@ -43,8 +43,8 @@ def test_self_awareness_skill_honest_without_provider():
     assert "self_awareness" in {s["id"] for s in registry.list_skills()}
     resumen = registry.run("self_awareness", {"detail": "resumen"})["result"]
     assert resumen["conscious"] is False
-    assert resumen["catalog"] == {"total": 191, "safe": 189}
-    assert "191" in resumen["summary"]
+    assert resumen["catalog"] == {"total": 238, "safe": 236}
+    assert "238" in resumen["summary"]
     # sin proveedor, la memoria se declara no consultada (no se inventa)
     assert resumen["memory"]["facts"] is None
     completo = registry.run("self_awareness", {"detail": "completo"})["result"]
@@ -72,7 +72,7 @@ def test_self_status_endpoint():
         assert response.status_code == 200
         body = response.json()
         assert body["conscious"] is False
-        assert body["catalog"] == {"total": 191, "safe": 189}
+        assert body["catalog"] == {"total": 238, "safe": 236}
         assert isinstance(body["memory"]["facts"], int)  # runtime real: medido
         assert body["limits"] and body["usage"] is not None
         assert "JARVIS-H" in body["summary"] and "no soy consciente" in body["summary"].lower()
@@ -85,7 +85,7 @@ def test_offline_self_awareness_answers():
     feeling = offline_response("¿cómo te sientes?")
     assert feeling and "Me siento" in feeling and "modo local" in feeling
     about = offline_response("¿qué sabes de ti?")
-    assert about and "191 herramientas" in about and "189 seguras" in about
+    assert about and "238 herramientas" in about and "236 seguras" in about
     limits = offline_response("¿cuáles son tus límites?")
     assert limits and "Mis límites" in limits
     memory = offline_response("¿qué recuerdas de mí?")
@@ -125,7 +125,7 @@ def test_frontend_v42_expression_and_self_panel():
         assert f'id="{element_id}"' in HTML, element_id
         assert f"$('{element_id}')" in JS, element_id
     assert "AUTOCONOCIMIENTO" in HTML and "SIN CONCIENCIA REAL" in HTML
-    assert "191 herramientas" in HTML and "191 SKILLS" in HTML
+    assert "238 herramientas" in HTML and "238 SKILLS" in HTML
     assert "/api/self/status" in JS and "loadSelfStatus" in JS
     # voz expresiva v42: emoción orgullosa + modulación por puntuación
     assert "proud" in EMOTION_JS and "ORGULLOSA" in EMOTION_JS

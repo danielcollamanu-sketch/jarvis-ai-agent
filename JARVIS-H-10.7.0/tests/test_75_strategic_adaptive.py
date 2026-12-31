@@ -106,4 +106,4 @@ def test_three_recovered_74_skills_are_registered_and_operational():
     assert keywords['result']['keywords'][0]['term'] == 'datos'
 
 def test_skill_registry_total_is_172():
-    assert len(SkillRegistry().list_skills()) == 191
+    assert len(SkillRegistry().list_skills()) == 238

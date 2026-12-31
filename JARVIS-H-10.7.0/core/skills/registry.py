@@ -29,6 +29,7 @@ from core.skills import v20_tools
 from core.skills import v22_tools
 from core.skills import runtime_tools
 from core.skills import v24_tools
+from core.skills import v61_tools
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlencode, urlsplit
 from urllib.request import Request, urlopen
@@ -115,7 +116,7 @@ class _SafeCalculator:
     FUNCTIONS: dict[str, Callable[..., float]] = {
         "sqrt": math.sqrt, "sin": math.sin, "cos": math.cos, "tan": math.tan,
         "asin": math.asin, "acos": math.acos, "atan": math.atan,
-        "log": math.log, "log10": math.log10, "exp": math.exp,
+        "log": math.log, "ln": math.log, "log10": math.log10, "exp": math.exp,
         "floor": math.floor, "ceil": math.ceil, "fabs": math.fabs,
         "factorial": math.factorial, "degrees": math.degrees, "radians": math.radians,
         "log2": math.log2, "sinh": math.sinh, "cosh": math.cosh, "tanh": math.tanh, "abs": abs,
@@ -386,6 +387,12 @@ class SkillRegistry:
             ))
         # v24 toolset: 2 skills (see v24_tools).
         for skill_id, name, category, description, hint, executor in v24_tools.V24_SKILL_SPECS:
+            self._register(Skill(
+                skill_id, name, category, description,
+                json.dumps(hint, ensure_ascii=False), executor,
+            ))
+        # v61 toolset: 47 habilidades (see v61_tools).
+        for skill_id, name, category, description, hint, executor in v61_tools.V61_SKILL_SPECS:
             self._register(Skill(
                 skill_id, name, category, description,
                 json.dumps(hint, ensure_ascii=False), executor,
@@ -1020,6 +1027,20 @@ class SkillRegistry:
             "temperature": {"c": (1, 0), "°c": (1, 0), "celsius": (1, 0),
                             "f": (5/9, -32*5/9), "°f": (5/9, -32*5/9), "fahrenheit": (5/9, -32*5/9),
                             "k": (1, -273.15), "kelvin": (1, -273.15)},
+            # v61: velocidad, presión, energía, datos y ángulo (bases canónicas explícitas).
+            "speed": {"m/s": (1, 0), "km/h": (1000/3600, 0), "kilometros por hora": (1000/3600, 0),
+                      "mph": (0.44704, 0), "millas por hora": (0.44704, 0),
+                      "nudos": (0.514444, 0), "kn": (0.514444, 0)},
+            "pressure": {"pa": (1, 0), "kpa": (1000, 0), "bar": (100000, 0),
+                         "atm": (101325, 0), "psi": (6894.757293168, 0)},
+            "energy": {"j": (1, 0), "julios": (1, 0), "kj": (1000, 0),
+                       "cal": (4.184, 0), "kcal": (4184, 0), "kwh": (3600000, 0)},
+            "data": {"bit": (0.125, 0), "bits": (0.125, 0), "b": (1, 0), "byte": (1, 0),
+                     "bytes": (1, 0), "kb": (1000, 0), "mb": (1000000, 0),
+                     "gb": (1000000000, 0), "tb": (1000000000000, 0)},
+            "angle": {"grados": (1, 0), "grado": (1, 0), "deg": (1, 0),
+                      "radianes": (57.29577951308232, 0), "radian": (57.29577951308232, 0),
+                      "rad": (57.29577951308232, 0)},
         }
         for category, units in groups.items():
             if source in units and target in units:
@@ -1031,7 +1052,7 @@ class SkillRegistry:
                 converted = (base - offset_b) / scale_b
                 return {"value": value, "from": source, "to": target,
                         "converted": round(converted, 10), "category": category}
-        raise SkillError("Unidades incompatibles o no reconocidas. Revisa abreviaturas como cm, m, kg, l, °C o °F.")
+        raise SkillError("Unidades incompatibles o no reconocidas. Revisa abreviaturas como cm, kg, km/h, bar, °C, rad o GB.")
 
     @staticmethod
     def _text_analyzer(args: dict[str, Any]) -> dict[str, Any]:
@@ -1051,12 +1072,24 @@ class SkillRegistry:
             return {"text": text.lower()}
         if mode == "title":
             return {"text": text.title()}
+        if mode == "extended":
+            from core.knowledge.datasets import count_syllables
+            words = re.findall(r"\b[\wáéíóúüñÁÉÍÓÚÜÑ]+\b", text, flags=re.UNICODE)
+            lowered = [w.lower() for w in words]
+            syllables = sum(count_syllables(w) for w in lowered)
+            return {"characters": len(text), "words": len(words),
+                    "unique_words": len(set(lowered)),
+                    "sentences": len(re.findall(r"[.!?]+(?=\s|$)", text)),
+                    "syllables_estimate": syllables,
+                    "avg_syllables_per_word": round(syllables / len(words), 2) if words else 0,
+                    "longest_words": sorted(set(lowered), key=len, reverse=True)[:5],
+                    "note": "Sílabas estimadas con la heurística de core.knowledge (diptongos e hiatos)."}
         if mode == "dedupe_lines":
             lines = text.splitlines()
             seen: set[str] = set()
             unique = [line for line in lines if not (line in seen or seen.add(line))]
             return {"text": "\n".join(unique), "removed_lines": len(lines) - len(unique)}
-        raise SkillError("Modo no válido: stats, uppercase, lowercase, title o dedupe_lines.")
+        raise SkillError("Modo no válido: stats, extended, uppercase, lowercase, title o dedupe_lines.")
 
     @staticmethod
     def _json_formatter(args: dict[str, Any]) -> dict[str, Any]:
