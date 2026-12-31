@@ -1,6 +1,6 @@
 # Changelog — JARVIS-H 10.7.0
 
-## Actualizaciones posteriores a la 10.7.0 (v39 → v54)
+## Actualizaciones posteriores a la 10.7.0 (v39 → v55)
 
 El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
 
@@ -67,6 +67,17 @@ El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
   las familias exactas de su calculadora (estadística, primos,
   regla de tres, interés compuesto/simple, Base64/morse/slug,
   unidades largas y temperaturas) y el arreglo del volteo de texto.
+- **v55**: arreglo de raíz de la vista previa («could not restart»):
+  con `JARVIS_ALLOW_PREVIEW_HOSTS=1` y sin host explícito el servidor
+  enlaza a 0.0.0.0 en vez de loopback, para que el reinicio del proxy
+  conecte aunque falte `JARVIS_HOST`; la CSP además deja cargar las
+  fuentes de Google de la v54, que antes se bloqueaban en silencio.
+  Más mejoras: cumpleaños con cuenta atrás en la memoria de bolsillo,
+  deep-links por hash a cada vista, aviso sonoro y de título si la
+  respuesta llega con la pestaña oculta, fechas relativas exactas,
+  extracción de vocales/números/correos/URLs, SHA-256, contraseñas
+  seguras al momento y verificador con mes numérico y fechas
+  imposibles.
 
 Validación vigente: `VALIDATION.txt` (suite completa en verde).
 

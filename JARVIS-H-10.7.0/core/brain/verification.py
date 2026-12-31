@@ -176,12 +176,25 @@ class ResponseVerifier:
                 found.append("weekday_claim_mismatch")
                 break
         month_alt = "|".join(cls._MONTH_NAMES)
-        m = re.search(rf"\bhoy es (\d{{1,2}}) de ({month_alt})(?: de (\d{{4}}))?\b", plain)
+        m = re.search(rf"\bhoy es (?:(?:{weekday_alt}) )?(?:dia )?(\d{{1,2}}) de ({month_alt})(?: de (\d{{4}}))?\b", plain)
         if m:
             day = int(m.group(1))
             month = cls._MONTH_NAMES.index(m.group(2)) + 1
             year = int(m.group(3)) if m.group(3) else today.year
             if (day, month, year) != (today.day, today.month, today.year):
+                found.append("date_claim_mismatch")
+        # v55: mes numerico y fechas imposibles («32 de 12», «30 de febrero»).
+        m_num = re.search(rf"\bhoy es (?:(?:{weekday_alt}) )?(?:dia )?(\d{{1,2}}) de (\d{{1,2}})(?: de (\d{{4}}))?\b", plain)
+        if m_num:
+            from datetime import date as _date_cls
+            _day, _month = int(m_num.group(1)), int(m_num.group(2))
+            _year = int(m_num.group(3)) if m_num.group(3) else today.year
+            try:
+                _date_cls(_year, _month, _day)
+                _valid = True
+            except ValueError:
+                _valid = False
+            if not _valid or (_day, _month, _year) != (today.day, today.month, today.year):
                 found.append("date_claim_mismatch")
         m = re.search(r"\bson las (\d{1,2}):(\d{2})\b", plain)
         if m:

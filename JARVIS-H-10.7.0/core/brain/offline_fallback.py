@@ -1122,6 +1122,70 @@ def _try_encoding(text: str, raw: str = "") -> str | None:
     return None
 
 
+def _try_date_offset(text: str, now: datetime) -> str | None:
+    # v55: fechas relativas (dentro de N dias / suma N dias a hoy / hace N dias).
+    from datetime import timedelta as _td
+    future = (re.search(r"(?:que fecha (?:sera|es)|que dia sera) dentro de (\d+) dias", text)
+              or re.fullmatch(r"suma (\d+) dias(?: a hoy| a la fecha actual)?", text))
+    if future:
+        return f"Será el {_date_phrase(now + _td(days=int(future.group(1))))}."
+    past = (re.search(r"que fecha era hace (\d+) dias", text)
+            or re.fullmatch(r"hace (\d+) dias que fecha era", text))
+    if past:
+        return f"Era el {_date_phrase(now - _td(days=int(past.group(1))))}."
+    return None
+
+
+def _try_extract(text: str, raw: str = "") -> str | None:
+    # v55: contar vocales y extraer numeros/correos/urls de un texto (crudo).
+    m = re.fullmatch(r"cuenta las vocales de (.+)", text)
+    if m:
+        count = sum(1 for ch in m.group(1) if ch in "aeiou")
+        return f"«{m.group(1)}» tiene {count} vocal(es)."
+    m = re.search(r"(?i)extrae (?:los |las )?(numeros|correos(?: electronicos)?|urls?) (?:de|en) (.+)$", raw or "", re.S)
+    if not m:
+        return None
+    kind = m.group(1).lower()
+    payload = m.group(2)
+    if kind.startswith("numero"):
+        found = re.findall(r"-?\d+(?:[.,]\d+)?", payload)
+        label = "Números encontrados"
+    elif kind.startswith("correo"):
+        found = re.findall(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+", payload)
+        label = "Correos encontrados"
+    else:
+        found = re.findall(r"https?://[^\s]+|www\.[^\s]+", payload)
+        label = "URLs encontradas"
+    if not found:
+        return f"No he encontrado {kind} en ese texto."
+    return f"{label}: {', '.join(found)}."
+
+
+def _try_hash_password(text: str, raw: str = "") -> str | None:
+    # v55: huella SHA-256 de un texto (crudo) y contrasenas al momento.
+    import hashlib as _hashlib
+    m = re.search(r"(?i)(?:calcula )?(?:el |la )?(?:huella(?: digital)?(?: sha-?256)?|sha-?256) de (.+)$", raw or "", re.S)
+    if m:
+        payload = m.group(1).strip()
+        return f"SHA-256 de «{payload}»: {_hashlib.sha256(payload.encode('utf-8')).hexdigest()}"
+    m = re.fullmatch(r"genera(?:me)? una contrasena(?: segura)?(?: de (\d+) caracteres)?", text)
+    if m:
+        import secrets as _secrets
+        length = int(m.group(1)) if m.group(1) else 16
+        length = max(8, min(64, length))
+        lower = "abcdefghijkmnopqrstuvwxyz"
+        upper = "ABCDEFGHJKMNPQRSTUVWXYZ"
+        digits = "23456789"
+        symbols = "!@#$%^&*()-_=+"
+        rng = _secrets.SystemRandom()
+        chars = [rng.choice(lower), rng.choice(upper), rng.choice(digits), rng.choice(symbols)]
+        alphabet = lower + upper + digits + symbols
+        chars += [rng.choice(alphabet) for _ in range(length - 4)]
+        rng.shuffle(chars)
+        return f"Contraseña generada (no la guardo en ningún sitio): {''.join(chars)}"
+    return None
+
+
 def _try_weekday(text: str, now: datetime) -> str | None:
     """«¿Qué día es el 25 de diciembre?» (sin año: este año, y se dice)."""
     if len(text) > 120:  # idem prompts compuestos: no son preguntas de calendario
@@ -1357,7 +1421,9 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
 
     studio_math = (_try_statistics(text) or _try_primes_factor(text)
                    or _try_rule_of_three(text) or _try_compound_interest(text)
-                   or _try_temperature(text) or _try_encoding(text, raw))  # v54: familias exactas del estudio
+                   or _try_temperature(text) or _try_encoding(text, raw)
+                   or _try_date_offset(text, now) or _try_extract(text, raw)
+                   or _try_hash_password(text, raw))  # v55 lote 2  # v54: familias exactas del estudio
     if studio_math:
         return studio_math
 

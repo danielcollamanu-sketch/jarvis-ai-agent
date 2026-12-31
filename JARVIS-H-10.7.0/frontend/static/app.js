@@ -419,7 +419,7 @@ async function sendMessage(fromVoice = false) {
   const message = attachment
     ? `${visibleMessage || 'Analiza el documento adjunto y prepara un resumen estructurado.'}\n\nArchivo adjunto: ${attachment.name}\nUsa el contenido de este documento como fuente prioritaria y señala si no contiene la información solicitada.`
     : visibleMessage;
-  if (!attachment && pocketHandle(visibleMessage)) { $('user-input').value = ''; $('user-input').style.height = 'auto'; return; } // v54: bolsillo local antes que nada
+  if (!attachment && (birthdayHandle(visibleMessage) || pocketHandle(visibleMessage))) { $('user-input').value = ''; $('user-input').style.height = 'auto'; return; } // v54+v55: bolsillo y cumpleaños antes que nada
   const praisePattern = /\b(te felicito|felicidades|bien hecho|buen trabajo|excelente trabajo|lo hiciste genial|muy bien jarvis|eres genial|me encanto|me encant[oó]|perfecto jarvis)\b/i;
   if (praisePattern.test(visibleMessage) && lastCompletedTurn && !lastCompletedTurn.rewarded) {
     try {
@@ -625,6 +625,7 @@ async function sendMessage(fromVoice = false) {
     if ($('btn-stop-generation')) $('btn-stop-generation').hidden = true;
     activeStreamController = null;
     setBusy(false);
+    estudioOnReplyDone(); // v55: aviso si la respuesta llego con la pestaña oculta
     $('user-input').focus();
   }
 }
@@ -3703,7 +3704,7 @@ function pocketHandle(rawText) {
     const note = saveMatch[1].trim();
     pocketData.memories.push(note); pocketSave(); pocketRenderCounts();
     appendMessage(text, 'user');
-    appendMessage(`Guardado en tu bolsillo (este navegador): «${note}». Ya llevamos ${pocketData.memories.length} recuerdo(s).`, 'assistant', 'BOLSILLO');
+    appendMessage(`Guardado en tu bolsillo (este navegador): «${note}». Ya llevamos ${pocketData.memories.length} recuerdo(s).${birthdayNoteSuffix(note)}`, 'assistant', 'BOLSILLO');
     chimeEstudio('ok');
     return true;
   }
@@ -3738,3 +3739,82 @@ function pocketInit() {
   });
 }
 pocketInit();
+
+// v55 · cumpleaños en el bolsillo, deep-links por hash y aviso en segundo plano.
+function parseBirthdayNote(note) {
+  const m = String(note || '').match(/cumplea(?:ñ|n)os es (?:el )?(\d{1,2})(?: de (\d{1,2})(?: de (\d{4}))?|[/-](\d{1,2})(?:[/-](\d{2,4}))?)/i);
+  if (!m) return null;
+  const day = parseInt(m[1], 10);
+  const month = parseInt(m[2] || m[4], 10);
+  const yearRaw = m[3] || m[5];
+  if (!(day >= 1 && day <= 31 && month >= 1 && month <= 12)) return null;
+  return { day, month, year: yearRaw ? parseInt(yearRaw, 10) : 0 };
+}
+function estudioBirthdayNext(stored) {
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let next = new Date(now.getFullYear(), stored.month - 1, stored.day);
+  if (next < todayStart) next = new Date(now.getFullYear() + 1, stored.month - 1, stored.day);
+  return { days: Math.round((next - todayStart) / 86400000), date: next };
+}
+function estudioBirthdaySentence(stored) {
+  const { days, date } = estudioBirthdayNext(stored);
+  const fecha = date.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return days === 0 ? ` ¡Hoy es tu cumpleaños (${fecha})!` : ` Faltan ${days} día(s) para tu cumpleaños (${fecha}).`;
+}
+function birthdayNoteSuffix(note) {
+  const stored = parseBirthdayNote(note);
+  if (!stored) return '';
+  try { localStorage.setItem('jarvisH.pocket.birthday', JSON.stringify(stored)); } catch (error) { /* sin persistencia */ }
+  return estudioBirthdaySentence(stored);
+}
+function birthdayHandle(text) {
+  if (!/cu[aá]ntos d[íi]as faltan para (?:mi |tu |su )?cumplea(?:ñ|n)os/i.test(String(text || ''))) return false;
+  appendMessage(text, 'user');
+  let stored = null;
+  try { stored = JSON.parse(localStorage.getItem('jarvisH.pocket.birthday') || 'null'); } catch (error) { stored = null; }
+  if (!stored) {
+    for (const mem of (pocketData.memories || [])) { stored = parseBirthdayNote(mem); if (stored) break; }
+  }
+  if (!stored) {
+    appendMessage('Aún no sé tu cumpleaños en el bolsillo. Dime «recuerda que mi cumpleaños es el 12 de agosto» y hago la cuenta atrás.', 'assistant', 'BOLSILLO');
+  } else {
+    appendMessage(`Tu cumpleaños:${estudioBirthdaySentence(stored)}`, 'assistant', 'BOLSILLO');
+  }
+  return true;
+}
+const estudioTitleState = { original: null };
+function estudioOnReplyDone() {
+  if (!document.hidden) return;
+  chimeEstudio('notify');
+  if (!estudioTitleState.original) estudioTitleState.original = document.title;
+  document.title = '● JARVIS-H — respuesta lista';
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && estudioTitleState.original) {
+    document.title = estudioTitleState.original;
+    estudioTitleState.original = null;
+  }
+});
+const hashViewAliases = {
+  chat: 'chat-view', conversacion: 'chat-view', habilidades: 'skills-view',
+  skills: 'skills-view', labs: 'skills-view', memoria: 'memory-view',
+  memory: 'memory-view', tareas: 'tasks-view', tasks: 'tasks-view',
+  sistema: 'settings-view', settings: 'settings-view', espacio: 'workspace-view',
+  workspace: 'workspace-view', acciones: 'actions-view', flujos: 'workflows-view',
+  conocimiento: 'knowledge-view', automatizacion: 'automation-view',
+  autoevolucion: 'evolution-view', segundoplano: 'settings-view',
+};
+function applyHashRoute() {
+  const raw = String(location.hash || '').replace(/^#/, '').toLowerCase();
+  if (!raw) return;
+  const target = hashViewAliases[raw] || raw;
+  const tab = document.querySelector(`.nav-tab[data-view="${target}"]`);
+  if (tab && !tab.classList.contains('active')) tab.click();
+}
+document.querySelectorAll('.nav-tab[data-view]').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    try { history.replaceState(null, '', `#${tab.dataset.view}`); } catch (error) { /* el hash es opcional */ }
+  });
+});
+applyHashRoute();

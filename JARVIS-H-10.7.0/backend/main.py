@@ -840,9 +840,9 @@ class SecurityHeadersMiddleware:
                     b"x-frame-options": frame_options,
                     b"x-content-type-options": b"nosniff",
                     b"referrer-policy": b"no-referrer",
-                    b"content-security-policy": (b"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+                    b"content-security-policy": (b"default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; "
                         b"img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self'; "
-                        b"font-src 'self' data:; object-src 'none'; base-uri 'self'; " + frame_ancestors),
+                        b"font-src 'self' https://fonts.gstatic.com data:; object-src 'none'; base-uri 'self'; " + frame_ancestors),
                 }
                 existing = {k.lower() for k, _ in headers}
                 headers.extend((k, v) for k, v in additions.items() if k not in existing)

@@ -985,3 +985,30 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   tests HTTP de la suite (lock de BD): matar procesos antes de la suite.
   Suite **920 passed**; guia `docs/MEJORA_INTEGRAL_V54.md`. ZIP v54 (404
   entradas) y TXT (330) con instalacion limpia verificada.
+- **v55 — vista previa arreglada + mejoras con calma.** El usuario vio
+  «The preview could not restart»: causa raiz doble — (1) ningun proceso
+  escuchando en 8000 (sesiones anteriores lo paraban tras verificar, y un
+  main.py zombi se mato para liberar la BD antes de la suite v54);
+  (2) resolve_bind enlazaba a loopback sin JARVIS_HOST explicito, asi que
+  un reinicio sin la variable nacía invisible para el proxy. Fix:
+  settings.resolve_bind con JARVIS_ALLOW_PREVIEW_HOSTS=1 y sin host
+  explicito -> 0.0.0.0 (explicito siempre manda; sin opt-in, loopback).
+  Verificado simulando el navegador: GET / con Host *.e2b.app 200, token
+  de la pagina -> /api/status con Origin preview 200, sin token 403.
+  Bug colateral v54: la CSP (style-src/font-src 'self') bloqueaba las
+  Google Fonts enlazadas y Anton caia a Arial Narrow en silencio; CSP
+  ahora admite fonts.googleapis.com/fonts.gstatic.com (object-src 'none'
+  intacto, fijado por test_161). Extra: cumpleaños con cuenta atras en
+  el bolsillo (birthdayHandle + parseBirthdayNote, localStorage
+  jarvisH.pocket.birthday), deep-links por hash (#skills-view/#memoria/
+  aliases) con replaceState al pulsar pestanas, aviso en segundo plano
+  (estudioOnReplyDone: chime + titulo parpadeante si document.hidden),
+  offline lote 2: fechas relativas (dentro de/suma/hace N dias, sin
+  secuestrar el reloj), contar vocales, extraer numeros/correos/URLs
+  (crudo, honesto si no hay), SHA-256 (crudo) y contrasenas seguras con
+  `secrets` (8-64, todas las clases, no se guardan). Verificador:
+  mes numerico «hoy es 32 de 12 de 2026», fechas imposibles y
+  weekday+fecha combinados. Suite **927 passed** (test_161, 7 tests);
+  guia `docs/MEJORA_INTEGRAL_V55.md`. Assets ?v=55. Al entregar: dejar la
+  vista previa CORRIENDO con el codigo nuevo (start_process) y no
+  repetir el patron de pararla; para la suite si pararla antes.
