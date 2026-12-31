@@ -41,7 +41,7 @@ def test_character_decorations_offstage_but_markup_stays():
 
 def test_dom_ids_and_assets_unchanged():
     assert HTML.count('id="') == 500  # las insignias son solo clases
-    assert HTML.count("?v=59") == 4
+    assert HTML.count("?v=60") == 4
     assert "#clock{color:#ff7159}" in CSS  # reloj rojo ember, como la captura
     # Prohibiciones de siempre intactas en todo el CSS.
     assert "backdrop-filter" not in CSS

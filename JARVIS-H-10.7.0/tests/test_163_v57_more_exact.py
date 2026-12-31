@@ -113,5 +113,5 @@ def test_bolsillo_cancelar_y_vaciar():
     assert "delete pocketTimers[item.id]" in JS
     assert "Bolsillo vaciado" in JS
     assert "qu[ée] tienes en el bolsillo" in JS
-    # Los assets van en ?v=59.
-    assert HTML.count("?v=59") == 4
+    # Los assets van en ?v=60.
+    assert HTML.count("?v=60") == 4

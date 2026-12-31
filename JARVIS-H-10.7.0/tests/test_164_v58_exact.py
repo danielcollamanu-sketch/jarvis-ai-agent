@@ -84,7 +84,7 @@ def test_offline_fechas_dominios_y_cuenta_atras():
     if minutes:
         parts.append(f"{minutes} minuto(s)")
     assert off("cuanto queda para las 23:59") == f"Faltan {' y '.join(parts)} para las 23:59."
-    assert HTML.count("?v=59") == 4
+    assert HTML.count("?v=60") == 4
 
 
 def test_verifier_v58_claims():

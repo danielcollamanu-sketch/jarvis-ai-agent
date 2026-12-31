@@ -1,6 +1,6 @@
 # Changelog — JARVIS-H 10.7.0
 
-## Actualizaciones posteriores a la 10.7.0 (v39 → v59)
+## Actualizaciones posteriores a la 10.7.0 (v39 → v60)
 
 El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
 
@@ -109,6 +109,18 @@ El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
   pantalla (se apaga en modo calma y con movimiento reducido);
   adornos de personaje CSS fuera de escena (markup e ids intactos,
   500); reloj en rojo ember. Suite: **946 passed** (`test_165`).
+- **v60**: reemplazo completo de la interfaz por el prototipo
+  mandado en su ZIP (`refine-jarvis-ai-agent`), trasplantado sobre
+  el motor real: escenario con rejilla de puntos y viñeta global,
+  cabecera con nav píldora centrada y lámpara «En directo»,
+  marquesina ember del prototipo, bienvenida «El tablero está
+  *listo*.» con chips que envían de verdad y tarjetas papel/ember
+  (191 real), TV del hero mudada al centro con contador n/16,
+  contador n/24 y EQ de voz en el Showrunner, mandos con rejilla y
+  canal CH 54, tipos DM Sans/Instrument Serif/JetBrains Mono.
+  Se conserva todo lo nuestro (191 habilidades, bolsillo, labs,
+  memoria/tareas, 3 fuentes de cara, vistas secundarias, 500 ids).
+  Suite: **954 passed** (`test_166`).
 
 Validación vigente: `VALIDATION.txt` (suite completa en verde).
 

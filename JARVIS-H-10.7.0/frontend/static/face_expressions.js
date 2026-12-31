@@ -260,6 +260,13 @@
       refs.face.setAttribute('aria-label', `Avatar del Showrunner: ${details.label.toLowerCase()}`);
     }
     if (refs.label) refs.label.textContent = details.label;
+    if (refs.face && typeof refs.face.querySelector === 'function') {
+      const counter = refs.face.querySelector('.face-tv-count');
+      if (counter) {
+        const keys = Object.keys(expressions);
+        counter.textContent = `${keys.indexOf(key) + 1}/${keys.length}`;
+      }
+    }
     renderOriginalSprite(refs, key);
     if (refs.context) refs.context.textContent = String(context || details.context).slice(0, 90);
     if (refs.autoBadge) {

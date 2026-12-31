@@ -3620,12 +3620,28 @@ function chimeEstudio(kind = 'notify') {
     }
   } catch (error) { /* sin audio: no pasa nada */ }
 }
+const STUDIO_SPRITES = ['annoyed', 'blushing', 'clenched', 'confused', 'curious', 'evil_smile', 'happy_normal', 'laughing', 'maniacal', 'narcissistic', 'normal', 'sad', 'shocked', 'what', 'wink', 'worried'];
 function estudioSetFace(sprite) {
   const img = $('studio-face');
   if (!img) return;
   const next = `/static/faces/studio/${sprite}.webp`;
   if (!img.src.endsWith(next)) img.src = next;
+  const counter = document.querySelector('.studio-tv-count');
+  if (counter) {
+    const idx = STUDIO_SPRITES.indexOf(sprite);
+    if (idx >= 0) counter.textContent = `${idx + 1}/${STUDIO_SPRITES.length}`;
+  }
 }
+// v60: chips de bienvenida del prototipo: rellenan el composer y envían de verdad.
+document.querySelectorAll('.welcome-chip').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    const input = $('user-input');
+    if (!input) return;
+    input.value = chip.textContent.trim();
+    input.focus();
+    sendMessage(false);
+  });
+});
 function estudioFaceFromText(text, sender) {
   const t = String(text || '').toLowerCase();
   let sprite = 'normal';

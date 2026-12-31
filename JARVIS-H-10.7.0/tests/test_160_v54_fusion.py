@@ -137,6 +137,6 @@ def test_volteo_sin_relleno():
 
 def test_assets_v54_y_composer():
     for asset in ("style.css", "app.js", "emotion_voice.js", "face_expressions.js"):
-        assert f"/static/{asset}?v=59" in HTML, asset
+        assert f"/static/{asset}?v=60" in HTML, asset
     assert 'placeholder="Escribe, pregunta, calcula o pide que recuerde algo…"' in HTML
     assert "MODO LOCAL HONESTO · ENTER ENVÍA · SHIFT+ENTER SALTO" in HTML

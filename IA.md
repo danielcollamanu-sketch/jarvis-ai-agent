@@ -1062,3 +1062,17 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   igual. Reloj en rojo ember. La tarjeta roja sigue con el catalogo
   real (191), no el 52 del prototipo. Suite **946 passed**
   (test_165); guia `docs/MEJORA_INTEGRAL_V59.md`. Assets ?v=59.
+- **v60 — la interfaz del ZIP, entera, sobre nuestro motor.** El
+  usuario mando `refine-jarvis-ai-agent.zip` (identico al prototipo
+  amado de v54) y pidio reemplazar por completo la interfaz con el
+  archivo, mas nuestras cosas nuevas. Trasplante completo del
+  sistema visual del prototipo (escenario con rejilla y viñeta,
+  nav pill centrada con lampara En directo, marquesina ember,
+  bienvenida «El tablero esta listo.» con chips que SI envian,
+  tarjetas papel/ember con el 191 real, TV del hero con contador
+  n/16, Showrunner con contador n/24, EQ de voz y canal CH 54,
+  tipos DM Sans/Instrument Serif) SIN importar su cerebro
+  simulado: 191 habilidades reales, bolsillo, labs, memoria/
+  tareas, cara de 3 fuentes y las vistas secundarias siguen
+  iguales; DOM 500 ids. Suite **954 passed** (test_166); guia
+  `docs/MEJORA_INTEGRAL_V60.md`. Assets ?v=60.

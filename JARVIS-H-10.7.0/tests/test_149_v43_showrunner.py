@@ -106,4 +106,4 @@ def test_personality_showrunner_default_and_profile():
 def test_frontend_showrunner_triggers_and_assets():
     for word in ("damas y caballeros", "espectáculo", "telón", "redoble", "showrunner"):
         assert word in EMOTION_JS, word
-    assert "emotion_voice.js?v=59" in HTML
+    assert "emotion_voice.js?v=60" in HTML

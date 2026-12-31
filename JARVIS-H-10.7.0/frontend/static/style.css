@@ -1331,3 +1331,132 @@ html[data-calm="1"] .studio-tv-live-badge i,html[data-calm="1"] .face-live-badge
 .face-screen::after{content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;z-index:15;background:repeating-linear-gradient(0deg,rgba(0,0,0,.15) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(0,0,0,.38) 100%)}
 .face-original-image{background:#0c0a10}
 #clock{color:#ff7159}
+
+/* v60: trasplante completo del prototipo amado (refine-jarvis-ai-agent)
+   sobre nuestro motor real: escenario con rejilla de puntos y viñeta,
+   cabecera con nav píldora centrada y marquesina ember sólida, fila de
+   escena + bienvenida con cinta/papel/tarjeta roja, TVs CRT exactas del
+   prototipo (barrido de luz, mandos con rejilla y canal, contador y EQ
+   de voz) y tipografías DM Sans / Instrument Serif / JetBrains Mono.
+   DOM: 0 ids nuevos; bolsillo, calma, --talk y vistas intactos. */
+:root{--sans:"DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--serif:"Instrument Serif","Iowan Old Style",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+::selection{background:#ff4438;color:#140b0b}
+:focus-visible{outline:2px solid #ff4438;outline-offset:2px;border-radius:8px}
+*{scrollbar-width:thin;scrollbar-color:#3a2f3f transparent}
+*::-webkit-scrollbar{width:9px;height:9px}
+*::-webkit-scrollbar-thumb{background:#332a37;border-radius:99px;border:2px solid transparent;background-clip:content-box}
+body{background:radial-gradient(58% 52% at 84% -6%,rgba(255,68,56,.2),transparent 70%),radial-gradient(52% 46% at 2% 104%,rgba(255,200,87,.1),transparent 70%),radial-gradient(80% 70% at 50% 42%,#161018 0%,#0c090e 60%,#08060a 100%);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(rgba(245,236,221,.07) 1px,transparent 1px);background-size:25px 25px;-webkit-mask-image:radial-gradient(95% 80% at 50% 35%,#000,transparent 82%);mask-image:radial-gradient(95% 80% at 50% 35%,#000,transparent 82%)}
+.vignette-frame{position:fixed;inset:0;z-index:70;pointer-events:none;box-shadow:inset 0 0 140px 30px rgba(0,0,0,.55)}
+/* cabecera: marca | nav píldora centrada | cluster derecho */
+.topbar{height:auto;min-height:56px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand-name{font-family:"Anton","Arial Narrow",sans-serif;font-size:22px;letter-spacing:.03em}
+.brand-subtitle{color:#ffc857}
+.topbar .nav-tabs{display:inline-flex;align-items:center;gap:2px;flex:1 1 auto;justify-content:center;border:1px solid rgba(245,236,221,.1);border-radius:999px;background:rgba(15,12,17,.7);padding:4px;margin:0 12px}
+.topbar .nav-tab{border-radius:999px;padding:6px 14px;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#cabfab;background:transparent;border:none}
+.topbar .nav-tab:hover{color:#f5ecdd}
+.topbar .nav-tab.active{background:#f5ecdd;color:#09070a}
+.topbar .nav-tab-secondary{opacity:.55}
+.top-right #system-label{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#cabfab;white-space:nowrap}
+.onair{display:inline-flex;align-items:center;gap:.45rem;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#ffd9d5}
+.onair__lamp{width:8px;height:8px;border-radius:99px;background:#ff4438;box-shadow:0 0 0 3px rgba(255,68,56,.14),0 0 14px #ff4438;animation:onair-lamp 2.2s ease-in-out infinite}
+@keyframes onair-lamp{0%,100%{opacity:1}50%{opacity:.55}}
+@media (max-width:1200px){.onair-word{display:none}}
+@media (max-width:900px){.onair{display:none}}
+@media (max-width:1100px){.topbar .nav-tabs{order:5;flex-basis:100%;justify-content:flex-start;overflow-x:auto;margin:8px 0 0;scrollbar-width:none}.topbar .nav-tabs::-webkit-scrollbar{display:none}}
+/* marquesina sólida ember, texto tinta, 46s */
+.studio-marquee{background:#ff4438;color:#150b0b;border-top:1px solid rgba(9,7,10,.35)}
+.studio-marquee-track{animation-duration:46s}
+.studio-marquee-track>span{font-size:10.5px;letter-spacing:.26em}
+/* fila de escena + bienvenida */
+.view-heading{align-items:flex-end}
+.view-heading .eyebrow{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#ffc857}
+.scene-title{font-family:"Anton","Arial Narrow",sans-serif;font-size:21px;letter-spacing:.02em;color:#f5ecdd;margin-top:4px}
+.tape{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .62rem .32rem;font-family:var(--mono);font-size:9.6px;line-height:1;letter-spacing:.17em;text-transform:uppercase;color:#150d0d;background:#ffc857;border-radius:2px;box-shadow:0 1px 0 rgba(0,0,0,.55);white-space:nowrap}
+.tape--accent{background:#ff4438;color:#140b0b}
+.tape--ink{background:#2b2230;color:#f5ecdd}
+.tilt-l{transform:rotate(-0.9deg)}
+.welcome-head{margin-top:6px}
+.welcome-tape-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.welcome-made{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#95899c}
+.welcome-head h1{font-family:"Anton","Arial Narrow",sans-serif;font-size:clamp(2.7rem,7.2vw,5.2rem);line-height:.88;letter-spacing:-.012em;color:#f5ecdd;margin:20px 0 0;text-wrap:balance}
+.welcome-head h1 em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.02em;color:#ff4438}
+.welcome-intro{margin:20px 0 0;max-width:42rem;font-size:15px;line-height:1.65;color:#cabfab}
+.welcome-intro strong{color:#f5ecdd;font-weight:600}
+.welcome-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.welcome-chip{border:1px solid rgba(245,236,221,.15);background:rgba(20,16,23,.8);border-radius:999px;padding:6px 14px;font-size:12.5px;line-height:1.4;color:#efe9f8;cursor:pointer}
+.welcome-chip:hover{border-color:rgba(255,68,56,.6);color:#fff}
+.welcome-cards{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:14px}
+.welcome-paper{background-color:#f2e7d3;background-image:repeating-linear-gradient(180deg,rgba(18,12,12,.055) 0 1px,transparent 1px 27px);color:#191114;border:1px solid rgba(34,24,18,.15);border-radius:22px;padding:20px;box-shadow:0 34px 70px -40px rgba(0,0,0,.95);grid-column:span 4}
+.welcome-paper-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.welcome-paper-meta{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#5b4a44}
+.welcome-strip{display:flex;align-items:flex-end;gap:8px;margin-top:16px}
+.welcome-strip img{width:62px;height:62px;object-fit:cover;transform:scale(1.14);border-radius:8px;border:2px solid #1a1114;background:#c9c6b4;box-shadow:0 8px 18px -10px rgba(0,0,0,.9)}
+.welcome-strip img:nth-child(2),.welcome-strip img:nth-child(4){transform:scale(1.14) translateY(-4px)}
+@media (min-width:640px){.welcome-strip img{width:76px;height:76px}}
+.welcome-paper h3{font-family:"Anton","Arial Narrow",sans-serif;font-size:29px;line-height:.95;letter-spacing:.005em;color:#191114;margin:16px 0 0}
+.welcome-paper p{font-size:13px;line-height:1.6;color:#3a2b27;margin:8px 0 0;max-width:32rem}
+.welcome-paper-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.welcome-paper-tags span{border:1px solid rgba(42,28,24,.2);background:rgba(25,17,20,.06);border-radius:999px;padding:4px 12px;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#2a1c18}
+.welcome-accent{background:#ff4438;color:#160b0b;border-radius:22px;padding:20px;grid-column:span 2;display:flex;flex-direction:column}
+.welcome-accent-count{font-family:"Anton","Arial Narrow",sans-serif;font-size:68px;line-height:.8;letter-spacing:-.01em;margin:16px 0 0}
+.welcome-accent-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;margin:6px 0 0}
+.welcome-accent-text{font-size:12.5px;line-height:1.45;color:#2a1410;margin:16px 0 0}
+.welcome-accent-btn{align-self:flex-start;margin-top:16px;background:rgba(22,11,11,.14);color:#160b0b;border:none}
+.welcome-accent-btn:hover{background:rgba(22,11,11,.24)}
+@media (max-width:900px){.welcome-paper,.welcome-accent{grid-column:1/-1}}
+/* dock inferior del estudio (labs / bolsillo / atajos) con radios del prototipo */
+.studio-dock{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.studio-dock .studio-panel{border-radius:22px;border:1px solid rgba(245,236,221,.1);background:rgba(15,12,17,.7);padding:20px}
+.studio-dock .studio-panel h3:not(.serif-accent){font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#cabfab;margin:0 0 12px}
+.studio-dock .studio-panel h3 .tick{color:#ffc857}
+.studio-lab-link span{font-family:var(--mono);font-size:9px;color:#ff4438}
+.pocket-counts b{font-family:"Anton","Arial Narrow",sans-serif}
+kbd{font-family:var(--mono);font-size:10px;line-height:1.2;color:#cabfab;background:#1d1721;border:1px solid rgba(245,236,221,.14);border-bottom-width:2px;border-radius:5px;padding:2px 6px}
+@media (max-width:900px){.studio-dock{grid-template-columns:1fr}}
+/* el escenario orbital v38 se retira: la bienvenida del prototipo lo sustituye */
+.arrival-stage{display:none}
+/* TVs CRT exactas del prototipo (hero mini + panel del Showrunner) */
+.hero-tv{width:220px;margin:22px auto 4px}
+.studio-tv{padding:12px 12px 10px;border-radius:26px;background:linear-gradient(155deg,#3b3040 0%,#1c161f 38%,#120e15 100%);border:none;box-shadow:0 26px 60px -24px rgba(0,0,0,.9),inset 0 0 0 1px rgba(245,236,221,.09),inset 0 1px 0 rgba(245,236,221,.14)}
+.studio-tv img{aspect-ratio:4/3;object-fit:cover;border-radius:18px}
+.studio-tv::before{content:"";position:absolute;inset:12px 12px 10px 12px;border-radius:18px;pointer-events:none;z-index:4;background:linear-gradient(180deg,transparent,rgba(255,255,255,.13),transparent);background-size:100% 26%;background-repeat:no-repeat;animation:tv-sweep 7.5s linear infinite}
+.studio-tv::after{inset:12px 12px 10px 12px;border-radius:18px;background:repeating-linear-gradient(0deg,rgba(8,6,8,.2) 0 1px,transparent 1px 3px),radial-gradient(85% 75% at 50% 45%,transparent 55%,rgba(4,3,5,.55) 100%)}
+.studio-tv-live{display:none}
+.studio-tv-live-badge{top:22px;left:22px}
+.studio-tv-count{position:absolute;top:22px;right:22px;z-index:20;border-radius:999px;background:rgba(9,7,13,.55);color:#cabfab;font-family:var(--mono);font-size:8.5px;letter-spacing:.18em;padding:4px 9px;border:1px solid rgba(245,236,221,.12)}
+.face-tv-shell{padding:12px 12px 10px;border-radius:26px;background:linear-gradient(155deg,#3b3040 0%,#1c161f 38%,#120e15 100%);border:none;box-shadow:0 26px 60px -24px rgba(0,0,0,.9),inset 0 0 0 1px rgba(245,236,221,.09),inset 0 1px 0 rgba(245,236,221,.14);aspect-ratio:auto}
+.face-screen{aspect-ratio:4/3;height:auto;border-radius:18px;background:radial-gradient(120% 100% at 50% 28%,#dedbc9 0%,#b9b7a4 56%,#8a897b 100%);box-shadow:inset 0 0 0 2px #08060a,inset 0 0 0 6px rgba(0,0,0,.45)}
+.face-screen::before{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;z-index:13;background:linear-gradient(180deg,transparent,rgba(255,255,255,.13),transparent);background-size:100% 26%;background-repeat:no-repeat;animation:tv-sweep 7.5s linear infinite}
+.face-screen::after{background:repeating-linear-gradient(0deg,rgba(8,6,8,.2) 0 1px,transparent 1px 3px),radial-gradient(85% 75% at 50% 45%,transparent 55%,rgba(4,3,5,.55) 100%);border-radius:18px}
+@keyframes tv-sweep{from{background-position:0 -160%}to{background-position:0 560%}}
+.face-original-image{object-fit:cover}
+.face-live-badge{top:10px;left:10px}
+.face-tv-count{position:absolute;top:10px;right:10px;z-index:20;border-radius:999px;background:rgba(9,7,13,.55);color:#cabfab;font-family:var(--mono);font-size:8.5px;letter-spacing:.18em;padding:4px 9px;border:1px solid rgba(245,236,221,.12)}
+.face-voice-eq{position:absolute;left:12px;bottom:12px;z-index:16;display:none;align-items:flex-end;gap:2px;color:#f5ecdd}
+.face-voice-eq i{width:4px;background:#f5ecdd;border-radius:2px;animation:eq-bar .9s ease-in-out infinite}
+.face-voice-eq i:nth-child(1){height:5px}
+.face-voice-eq i:nth-child(2){height:11px;animation-delay:.12s}
+.face-voice-eq i:nth-child(3){height:8px;animation-delay:.24s}
+.face-voice-eq i:nth-child(4){height:10px;animation-delay:.36s}
+.face-voice-eq b{font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:.18em;margin-left:5px}
+@keyframes eq-bar{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+#showrunner-face[data-speaking="true"] .face-voice-eq{display:inline-flex}
+.face-tv-side{position:static;display:flex;align-items:center;gap:6px;margin-top:12px;padding:0 6px}
+.face-tv-side i{width:15px;height:15px;border-radius:99px;background:radial-gradient(circle at 35% 30%,#6a5a70,#221a27 70%);border:none;box-shadow:0 0 0 1px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+.face-tv-side::after{content:"";flex:1;height:8px;border-radius:99px;background:repeating-linear-gradient(90deg,#241c29 0 3px,#0d0a10 3px 6px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.6)}
+.face-tv-ch{font-family:var(--mono);font-size:8.5px;letter-spacing:.18em;color:#95899c}
+.face-expression-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;width:100%;max-width:320px;margin-top:10px;padding:0 6px;text-align:left}
+.face-expression-meta b{font-family:"Anton","Arial Narrow",sans-serif;font-size:19px;line-height:1;letter-spacing:.04em;color:#f5ecdd}
+.face-expression-meta small{order:3;flex-basis:100%;font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#cabfab;line-height:1.7}
+.face-auto-badge{order:2;margin-left:auto;font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#ffc857;background:none;border:none;padding:0}
+.face-preview-list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:12px 12px 2px}
+.face-preview-list button{border:1px solid rgba(245,236,221,.14);background:rgba(20,16,23,.8);border-radius:999px;padding:4px 10px;font-family:var(--mono);font-size:11px;color:#efe9f8}
+.face-preview-list button:hover{border-color:#ff4438}
+.face-cast-strip img{border-radius:8px;border:2px solid #1a1114;background:#c9c6b4}
+html[data-calm="1"] .studio-tv::before,html[data-calm="1"] .face-screen::before,html[data-calm="1"] .face-voice-eq i,html[data-calm="1"] .onair__lamp{animation:none}
+@media (prefers-reduced-motion:reduce){.studio-tv::before,.face-screen::before,.face-voice-eq i,.onair__lamp{animation:none}}
+/* v60-fix: la nav vive dentro del header; deja de ser barra pegajosa con etiqueta */
+.topbar .nav-tabs{position:static;top:auto}
+.topbar .nav-tabs::before{display:none}
+.topbar .nav-tab{box-shadow:none}

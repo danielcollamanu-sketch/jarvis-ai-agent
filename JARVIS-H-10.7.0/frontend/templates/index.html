@@ -12,21 +12,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=DM+Sans:wght@400;600;800&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css?v=59">
+  <link rel="stylesheet" href="/static/style.css?v=60">
 </head>
 <body>
   <a class="skip-link" href="#user-input" id="skip-link">Saltar al cuadro de escribir</a>
+  <div class="vignette-frame" aria-hidden="true"></div>
   <div class="app-shell">
     <header class="topbar">
       <div class="brand-wrap">
         <div class="brand-mark"><img class="brand-icon" src="/static/jarvis_h_icon.png" alt="JARVIS-H"><i></i></div>
         <div><div class="brand-name">JARVIS-H</div><div class="brand-subtitle">SHOWRUNNER <span>10.7.0</span></div></div>
       </div>
-      <div class="top-center"><span class="pulse-dot"></span><span id="system-label">INICIALIZANDO SISTEMAS</span></div>
-      <div class="top-right"><button id="btn-command-palette" class="button neutral-button" type="button" title="Buscar laboratorio, pestaña o herramienta (Ctrl+K)">⌘K BUSCAR</button><button type="button" class="button neutral-button shortcuts-open-btn" title="Atajos de teclado (Ctrl+/)">? ATAJOS</button><span class="local-badge" id="backend-badge" title="Estado del motor de lenguaje (Ollama)">BACKEND LOCAL</span><button id="btn-goto-background" class="button neutral-button nav-tab" type="button" data-view="settings-view" title="Segundo plano y continuidad">SEGUNDO PLANO</button><span id="clock">--:--:--</span></div>
-    </header>
-    <div class="studio-marquee" id="studio-marquee" aria-hidden="true"><div class="studio-marquee-track"><span>✦ 16 SPRITES · 24 EMOCIONES · HABILIDADES REALES, NO PROMPTS · EL TELÓN SUBE ✦ 191 HERRAMIENTAS REALES · MODO LOCAL HONESTO&nbsp;</span><span>✦ 16 SPRITES · 24 EMOCIONES · HABILIDADES REALES, NO PROMPTS · EL TELÓN SUBE ✦ 191 HERRAMIENTAS REALES · MODO LOCAL HONESTO&nbsp;</span></div></div>
-    <nav class="nav-tabs tools-bar" aria-label="Herramientas">
+          <nav class="nav-tabs tools-bar" aria-label="Herramientas">
       <button class="nav-tab active" data-view="chat-view">CHAT</button>
       <button class="nav-tab" data-view="skills-view">HABILIDADES</button>
       <button class="nav-tab" data-view="skills-view" data-lab-jump="1">LABS</button>
@@ -40,6 +37,9 @@
       <button class="nav-tab nav-tab-secondary" data-view="workflows-view">FLUJOS</button>
       <button class="nav-tab nav-tab-secondary" data-view="evolution-view">AUTOEVOLUCIÓN</button>
     </nav>
+      <div class="top-right"><span class="onair"><span class="onair__lamp" aria-hidden="true"></span><span class="onair-word">En directo</span></span><span class="pulse-dot"></span><span id="system-label">INICIALIZANDO SISTEMAS</span><button id="btn-command-palette" class="button neutral-button" type="button" title="Buscar laboratorio, pestaña o herramienta (Ctrl+K)">⌘K BUSCAR</button><button type="button" class="button neutral-button shortcuts-open-btn" title="Atajos de teclado (Ctrl+/)">? ATAJOS</button><span class="local-badge" id="backend-badge" title="Estado del motor de lenguaje (Ollama)">BACKEND LOCAL</span><button id="btn-goto-background" class="button neutral-button nav-tab" type="button" data-view="settings-view" title="Segundo plano y continuidad">SEGUNDO PLANO</button><span id="clock">--:--:--</span></div>
+    </header>
+    <div class="studio-marquee" id="studio-marquee" aria-hidden="true"><div class="studio-marquee-track"><span>CADA PROBLEMA ES UN TABLERO ◆ CADA HERRAMIENTA APRENDE DE SU RENDIMIENTO ◆ 16 SPRITES · 24 EMOCIONES ◆ 191 HERRAMIENTAS REALES ◆ EL TELÓN SUBE CUANDO TÚ ESCRIBES ◆ SHOWRUNNER · TEMPORADA 54 ◆&nbsp;</span><span>CADA PROBLEMA ES UN TABLERO ◆ CADA HERRAMIENTA APRENDE DE SU RENDIMIENTO ◆ 16 SPRITES · 24 EMOCIONES ◆ 191 HERRAMIENTAS REALES ◆ EL TELÓN SUBE CUANDO TÚ ESCRIBES ◆ SHOWRUNNER · TEMPORADA 54 ◆&nbsp;</span></div></div>
 
 
 
@@ -73,7 +73,7 @@
         <div class="rail-foot">J-H / BUILD 10.7.0<br><span>SEGURIDAD POR DEFECTO</span><br><span>EDICIÓN PRODUCCIÓN</span></div>
               <section class="panel studio-panel-rail" aria-label="Estudio y apariencia">
           <h3><span class="tick">✂</span> ESTUDIO</h3>
-          <div class="studio-tv"><span class="studio-tv-live" aria-hidden="true"></span><span class="studio-tv-live-badge" aria-hidden="true"><i></i>EN DIRECTO</span><img id="studio-face" src="/static/faces/studio/normal.webp" alt="Cara del estudio según el momento de la conversación"></div>
+          
           <div class="studio-row" role="group" aria-label="Color de acento del estudio">
             <button type="button" class="studio-accent-btn" id="accent-ember" data-accent-btn="ember"><span class="dot dot-ember"></span>EMBER</button>
             <button type="button" class="studio-accent-btn" id="accent-gold" data-accent-btn="gold"><span class="dot dot-gold"></span>GOLD</button>
@@ -86,7 +86,37 @@
 
       <section class="main-stage">
         <section id="chat-view" class="view active-view">
-          <div class="view-heading"><div><div class="eyebrow">CENTRO DE MANDO / 001</div><h1>El tablero está listo.</h1><p>Tu centro de operaciones: ideas, estrategia, herramientas y ejecución en un mismo escenario.</p></div><div class="session-toolbar"><div class="session-chip">SESIÓN <span id="session-label">LOCAL</span></div><label class="thinking-control">PROCESO <select id="thinking-mode" aria-label="Profundidad de procesamiento"><option value="auto">AUTO</option><option value="fast">RÁPIDO</option><option value="deep">PROFUNDO</option></select></label><label class="profile-control">PERFIL <select id="profile-select" aria-label="Perfil activo"><option value="default">Predeterminado</option></select></label><button id="btn-new-profile" class="button neutral-button" type="button">+ PERFIL</button><button id="btn-new-session" class="button neutral-button" type="button">NUEVA SESIÓN</button></div></div>
+          <div class="view-heading"><div><div class="scene-heading"><div class="eyebrow">ESCENA EN CURSO</div><div class="scene-title">Telón a punto de subir</div></div></div><div class="session-toolbar"><div class="session-chip">SESIÓN <span id="session-label">LOCAL</span></div><label class="thinking-control">PROCESO <select id="thinking-mode" aria-label="Profundidad de procesamiento"><option value="auto">AUTO</option><option value="fast">RÁPIDO</option><option value="deep">PROFUNDO</option></select></label><label class="profile-control">PERFIL <select id="profile-select" aria-label="Perfil activo"><option value="default">Predeterminado</option></select></label><button id="btn-new-profile" class="button neutral-button" type="button">+ PERFIL</button><button id="btn-new-session" class="button neutral-button" type="button">NUEVA SESIÓN</button></div></div>
+    <div class="studio-tv hero-tv"><span class="studio-tv-live" aria-hidden="true"></span><span class="studio-tv-live-badge" aria-hidden="true"><i></i>EN DIRECTO</span><span class="studio-tv-count" aria-hidden="true">11/16</span><img id="studio-face" src="/static/faces/studio/normal.webp" alt="Cara del estudio según el momento de la conversación"></div>
+    <div class="welcome-head">
+      <div class="welcome-tape-row"><span class="tape tape--accent">Temporada 54 · Programa en directo</span><span class="welcome-made">Hecho en tu navegador</span></div>
+      <h1>El tablero está <em>listo</em>.</h1>
+      <p class="welcome-intro">Soy <strong>JARVIS-H</strong>, el anfitrión de este estudio. Pregúntame lo que quieras, pídeme que recuerde algo o abre una de mis habilidades: aquí no hay guiones vacíos, hay <strong>herramientas que responden de verdad</strong>.</p>
+      <div class="welcome-chips">
+        <button type="button" class="welcome-chip">¿Qué tiempo hace en Madrid?</button>
+        <button type="button" class="welcome-chip">18 % de 2.450</button>
+        <button type="button" class="welcome-chip">Recuerda que me gusta el café solo</button>
+        <button type="button" class="welcome-chip">¿Quién fue Ada Lovelace?</button>
+        <button type="button" class="welcome-chip">Cuéntame algo curioso</button>
+        <button type="button" class="welcome-chip">Ayúdame a decidir entre teatro o cine</button>
+      </div>
+    </div>
+    <div class="welcome-cards">
+      <article class="welcome-paper tilt-l">
+        <div class="welcome-paper-head"><span class="tape tape--ink">La cara volvió</span><span class="welcome-paper-meta">16 sprites · 24 emociones</span></div>
+        <div class="welcome-strip"><img src="/static/faces/studio/normal.webp" alt="" aria-hidden="true"><img src="/static/faces/studio/curious.webp" alt="" aria-hidden="true"><img src="/static/faces/studio/confused.webp" alt="" aria-hidden="true"><img src="/static/faces/studio/happy_normal.webp" alt="" aria-hidden="true"><img src="/static/faces/studio/maniacal.webp" alt="" aria-hidden="true"></div>
+        <h3>Cara de televisor, gestos de verdad.</h3>
+        <p>Los sprites del paquete Showrunner están de vuelta, con sus etiquetas y contextos en español. La cara cambia de gesto según lo que digo, o la diriges tú desde el panel de la derecha.</p>
+        <div class="welcome-paper-tags"><span>NEUTRAL →</span><span>PENSANDO → CURIOSO → TRIUNFAL</span></div>
+      </article>
+      <article class="welcome-accent">
+        <span class="tape tape--ink">Sin prompts</span>
+        <p class="welcome-accent-count">191</p>
+        <p class="welcome-accent-label">habilidades reales</p>
+        <p class="welcome-accent-text">Cada una tiene entradas, ejecución y resultado. Cálculo, fechas, texto, datos, medidas, web, memoria, tareas y sistema, todas verificadas una a una.</p>
+        <button type="button" class="button welcome-accent-btn nav-tab" data-view="skills-view">Abrir habilidades →</button>
+      </article>
+    </div>
     <div class="studio-dock">
       <section class="studio-panel" aria-label="Laboratorios que funcionan">
         <h3><span class="tick">✂</span> LABS QUE FUNCIONAN</h3>
@@ -950,10 +980,10 @@
               <div class="face-tv-shell">
                 <div class="face-screen">
                   <img id="showrunner-original-face" class="face-original-image" alt="" aria-hidden="true" hidden>
-                  <span class="face-screen-glint"></span><span class="face-test-pattern" aria-hidden="true"></span><span class="face-live-badge" aria-hidden="true"><i></i>EN DIRECTO</span>
+                  <span class="face-screen-glint"></span><span class="face-test-pattern" aria-hidden="true"></span><span class="face-live-badge" aria-hidden="true"><i></i>EN DIRECTO</span><span class="face-tv-count" aria-hidden="true">1/24</span><span class="face-voice-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><b>VOZ</b></span>
                   
                 </div>
-                <div class="face-tv-side"><i></i><i></i><i></i></div>
+                <div class="face-tv-side"><i></i><i></i><i></i><span class="face-tv-ch">CH 54</span></div>
               </div>
               <div class="face-bowtie"><i></i><b></b><i></i></div>
               <div class="face-suit-collar"></div>
@@ -1046,8 +1076,8 @@
       <div class="command-palette-foot">↑↓ navegar · Enter abrir · Esc cerrar</div>
     </div>
   </div>
-  <script src="/static/emotion_voice.js?v=59" defer></script>
-  <script src="/static/face_expressions.js?v=59" defer></script>
+  <script src="/static/emotion_voice.js?v=60" defer></script>
+  <script src="/static/face_expressions.js?v=60" defer></script>
   <div class="shortcuts-overlay" hidden>
     <div class="shortcuts-box" role="dialog" aria-label="Atajos de teclado">
       <div class="shortcuts-head"><img class="shortcuts-icon" src="/static/jarvis_h_icon.png" alt=""><div><b>Atajos de teclado</b><span>JARVIS-H · MODO TERMINAL</span></div><button type="button" class="mini-button shortcuts-close">Cerrar ✕</button></div>
@@ -1061,6 +1091,6 @@
       <div class="shortcut-row"><span>Limpiar la conversación visible</span><kbd>Ctrl L</kbd></div>
     </div>
   </div>
-  <script src="/static/app.js?v=59" defer></script>
+  <script src="/static/app.js?v=60" defer></script>
 </body>
 </html>
