@@ -217,13 +217,19 @@ def test_media_processor_rejects_symlinked_upload_root_and_source(tmp_path):
     outside = tmp_path / "outside"; outside.mkdir()
     uploads_target = outside / "uploads"; uploads_target.mkdir()
     root_link = tmp_path / "linked-uploads"
-    root_link.symlink_to(uploads_target, target_is_directory=True)
+    try:
+        root_link.symlink_to(uploads_target, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("El entorno no permite crear enlaces simbólicos")
     with pytest.raises(MediaError, match="enlaces simbólicos"):
         MediaProcessor(root_link, tmp_path / "exports-a")
 
     uploads = tmp_path / "uploads"; uploads.mkdir()
     victim = outside / "victim.wav"; victim.write_bytes(b"RIFF" + b"x" * 200)
-    (uploads / "escape.wav").symlink_to(victim)
+    try:
+        (uploads / "escape.wav").symlink_to(victim)
+    except (OSError, NotImplementedError):
+        pytest.skip("El entorno no permite crear enlaces simbólicos")
     processor = MediaProcessor(uploads, tmp_path / "exports-b")
     with pytest.raises(MediaError): processor._source("escape.wav")
 
@@ -432,7 +438,7 @@ def test_pc_control_routes_are_exposed_but_disabled_by_default_config():
     assert ("/api/system/apps", "GET") in routes
     assert ("/api/system/apps/{app_id}/launch", "POST") in routes
     assert ("/api/system/open-url", "POST") in routes
-    config = __import__("yaml").safe_load((Path(__file__).resolve().parents[1] / "config/config.yaml").read_text())
+    config = __import__("yaml").safe_load((Path(__file__).resolve().parents[1] / "config/config.yaml").read_text(encoding="utf-8"))
     assert config["pc_control"]["enabled"] is False
 
 

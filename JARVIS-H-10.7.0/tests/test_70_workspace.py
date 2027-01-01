@@ -365,7 +365,7 @@ def test_project_templates_generate_real_game_and_service_scaffolds(tmp_path):
     game = factory.apply(project["id"], "html_canvas_game")
     base = store.project_dir(project["id"])
     assert (base / "templates/html_canvas_game/game.js").is_file()
-    assert "requestAnimationFrame" in (base / "templates/html_canvas_game/game.js").read_text()
+    assert "requestAnimationFrame" in (base / "templates/html_canvas_game/game.js").read_text(encoding="utf-8")
     api = factory.apply(project["id"], "fastapi_service")
     assert (base / "templates/fastapi_service/main.py").is_file()
     engine_pack = factory.apply(project["id"], "html5_2d_engine")

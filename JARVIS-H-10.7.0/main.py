@@ -22,6 +22,15 @@ from pathlib import Path
 
 import uvicorn
 
+# Consola en Windows (cp1252 por defecto): fuerza UTF-8 para que el doctor,
+# --version y los mensajes en español no revienten con UnicodeEncodeError
+# ni salgan con mojibake. En Linux/macOS no cambia nada (ya es UTF-8).
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, OSError, ValueError):
+        pass
+
 from core.settings import (
     APP_EDITION,
     environment_name,

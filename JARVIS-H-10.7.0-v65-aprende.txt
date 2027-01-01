@@ -661,7 +661,7 @@ cbbf01bdfa8bf3e336c9c73ee6897ccca56371a582dbedb1c49baeb5f016deb2  frontend/stati
 02e397ed43e8efacde06a15f3ddfd855b1d53bbf56b943c60bd08a3b569fd66d  frontend/templates/index.html
 67ad502dd12cc773f6a7b7810c65357e6dbcd968c71cfd6137695c4dce0e8e02  install_background_startup.bat
 0aaa52507a18ada25ade233e0de8dc6251154b9843f7e5618eded09f585df821  install_windows.bat
-048df29bc8cbaafb8a16b3c4ff38a1ab965426d4fe377a6f5d9b895e1b22c7f2  main.py
+c3876121807e6c0929d9c898886187aa2587ea7fbad020a8f4390d2e035f3507  main.py
 8e9546c9327b305cf52bd27775fcb0359fed6b931984e7b91400f0b825dbc6bd  requirements-6.lock.in
 02515073eb7d0b995ce7662c422b0ad1618baf4a8e910c63ebe4fa848c4ca6be  requirements-6.txt
 5021f3a2030512539300c8bcb2b6cd4b21d42076738bdc9fd20e305e7d99a441  requirements-automation.txt
@@ -714,11 +714,11 @@ d62e11c09bbaf00791fc581f965028087c202e692ab97019600dd697f3851c97  tests/test_172
 e49f53921df40a2749c5723cac640255a8e4232b14793ec50e72a52e6a610f1e  tests/test_173_v65.py
 0df88d2201021157cbec45e61c4bf121d938aaf0b34c4e754cb02c91a26f4814  tests/test_67_toolbox_and_attachments.py
 eeb8d9d0412abcf03e89c9f94795ab4ffc39c7aa827f4d24ce74ae2d61139ef4  tests/test_68_tool_launcher.py
-2d3c61514a9da3a830bd4e91f3940df7d027fbacffcd33f1c8e229acd5f067a6  tests/test_70_workspace.py
+1807b028c5d0a14c6bc9d352f048bd782ceb2e04fee6f60df578c1a87fedf6c8  tests/test_70_workspace.py
 4832459010cd8ea84a1c15eba2e0e0c6127d5891061880d4ba4187aac07ce8e4  tests/test_75_strategic_adaptive.py
 9fd269b56a1b556224391d7a99dc2dbf08119f6b9414a5781bf71b9cbc656355  tests/test_80_adaptive_evolution.py
 caff99d630b7663240e161e20411cf1c8549f22dbc2ed561ffafb2c58586b8b1  tests/test_81_complex_work.py
-c629655bac956a5f7075abe17eaf13402ef6a2539fe8ae68a70335e1f420a34e  tests/test_90_advanced_cognitive.py
+6e61113681e4323cde98dbda2013ec14b51e49f1723ee352783e9de440310043  tests/test_90_advanced_cognitive.py
 e00470e2a95228c43d4f07969a2b01c011dd38a2c26daa0358a1ddf6dde35fba  tests/test_91_showrunner_game_studio.py
 1125aaaf6957fdef460eaed190604e16dae9e2585ee89d45c1df8d1ec88cfaf6  tests/test_action_engine.py
 dd8aae35c39855d4aeb4b12b753e739eedf447790b693306547f90f8186e0af8  tests/test_adaptive_performance_66.py
@@ -2714,6 +2714,15 @@ import sys
 from pathlib import Path
 
 import uvicorn
+
+# Consola en Windows (cp1252 por defecto): fuerza UTF-8 para que el doctor,
+# --version y los mensajes en español no revienten con UnicodeEncodeError
+# ni salgan con mojibake. En Linux/macOS no cambia nada (ya es UTF-8).
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, OSError, ValueError):
+        pass
 
 from core.settings import (
     APP_EDITION,
@@ -43781,7 +43790,16 @@ Uso:
 """
 import argparse
 import re
+import sys
 from pathlib import Path, PurePosixPath
+
+# Consola en Windows (cp1252 por defecto): fuerza UTF-8 al imprimir
+# rutas y mensajes en español (evita UnicodeEncodeError/mojibake).
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, OSError, ValueError):
+        pass
 
 HEADER = re.compile(
     r"^===== ARCHIVO: JARVIS-H-10\.7\.0/([^\r\n]+?) =====[ \t]*\r?\n",
@@ -51425,7 +51443,7 @@ def test_reconstructor_check_mode_writes_nothing(tmp_path):
     out = tmp_path / "salida"
     result = subprocess.run(
         [sys.executable, str(RECONSTRUCTOR), str(doc), "--salida", str(out), "--check"],
-        capture_output=True, text=True, timeout=60,
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
     )
     assert result.returncode == 0, result.stderr
     assert "Documento válido: 2 archivos" in result.stdout
@@ -51714,12 +51732,14 @@ def test_doctor_llm_unreachable_is_warn_not_error(tmp_path):
 
 def test_main_doctor_and_version_cli():
     version = subprocess.run([sys.executable, "main.py", "--version"],
-                             cwd=ROOT, capture_output=True, text=True, timeout=60)
+                             cwd=ROOT, capture_output=True, text=True,
+                             encoding="utf-8", errors="replace", timeout=60)
     assert version.returncode == 0, version.stderr
     assert "10.7.0" in version.stdout
 
     doctor = subprocess.run([sys.executable, "main.py", "--doctor", "--json"],
-                            cwd=ROOT, capture_output=True, text=True, timeout=120)
+                            cwd=ROOT, capture_output=True, text=True,
+                            encoding="utf-8", errors="replace", timeout=120)
     assert doctor.returncode == 0, doctor.stderr
     report = json.loads(doctor.stdout)
     assert report["ok"] is True
@@ -51730,7 +51750,8 @@ def test_main_refuses_invalid_config_without_starting():
     import os
     env = dict(os.environ, JARVIS_PORT="no-es-numero")
     result = subprocess.run([sys.executable, "main.py"], cwd=ROOT, env=env,
-                            capture_output=True, text=True, timeout=60)
+                            capture_output=True, text=True,
+                            encoding="utf-8", errors="replace", timeout=60)
     assert result.returncode == 2
     assert "puerto" in result.stderr.lower()
 
@@ -57411,7 +57432,7 @@ def test_project_templates_generate_real_game_and_service_scaffolds(tmp_path):
     game = factory.apply(project["id"], "html_canvas_game")
     base = store.project_dir(project["id"])
     assert (base / "templates/html_canvas_game/game.js").is_file()
-    assert "requestAnimationFrame" in (base / "templates/html_canvas_game/game.js").read_text()
+    assert "requestAnimationFrame" in (base / "templates/html_canvas_game/game.js").read_text(encoding="utf-8")
     api = factory.apply(project["id"], "fastapi_service")
     assert (base / "templates/fastapi_service/main.py").is_file()
     engine_pack = factory.apply(project["id"], "html5_2d_engine")
@@ -58308,13 +58329,19 @@ def test_media_processor_rejects_symlinked_upload_root_and_source(tmp_path):
     outside = tmp_path / "outside"; outside.mkdir()
     uploads_target = outside / "uploads"; uploads_target.mkdir()
     root_link = tmp_path / "linked-uploads"
-    root_link.symlink_to(uploads_target, target_is_directory=True)
+    try:
+        root_link.symlink_to(uploads_target, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("El entorno no permite crear enlaces simbólicos")
     with pytest.raises(MediaError, match="enlaces simbólicos"):
         MediaProcessor(root_link, tmp_path / "exports-a")
 
     uploads = tmp_path / "uploads"; uploads.mkdir()
     victim = outside / "victim.wav"; victim.write_bytes(b"RIFF" + b"x" * 200)
-    (uploads / "escape.wav").symlink_to(victim)
+    try:
+        (uploads / "escape.wav").symlink_to(victim)
+    except (OSError, NotImplementedError):
+        pytest.skip("El entorno no permite crear enlaces simbólicos")
     processor = MediaProcessor(uploads, tmp_path / "exports-b")
     with pytest.raises(MediaError): processor._source("escape.wav")
 
@@ -58523,7 +58550,7 @@ def test_pc_control_routes_are_exposed_but_disabled_by_default_config():
     assert ("/api/system/apps", "GET") in routes
     assert ("/api/system/apps/{app_id}/launch", "POST") in routes
     assert ("/api/system/open-url", "POST") in routes
-    config = __import__("yaml").safe_load((Path(__file__).resolve().parents[1] / "config/config.yaml").read_text())
+    config = __import__("yaml").safe_load((Path(__file__).resolve().parents[1] / "config/config.yaml").read_text(encoding="utf-8"))
     assert config["pc_control"]["enabled"] is False
 
 

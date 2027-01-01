@@ -153,7 +153,7 @@ def test_reconstructor_check_mode_writes_nothing(tmp_path):
     out = tmp_path / "salida"
     result = subprocess.run(
         [sys.executable, str(RECONSTRUCTOR), str(doc), "--salida", str(out), "--check"],
-        capture_output=True, text=True, timeout=60,
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
     )
     assert result.returncode == 0, result.stderr
     assert "Documento válido: 2 archivos" in result.stdout
