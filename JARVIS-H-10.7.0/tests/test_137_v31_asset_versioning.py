@@ -9,7 +9,7 @@ botones data-lab pero el app.js cacheado era anterior a v29 y solo
 cableaba data-prompt; sin `?v=` en las URLs, el navegador sirve
 JS/CSS viejos de forma indefinida tras cada actualización.
 
-Fijado aquí: las 4 URLs de assets llevan ?v=64, la página raíz se
+Fijado aquí: las 4 URLs de assets llevan ?v=65, la página raíz se
 sirve con Cache-Control: no-cache, y el cableado data-lab/data-tool
 permanece en app.js.
 """
@@ -24,7 +24,7 @@ MAIN = (ROOT / "backend" / "main.py").read_text(encoding="utf-8")
 
 def test_assets_are_versioned():
     for asset in ("style.css", "emotion_voice.js", "face_expressions.js", "app.js"):
-        assert f"/static/{asset}?v=64" in HTML, asset
+        assert f"/static/{asset}?v=65" in HTML, asset
 
 
 def test_root_page_is_not_cached():

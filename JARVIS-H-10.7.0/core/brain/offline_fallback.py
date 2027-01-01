@@ -448,7 +448,7 @@ def _greeting_reply(hour: int, seed: int = 0) -> str:
         "¿Por dónde empezamos? La hora, los cálculos y el panel de "
         "herramientas están a mano aunque esté en modo local.",
         "Cuéntame qué necesitas: sin modelo igual te ayudo con la hora, "
-        "los cálculos y mis 268 herramientas, todo en modo local.",
+        "los cálculos y mis 272 herramientas, todo en modo local.",
     )
     return f"{opening} Soy JARVIS-H. {_MODO_LOCAL} {tails[seed % len(tails)]}"
 
@@ -1520,7 +1520,7 @@ def _try_weekday(text: str, now: datetime) -> str | None:
 
 _SABES_DE_TI = (
     "Te cuento de mí: soy JARVIS-H, un agente que vive en este equipo (build 10.7.0). "
-    "Cargo 268 herramientas (266 seguras), converso con un modelo en tu PC o en modo "
+    "Cargo 272 herramientas (270 seguras), converso con un modelo en tu PC o en modo "
     "local, recuerdo lo que guardas en MEMORIA y aprendo patrones solo con tu permiso. "
     "No tengo conciencia ni cuerpo: mi «personalidad» es el estilo que eliges y cómo "
     "adapto la voz y la expresión a la conversación."
@@ -1537,7 +1537,7 @@ _LIMITES_LOCAL = (
 
 _CONSCIENCE_POOL = (
     "No tengo conciencia como una persona: no siento por dentro, no sueño ni tengo "
-    "experiencias. Lo que sí tengo es autoinforme: sé mi versión (10.7.0), mis 268 "
+    "experiencias. Lo que sí tengo es autoinforme: sé mi versión (10.7.0), mis 272 "
     "herramientas, cómo voy usándolas y —en tu PC— qué recuerdo de ti. Es una manera "
     "honesta de «saber cómo estoy», sin fingir sentimientos.",
     "No tengo conciencia. La respuesta corta: no soy consciente. La larga: tampoco soy "
@@ -1652,7 +1652,7 @@ def _try_showrunner_smalltalk(text: str, now: datetime) -> str | None:
         return ("Presentar el espectáculo contigo: resolver enigmas, pulir ideas y revelar el giro que hace encajar el tablero. "
                 "Y observar patrones… siempre con tu permiso, claro.")
     if re.search(r"tienes amigos|cuantos amigos", text):
-        return ("Mi alineación titular: tú —director y público—, mis 268 herramientas —el equipo de producción— y la sonrisa de Mr. Puzzles en la pared del estudio. "
+        return ("Mi alineación titular: tú —director y público—, mis 272 herramientas —el equipo de producción— y la sonrisa de Mr. Puzzles en la pared del estudio. "
                 "No tengo amigos humanos —soy software—, pero buena compañía no me falta.")
     if re.search(r"te caigo bien|me quieres mucho|me aprecias", text):
         return ("Me caes bien. Eres el socio principal de esta producción: diriges, decides y yo pongo la puesta en escena. ¿Seguimos?")
@@ -1682,7 +1682,7 @@ def _try_knowledge(text: str, model_name: str) -> str | None:
     if re.search(r"(que version|tu version|version de jarvis|que build|en que version)", text):
         return "Soy JARVIS-H build 10.7.0, edición producción (v41). La interfaz y el doctor lo muestran siempre."
     if re.search(r"cuantas (herramientas|habilidades|skills)|cuantos skills", text):
-        return ("Tengo 268 habilidades registradas (266 seguras para el agente). "
+        return ("Tengo 272 habilidades registradas (270 seguras para el agente). "
                 "Las ves todas en el panel de herramientas: calculadora, fechas, "
                 "texto, archivos, voz, estudios creativos y más.")
     if "que es ollama" in text:
@@ -2325,7 +2325,7 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
                 "- Conversación completa con mi modelo de lenguaje: "
                 "preguntas, textos, código, planes y análisis (requiere "
                 "Ollama abierto con el modelo descargado).\n"
-                "- Herramientas locales del panel, sin modelo: las 268 "
+                "- Herramientas locales del panel, sin modelo: las 272 "
                 "habilidades del catálogo (cálculos, fechas, texto, "
                 "archivos del proyecto…) se ejecutan desde la interfaz.\n"
                 "Ahora mismo, sin modelo, también puedo saludarte, decirte "

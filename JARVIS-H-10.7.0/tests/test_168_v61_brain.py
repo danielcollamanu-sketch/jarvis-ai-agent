@@ -68,7 +68,7 @@ def test_new_unit_families_and_counts():
     assert "7200" in off("2 kwh en kj")
     assert "500000" in off("500 mb en kb")
     caps = off("¿Cuántas herramientas tienes?")
-    assert "268 habilidades" in caps and "266 seguras" in caps
+    assert "272 habilidades" in caps and "270 seguras" in caps
 
 
 def test_multi_intent():

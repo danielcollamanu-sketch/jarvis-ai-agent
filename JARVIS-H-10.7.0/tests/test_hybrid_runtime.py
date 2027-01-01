@@ -1,3 +1,4 @@
+from contextlib import closing
 import time
 import pytest
 
@@ -86,7 +87,7 @@ def test_job_event_hash_chain_detects_tampering(tmp_path):
     finally:
         queue.close()
 
-    with sqlite3.connect(db_path) as db:
+    with closing(sqlite3.connect(db_path)) as db, db:
         db.execute("UPDATE hybrid_events SET detail_json='{}' WHERE event_id=1")
 
     tampered = PersistentJobQueue(db_path, allowed_skills={"calculator"})
@@ -103,7 +104,7 @@ def test_legacy_53_job_events_are_migrated_to_hash_chain(tmp_path):
     import sqlite3
 
     db_path = tmp_path / "legacy-jobs.db"
-    with sqlite3.connect(db_path) as db:
+    with closing(sqlite3.connect(db_path)) as db, db:
         db.executescript("""
             CREATE TABLE hybrid_jobs (
                 job_id TEXT PRIMARY KEY, skill_id TEXT NOT NULL, arguments_json TEXT NOT NULL,

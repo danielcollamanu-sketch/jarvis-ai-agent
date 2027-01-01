@@ -33,6 +33,7 @@ from core.skills import v61_tools
 from core.skills import v63_tools
 from core.skills import v64_tools
 from core.skills import v65_tools
+from core.skills import v66_tools
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlencode, urlsplit
 from urllib.request import Request, urlopen
@@ -460,6 +461,12 @@ class SkillRegistry:
             ))
         # v65 toolset: aprendizaje (see v65_tools).
         for skill_id, name, category, description, hint, executor in v65_tools.V65_SKILL_SPECS:
+            self._register(Skill(
+                skill_id, name, category, description,
+                json.dumps(hint, ensure_ascii=False), executor,
+            ))
+        # v66 toolset: conversiones y documentos (see v66_tools).
+        for skill_id, name, category, description, hint, executor in v66_tools.V66_SKILL_SPECS:
             self._register(Skill(
                 skill_id, name, category, description,
                 json.dumps(hint, ensure_ascii=False), executor,

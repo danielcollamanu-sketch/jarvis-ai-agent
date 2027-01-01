@@ -329,6 +329,36 @@ async def v1_cancel_job(job_id: str, request: Request, response: Response):
         "api_version": "v1",
     }
 
+@router.post("/jobs/{job_id}/retry", status_code=202)
+async def v1_retry_job(job_id: str, request: Request, response: Response):
+    """v66: reencola un trabajo fallido/cancelado/interrumpido como trabajo nuevo."""
+    from backend.main import SkillError  # import perezoso: evita el ciclo
+
+    _check_rate(request)
+    _apply_rate_headers(response, request)
+    runtime = _runtime(request)
+    try:
+        original = runtime.job_queue.get(job_id)
+    except JobError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    if original.get("status") not in ("failed", "cancelled", "interrupted"):
+        raise HTTPException(
+            status_code=409,
+            detail=(f"El trabajo está en estado «{original.get('status')}»; solo se "
+                    "pueden reintentar trabajos failed, cancelled o interrupted."))
+    try:
+        job = runtime.job_queue.enqueue(original["skill_id"], original["arguments"])
+        runtime.job_worker.notify()
+    except (JobError, SkillError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {
+        "job": job,
+        "retry_of": job_id,
+        "worker_alive": runtime.job_worker.alive,
+        "workers": runtime.job_worker.workers,
+        "api_version": "v1",
+    }
+
 
 @router.get("/me")
 async def v1_me(request: Request, response: Response):
@@ -380,6 +410,25 @@ async def v1_list_skills(request: Request, response: Response, q: str = "",
     stop = start + max(1, min(int(limit), 200))
     page = filtered[start:stop]
     return {"skills": page, "count": len(page), "total": total, "api_version": "v1"}
+
+@router.get("/skills/{skill_id}")
+async def v1_get_skill(skill_id: str, request: Request, response: Response):
+    """v66: ficha completa de una habilidad por su id."""
+    _security_headers(response)
+    runtime = _runtime(request)
+    items = await run_in_threadpool(runtime.skills.list_skills)
+    for item in items:
+        if str(item.get("id")) == skill_id:
+            return {
+                "skill": {
+                    "id": item.get("id"), "name": item.get("name"),
+                    "category": item.get("category"), "description": item.get("description"),
+                    "input_hint": item.get("input_hint"),
+                    "safe": str(item.get("id")) in SAFE_AGENT_SKILLS,
+                },
+                "api_version": "v1",
+            }
+    raise HTTPException(status_code=404, detail=f"Habilidad no encontrada: {skill_id}")
 
 
 @router.post("/feedback", status_code=201)

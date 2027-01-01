@@ -1170,3 +1170,18 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   el alias «recientes»->search que secuestraba web_search).
   Assets ?v=64, DOM 500 ids. Suite **1037 passed** (test_173);
   guia `docs/MEJORA_INTEGRAL_V65.md`.
+  v66 «pulido»: reparacion completa de la cadena CI (los 5 checks
+  en rojo): dependencias de test declaradas (Pillow/openpyxl/docx/
+  pptx/reportlab/numpy), tzdata para zoneinfo en Windows, UTF-8
+  explicito (reads, subprocess y reconfigure de stdio en los CLI),
+  conexiones sqlite cerradas con closing+commit en 5 ficheros de
+  tests (WinError 32 al restaurar backups), VERSION empaquetado en
+  el exe con fallback, y smoke de escritorio a 120 s con volcado
+  de diagnostico. El workflow windows-desktop completo por primera
+  vez (pytest+build+smoke+upload) y el PR quedo con los 3 checks
+  en verde. Skills nuevas: color_palette, base_convert,
+  url_query_build (hint sin la trampa de alias de test_80) y
+  markdown_toc. API: GET /api/v1/skills/{id} y POST
+  /api/v1/jobs/{id}/retry. Catalogo 272/270, assets ?v=65, DOM
+  500 ids. Suite **1044 passed** (test_174); guia
+  `docs/MEJORA_INTEGRAL_V66.md`.

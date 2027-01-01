@@ -42,7 +42,7 @@ def test_v1_requires_key_when_configured(monkeypatch):
         ok = client.get("/api/v1/capabilities", headers={"X-API-Key": "secreta-v62"})
         assert ok.status_code == 200, ok.text
         body = ok.json()
-        assert body["skills_total"] == 268 and body["skills_safe"] == 266
+        assert body["skills_total"] == 272 and body["skills_safe"] == 270
         bearer = client.get("/api/v1/capabilities",
                             headers={"Authorization": "Bearer secreta-v62"})
         assert bearer.status_code == 200
