@@ -671,7 +671,7 @@ c3876121807e6c0929d9c898886187aa2587ea7fbad020a8f4390d2e035f3507  main.py
 b4c957107e800d904be1c1ad5813d37ad719136994b9b015cd9a04c225714657  requirements-office.txt
 e94f839bdd390357f6cef63044086863acfaf495215a84e2a3261ff821409dda  requirements-voice-clone.txt
 6acf7476565aadb56994b60f894899b89c98f7506cf64c4dfdaf8d777e93f965  requirements-voice-local.txt
-531d996d39a109170846f5c6ab7aa4b006d4098ff704172f4a77a152ec8ff238  requirements.txt
+550bc49ba77c553c7168b38e980aface97cbc1b706c461d10ab19de0f9f0a59c  requirements.txt
 54e0ff14c1922a2e5ea2cc89df896e36629bfcc03a614658a86ed74394e209b7  restore_backup.bat
 c0326fb8aaeb5491bf09081b93ef07fcd2fd31e6e3b217092920b5ab7ca82b6e  start_background.bat
 d44bb29197aa7ed7969d428d766ae1f48667b918182132a9e9b6c7dbfb93696a  start_desktop.bat
@@ -3943,6 +3943,9 @@ openai>=1.30,<3.0
 PyYAML>=6.0,<7.0
 pydantic>=2.6,<3.0
 psutil>=5.9,<8.0
+# Datos IANA para zoneinfo: en Windows el SO no trae zoneinfo del sistema
+# y sin este paquete la skill timezone_convert falla (tests/test_118).
+tzdata>=2024.1
 
 ===== ARCHIVO: JARVIS-H-10.7.0/restore_backup.bat =====
 @echo off
