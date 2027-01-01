@@ -77,18 +77,29 @@ jobs:
         run: |
           $exe = (Resolve-Path "dist/JARVIS-H/JARVIS-H.exe").Path
           $work = (Resolve-Path "dist/JARVIS-H").Path
-          $process = Start-Process -FilePath $exe -WorkingDirectory $work -PassThru
+          $outFile = Join-Path $PWD "smoke_stdout.txt"
+          $errFile = Join-Path $PWD "smoke_stderr.txt"
+          $process = Start-Process -FilePath $exe -WorkingDirectory $work -PassThru -RedirectStandardOutput $outFile -RedirectStandardError $errFile
           $ready = $false
+          $lastResp = $null
           try {
             for ($i = 0; $i -lt 45; $i++) {
               Start-Sleep -Seconds 1
-              if ($process.HasExited) { throw "JARVIS-H.exe exited early with code $($process.ExitCode)" }
+              if ($process.HasExited) { break }
               try {
-                $health = Invoke-RestMethod -Uri "http://127.0.0.1:8000/healthz" -TimeoutSec 2
-                if ($health.status -eq "ok") { $ready = $true; break }
+                $lastResp = Invoke-WebRequest -Uri "http://127.0.0.1:8000/healthz" -TimeoutSec 2 -SkipHttpErrorCheck
+                if ($lastResp.StatusCode -eq 200 -and $lastResp.Content -match '"status"\s*:\s*"ok"') { $ready = $true; break }
               } catch { }
             }
-            if (-not $ready) { throw "Packaged desktop app did not start its local health endpoint." }
+            if (-not $ready) {
+              $codeStr = "vivo"
+              if ($process.HasExited) { $codeStr = "salio con codigo $($process.ExitCode)" }
+              Write-Host "::error title=SMOKE-ESTADO::proceso $codeStr"
+              if ($null -ne $lastResp) { Write-Host "::error title=SMOKE-HEALTHZ::status=$($lastResp.StatusCode) body=$($lastResp.Content)" } else { Write-Host "::error title=SMOKE-HEALTHZ::sin respuesta HTTP" }
+              if (Test-Path $errFile) { Get-Content $errFile | Select-Object -Last 45 | ForEach-Object { Write-Host "::error title=SMOKE-STDERR::$_" } }
+              if (Test-Path $outFile) { Get-Content $outFile | Select-Object -Last 45 | ForEach-Object { Write-Host "::error title=SMOKE-STDOUT::$_" } }
+              throw "Packaged desktop app did not start its local health endpoint."
+            }
           }
           finally {
             if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
