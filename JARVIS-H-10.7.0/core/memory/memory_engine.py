@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 import sqlite3
 import math
+import unicodedata
 import struct
 import time
 from contextlib import contextmanager
@@ -37,6 +38,53 @@ _STOPWORDS = frozenset({  # v47: una sola lista para toda la búsqueda local
     "hacer", "tengo", "tiene", "donde", "cuando", "porque", "sabes", "dime",
     "the", "and", "with", "that", "this", "have", "from", "your", "you",
 })
+
+
+def _fold_text(value: str) -> str:
+    """v68: minúsculas sin acentos para comparar justo (música ≡ musica)."""
+    decomposed = unicodedata.normalize("NFKD", str(value or ""))
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch)).lower()
+
+
+_STEM_CACHE: dict[str, str] = {}
+
+
+def _memory_stem(word: str) -> str:
+    """Mismo stemming ligero que el ranking v67 (import perezoso, sin ciclo)."""
+    cached = _STEM_CACHE.get(word)
+    if cached is None:
+        try:
+            from core.skills.registry import _stem_token
+            cached = _stem_token(word)
+        except Exception:
+            cached = word
+        _STEM_CACHE[word] = cached
+    return cached
+
+
+def _memory_terms(query: str) -> list[str]:
+    """Términos de búsqueda: plegados, sin stopwords plegadas, únicos."""
+    folded = _fold_text(query)
+    terms: list[str] = []
+    for tok in re.findall(r"[\w]{3,}", folded):
+        if tok not in _STOPWORDS and tok not in terms:
+            terms.append(tok)
+    return terms
+
+
+def _memory_body_index(body: str) -> tuple[str, set[str]]:
+    folded = _fold_text(body)
+    stems = {_memory_stem(w) for w in re.findall(r"[\w]{3,}", folded)}
+    return folded, stems
+
+
+def _memory_match(folded_body: str, body_stems: set[str], term: str) -> float:
+    """1.0 si el stem casa exacto; 0.5 si solo substring plegado; 0 si nada."""
+    if _memory_stem(term) in body_stems:
+        return 1.0
+    if term in folded_body:
+        return 0.5
+    return 0.0
 
 
 class MemoryEngine:
@@ -565,7 +613,7 @@ class MemoryEngine:
 
     def get_facts(self, query: str = "", limit: int = 5) -> list[str]:
         limit = max(1, min(int(limit), 20))
-        terms = [t for t in re.findall(r"[\wáéíóúñü]{3,}", query.lower()) if t and t not in _STOPWORDS][:8]  # v47
+        terms = _memory_terms(query)[:8]  # v68: plegado (antes LIKE con acentos)
         with self._connection() as conn:
             if not terms:
                 rows = conn.execute(
@@ -573,13 +621,42 @@ class MemoryEngine:
                     (limit,),
                 ).fetchall()
                 return [row["fact"] for row in rows]
-            clauses = " OR ".join("LOWER(fact) LIKE ?" for _ in terms)
-            params = [f"%{term}%" for term in terms] + [limit]
+            # v68: relevancia real en Python (densidad IDF); antes mandaba solo
+            # la confianza y un acierto de 1 término ganaba a uno de 5.
             rows = conn.execute(
-                f"SELECT fact FROM long_term_facts WHERE {clauses} "
-                "ORDER BY (confidence - MIN(0.3, MAX(0.0, (julianday('now') - julianday(created_at)) * 0.001))) DESC, id DESC LIMIT ?", params
+                "SELECT id, fact, confidence, created_at FROM long_term_facts "
+                "ORDER BY id DESC"
             ).fetchall()
-        return [row["fact"] for row in rows]
+        # v68: prefiltro por stem plegado (recall completo, como el LIKE de
+        # antes, pero ciego a acentos no: «musica» encuentra «música»).
+        stems = {_memory_stem(term) for term in terms}
+        rows = [row for row in rows
+                if any(stem in _fold_text(str(row["fact"])) for stem in stems)]
+        df: dict[str, int] = {term: 0 for term in terms}
+        indexed = []
+        for row in rows:
+            folded_body, body_stems = _memory_body_index(str(row["fact"]))
+            factors = {term: _memory_match(folded_body, body_stems, term) for term in terms}
+            indexed.append((row, factors))
+            for term, factor in factors.items():
+                if factor > 0:
+                    df[term] += 1
+        total_rows = max(1, len(rows))
+        idf = {term: math.log((total_rows + 1) / (count + 1)) + 1.0
+               for term, count in df.items()}
+        query_total = sum(idf[term] for term in terms) or 1.0
+        scored: list[tuple[float, float, int, str]] = []
+        for row, factors in indexed:
+            matched = sum(idf[term] * factor for term, factor in factors.items())
+            if matched <= 0:
+                continue
+            density = matched / query_total
+            if density < 0.18:
+                continue
+            decayed_confidence = float(row["confidence"]) - self._age_decay(row["created_at"])
+            scored.append((density, decayed_confidence, int(row["id"]), str(row["fact"])))
+        scored.sort(key=lambda item: (item[0], item[1], item[2]), reverse=True)
+        return [fact for _, _, _, fact in scored[:limit]]
 
     def list_facts(self, limit: int = 100) -> list[dict]:
         limit = max(1, min(int(limit), 250))
@@ -668,15 +745,15 @@ class MemoryEngine:
         """
         query = self._validate_text(query, "query", 4000)
         limit = max(1, min(int(limit), 20))
-        stop = _STOPWORDS
-        terms = list(dict.fromkeys(t for t in re.findall(r"[\wáéíóúñü]{3,}", query.lower())
-                                   if t not in stop))[:18]
+        terms = _memory_terms(query)[:18]  # v68: plegado + stopwords plegadas
         if not terms:
             return []
         with self._connection() as conn:
+            # v68: sin ventana por antigüedad para hechos (antes LIMIT 300 los
+            # volvía invisibles); el prefiltro por stem de abajo acota el coste.
             facts = conn.execute(
                 "SELECT id, fact AS text, 'fact' AS kind, confidence AS weight, created_at AS ts "
-                "FROM long_term_facts ORDER BY id DESC LIMIT 300"
+                "FROM long_term_facts ORDER BY id DESC"
             ).fetchall()
             corrections = conn.execute(
                 "SELECT id, contexto || ' | Error: ' || error || ' | Solución: ' || correccion AS text, "
@@ -694,15 +771,39 @@ class MemoryEngine:
                 "FROM conversation_context WHERE role IN ('user','assistant') AND profile_id=? ORDER BY id DESC LIMIT 250",
                 (profile_id,),
             ).fetchall()
+        # v68: densidad ponderada por IDF sobre el corpus recuperado (un token
+        # ubicuo como «usuario» pesa poco; el suelo 0.18 descarta el ruido de
+        # un solo acierto común). Stem exacto = 1.0, substring plegado = 0.5.
+        # Prefiltro: solo pasan hechos cuyo texto plegado contiene algún stem
+        # (superconjunto de ambos tipos de acierto) — el resto no se tokeniza.
+        stems = {_memory_stem(term) for term in terms}
+        facts = [row for row in facts
+                 if any(stem in _fold_text(str(row["text"])) for stem in stems)]
+        rows = [*facts, *corrections, *experiences, *conversations]
+        indexed = []
+        df: dict[str, int] = {term: 0 for term in terms}
+        for row in rows:
+            folded_body, body_stems = _memory_body_index(str(row["text"]))
+            factors = {term: _memory_match(folded_body, body_stems, term) for term in terms}
+            indexed.append((row, folded_body, factors))
+            for term, factor in factors.items():
+                if factor > 0:
+                    df[term] += 1
+        total_rows = max(1, len(rows))
+        idf = {term: math.log((total_rows + 1) / (count + 1)) + 1.0
+               for term, count in df.items()}
+        query_total = sum(idf[term] for term in terms) or 1.0
+        folded_query = _fold_text(query)
         candidates = []
-        for row in [*facts, *corrections, *experiences, *conversations]:
-            body = str(row["text"])
-            lowered = body.lower()
-            hits = sum(1 for term in terms if term in lowered)
-            if not hits:
+        for row, folded_body, factors in indexed:
+            matched = sum(idf[term] * factor for term, factor in factors.items())
+            if matched <= 0:
                 continue
-            density = hits / max(1, len(terms))
-            phrase_bonus = 0.2 if query.lower() in lowered else 0.0
+            density = matched / query_total
+            if density < 0.18:
+                continue
+            body = str(row["text"])
+            phrase_bonus = 0.2 if folded_query and folded_query in folded_body else 0.0
             kind_bonus = (0.12 if row["kind"] == "fact" else
                           0.08 if row["kind"] == "correction" else
                           0.03 if row["kind"] == "conversation" else 0.0)

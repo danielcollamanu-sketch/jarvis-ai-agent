@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ast
 import json
+import math
 import operator
 import re
 import unicodedata
@@ -338,11 +339,20 @@ class ResponseVerifier:
     def _new_unit_claims_mismatch(cls, answer: str) -> bool:
         """«100 km/h son 50 m/s» (falso) en las unidades nuevas de v61."""
         plain = cls._strip_accents(answer).lower()
-        units = "|".join(re.escape(u) for u in sorted(cls._V61_UNIT_FACTORS, key=len, reverse=True))
+        # v68: se suman longitud/masa/tiempo/volumen desde la tabla única del
+        # cerebro offline («5 km son 500 metros» falso ya se caza aquí).
+        factors = dict(cls._V61_UNIT_FACTORS)
+        try:
+            from core.brain.offline_fallback import _UNIT_FACTORS as _offline_factors
+            for _unit, _factor in _offline_factors.items():
+                factors.setdefault(_unit, _factor)
+        except Exception:
+            pass
+        units = "|".join(re.escape(u) for u in sorted(factors, key=len, reverse=True))
         pattern = re.compile(r"(-?\d+(?:[.,]\d+)?)\s*(" + units + r")\s*(?:son|es|equivalen a|=)\s*(-?\d+(?:[.,]\d+)?)\s*(" + units + r")\b")
         for match in pattern.finditer(plain):
-            src = cls._V61_UNIT_FACTORS.get(match.group(2))
-            dst = cls._V61_UNIT_FACTORS.get(match.group(4))
+            src = factors.get(match.group(2))
+            dst = factors.get(match.group(4))
             if not src or not dst or src[0] != dst[0]:
                 continue
             value = float(match.group(1).replace(",", "."))
@@ -398,6 +408,217 @@ class ResponseVerifier:
             if min(delta, 1440 - delta) > 2:  # 2 min de tolerancia por latencia real
                 found.append("time_claim_mismatch")
         return found
+
+    # ---------------------------------------------------------- v68: claims
+    @classmethod
+    def _factorial_claims_mismatch(cls, answer: str) -> bool:
+        """«5! = 100» / «el factorial de 5 es 120» recomputados exactos."""
+        plain = cls._strip_accents(answer).lower()
+        claims = re.findall(r"(\d{1,3})\s*!\s*(?:es|=|son)\s*(-?\d+)", plain)
+        claims += re.findall(r"factorial de (\d{1,3})\s*(?:es|=)\s*(-?\d+)", plain)
+        for n_str, claimed_str in claims:
+            n = int(n_str)
+            if n > 100:
+                continue
+            if math.factorial(n) != int(claimed_str):
+                return True
+        return False
+
+    @classmethod
+    def _temperature_claims_mismatch(cls, answer: str) -> bool:
+        """«100 °C equivalen a 200 °F» (falso) — conversiones afines exactas."""
+        plain = cls._strip_accents(answer).lower()
+        unit_alt = r"(celsius|centigrados|fahrenheit|kelvin|°c|°f)"
+        num = r"(-?\d+(?:[.,]\d+)?)"
+        pattern = re.compile(num + r"\s*(?:grados?\s*)?" + unit_alt
+                             + r"\s*(?:son|es|equivalen a|equivale a|=)\s*"
+                             + num + r"\s*(?:grados?\s*)?" + unit_alt + r"\b")
+
+        def _norm(unit: str) -> str:
+            return {"°c": "celsius", "°f": "fahrenheit"}.get(unit, unit)
+
+        def _to_celsius(v: float, u: str) -> float:
+            u = _norm(u)
+            if u == "fahrenheit":
+                return (v - 32) * 5 / 9
+            if u == "kelvin":
+                return v - 273.15
+            return v
+
+        def _from_celsius(c: float, u: str) -> float:
+            u = _norm(u)
+            if u == "fahrenheit":
+                return c * 9 / 5 + 32
+            if u == "kelvin":
+                return c + 273.15
+            return c
+
+        for m in pattern.finditer(plain):
+            value = float(m.group(1).replace(",", "."))
+            claimed = float(m.group(3).replace(",", "."))
+            expected = _from_celsius(_to_celsius(value, m.group(2)), m.group(4))
+            if abs(expected - claimed) > max(0.6, 0.01 * abs(expected)):
+                return True
+        return False
+
+    _ROMAN_CANONICAL = re.compile(r"^m{0,3}(cm|cd|d?c{0,3})(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})$")
+
+    @classmethod
+    def _roman_value(cls, text: str) -> int:
+        values = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100, "d": 500, "m": 1000}
+        total = 0
+        prev = 0
+        for ch in reversed(text):
+            v = values[ch]
+            if v < prev:
+                total -= v
+            else:
+                total += v
+                prev = v
+        return total
+
+    @classmethod
+    def _roman_claims_mismatch(cls, answer: str) -> bool:
+        """«XIV son 15» / «14 en números romanos es XV» (falsos)."""
+        plain = cls._strip_accents(answer).lower()
+
+        def _check(roman: str, claimed: int) -> bool:
+            if not cls._ROMAN_CANONICAL.match(roman):
+                return False  # no canónico: no se afirma nada
+            return cls._roman_value(roman) != claimed
+
+        for roman, claimed in re.findall(r"\b([ivxlcdm]{2,})\s+(?:es|equivale a|=)\s*(\d{1,4})\b", plain):
+            if _check(roman, int(claimed)):
+                return True
+        for roman, claimed in re.findall(r"\b([ivxlcdm]{2,})\s+en numeros romanos\s+(?:es|=)\s*(\d{1,4})\b", plain):
+            if _check(roman, int(claimed)):
+                return True
+        for claimed, roman in re.findall(r"(\d{1,4})\s+en numeros romanos\s+(?:es|=)\s*([ivxlcdm]{2,})\b", plain):
+            if _check(roman, int(claimed)):
+                return True
+        return False
+
+    @staticmethod
+    def _is_prime_number(n: int) -> bool:
+        if n < 2:
+            return False
+        if n % 2 == 0:
+            return n == 2
+        root = int(n ** 0.5)
+        factor = 3
+        while factor <= root:
+            if n % factor == 0:
+                return False
+            factor += 2
+        return True
+
+    @classmethod
+    def _prime_claims_mismatch(cls, answer: str) -> bool:
+        """«18 es un número primo» (falso) / «17 no es primo» (falso)."""
+        plain = cls._strip_accents(answer).lower()
+        claims: list[tuple[int, bool]] = []
+        for num in re.findall(r"(\d{1,10})\s+es\s+(?:un\s+)?(?:numero\s+)?primo\b", plain):
+            claims.append((int(num), True))
+        for num in re.findall(r"(\d{1,10})\s+no es\s+(?:un\s+)?(?:numero\s+)?primo\b", plain):
+            claims.append((int(num), False))
+        for num in re.findall(r"\bes primo\s+(?:el\s+)?(\d{1,10})\b", plain):
+            claims.append((int(num), True))
+        return any(cls._is_prime_number(n) != claimed for n, claimed in claims)
+
+    @classmethod
+    def _gcd_lcm_claims_mismatch(cls, answer: str) -> bool:
+        """«El mcd de 12 y 18 es 9» (falso: es 6) y el mcm análogo."""
+        plain = cls._strip_accents(answer).lower()
+        for a_str, b_str, claimed_str in re.findall(
+                r"(?:maximo comun divisor|mcd)(?:\s+de)?\s+(\d{1,10})\s*(?:y|,|e)\s*(\d{1,10})\s*(?:es|=)\s*(\d{1,12})", plain):
+            if math.gcd(int(a_str), int(b_str)) != int(claimed_str):
+                return True
+        for a_str, b_str, claimed_str in re.findall(
+                r"(?:minimo comun multiplo|mcm)(?:\s+de)?\s+(\d{1,10})\s*(?:y|,|e)\s*(\d{1,10})\s*(?:es|=)\s*(\d{1,12})", plain):
+            if math.lcm(int(a_str), int(b_str)) != int(claimed_str):
+                return True
+        return False
+
+    @classmethod
+    def _date_interval_claims_mismatch(cls, answer: str) -> bool:
+        """«Entre el 1 y el 10 de enero hay 5 días» (falso: hay 9).
+
+        Se exige que el claim falle en año normal y bisiesto a la vez
+        (los intervalos que cruzan el 29 de febrero nunca se condenan).
+        """
+        plain = cls._strip_accents(answer).lower()
+        from datetime import date as _date
+        month_alt = "|".join(cls._MONTH_NAMES)
+        patterns = (
+            rf"\bentre el (\d{{1,2}}) y el (\d{{1,2}}) de ({month_alt}) hay (\d+) dias",
+            rf"\bdel (\d{{1,2}}) al (\d{{1,2}}) de ({month_alt}) hay (\d+) dias",
+        )
+        for pattern in patterns:
+            for d1_str, d2_str, month_name, claimed_str in re.findall(pattern, plain):
+                month = cls._MONTH_NAMES.index(month_name) + 1
+                diffs: set[int] = set()
+                valid = True
+                for year in (2023, 2024):
+                    try:
+                        diffs.add(abs((_date(year, month, int(d2_str))
+                                       - _date(year, month, int(d1_str))).days))
+                    except ValueError:
+                        valid = False
+                if valid and int(claimed_str) not in diffs:
+                    return True
+        return False
+
+    @classmethod
+    def _geometry_claims_mismatch(cls, answer: str) -> bool:
+        """Perímetros/áreas con parámetros etiquetados, recomputados.
+
+        Solo formas canónicas con datos completos; π con tolerancia del 2%.
+        """
+        plain = cls._strip_accents(answer).lower()
+        num = r"(\d+(?:[.,]\d+)?)"
+
+        def _f(s: str) -> float:
+            return float(s.replace(",", "."))
+
+        def _close(expected: float, claimed: float) -> bool:
+            return abs(expected - claimed) <= max(0.01, 0.005 * abs(expected))
+
+        for kind, side_str, claimed_str in re.findall(
+                r"(perimetro|area)\s+de\s+un\s+cuadrado\s+de\s+lado\s+" + num
+                + r"\s*(?:es|=)\s*" + num, plain):
+            side = _f(side_str)
+            expected = 4 * side if kind == "perimetro" else side * side
+            if not _close(expected, _f(claimed_str)):
+                return True
+        for side_str, claimed_str in re.findall(
+                r"perimetro\s+de\s+un\s+triangulo\s+equilatero\s+de\s+lado\s+" + num
+                + r"\s*(?:es|=)\s*" + num, plain):
+            if not _close(3 * _f(side_str), _f(claimed_str)):
+                return True
+        for kind, which, given_str, claimed_str in re.findall(
+                r"(area|perimetro|longitud)(?:\s+de\s+la\s+circunferencia)?\s+de\s+un\s+circulo\s+"
+                r"(?:de\s+|con\s+)?(radio|diametro)\s+" + num + r"\s*(?:es|=)\s*" + num, plain):
+            given = _f(given_str)
+            radius = given / 2 if which == "diametro" else given
+            expected = math.pi * radius * radius if kind == "area" else 2 * math.pi * radius
+            if abs(expected - _f(claimed_str)) > max(0.02 * abs(expected), 0.02):
+                return True
+        for m in re.finditer(r"(perimetro|area)\s+de\s+un\s+(rectangulo|triangulo)\b([^.]{0,90}?)(?:\s+es\s+|\s*=\s*)" + num, plain):
+            kind, shape, middle, claimed_str = m.group(1), m.group(2), m.group(3), m.group(4)
+            base_m = re.search(r"base\s*(?:de\s*)?" + num, middle)
+            alt_m = re.search(r"altura\s*(?:de\s*)?" + num, middle)
+            if not base_m or not alt_m:
+                continue
+            base, height = _f(base_m.group(1)), _f(alt_m.group(1))
+            if shape == "rectangulo":
+                expected = 2 * (base + height) if kind == "perimetro" else base * height
+            elif kind == "area":
+                expected = base * height / 2
+            else:
+                continue
+            if not _close(expected, _f(claimed_str)):
+                return True
+        return False
 
     def audit(self, request: str, answer: str, tool_trace: list[dict[str, Any]] | None = None,
               profile: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -501,6 +722,32 @@ class ResponseVerifier:
             checks.append("independent_temporal_recompute")
             independent_checks.append("temporal_recompute")
             issues.extend(temporal)
+        # v68: claims exactos nuevos — recomputar o callar.
+        _v68_checks = (
+            (self._factorial_claims_mismatch(answer), "factorial_recompute",
+             "factorial_claim_mismatch", r"\d\s*!|factorial de \d"),
+            (self._temperature_claims_mismatch(answer), "temperature_recompute",
+             "temperature_claim_mismatch",
+             r"°[cCfF]|grados?\s+(?:celsius|fahrenheit|kelvin)|(?:celsius|fahrenheit|kelvin)\s+(?:son|es|=)"),
+            (self._roman_claims_mismatch(answer), "roman_recompute",
+             "roman_claim_mismatch", r"[IVXLCDM]{2,}|romanos?"),
+            (self._prime_claims_mismatch(answer), "prime_recompute",
+             "prime_claim_mismatch", r"\bprimo\b"),
+            (self._gcd_lcm_claims_mismatch(answer), "gcd_lcm_recompute",
+             "gcd_claim_mismatch", r"\b(mcd|mcm)\b|maximo comun|minimo comun|máximo común|mínimo común"),
+            (self._date_interval_claims_mismatch(answer), "date_interval_recompute",
+             "date_interval_claim_mismatch", r"hay\s+\d+\s+d[ií]as"),
+            (self._geometry_claims_mismatch(answer), "geometry_recompute",
+             "geometry_claim_mismatch", r"\b(per[ií]metro|[aá]rea) de un"),
+        )
+        for _mismatch, _check_name, _issue_name, _presence in _v68_checks:
+            if _mismatch:
+                checks.append(f"independent_{_check_name}")
+                independent_checks.append(_check_name)
+                issues.append(_issue_name)
+            elif re.search(_presence, answer, re.I):
+                checks.append(f"independent_{_check_name}")
+                independent_checks.append(_check_name)
 
         if answer.count("```") % 2:
             checks.append("code_fence_balance")

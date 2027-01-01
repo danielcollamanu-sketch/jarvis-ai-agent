@@ -1200,3 +1200,16 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   complejidad con preguntas profundas cortas. Catalogo intacto
   272/270, assets ?v=65, DOM 500 ids. Suite **1054 passed**
   (test_175); guia `docs/MEJORA_INTEGRAL_V67.md`.
+  v68 «juicio» (solo IA): memoria con plegado de acentos + stemming
+  v67 reutilizado, densidad IDF con suelo anti-ruido 0.18 y recall
+  completo de hechos (fuera la ventana de 300 que los volvia
+  invisibles); get_facts ordena por relevancia, no solo confianza.
+  Verificador: 7 familias nuevas de claims recomputados (factorial,
+  temperatura, romanos canonicos, primos, mcd/mcm, intervalos de
+  fecha a prueba de bisiestos, geometria acotada) y unidades del
+  cerebro offline fusionadas en el checker de unidades: 12/12
+  falsos plantados cazados, 11/11 controles limpios. Multi-intencion
+  offline tambien con « y » bajo la guarda de que todas las partes
+  se respondan solas. Catalogo intacto 272/270, assets ?v=65.
+  Suite **1084 passed** (test_176); guia
+  `docs/MEJORA_INTEGRAL_V68.md`.

@@ -2503,8 +2503,10 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     # «y también», «y además») parte la pregunta y TODAS las partes tienen
     # respuesta en el dispatcher completo, se responden juntas; si no, el
     # flujo normal sigue (p. ej. un sistema de ecuaciones con «;»).
-    if ";" in text or " y tambien " in text or " y ademas " in text:
-        parts = [p.strip() for p in re.split(r";\s*|\s+y tambien\s+|\s+y ademas\s+", text) if p.strip()]
+    # v68: también « y » a secas con la misma guarda — si alguna parte no se
+    # responde sola, no se parte nada («suma 5 y 3» queda intacto).
+    if ";" in text or " y tambien " in text or " y ademas " in text or re.search(r"\s+y\s+", text):
+        parts = [p.strip() for p in re.split(r";\s*|\s+y tambien\s+|\s+y ademas\s+|\s+y\s+", text) if p.strip()]
         if len(parts) >= 2 and all(part != text for part in parts):
             replies = [offline_response(part, model_name=model_name) for part in parts]
             if all(replies):
