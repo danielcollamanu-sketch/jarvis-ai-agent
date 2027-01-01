@@ -1213,3 +1213,17 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   se respondan solas. Catalogo intacto 272/270, assets ?v=65.
   Suite **1084 passed** (test_176); guia
   `docs/MEJORA_INTEGRAL_V68.md`.
+- v69 (aprendizaje): solo IA, desde sonda medida. La memoria aprende 14
+  tipos declarativos nuevos (mascota y familiar con nombre, trabajo en
+  sitio, estudios, gustos con guarda de negacion, cumpleanos, correo
+  declarado, medidas corporales, familiar con edad, estado civil, metas,
+  «vivo cerca de») y corta bien en «pero…» («soy de Arequipa pero vivo en
+  Lima» ya son dos hechos limpios). El clasificador deja de mandar poemas
+  y ecuaciones a la ruta rapida (creative/study) y «explica como funciona»
+  ya no cae a planning. El parseo de planes acepta prosa envolvente y
+  comas finales sin relajar guardas (duplicados/NaN/truncado siguen fuera).
+  Offline suma algebra lineal e inecuaciones verificadas, propina, IVA
+  incluido que extrae la base, trabajo inverso, meta y meses con ano, y
+  corrige «2 dias y medio» (48 h -> 60 h). Catalogo intacto 272/270,
+  assets ?v=65. Suite **1109 passed** (test_177); guia
+  `docs/MEJORA_INTEGRAL_V69.md`.

@@ -1,6 +1,6 @@
 # Changelog — JARVIS-H 10.7.0
 
-## Actualizaciones posteriores a la 10.7.0 (v39 → v68)
+## Actualizaciones posteriores a la 10.7.0 (v39 → v69)
 
 El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
 
@@ -214,6 +214,8 @@ Validación vigente: `VALIDATION.txt` (suite completa en verde).
 - **v67 (potencia)**: solo IA — ranking ponderado por campo + IDF con stemming español (top-1 medido 7/16 → 14/16 en sondas con skill correcta; bonus de actualidad para Investigación), cerebro offline con 15 familias exactas nuevas (listas, divisores, primo siguiente, palíndromos, media ponderada, duraciones, años, residuo explícito, semana en palabra, vocales, resumen extractivo de una frase), temperaturas a 2 decimales y complejidad con preguntas profundas. Catálogo sin cambios (272/270). Suite: **1054 passed** (`test_175`).
 
 - **v68 (juicio)**: solo IA — memoria con plegado de acentos, stemming compartido, densidad IDF con suelo anti-ruido y recall completo de hechos («llamado» ya no secuestra a «se llama»; lo antiguo ya no es invisible), verificador con 7 familias nuevas de claims recomputados (factorial, temperatura, romanos, primos, MCD/MCM, intervalos de fecha, geometría; unidades offline fusionadas) y multi-intención offline con « y » bajo guarda estricta. Catálogo sin cambios (272/270). Suite: **1084 passed** (`test_176`).
+
+- **v69 (aprendizaje)**: solo IA, nacido de sonda medida — memoria que aprende 14 tipos declarativos nuevos (mascota/familiar con nombre, trabajo en sitio, estudios, gustos con guarda de negación, cumpleaños, correo declarado, medidas corporales, familiar con edad, estado civil, metas, «vivo cerca de»), con corte correcto en «pero…»/«y estudio…» («soy de Arequipa pero vivo en Lima» ya no guarda la frase entera); clasificador cognitivo con boosts inequívocos (poemas/chistes a creative en ES/EN, ecuaciones a study, «explica cómo funciona» a study en vez de planning); parseo de planes tolerante a prosa envolvente y comas finales sin relajar guardas (duplicados/NaN/truncado siguen fuera); offline con álgebra lineal e inecuaciones verificadas, propina, IVA incluido (extrae la base), trabajo inverso, meta y meses con año, más la corrección de «2 días y medio» (48 h → 60 h). Catálogo sin cambios (272/270). Suite: **1109 passed** (`test_177`).
 
 ## 10.7.0 — Conversación adaptativa, actuación emocional y herramientas guiadas
 

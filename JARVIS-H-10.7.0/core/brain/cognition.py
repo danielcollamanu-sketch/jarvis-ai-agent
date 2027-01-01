@@ -205,6 +205,18 @@ class CognitiveEngine:
             scores["data"] = scores.get("data", 0.0) + 0.55
         if re.search(r"\b(elige|elige entre|recomienda|conviene|decisi[oó]n|prioridad|prioriza)\b", lowered):
             scores["decision"] = scores.get("decision", 0.0) + 0.65
+        # v69: señales que los PATTERNS no cubrían (medido con sonda: poemas y
+        # ecuaciones caían a «quick»; «Explica cómo funciona… paso a paso» a
+        # planning por la coletilla). Solo disparadores inequívocos.
+        if re.search(r"\b(poema|poes[ií]a|poem|poetry|joke|chiste|cuentame un cuento|verso|rimas?)\b", lowered) or \
+                "cuéntame un chiste" in lowered or "cuentame un chiste" in lowered:
+            scores["creative"] = scores.get("creative", 0.0) + 1.2
+        if re.search(r"\b(ecuaci[oó]n|inecuaci[oó]n|despeja|despejar|logaritmo|factoriza|polinomio|hipotenusa)\b", lowered):
+            scores["study"] = scores.get("study", 0.0) + 1.3
+            scores["reasoning"] = scores.get("reasoning", 0.0) + 0.5
+        if re.search(r"\b(explica|explicar|describe|describir|ense[nñ]a)\w*\b", lowered) and \
+                re.search(r"\b(c[oó]mo funciona|por qu[eé]|para qu[eé] sirve|qu[eé] es)\b", lowered):
+            scores["study"] = scores.get("study", 0.0) + 1.5
         if not scores:
             if len(text) < 100 and re.search(r"\b(hola|gracias|buenas|qui[eé]n eres|qu[eé] tal)\b", lowered):
                 return "quick", 0.96, ()

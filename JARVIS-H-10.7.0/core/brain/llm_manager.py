@@ -623,12 +623,18 @@ class LLMManager:
 
     @staticmethod
     def _parse_plan_json(raw: str, maximum: int = 16) -> dict[str, Any] | None:
-        """Parse and validate a model-produced task graph without executing it."""
+        """Parse and validate a model-produced task graph without executing it.
+
+        v69: además del JSON pelado/fenced estricto, se aceptan la prosa
+        envolvente típica («Aquí va: {...} ¿algo más?») y las comas finales
+        como último recurso. Las guardas duras NO se relajan: claves
+        duplicadas, constantes inválidas (NaN/Infinity) y el límite de
+        tamaño siguen rechazando; el grafo se valida igual con TaskGraph.
+        """
+        import re
+
         candidate = str(raw or "").strip()
-        fenced = __import__("re").fullmatch(r"```(?:json)?\s*(.*?)\s*```", candidate, flags=__import__("re").I | __import__("re").S)
-        if fenced:
-            candidate = fenced.group(1).strip()
-        if not candidate.startswith("{") or not candidate.endswith("}") or len(candidate) > 30000:
+        if not candidate or len(candidate) > 30000:
             return None
 
         def unique_keys(pairs):
@@ -639,17 +645,55 @@ class LLMManager:
                 result[key] = value
             return result
 
-        try:
-            payload = json.loads(
-                candidate,
+        def loads_strict(text_value: str):
+            return json.loads(
+                text_value,
                 object_pairs_hook=unique_keys,
                 parse_constant=lambda value: (_ for _ in ()).throw(ValueError(f"Constante JSON inválida: {value}")),
             )
-            tasks = payload.get("tasks") if isinstance(payload, dict) else None
-            graph = TaskGraph.build(tasks, maximum=maximum).to_dict()
-            return graph
-        except (ValueError, TypeError, json.JSONDecodeError, RecursionError, TaskGraphError):
-            return None
+
+        def validate(payload) -> dict[str, Any] | None:
+            if not isinstance(payload, dict):
+                return None
+            return TaskGraph.build(payload.get("tasks"), maximum=maximum).to_dict()
+
+        # Candidatos en orden de confianza: fence, texto completo, primer
+        # «{» hasta el último «}» (cubre prosa antes/después).
+        texts: list[str] = []
+        fenced = re.search(r"```(?:json)?\s*(.*?)\s*```", candidate, flags=re.I | re.S)
+        if fenced:
+            texts.append(fenced.group(1).strip())
+        texts.append(candidate)
+        start, end = candidate.find("{"), candidate.rfind("}")
+        if 0 <= start < end:
+            texts.append(candidate[start:end + 1])
+        seen: set[str] = set()
+        unique_texts: list[str] = []
+        for item in texts:
+            if item not in seen:
+                seen.add(item)
+                unique_texts.append(item)
+
+        for text_value in unique_texts:
+            try:
+                graph = validate(loads_strict(text_value))
+            except (ValueError, TypeError, json.JSONDecodeError, RecursionError, TaskGraphError):
+                continue
+            if graph is not None:
+                return graph
+        # Último recurso acotado: comas finales antes de } o ] (error típico
+        # de generación). Se revalidan las mismas guardas estrictas encima.
+        for text_value in unique_texts:
+            repaired = re.sub(r",(\s*[}\]])", r"\1", text_value)
+            if repaired == text_value:
+                continue
+            try:
+                graph = validate(loads_strict(repaired))
+            except (ValueError, TypeError, json.JSONDecodeError, RecursionError, TaskGraphError):
+                continue
+            if graph is not None:
+                return graph
+        return None
 
     def plan_task_graph(self, objective: str, execution_brief: str = "", *,
                         model: str | None = None, session_id: str = "default",

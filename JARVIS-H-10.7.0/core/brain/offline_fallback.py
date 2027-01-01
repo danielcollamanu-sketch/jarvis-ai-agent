@@ -587,6 +587,13 @@ def _try_units(text: str) -> str | None:
     def fmt(value: float) -> str:
         return _format_number(value)
 
+    # v69: «2 días y medio» convertía solo los días enteros (48 h ≠ 60 h).
+    text = re.sub(
+        r"(\d+(?:[.,]\d+)?)\s*(dias?|semanas?|horas?)\s+y\s+medio",
+        lambda mm: f"{float(mm.group(1).replace(',', '.')) + 0.5:g} {mm.group(2)}",
+        text,
+    )
+
     def convert(value: float, from_unit: str, to_unit: str) -> float | None:
         src = _UNIT_FACTORS.get(from_unit)
         dst = _UNIT_FACTORS.get(to_unit)
@@ -1884,8 +1891,11 @@ def _try_iso_week_q(text: str, now: datetime) -> str | None:
 
 
 def _try_age_at_date(text: str) -> str | None:
-    target = re.search(r"edad (?:tenia|tendra|tendria) en (\d{4})", text) \
-        or re.search(r"en (\d{4}) (?:tenia|tendria)", text)
+    # v69: «¿qué edad tendré en 2035 si nací en 1998?» (tendré/cumpliré y
+    # «cuántos años tendré…» no entraban en las formas v61).
+    target = re.search(r"(?:edad|anos) (?:tenia|tendra|tendria|tendre|cumplira|cumplire)\w* en (\d{4})", text) \
+        or re.search(r"en (\d{4}) (?:tenia|tendria|tendre|cumplira)", text) \
+        or re.search(r"(?:tendr\w*|cumplir\w*) en (\d{4})", text)
     birth = re.search(r"naci\w* en (\d{4})", text)
     if not (target and birth):
         return None
@@ -1894,6 +1904,146 @@ def _try_age_at_date(text: str) -> str | None:
         return None
     return (f"Si naciste en {birth.group(1)}, en {target.group(1)} cumplías {years} años "
             f"(según el mes exacto puede variar en uno).")
+
+
+def _parse_linear_side(expr: str) -> tuple[float, float] | None:
+    """(a, b) para a·x + b; None si algún término no es lineal simple."""
+    expr = re.sub(r"\s+", " ", expr).strip().strip("¿?¡!.,;:").strip()
+    if not expr:
+        return None
+    if "x" not in expr:
+        if re.fullmatch(r"-?\d+(?:[.,]\d+)?", expr):
+            return 0.0, float(expr.replace(",", "."))
+        return None
+    compact = expr.replace(" ", "").replace("*", "")
+    terms = re.findall(r"[+\-]?(?:\d+(?:[.,]\d+)?x|x|\d+(?:[.,]\d+)?)", compact)
+    if "".join(terms) != compact:
+        return None
+    if any(not term.startswith(("+", "-")) for term in terms[1:]):
+        return None  # «2x3» no es 2x + 3
+    a = b = 0.0
+    for term in terms:
+        sign = -1.0 if term.startswith("-") else 1.0
+        body = term.lstrip("+-")
+        if body.endswith("x"):
+            coef = body[:-1]
+            a += sign * (float(coef.replace(",", ".")) if coef else 1.0)
+        else:
+            b += sign * float(body.replace(",", "."))
+    return a, b
+
+
+def _try_algebra(text: str) -> str | None:
+    """v69: ecuaciones/inecuaciones lineales con x («despeja x: 2x + 3 = 11»)."""
+    work = text.split(":")[-1] if (":" in text and ("=" in text or "<" in text or ">" in text)) else text
+    match = re.search(
+        r"(-?\d+(?:[.,]\d+)?\s*\*?\s*x[^=<>]*?|x[^=<>]*?)\s*(<=|>=|=|<|>)\s*([^=<>]+)", work)
+    if not match:
+        return None
+    left_raw, op, right_raw = match.group(1).strip(), match.group(2), match.group(3).strip()
+    left = _parse_linear_side(left_raw)
+    if left is None and " " in left_raw:
+        left = _parse_linear_side(left_raw.split()[-1]) or _parse_linear_side(" ".join(left_raw.split()[-3:]))
+    right = None
+    right_shown = right_raw
+    words = right_raw.split()
+    for take in range(len(words), 0, -1):
+        candidate = " ".join(words[:take])
+        parsed = _parse_linear_side(candidate)
+        if parsed is not None:
+            right, right_shown = parsed, candidate
+            break
+    if left is None or right is None:
+        return None
+    a1, b1 = left
+    a2, b2 = right
+    denom = a1 - a2
+    if abs(denom) < 1e-12:
+        return None
+    value = (b2 - b1) / denom
+    if abs((a1 * value + b1) - (a2 * value + b2)) > 1e-6:
+        return None
+    if op == "=":
+        return f"La solución es x = {_format_number(value)} ({left_raw} = {right_shown})."
+    flipped = {"<": ">", ">": "<", "<=": ">=", ">=": "<="}
+    eff_op = op if denom > 0 else flipped[op]
+    return f"La solución es x {eff_op} {_format_number(value)} ({left_raw} {op} {right_shown})."
+
+
+def _try_tip(text: str) -> str | None:
+    """v69: propina sobre una cuenta («la cuenta es 250 y dejo el 15%»)."""
+    pct_m = re.search(r"(\d+(?:[.,]\d+)?)\s*%\s*(?:de\s+)?propina", text)
+    amt_m = re.search(r"(?:cuenta|total|consumo)(?:\s+es)?\s+(?:de\s+)?(\d+(?:[.,]\d+)?)", text) \
+        or re.search(r"cuesta\s+(\d+(?:[.,]\d+)?)", text)
+    if not (pct_m and amt_m):
+        return None
+    amount = float(amt_m.group(1).replace(",", "."))
+    pct = float(pct_m.group(1).replace(",", "."))
+    if amount <= 0 or not (0 < pct <= 100):
+        return None
+    tip = amount * pct / 100.0
+    return (f"La propina es {_format_number(tip)} (el {_format_number(pct)}% de "
+            f"{_format_number(amount)}); el total a pagar sería {_format_number(amount + tip)}.")
+
+
+def _try_vat_included(text: str) -> str | None:
+    """v69: extraer la base desde un precio con IVA incluido."""
+    match = re.search(r"iva\s+(\d+(?:[.,]\d+)?)\s*%\s*incluido\s*(?:de\s*)?(\d+(?:[.,]\d+)?)", text)
+    if not match:
+        return None
+    pct = float(match.group(1).replace(",", "."))
+    total = float(match.group(2).replace(",", "."))
+    if total <= 0 or not (0 < pct <= 100):
+        return None
+    base = total / (1.0 + pct / 100.0)
+    tax = total - base
+    return (f"De {_format_number(total)} con el IVA del {_format_number(pct)}% incluido: "
+            f"el impuesto es {_format_number(tax)} y la base sin impuestos es {_format_number(base)}.")
+
+
+def _try_work_inverse(text: str) -> str | None:
+    """v69: proporcionalidad inversa («4 trabajadores tardan 6 días, ¿8?»)."""
+    match = re.search(
+        r"si\s+(\d+)\s+(?:trabajadores|obreros|empleados|personas)\s+tardan\s+"
+        r"(\d+(?:[.,]\d+)?)\s*(dias?|horas?)\b.*?cuanto\s+tardan\s+(\d+)", text)
+    if not match:
+        return None
+    n1, n2 = int(match.group(1)), int(match.group(4))
+    t1 = float(match.group(2).replace(",", "."))
+    if n1 <= 0 or n2 <= 0 or t1 <= 0:
+        return None
+    t2 = n1 * t1 / n2
+    unit = "días" if match.group(3).startswith("dia") else "horas"
+    return (f"Tardarían {_format_number(t2)} {unit} "
+            f"({n1} trabajadores × {_format_number(t1)} = {n2} × {_format_number(t2)} de trabajo total).")
+
+
+def _try_missing_to(text: str) -> str | None:
+    """v69: diferencia hasta una meta («¿cuánto falta para los 100 si tengo 67?»)."""
+    match = re.search(
+        r"cuanto\s+falta\s+para\s+(?:los|las|el|la)?\s*(\d+(?:[.,]\d+)?).*?tengo\s+(\d+(?:[.,]\d+)?)", text)
+    if not match:
+        return None
+    target = float(match.group(1).replace(",", "."))
+    current = float(match.group(2).replace(",", "."))
+    diff = target - current
+    if diff > 0:
+        return f"Faltan {_format_number(diff)} para llegar a {_format_number(target)} (tienes {_format_number(current)})."
+    if diff == 0:
+        return f"Ya tienes exactamente {_format_number(target)}."
+    return f"Ya tienes {_format_number(current)}: superas los {_format_number(target)} por {_format_number(-diff)}."
+
+
+def _try_months_between_years(text: str) -> str | None:
+    """v69: meses entre «enero de 2020» y «marzo de 2022» (con años)."""
+    match = re.search(r"entre\s+(\w+)\s+de\s+(\d{4})\s+y\s+(\w+)\s+de\s+(\d{4})", text)
+    if not match:
+        return None
+    m1, y1, m2, y2 = match.group(1), int(match.group(2)), match.group(3), int(match.group(4))
+    if m1 not in _MONTHS or m2 not in _MONTHS:
+        return None
+    diff = abs((y2 - y1) * 12 + (_MONTHS.index(m2) - _MONTHS.index(m1)))
+    return f"Entre {m1} de {y1} y {m2} de {y2} hay {diff} mes(es)."
 
 
 def _try_bmi_worded(text: str) -> str | None:
@@ -2624,6 +2774,14 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
                      or _try_bmi_worded(text) or _try_topic_retrieval(text))
     if v61_knowledge:
         return v61_knowledge
+
+    # v69: matemáticas de palabra con patrones inequívocos (álgebra lineal,
+    # propina, IVA incluido, trabajo inverso, meta y meses con año).
+    v69_math = (_try_algebra(text) or _try_tip(text) or _try_vat_included(text)
+                or _try_work_inverse(text) or _try_missing_to(text)
+                or _try_months_between_years(text))
+    if v69_math:
+        return v69_math
 
     if re.search(r"\b(chiste|algo gracioso|hazme reir)\b", text):
         return _JOKES[sum(ord(c) for c in text) % len(_JOKES)]

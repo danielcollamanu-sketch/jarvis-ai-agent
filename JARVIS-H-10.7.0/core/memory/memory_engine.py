@@ -556,16 +556,35 @@ class MemoryEngine:
 
         def _clean(value: str) -> str:
             value = re.sub(r"\s+", " ", value).strip(" \t\r\n.!?;:,\"'«»")
-            value = re.split(r"\s+y\s+(?:tengo|soy|vivo|trabajo|me)\b", value, flags=re.I)[0]
+            # v69: «soy de Arequipa pero vivo en Lima» cortaba mal en «pero vivo…».
+            value = re.split(r"\s+pero\b.*$", value, flags=re.I)[0]
+            value = re.split(r"\s+y\s+(?:tengo|soy|vivo|trabajo|me|estudio|quiero)\b", value, flags=re.I)[0]
             return value.strip(" \t\r\n.!?;:,\"'«»")
 
         patterns = [
             (r"(?i)\b(?:me llamo|mi nombre es)\s+([A-ZÁÉÍÓÚÑ][\wáéíóúñü'’\- ]{1,40})", "name"),
             (r"(?i)\btengo\s+(\d{1,3})\s+años\b", "age"),
-            (r"(?i)\bvivo en\s+([A-ZÁÉÍÓÚÑ][^.!?\n]{1,60})", "city"),
+            (r"(?i)\bvivo\s+(en|cerca de)\s+([A-ZÁÉÍÓÚÑ][^.!?\n]{1,60})", "city"),
             (r"(?i)\bsoy de\s+([A-ZÁÉÍÓÚÑ][^.!?\n]{1,60})", "origin"),
             (r"(?i)\btrabajo\s+((?:como|de)\s+[^.!?\n]{1,60})", "job"),
             (r"(?i)\bmi\s+(\w+)\s+(favorit[oa])\s+es\s+([^.!?\n]{1,60})", "favorite"),
+            # v69: segunda oleada declarativa acotada (mascotas, estudios,
+            # gustos, familia, datos físicos…). Mismos guardas que v65:
+            # primera persona, valor corto y red anti-secretos de add_fact.
+            (r"(?i)\bmi\s+(perro|gato|mascota|caballo|pájaro|pez|loro)\s+se\s+llama\s+([A-ZÁÉÍÓÚÑ][\wáéíóúñü'’\-]{0,30})", "pet"),
+            (r"(?i)\bmi\s+(hermano|hermana|hijo|hija|madre|padre|esposo|esposa|novio|novia|amigo|amiga|abuelo|abuela)\s+se\s+llama\s+([A-ZÁÉÍÓÚÑ][\wáéíóúñü'’\-]{0,30})", "relative_name"),
+            (r"(?i)\btrabajo\s+en\s+((?:un|una|el|la|mi)\s+)?([^.!?\n]{2,60})", "job_place"),
+            (r"(?i)\bestudio\s+([^.!?\n]{2,60})", "studies"),
+            (r"(?i)\bsoy\s+estudiante\s+de\s+([^.!?\n]{2,60})", "student"),
+            (r"(?i)\bmi\s+cumpleaños\s+es\s+(?:el\s+)?(\d{1,2}\s+de\s+[a-záéíóúñ]+)", "birthday"),
+            (r"(?i)\bme\s+(gustan?|encanta|encantan)\s+(?:mucho\s+)?([^.!?\n]{2,60})", "likes"),
+            (r"(?i)\bodio\s+((?:las|los|la|el|a)\s+)?([^.!?\n]{2,50})", "dislikes"),
+            (r"(?i)\bmi\s+correo(?:\s+electr[oó]nico)?\s+es\s+([\w.+\-]+@[\w\-]+\.[\w.\-]+)", "email"),
+            (r"(?i)\bmido\s+(\d+(?:[.,]\d{1,2})?)\s*(cent[ií]metros|cm|metros|m)?\b", "height"),
+            (r"(?i)\b(?:mi peso es|peso)\s+(\d+(?:[.,]\d{1,2})?)\s*(kilos?|kg|gramos|g)?\b", "weight"),
+            (r"(?i)\btengo\s+(un|una)\s+(hijo|hija|hermano|hermana|nieto|nieta|sobrino|sobrina)\s+de\s+(\d{1,3})\s+años\b", "family_age"),
+            (r"(?i)\bestoy\s+(casad[oa]|solter[oa]|divorciad[oa]|viud[oa])\b", "marital"),
+            (r"(?i)\bquiero\s+aprender\s+([^.!?\n]{2,50})", "learn_goal"),
         ]
         learned: list[str] = []
         for pattern, kind in patterns:
@@ -592,9 +611,9 @@ class MemoryEngine:
                     if len(name) >= 2 and not any(ch.isdigit() for ch in name):
                         fact = f"El usuario se llama {name}"
                 elif kind == "city":
-                    value = _clean(match.group(1))
+                    value = _clean(match.group(2))
                     if len(value) >= 2:
-                        fact = f"El usuario vive en {value}"
+                        fact = f"El usuario vive {match.group(1).lower()} {value}"
                 elif kind == "origin":
                     value = _clean(match.group(1))
                     if len(value) >= 2:
@@ -603,6 +622,79 @@ class MemoryEngine:
                     value = _clean(match.group(1))
                     if len(value) >= 4:
                         fact = f"El usuario trabaja {value}"
+                elif kind == "pet":
+                    animal, pet_name = match.group(1).lower(), _clean(match.group(2))
+                    if len(pet_name) >= 2 and not any(ch.isdigit() for ch in pet_name):
+                        fact = f"La mascota del usuario ({animal}) se llama {pet_name}"
+                elif kind == "relative_name":
+                    relative = match.group(1).lower()
+                    rel_name = _clean(match.group(2))
+                    article = "La" if relative.endswith("a") else "El"
+                    if len(rel_name) >= 2 and not any(ch.isdigit() for ch in rel_name):
+                        fact = f"{article} {relative} del usuario se llama {rel_name}"
+                elif kind == "job_place":
+                    value = _clean(((match.group(1) or "") + match.group(2)).strip())
+                    if len(value) >= 3 and not value[0].isdigit():
+                        fact = f"El usuario trabaja en {value}"
+                elif kind == "studies":
+                    value = _clean(match.group(1))
+                    if len(value) >= 3 and not value[0].isdigit():
+                        fact = f"El usuario estudia {value}"
+                elif kind == "student":
+                    value = _clean(match.group(1))
+                    if len(value) >= 3 and not value[0].isdigit():
+                        fact = f"El usuario es estudiante de {value}"
+                elif kind == "birthday":
+                    fact = f"El cumpleaños del usuario es el {match.group(1).lower()}"
+                elif kind == "likes":
+                    if text[:match.start()].rstrip().lower().endswith("no"):
+                        continue  # «no me gusta…» no es un gusto declarado
+                    value = _clean(match.group(2))
+                    verb = match.group(1).lower()
+                    if len(value) >= 3 and not value.lower().startswith("que "):
+                        gusta = "gustan" if verb in {"gustan", "encantan"} else "gusta"
+                        encanta = verb.startswith("encanta")
+                        fact = (f"Al usuario le {gusta} mucho {value}" if encanta
+                                else f"Al usuario le {gusta} {value}")
+                elif kind == "dislikes":
+                    article = (match.group(1) or "").strip()
+                    value = _clean(match.group(2))
+                    if len(value) >= 2:
+                        fact = f"El usuario detesta {article + ' ' if article else ''}{value}"
+                elif kind == "email":
+                    value = _clean(match.group(1))
+                    if "@" in value and len(value) >= 5:
+                        fact = f"El correo del usuario es {value}"
+                elif kind == "height":
+                    metres = float(match.group(1).replace(",", "."))
+                    unit = (match.group(2) or "").lower()
+                    if unit in {"cm", "centímetros", "centimetros"} or (not unit and metres > 3):
+                        metres = metres / 100.0
+                        shown = f"{metres:.2f} m"
+                    else:
+                        shown = f"{metres:.2f} m"
+                    if 0.4 <= metres <= 2.8:
+                        fact = f"El usuario mide {shown}"
+                elif kind == "weight":
+                    kilos = float(match.group(1).replace(",", "."))
+                    unit = (match.group(2) or "kilos").lower()
+                    if unit in {"g", "gramos"}:
+                        kilos = kilos / 1000.0
+                        unit = "kilos"
+                    if 20.0 <= kilos <= 600.0:
+                        shown = f"{kilos:g}".replace(".", ",")
+                        fact = f"El usuario pesa {shown} {unit}"
+                elif kind == "family_age":
+                    age_years = int(match.group(3))
+                    if 0 <= age_years <= 119:
+                        fact = (f"El usuario tiene {match.group(1)} {match.group(2).lower()} "
+                                f"de {age_years} años")
+                elif kind == "marital":
+                    fact = f"El usuario está {match.group(1).lower()}"
+                elif kind == "learn_goal":
+                    value = _clean(match.group(1))
+                    if len(value) >= 3 and not value[0].isdigit():
+                        fact = f"El usuario quiere aprender {value}"
                 if fact:
                     self.add_fact(fact, "conversacion_declarada", 0.6)
                     if fact not in learned:
