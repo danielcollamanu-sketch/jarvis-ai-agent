@@ -96,10 +96,24 @@ jobs:
               if ($process.HasExited) { $codeStr = "salio con codigo $($process.ExitCode)" }
               Write-Host "::error title=SMOKE-ESTADO::proceso $codeStr"
               if ($null -ne $lastResp) { Write-Host "::error title=SMOKE-HEALTHZ::status=$($lastResp.StatusCode) body=$($lastResp.Content)" } else { Write-Host "::error title=SMOKE-HEALTHZ::sin respuesta HTTP" }
-              if (Test-Path $errFile) { Get-Content $errFile | Where-Object { $_ -match "Traceback|Error|error|File |import|Exception|line \d+|ModuleNotFound" } | Select-Object -First 60 | ForEach-Object { Write-Host "::error title=SMOKE-STDERR::$_" } }
-              if (Test-Path $outFile) { Get-Content $outFile | Where-Object { $_ -match "Traceback|Error|error|File |import|Exception|line \d+|ModuleNotFound" } | Select-Object -First 60 | ForEach-Object { Write-Host "::error title=SMOKE-STDOUT::$_" } }
-              $appLog = Join-Path $work "data/logs/jarvis.log"
-              if (Test-Path $appLog) { Get-Content $appLog | Select-Object -Last 60 | ForEach-Object { Write-Host "::error title=SMOKE-APPLOG::$_" } }
+              function Dump-Anno([string]$title, [string[]]$lines) {
+                if ($null -eq $lines -or $lines.Count -eq 0) { return }
+                $safe = $lines | Select-Object -First 40 | ForEach-Object { $_ -replace "%", "%25" }
+                Write-Host "::error title=$title::$(($safe -join "%0A"))"
+              }
+              $errLines = @()
+              if (Test-Path $errFile) { $errLines = Get-Content $errFile }
+              $idx = -1
+              for ($j = 0; $j -lt $errLines.Count; $j++) { if ($errLines[$j] -match "Exception in thread") { $idx = $j; break } }
+              if ($idx -ge 0) {
+                Dump-Anno "SMOKE-TB-STDERR" $errLines[$idx..([Math]::Min($idx + 35, $errLines.Count - 1))]
+              } else {
+                Dump-Anno "SMOKE-STDERR-HEAD" $errLines
+              }
+              $logs = Get-ChildItem -Path $work -Recurse -Filter "jarvis.log" -ErrorAction SilentlyContinue | Select-Object -First 3
+              foreach ($lg in $logs) {
+                Dump-Anno "SMOKE-APPLOG" (Get-Content $lg.FullName | Select-Object -Last 40)
+              }
               throw "Packaged desktop app did not start its local health endpoint."
             }
           }
