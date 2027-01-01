@@ -50,10 +50,46 @@ jobs:
         shell: pwsh
         run: |
           python -m pytest tests/test_101_adaptive_creator_studios.py tests/test_102_advanced_tool_orchestration.py tests/test_102_creator_production_suite.py tests/test_103_reasoning_reliability.py tests/test_104_precision_upgrade.py tests/test_105_interface_icon_didactics.py tests/test_106_showrunner_engine_didactics.py tests/test_107_interaction_and_tools.py tests/test_108_best_of_processing.py tests/test_109_interface_wireframe.py -q --disable-warnings
-      - name: Pytest grupo 02 (test_110_agent_method_processing.py .. test_119_v15_tools.py)
-        id: g02
+      - name: Pytest test_110_agent_method_processing.py
         shell: pwsh
         run: |
+          python -m pytest tests/test_110_agent_method_processing.py -q --disable-warnings
+      - name: Pytest test_111_autonomous_face.py
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_111_autonomous_face.py -q --disable-warnings
+      - name: Pytest test_112_model_profile.py
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_112_model_profile.py -q --disable-warnings
+      - name: Pytest test_113_coder_tools.py
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_113_coder_tools.py -q --disable-warnings
+      - name: Pytest test_114_deep_reasoning.py
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_114_deep_reasoning.py -q --disable-warnings
+      - name: Pytest test_115_autonomy.py
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_115_autonomy.py -q --disable-warnings
+      - name: Pytest test_116_expansion_tools.py
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_116_expansion_tools.py -q --disable-warnings
+      - name: Pytest test_117_v13_coder_tools.py
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_117_v13_coder_tools.py -q --disable-warnings
+      - name: Pytest test_118_v14_tools.py
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_118_v14_tools.py -q --disable-warnings
+      - name: Pytest test_119_v15_tools.py
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_119_v15_tools.py -q --disable-warnings
           python -m pytest tests/test_110_agent_method_processing.py tests/test_111_autonomous_face.py tests/test_112_model_profile.py tests/test_113_coder_tools.py tests/test_114_deep_reasoning.py tests/test_115_autonomy.py tests/test_116_expansion_tools.py tests/test_117_v13_coder_tools.py tests/test_118_v14_tools.py tests/test_119_v15_tools.py -q --disable-warnings
       - name: Pytest grupo 03 (test_120_v16_processing.py .. test_129_v23_lab_rebuilder.py)
         id: g03
