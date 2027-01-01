@@ -81,7 +81,12 @@ def resolve_bind(config: dict[str, Any] | None = None, environ: Any = None) -> t
     import os
     env = os.environ if environ is None else environ
     app_cfg = (config or {}).get("app", {}) if isinstance(config, dict) else {}
-    host = str(env.get("JARVIS_HOST") or app_cfg.get("host") or "127.0.0.1").strip() or "127.0.0.1"
+    host = str(env.get("JARVIS_HOST") or app_cfg.get("host") or "").strip()
+    if not host:
+        # v55: con la vista previa optada (JARVIS_ALLOW_PREVIEW_HOSTS=1) y sin
+        # host explícito, enlazar a 0.0.0.0 para que el proxy de
+        # previsualización conecte aunque falte JARVIS_HOST al reiniciar.
+        host = "0.0.0.0" if str(env.get("JARVIS_ALLOW_PREVIEW_HOSTS", "")).strip() == "1" else "127.0.0.1"
     raw_port = env.get("JARVIS_PORT") or app_cfg.get("port", 8000)
     try:
         port = int(float(raw_port))  # type: ignore[arg-type]

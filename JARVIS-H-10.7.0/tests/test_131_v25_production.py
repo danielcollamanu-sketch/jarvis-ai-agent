@@ -269,12 +269,14 @@ def test_doctor_llm_unreachable_is_warn_not_error(tmp_path):
 
 def test_main_doctor_and_version_cli():
     version = subprocess.run([sys.executable, "main.py", "--version"],
-                             cwd=ROOT, capture_output=True, text=True, timeout=60)
+                             cwd=ROOT, capture_output=True, text=True,
+                             encoding="utf-8", errors="replace", timeout=60)
     assert version.returncode == 0, version.stderr
     assert "10.7.0" in version.stdout
 
     doctor = subprocess.run([sys.executable, "main.py", "--doctor", "--json"],
-                            cwd=ROOT, capture_output=True, text=True, timeout=120)
+                            cwd=ROOT, capture_output=True, text=True,
+                            encoding="utf-8", errors="replace", timeout=120)
     assert doctor.returncode == 0, doctor.stderr
     report = json.loads(doctor.stdout)
     assert report["ok"] is True
@@ -285,7 +287,8 @@ def test_main_refuses_invalid_config_without_starting():
     import os
     env = dict(os.environ, JARVIS_PORT="no-es-numero")
     result = subprocess.run([sys.executable, "main.py"], cwd=ROOT, env=env,
-                            capture_output=True, text=True, timeout=60)
+                            capture_output=True, text=True,
+                            encoding="utf-8", errors="replace", timeout=60)
     assert result.returncode == 2
     assert "puerto" in result.stderr.lower()
 

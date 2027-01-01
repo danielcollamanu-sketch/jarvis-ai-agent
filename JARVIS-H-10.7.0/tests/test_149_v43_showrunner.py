@@ -53,7 +53,7 @@ def test_showrunner_smalltalk_offline():
     assert "morado" in offline_response("¿cuál es tu color favorito?")
     assert "No como" in offline_response("¿cuál es tu comida favorita?")
     assert "espectáculo" in offline_response("¿qué te gusta hacer?")
-    assert "191 herramientas" in offline_response("¿tienes amigos?")
+    assert "272 herramientas" in offline_response("¿tienes amigos?")
     assert "Me caes bien" in offline_response("¿te caigo bien?")
     assert "no dormimos" in offline_response("¿tienes sueño?")
     assert "guion" in offline_response("¿qué harás hoy?")
@@ -77,7 +77,11 @@ def test_tomorrow_weekday_and_countdowns():
     new_year = date(today.year + 1, 1, 1) if (today.month, today.day) > (1, 1) else today
     days = (new_year - today).days
     new_year_reply = offline_response("¿cuánto falta para Año Nuevo?")
-    assert new_year_reply and f"Faltan {days} día(s) para Año Nuevo" in new_year_reply
+    if days == 0:
+        # El 1 de enero el runtime celebra en vez de contar atrás.
+        assert new_year_reply and "Hoy es Año Nuevo" in new_year_reply
+    else:
+        assert new_year_reply and f"Faltan {days} día(s) para Año Nuevo" in new_year_reply
 
     christmas = date(today.year, 12, 25)
     if christmas < today:
@@ -106,4 +110,4 @@ def test_personality_showrunner_default_and_profile():
 def test_frontend_showrunner_triggers_and_assets():
     for word in ("damas y caballeros", "espectáculo", "telón", "redoble", "showrunner"):
         assert word in EMOTION_JS, word
-    assert "emotion_voice.js?v=51" in HTML
+    assert "emotion_voice.js?v=65" in HTML

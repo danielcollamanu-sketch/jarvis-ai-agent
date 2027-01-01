@@ -300,7 +300,45 @@ function renderMessageContent(container, rawValue) {
   flushParagraph();
 }
 
+// v52: botones de copiar (código y mensajes) estilo terminal.
+function bubblePlainText(node) {
+  const clone = node.cloneNode(true);
+  clone.querySelectorAll('button').forEach((b) => b.remove());
+  return clone.innerText || clone.textContent || '';
+}
+async function copyBubbleText(text, btn) {
+  const original = btn.textContent;
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch { /* portapapeles no disponible */ }
+    ta.remove();
+  }
+  btn.textContent = '¡Copiado!'; btn.classList.add('copied');
+  setTimeout(() => { btn.textContent = original; btn.classList.remove('copied'); }, 1400);
+}
+function decorateBubble(bubble) {
+  if (!bubble) return;
+  bubble.querySelectorAll('pre').forEach((pre) => {
+    if (pre.dataset.v52Copy) return;
+    pre.dataset.v52Copy = '1';
+    pre.classList.add('code-block');
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'code-copy-btn'; btn.textContent = 'Copiar';
+    btn.addEventListener('click', (ev) => { ev.stopPropagation(); copyBubbleText(bubblePlainText(pre), btn); });
+    pre.appendChild(btn);
+  });
+  if (bubble.dataset.v52Decorated || !(bubble.innerText || '').trim()) return;
+  bubble.dataset.v52Decorated = '1';
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'msg-copy-btn'; btn.textContent = 'Copiar texto';
+  btn.addEventListener('click', (ev) => { ev.stopPropagation(); copyBubbleText(bubblePlainText(bubble), btn); });
+  bubble.appendChild(btn);
+}
+
 function appendMessage(text, sender, label = '') {
+  try { estudioFaceFromText(text, sender); } catch (error) { /* v54: la cara nunca rompe el chat */ }
   const row = document.createElement('div');
   row.className = `message ${sender}`;
   const avatar = document.createElement('div');
@@ -319,6 +357,7 @@ function appendMessage(text, sender, label = '') {
   const bubble = document.createElement('div');
   bubble.className = 'message-bubble';
   renderMessageContent(bubble, text);
+  decorateBubble(bubble);
   content.append(heading, bubble);
   row.append(avatar, content);
   $('chat-container').appendChild(row);
@@ -380,6 +419,7 @@ async function sendMessage(fromVoice = false) {
   const message = attachment
     ? `${visibleMessage || 'Analiza el documento adjunto y prepara un resumen estructurado.'}\n\nArchivo adjunto: ${attachment.name}\nUsa el contenido de este documento como fuente prioritaria y señala si no contiene la información solicitada.`
     : visibleMessage;
+  if (!attachment && (birthdayHandle(visibleMessage) || pocketHandle(visibleMessage))) { $('user-input').value = ''; $('user-input').style.height = 'auto'; return; } // v54+v55: bolsillo y cumpleaños antes que nada
   const praisePattern = /\b(te felicito|felicidades|bien hecho|buen trabajo|excelente trabajo|lo hiciste genial|muy bien jarvis|eres genial|me encanto|me encant[oó]|perfecto jarvis)\b/i;
   if (praisePattern.test(visibleMessage) && lastCompletedTurn && !lastCompletedTurn.rewarded) {
     try {
@@ -515,7 +555,7 @@ async function sendMessage(fromVoice = false) {
     }
     if (buffer.trim()) processFrame(buffer);
     if (!assistantContent) assistantContent = appendMessage(accumulated || 'Respuesta vacía.', 'assistant');
-    bubble.classList.remove('streaming-bubble');
+    bubble.classList.remove('streaming-bubble'); decorateBubble(bubble);
     bubble.replaceChildren();
     renderMessageContent(bubble, accumulated || finalData.text || 'No recibí contenido de respuesta.');
     const answer = accumulated || String(finalData.text || '');
@@ -543,6 +583,7 @@ async function sendMessage(fromVoice = false) {
     if (Array.isArray(finalData.tool_trace) && finalData.tool_trace.length) {
       const trace = document.createElement('div');
       trace.className = 'inline-tool-trace';
+      trace.title = 'Clic para contraer o expandir la traza';
       trace.textContent = finalData.tool_trace.map(item => `${item.tool}: ${item.ok ? 'OK' : 'ERROR'}`).join('  ·  ');
       assistantContent.appendChild(trace);
     }
@@ -564,7 +605,7 @@ async function sendMessage(fromVoice = false) {
   } catch (error) {
     if (error && error.name === 'AbortError') {
       if (bubble) {
-        bubble.classList.remove('streaming-bubble');
+        bubble.classList.remove('streaming-bubble'); decorateBubble(bubble);
         bubble.textContent = `${accumulated || 'Generación detenida.'}\n\n[Generación detenida por el usuario]`;
       } else appendMessage('Generación detenida por el usuario.', 'assistant', 'DETENIDA');
       if (window.JHFace) { window.JHFace.setSpeaking(false); window.JHFace.set('concerned', 'GENERACIÓN DETENIDA POR EL USUARIO'); }
@@ -573,7 +614,7 @@ async function sendMessage(fromVoice = false) {
     } else {
     if (window.JHFace) window.JHFace.set('concerned', 'ERROR DE PROCESAMIENTO · REVISANDO INCIDENCIA');
     if (bubble) {
-      bubble.classList.remove('streaming-bubble');
+      bubble.classList.remove('streaming-bubble'); decorateBubble(bubble);
       bubble.textContent = `No pude completar la consulta. ${error.message}`;
     } else appendMessage(`No pude completar la consulta. ${error.message}`, 'assistant', 'ERROR');
     updateCognitivePhase('', 'PROCESO INTERRUMPIDO');
@@ -584,6 +625,7 @@ async function sendMessage(fromVoice = false) {
     if ($('btn-stop-generation')) $('btn-stop-generation').hidden = true;
     activeStreamController = null;
     setBusy(false);
+    estudioOnReplyDone(); // v55: aviso si la respuesta llego con la pestaña oculta
     $('user-input').focus();
   }
 }
@@ -1401,6 +1443,66 @@ document.addEventListener('keydown', (event) => {
     if (isOpen) closeCommandPalette(); else openCommandPalette();
   } else if (event.key === 'Escape' && isOpen) {
     closeCommandPalette();
+  }
+});
+// v52: Ctrl+/ ayuda de atajos · '/' abre la paleta sin escribir · clic en trazas y en ? ATAJOS.
+function setShortcutsOpen(open) {
+  const el = document.querySelector('.shortcuts-overlay');
+  if (el) el.hidden = !open;
+}
+document.addEventListener('keydown', (event) => {
+  const target = event.target;
+  const typing = Boolean(target && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName || '') || target.isContentEditable));
+  const shortcuts = document.querySelector('.shortcuts-overlay');
+  if ((event.ctrlKey || event.metaKey) && event.key === '/') {
+    event.preventDefault();
+    setShortcutsOpen(Boolean(shortcuts && shortcuts.hidden));
+  } else if (event.key === 'Escape') {
+    setShortcutsOpen(false);
+  } else if (event.key === '/' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey && (!shortcuts || shortcuts.hidden)) {
+    const palette = $('command-palette');
+    if (!palette || palette.hidden) { event.preventDefault(); openCommandPalette(); }
+  }
+});
+document.addEventListener('click', (event) => {
+  if (event.target.closest('.shortcuts-open-btn')) { setShortcutsOpen(true); return; }
+  if (event.target.closest('.shortcuts-close') || (event.target.classList && event.target.classList.contains('shortcuts-overlay'))) { setShortcutsOpen(false); return; }
+  const trace = event.target.closest('.inline-tool-trace');
+  if (trace) trace.classList.toggle('collapsed');
+});
+// v53: historial del composer estilo shell (↑/↓) y Ctrl+L limpia la conversación visible.
+const composerHistory = [];
+let composerHistoryIndex = -1;
+document.addEventListener('keydown', (event) => {
+  const input = $('user-input');
+  if (!input || event.target !== input) return;
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'l') {
+    event.preventDefault();
+    if (window.confirm('¿Borrar la conversación visible? (la memoria y el registro no se tocan)')) {
+      const box = $('chat-container');
+      if (box) box.innerHTML = '';
+    }
+    return;
+  }
+  if (event.key === 'Enter' && !event.shiftKey) {
+    const value = input.value.trim();
+    if (value && composerHistory[composerHistory.length - 1] !== value) composerHistory.push(value);
+    composerHistoryIndex = -1;
+    return;
+  }
+  if (event.key === 'ArrowUp' && composerHistory.length) {
+    event.preventDefault();
+    composerHistoryIndex = composerHistoryIndex < 0 ? composerHistory.length - 1 : Math.max(0, composerHistoryIndex - 1);
+    input.value = composerHistory[composerHistoryIndex];
+  } else if (event.key === 'ArrowDown' && composerHistoryIndex >= 0) {
+    event.preventDefault();
+    composerHistoryIndex += 1;
+    if (composerHistoryIndex < composerHistory.length) {
+      input.value = composerHistory[composerHistoryIndex];
+    } else {
+      input.value = '';
+      composerHistoryIndex = -1;
+    }
   }
 });
 // Badge vivo del motor de lenguaje: refleja Ollama/conectividad real (v32)
@@ -3477,3 +3579,302 @@ $('toggle-emotion-voice')?.addEventListener('change', (event) => { adaptiveVoice
 // 10.1: initialize creative planning and user-supplied original face sprites.
 loadCreatorStudioCatalog();
 refreshFaceAssetManager();
+
+// v54 · Estudio: bolsillo local (memoria/aviso en este navegador), acentos,
+// modo calma, sonidos cortos y escenario de caras del estudio.
+const estudioState = {
+  accent: localStorage.getItem('jarvisH.accent') || 'ember',
+  calm: localStorage.getItem('jarvisH.calm') === '1',
+  sound: localStorage.getItem('jarvisH.sound') !== '0',
+};
+function applyEstudioPrefs() {
+  document.documentElement.dataset.accent = estudioState.accent;
+  document.documentElement.dataset.calm = estudioState.calm ? '1' : '0';
+  const calmToggle = $('toggle-calm'); if (calmToggle) calmToggle.checked = estudioState.calm;
+  const soundToggle = $('toggle-sound'); if (soundToggle) soundToggle.checked = estudioState.sound;
+}
+const estudioAudio = { ctx: null };
+function chimeEstudio(kind = 'notify') {
+  if (!estudioState.sound) return;
+  try {
+    const Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return;
+    if (!estudioAudio.ctx) estudioAudio.ctx = new Ctor();
+    const audio = estudioAudio.ctx;
+    if (audio.state === 'suspended') audio.resume().catch(() => undefined);
+    const now = audio.currentTime;
+    const seqs = {
+      boot: [[523.25, 0, 0.16], [659.25, 0.14, 0.16], [783.99, 0.28, 0.22]],
+      notify: [[880, 0, 0.16], [880, 0.22, 0.2]],
+      ok: [[659.25, 0, 0.12]],
+      click: [[320, 0, 0.05]],
+    };
+    for (const [freq, offset, dur] of (seqs[kind] || seqs.notify)) {
+      const osc = audio.createOscillator(); const gain = audio.createGain();
+      osc.type = 'sine'; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, now + offset);
+      gain.gain.exponentialRampToValueAtTime(kind === 'click' ? 0.05 : 0.12, now + offset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
+      osc.connect(gain); gain.connect(audio.destination);
+      osc.start(now + offset); osc.stop(now + offset + dur + 0.02);
+    }
+  } catch (error) { /* sin audio: no pasa nada */ }
+}
+const STUDIO_SPRITES = ['annoyed', 'blushing', 'clenched', 'confused', 'curious', 'evil_smile', 'happy_normal', 'laughing', 'maniacal', 'mp_depressed', 'mp_derpy', 'mp_devious', 'mp_disappointment', 'mp_disgust1', 'mp_disgust2', 'mp_disgust3', 'mp_disgust4', 'mp_dizzy', 'mp_embarrassed', 'mp_erm', 'mp_eye', 'mp_gasp', 'mp_gaspopen', 'mp_glassescool', 'mp_glassesnerd', 'mp_glassesreading', 'mp_goku', 'mp_goofy', 'mp_ha', 'mp_happy', 'mp_heartbroken', 'mp_heh', 'mp_hehe', 'mp_hm', 'mp_hmm', 'mp_hot', 'mp_huh', 'mp_hypnotize1', 'mp_hypnotize2', 'narcissistic', 'normal', 'sad', 'shocked', 'what', 'wink', 'worried']; // v61: +30 caras Mr. Puzzles (lámina D-H) en adición a las 16 de tinta
+function estudioSetFace(sprite) {
+  const img = $('studio-face');
+  if (!img) return;
+  const next = `/static/faces/studio/${sprite}.webp`;
+  if (!img.src.endsWith(next)) img.src = next;
+  const counter = document.querySelector('.studio-tv-count');
+  if (counter) {
+    const idx = STUDIO_SPRITES.indexOf(sprite);
+    if (idx >= 0) counter.textContent = `${idx + 1}/${STUDIO_SPRITES.length}`;
+  }
+}
+// v60: chips de bienvenida del prototipo: rellenan el composer y envían de verdad.
+document.querySelectorAll('.welcome-chip').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    const input = $('user-input');
+    if (!input) return;
+    input.value = chip.textContent.trim();
+    input.focus();
+    sendMessage(false);
+  });
+});
+function estudioFaceFromText(text, sender) {
+  const t = String(text || '').toLowerCase();
+  let sprite = 'normal';
+  if (sender === 'user') {
+    if (/gracias/.test(t)) sprite = 'blushing';
+    else if (/jaj|risas/.test(t)) sprite = 'laughing';
+    else if (/chiste|broma/.test(t)) sprite = 'evil_smile';
+    else if (/\?/.test(t)) sprite = 'curious';
+    else if (/cansad|dormir|sue.o/.test(t)) sprite = 'mp_hmm';
+    else if (/piensa|pensando|reflexion/.test(t)) sprite = 'mp_hm';
+    else if (/aburrid/.test(t)) sprite = 'mp_derpy';
+    else if (/nervios|ansiedad/.test(t)) sprite = 'mp_embarrassed';
+    else if (/miedo|asust/.test(t)) sprite = 'mp_gasp';
+    else sprite = 'confused';
+  } else if (/error|no pude|fall/i.test(t)) sprite = 'annoyed';
+  else if (/felicidades|enhorabuena|excelente|perfecto/i.test(t)) sprite = 'happy_normal';
+  else if (/orgullos|jugada maestra|brillante/i.test(t)) sprite = 'mp_glassescool';
+  else if (/ganamos|victoria|lo logramos|objetivo conseguido/i.test(t)) sprite = 'mp_goku';
+  else if (/increible|asombroso|alucinante/i.test(t)) sprite = 'mp_hypnotize1';
+  else if (/recuerda|guardado|anotado|recordatorio/i.test(t)) sprite = 'wink';
+  estudioSetFace(sprite);
+}
+const pocketData = (() => {
+  try { return JSON.parse(localStorage.getItem('jarvisH.pocket.v54')) || { memories: [], reminders: [], alerts: 0 }; }
+  catch (error) { return { memories: [], reminders: [], alerts: 0 }; }
+})();
+function pocketSave() {
+  try { localStorage.setItem('jarvisH.pocket.v54', JSON.stringify(pocketData)); } catch (error) { /* sin espacio: se sigue en memoria */ }
+}
+function pocketRenderCounts() {
+  const m = $('pocket-count-memories'), r = $('pocket-count-reminders'), a = $('pocket-count-alerts');
+  if (m) m.textContent = String(pocketData.memories.length);
+  if (r) r.textContent = String(pocketData.reminders.length);
+  if (a) a.textContent = String(pocketData.alerts);
+}
+function pocketFire(item, missed) {
+  delete pocketTimers[item.id];
+  pocketData.reminders = pocketData.reminders.filter((entry) => entry.id !== item.id);
+  pocketData.alerts += 1; pocketSave(); pocketRenderCounts();
+  chimeEstudio('notify');
+  try {
+    if (estudioState.sound && 'speechSynthesis' in window) {
+      const voice = new SpeechSynthesisUtterance(`Recordatorio: ${item.text}`);
+      voice.lang = 'es-ES'; window.speechSynthesis.speak(voice);
+    }
+  } catch (error) { /* la voz es opcional */ }
+  appendMessage(`⏰ Recordatorio${missed ? ' (estaba programado mientras no estabas)' : ''}: ${item.text}`, 'assistant', 'BOLSILLO');
+  estudioSetFace('happy_normal');
+}
+const pocketTimers = {};
+function pocketSchedule(item) {
+  const delay = item.at - Date.now();
+  if (delay <= 0) { pocketFire(item, true); return; }
+  const chunk = Math.min(delay, 2147483647);
+  pocketTimers[item.id] = setTimeout(() => pocketSchedule(item), chunk);
+}
+function pocketHandle(rawText) {
+  const text = String(rawText || '').trim();
+  if (!text) return false;
+  if (/^(?:borra|limpia|olvida)(?:\s+todo)?(?:\s|,)?\s*(?:el bolsillo|mis recuerdos(?: del bolsillo)?|los recuerdos del bolsillo)\s*\??$/i.test(text)) {
+    for (const item of pocketData.reminders) { if (pocketTimers[item.id]) clearTimeout(pocketTimers[item.id]); }
+    pocketData.memories = []; pocketData.reminders = []; pocketData.alerts = 0;
+    pocketSave(); pocketRenderCounts();
+    appendMessage(text, 'user');
+    appendMessage('Bolsillo vaciado: he borrado tus recuerdos y recordatorios guardados en este navegador.', 'assistant', 'BOLSILLO');
+    chimeEstudio('ok');
+    return true;
+  }
+  const cancelMatch = text.match(/^(?:cancela|anula|quita)(?:\s+el)?\s+(?:temporizador|recordatorio|aviso)(?:\s+de\s+(.+))?$/i);
+  if (cancelMatch) {
+    const label = (cancelMatch[1] || '').trim().toLowerCase();
+    const idx = pocketData.reminders.findIndex((entry) => !label || entry.text.toLowerCase().includes(label));
+    appendMessage(text, 'user');
+    if (idx < 0) {
+      appendMessage('No tienes recordatorios pendientes en el bolsillo para cancelar.', 'assistant', 'BOLSILLO');
+    } else {
+      const [item] = pocketData.reminders.splice(idx, 1);
+      if (pocketTimers[item.id]) clearTimeout(pocketTimers[item.id]);
+      delete pocketTimers[item.id];
+      pocketSave(); pocketRenderCounts();
+      appendMessage(`Cancelado: «${item.text}».`, 'assistant', 'BOLSILLO');
+      chimeEstudio('ok');
+    }
+    return true;
+  }
+  const remind = text.match(/^recu[eé]rdame en (\d+(?:[.,]\d+)?)\s*(segundos?|seg|minutos?|min|horas?|h)\b\s*(.*)$/i)
+    || text.match(/^(?:pon|crea|inicia)(?:\s+un)?\s+temporizador(?:\s+de)?\s+(\d+(?:[.,]\d+)?)\s*(segundos?|seg|minutos?|min|horas?|h)\b\s*(?:para|de|:)?\s*(.*)$/i);
+  if (remind) {
+    const amount = parseFloat(remind[1].replace(',', '.'));
+    const unit = remind[2].toLowerCase();
+    const factor = unit.startsWith('h') ? 3600000 : unit.startsWith('seg') || unit === 'seg' ? 1000 : 60000;
+    const label = (remind[3] || '').trim() || 'Tu recordatorio';
+    const item = { id: `pocket-${Date.now()}`, text: label, at: Date.now() + amount * factor };
+    pocketData.reminders.push(item); pocketSave(); pocketRenderCounts(); pocketSchedule(item);
+    appendMessage(text, 'user');
+    appendMessage(`De acuerdo. Te aviso dentro de ${remind[1]} ${unit} sobre «${label}». Queda en tu bolsillo, solo en este navegador.`, 'assistant', 'BOLSILLO');
+    chimeEstudio('ok');
+    return true;
+  }
+  const list = text.match(/^(?:¿)?\s*(?:qu[ée] recuerdas(?: de m[íi])?|qu[ée] sabes de m[íi]|muestra(?:me)? tu memoria|lista tus recuerdos|mis recuerdos(?: de bolsillo)?|qu[ée] tienes en el bolsillo|muestra(?:me)? el bolsillo|ense(?:ñ|n)ame el bolsillo|que hay en el bolsillo)\s*\??$/i);
+  if (list) {
+    appendMessage(text, 'user');
+    if (!pocketData.memories.length) {
+      appendMessage('Todavía no guardo recuerdos tuyos en el bolsillo. Dime «recuerda que…» y lo apuntaré en este navegador.', 'assistant', 'BOLSILLO');
+    } else {
+      appendMessage(`En tu bolsillo guardo ${pocketData.memories.length} recuerdo(s):\n${pocketData.memories.map((m, i) => `${i + 1}. ${m}`).join('\n')}`, 'assistant', 'BOLSILLO');
+    }
+    return true;
+  }
+  const saveMatch = text.match(/^(?:acu[eé]rdate(?:\s+de)?|recu[eé]rdame|recuerda|memoriza|guarda|no olvides)\s+(?:que\s+|:\s*)?(.{3,})$/i);
+  if (saveMatch) {
+    const note = saveMatch[1].trim();
+    pocketData.memories.push(note); pocketSave(); pocketRenderCounts();
+    appendMessage(text, 'user');
+    appendMessage(`Guardado en tu bolsillo (este navegador): «${note}». Ya llevamos ${pocketData.memories.length} recuerdo(s).${birthdayNoteSuffix(note)}`, 'assistant', 'BOLSILLO');
+    chimeEstudio('ok');
+    return true;
+  }
+  return false;
+}
+function pocketInit() {
+  applyEstudioPrefs();
+  pocketRenderCounts();
+  for (const item of [...pocketData.reminders]) pocketSchedule(item);
+  ['ember', 'gold', 'mint'].forEach((name) => {
+    $(`accent-${name}`)?.addEventListener('click', () => {
+      estudioState.accent = name;
+      localStorage.setItem('jarvisH.accent', name);
+      applyEstudioPrefs(); chimeEstudio('click'); estudioSetFace('wink');
+    });
+  });
+  $('toggle-calm')?.addEventListener('change', (event) => {
+    estudioState.calm = event.target.checked;
+    localStorage.setItem('jarvisH.calm', estudioState.calm ? '1' : '0');
+    applyEstudioPrefs(); chimeEstudio('click');
+  });
+  $('toggle-sound')?.addEventListener('change', (event) => {
+    estudioState.sound = event.target.checked;
+    localStorage.setItem('jarvisH.sound', estudioState.sound ? '1' : '0');
+    applyEstudioPrefs(); if (estudioState.sound) chimeEstudio('ok');
+  });
+  document.querySelectorAll('.studio-panel [data-view], .studio-dock [data-view]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const tab = document.querySelector(`.nav-tab[data-view="${button.dataset.view}"]`);
+      if (tab) tab.click();
+    });
+  });
+}
+pocketInit();
+
+// v55 · cumpleaños en el bolsillo, deep-links por hash y aviso en segundo plano.
+function parseBirthdayNote(note) {
+  const m = String(note || '').match(/cumplea(?:ñ|n)os es (?:el )?(\d{1,2})(?: de (\d{1,2})(?: de (\d{4}))?|[/-](\d{1,2})(?:[/-](\d{2,4}))?)/i);
+  if (!m) return null;
+  const day = parseInt(m[1], 10);
+  const month = parseInt(m[2] || m[4], 10);
+  const yearRaw = m[3] || m[5];
+  if (!(day >= 1 && day <= 31 && month >= 1 && month <= 12)) return null;
+  return { day, month, year: yearRaw ? parseInt(yearRaw, 10) : 0 };
+}
+function estudioBirthdayNext(stored) {
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let next = new Date(now.getFullYear(), stored.month - 1, stored.day);
+  if (next < todayStart) next = new Date(now.getFullYear() + 1, stored.month - 1, stored.day);
+  return { days: Math.round((next - todayStart) / 86400000), date: next };
+}
+function estudioBirthdaySentence(stored) {
+  const { days, date } = estudioBirthdayNext(stored);
+  const fecha = date.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return days === 0 ? ` ¡Hoy es tu cumpleaños (${fecha})!` : ` Faltan ${days} día(s) para tu cumpleaños (${fecha}).`;
+}
+function birthdayNoteSuffix(note) {
+  const stored = parseBirthdayNote(note);
+  if (!stored) return '';
+  try { localStorage.setItem('jarvisH.pocket.birthday', JSON.stringify(stored)); } catch (error) { /* sin persistencia */ }
+  return estudioBirthdaySentence(stored);
+}
+function birthdayHandle(text) {
+  if (!/cu[aá]ntos d[íi]as faltan para (?:mi |tu |su )?cumplea(?:ñ|n)os/i.test(String(text || ''))) return false;
+  appendMessage(text, 'user');
+  let stored = null;
+  try { stored = JSON.parse(localStorage.getItem('jarvisH.pocket.birthday') || 'null'); } catch (error) { stored = null; }
+  if (!stored) {
+    for (const mem of (pocketData.memories || [])) { stored = parseBirthdayNote(mem); if (stored) break; }
+  }
+  if (!stored) {
+    appendMessage('Aún no sé tu cumpleaños en el bolsillo. Dime «recuerda que mi cumpleaños es el 12 de agosto» y hago la cuenta atrás.', 'assistant', 'BOLSILLO');
+  } else {
+    appendMessage(`Tu cumpleaños:${estudioBirthdaySentence(stored)}`, 'assistant', 'BOLSILLO');
+  }
+  return true;
+}
+const estudioTitleState = { original: null };
+function estudioOnReplyDone() {
+  if (!document.hidden) return;
+  chimeEstudio('notify');
+  if (!estudioTitleState.original) estudioTitleState.original = document.title;
+  document.title = '● JARVIS-H — respuesta lista';
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && estudioTitleState.original) {
+    document.title = estudioTitleState.original;
+    estudioTitleState.original = null;
+  }
+});
+const hashViewAliases = {
+  chat: 'chat-view', conversacion: 'chat-view', habilidades: 'skills-view',
+  skills: 'skills-view', labs: 'skills-view', memoria: 'memory-view',
+  memory: 'memory-view', tareas: 'tasks-view', tasks: 'tasks-view',
+  sistema: 'settings-view', settings: 'settings-view', espacio: 'workspace-view',
+  workspace: 'workspace-view', acciones: 'actions-view', flujos: 'workflows-view',
+  conocimiento: 'knowledge-view', automatizacion: 'automation-view',
+  autoevolucion: 'evolution-view', segundoplano: 'settings-view',
+};
+function applyHashRoute() {
+  const raw = String(location.hash || '').replace(/^#/, '').toLowerCase();
+  if (!raw) return;
+  const target = hashViewAliases[raw] || raw;
+  const tab = document.querySelector(`.nav-tab[data-view="${target}"]`);
+  if (tab && !tab.classList.contains('active')) tab.click();
+}
+document.querySelectorAll('.nav-tab[data-view]').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    try { history.replaceState(null, '', `#${tab.dataset.view}`); } catch (error) { /* el hash es opcional */ }
+  });
+});
+applyHashRoute();
+
+// v56 · la pestaña LABS abre Habilidades y salta a su rejilla de laboratorios.
+document.querySelector('[data-lab-jump]')?.addEventListener('click', () => {
+  setTimeout(() => {
+    const firstLab = document.querySelector('#skills-view [data-lab]');
+    if (firstLab) firstLab.scrollIntoView({ behavior: 'auto', block: 'start' });
+  }, 80);
+});

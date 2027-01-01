@@ -912,3 +912,333 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   Suite **894 passed**; guia en `docs/MEJORA_INTEGRAL_V51.md`. ZIP
   completo `JARVIS-H-10.7.0-v51-completo.zip` (382 entradas, 12,28 MB)
   y TXT (324 archivos) con instalacion limpia verificada.
+- **v52 — reconstruccion total de la interfaz («reconstruye absolutamente
+  todo la interfaz y ponle el icono que esta en los archivos y pegale mas
+  interacciones para que sea mas como claude code»).** Orden expresa que
+  sustituye la congelacion de orden de v49/v50 solo en lo visual: mismo
+  DOM (487 ids, nada borrado; la ayuda de atajos va solo por clases). La
+  marca visible es ahora el icono de los archivos (assets/jarvis_h_icon.png,
+  tambien favicon/escritorio) en vez de la caja CSS con la J. Capa CSS
+  final estilo terminal tipo Claude Code: paleta neutra calida casi negra
+  con acento terracota (--violet redefinido a #d97757 conservando nombres
+  de token), tipografia sans/mono limpia sin webfonts, barra superior fina
+  (56px), paneles planos, chat como transcript (burbujas planas, acento
+  lateral, cursor de bloque en streaming, entrada con fundido) con el
+  prompt anclado bajo la conversacion y hero compacto (nuevo orden fijado
+  en test_144; los tests 155/156 cortan su capa antes de v52). Interacciones
+  nuevas en JS aditivo: boton Copiar en bloques de codigo y en mensajes
+  (con fallback), trazas de herramientas plegables por clic, ayuda de
+  atajos (? ATAJOS / Ctrl+/) con el icono por cabecera, y «/» abre la
+  paleta sin escribir. Correccion colateral: tres «bombas de calendario»
+  preexistentes en pools rotativos del modo local (gracias/conciencia/
+  saludo por dia del ano) desactivadas — toda variante cumple su contrato
+  cualquier dia/hora (test exhaustivo). Suite **901 passed**; guia en
+  `docs/MEJORA_INTEGRAL_V52.md`. ZIP completo
+  `JARVIS-H-10.7.0-v52-completo.zip` (384 entradas, 12,29 MB) y TXT
+  (326 archivos) con instalacion limpia verificada.
+- **v53 — continua mejorando todo (lote 2).** Sondas frescas en todas las
+  capas y correcciones solo con evidencia: (errores reales) «cuantos
+  segundos hay en 2 horas» era secuestrado por el reloj (ahora convierte:
+  7200 segundos); «el 10% de 50 mas el 10% de 50» daba 55 (ahora 10, con
+  manejador de porcentajes encadenados); «el resto de dividir 17 entre 5»
+  devolvia silencio (manejador previo a los reemplazos; la forma corta
+  fijada por test queda intacta); «5!» inalcanzable porque _normalize
+  borraba toda «!» (conserva la de tras digito; «5! + 3» ya no calcula un
+  8 equivocado, cae con honestidad). Modo local lote 2: factorial y
+  producto de rango (sin inventar digitos), suma de pares/impares por
+  serie aritmetica, romanos canonicos en ambos sentidos, binario/
+  hexadecimal, potencias con nombre, siguiente/anterior, «divide 100
+  entre 4», «cuanto queda si gasto», billetes/monedas, redondeo escolar
+  (mitad hacia arriba), unidades nuevas (cm/mm, pulgadas, pies, galones,
+  segundos), diametro y triangulo equilatero, meses entre meses.
+  Verificador lote 2: coma decimal espanola en afirmaciones, resto con
+  palabra («17 mod 5 = 3») y porcentaje inverso («50 es el 20% de 200»),
+  todo en ambas direcciones sin falsos positivos. Frontend: historial
+  del prompt con flechas arriba/abajo estilo shell y Ctrl+L para limpiar
+  la conversacion visible (con confirmacion), en la ayuda de atajos.
+  CHANGELOG v39→v53 (el titulo seguia en v47 por una edicion paralela
+  perdida en v51: corregido). Suite **909 passed**; guia en
+  `docs/MEJORA_INTEGRAL_V53.md`. ZIP completo
+  `JARVIS-H-10.7.0-v53-completo.zip` (386 entradas, 12,29 MB) y TXT
+  (328 archivos) con instalacion limpia verificada.
+- **v54 — fusion de las 3 versiones (Drive del usuario).** El usuario subio
+  a Google Drive dos prototipos React («refine-jarvis-ai-agent.zip» 751 KB,
+  el de la interfaz que le encanto, y «(1).zip» 503 KB, escritorio morado
+  con TV). Son frontends de navegador con 52 herramientas locales: NO se
+  pegaron tal cual (habrian reemplazado el motor real de 191 skills).
+  Fusion = transplante del diseno amado sobre la v53: marquesina roja,
+  tipografia Anton/DM Sans/Instrument Serif, dock con LABS QUE FUNCIONAN
+  (reusa [data-lab] reales), MEMORIA DE BOLSILLO funcional (recuerda que /
+  recuerdame en N / temporizador: localStorage, temporizadores reales con
+  sonido y voz es-ES, contadores, etiquetado honesto), panel ESTUDIO con
+  mini-TV de las 16 caras WebP del ZIP (frontend/static/faces/studio/,
+  reaccionan a la conversacion), 3 acentos (ember/gold/mint via
+  --violet), modo calma, chimes WebAudio. Del ZIP morado: la idea TV.
+  Offline (confirmado por sondas, antes None): estadistica (media
+  armonizada al formato v51, mediana, moda), primos/factorizacion, regla
+  de tres directa e inversa, interes compuesto/simple (centimos half-up),
+  Base64 ida/vuelta sobre texto CRUDO (normalizar baja mayusculas y
+  corrompe), morse, slug, unidades largas (kilometros/kilos/gramo/milla)
+  y °C/°F/K. Bug: «al reves el texto hola» volteaba el relleno (fix).
+  DOM 487→500 ids (pines 144/155/156/158 actualizados), assets ?v=54.
+  OJO: un server main.py quedo vivo de una sesion anterior y rompio 46
+  tests HTTP de la suite (lock de BD): matar procesos antes de la suite.
+  Suite **920 passed**; guia `docs/MEJORA_INTEGRAL_V54.md`. ZIP v54 (404
+  entradas) y TXT (330) con instalacion limpia verificada.
+- **v55 — vista previa arreglada + mejoras con calma.** El usuario vio
+  «The preview could not restart»: causa raiz doble — (1) ningun proceso
+  escuchando en 8000 (sesiones anteriores lo paraban tras verificar, y un
+  main.py zombi se mato para liberar la BD antes de la suite v54);
+  (2) resolve_bind enlazaba a loopback sin JARVIS_HOST explicito, asi que
+  un reinicio sin la variable nacía invisible para el proxy. Fix:
+  settings.resolve_bind con JARVIS_ALLOW_PREVIEW_HOSTS=1 y sin host
+  explicito -> 0.0.0.0 (explicito siempre manda; sin opt-in, loopback).
+  Verificado simulando el navegador: GET / con Host *.e2b.app 200, token
+  de la pagina -> /api/status con Origin preview 200, sin token 403.
+  Bug colateral v54: la CSP (style-src/font-src 'self') bloqueaba las
+  Google Fonts enlazadas y Anton caia a Arial Narrow en silencio; CSP
+  ahora admite fonts.googleapis.com/fonts.gstatic.com (object-src 'none'
+  intacto, fijado por test_161). Extra: cumpleaños con cuenta atras en
+  el bolsillo (birthdayHandle + parseBirthdayNote, localStorage
+  jarvisH.pocket.birthday), deep-links por hash (#skills-view/#memoria/
+  aliases) con replaceState al pulsar pestanas, aviso en segundo plano
+  (estudioOnReplyDone: chime + titulo parpadeante si document.hidden),
+  offline lote 2: fechas relativas (dentro de/suma/hace N dias, sin
+  secuestrar el reloj), contar vocales, extraer numeros/correos/URLs
+  (crudo, honesto si no hay), SHA-256 (crudo) y contrasenas seguras con
+  `secrets` (8-64, todas las clases, no se guardan). Verificador:
+  mes numerico «hoy es 32 de 12 de 2026», fechas imposibles y
+  weekday+fecha combinados. Suite **927 passed** (test_161, 7 tests);
+  guia `docs/MEJORA_INTEGRAL_V55.md`. Assets ?v=55. Al entregar: dejar la
+  vista previa CORRIENDO con el codigo nuevo (start_process) y no
+  repetir el patron de pararla; para la suite si pararla antes.
+- **v56 — la interfaz como la captura amada.** El usuario pidio que la
+  interfaz fuera mas parecida a la que mostro (captura movil del ZIP):
+  la v54 solo anadia paneles sobre la terminal v52. Esta capa final
+  re-identifica la superficie con los tokens del prototipo (ink-950
+  #09070a, paneles #141017, bordes #261f2a, crema #f5ecdd): pestanas
+  pildora CHAT/HABILIDADES/LABS/MEMORIA/TAREAS/SISTEMA en ese orden
+  (LABS = skills-view + scroll a su rejilla via data-lab-jump; las
+  demas vistas quedan .nav-tab-secondary, ninguna se pierde), subtitulo
+  SHOWRUNNER 10.7.0 dorado, marca Anton, fondo con resplandores
+  ember/violeta, .panel ink, burbujas 20px con cola (user ember suave
+  esquina inf. der., assistant tinta inf. izq.), composer tarjeta 20px
+  con «Enviar ↑» rojo Anton, marquesina con mascara+hover-pause,
+  botones pildora y campos tinta en toda la app. Sin ids nuevos (DOM
+  500); renombrar pestanas no rompe pines (test_136 usa el set de
+  data-view; HABILIDADES va antes que LABS para el restore). Suite
+  **931 passed** (test_162); guia `docs/MEJORA_INTEGRAL_V56.md`. Assets
+  ?v=56. MANIFEST: recalcular TODOS los hashes al regenerar (la v55
+  dejo 8 viejos por anadir solo entradas nuevas: ya corregido el habito).
+- **v57 — lote exacto tras sondas frescas.** Offline: repartos
+  equitativos, perimetro del rectangulo, «pasa 13 a binario», «ff en
+  decimal», semanas/dias/meses por ano con convencion declarada,
+  precio final con descuento, lados de poligonos y «cuanto falta para
+  las 18:00?». Verificador: afirmaciones con palabras recomputadas
+  (raiz cuadrada, potencias 2^10/elevado a/al cuadrado, 1/2 de 80,
+  doble/mitad/triple). Bolsillo: cancelar temporizador limpia el
+  setTimeout real y «vacia el bolsillo». Suite **937 passed**
+  (test_163); guia `docs/MEJORA_INTEGRAL_V57.md`. Assets ?v=57.
+- **v58 — arreglo del bug «entre» y lote exacto 4.** «100 entre 4 mas
+  5» respondia 5 porque entre se traducia a modulo %: ahora divide
+  (30) y el resto tiene familia propia («resto de 10 entre 3» = 1).
+  Imperativos suma/resta/multiplica, mcd/mcm, primo como «es 17 un
+  numero primo», aumentar/reducir en %, porcentaje inverso, valor
+  absoluto, perimetros de triangulo, «en N dias que fecha sera»,
+  extraer dominios («extrae el dominio de www.google.com») y «cuanto
+  queda para las HH:MM». Verificador: por ciento escrito, % mas/
+  menos que, raiz cubica, simbolo √, 2²/3³ (sobre texto crudo: NFKD
+  los descompone), mod y numeros hablados («dos mas dos es cinco»).
+  Suite **943 passed** (test_164); guia `docs/MEJORA_INTEGRAL_V58.md`.
+  Assets ?v=58.
+- **v59 — el marco de la TV como en tu captura.** El usuario enseño
+  su captura y pidio el marco de la TV como el de la imagen: monitor
+  CRT plano flotante con bisel oscuro y reborde claro en el hero y
+  en el panel del Showrunner, pantalla con barrido de lineas y
+  viñeta, insignia EN DIRECTO con punto rojo pulsante dentro de la
+  pantalla (calma y reduced-motion lo apagan). Los adornos de
+  personaje CSS (sombrero, antenas, pajarita, mandos) salen de
+  escena; markup e ids intactos (500), sprites reales y --talk
+  igual. Reloj en rojo ember. La tarjeta roja sigue con el catalogo
+  real (191), no el 52 del prototipo. Suite **946 passed**
+  (test_165); guia `docs/MEJORA_INTEGRAL_V59.md`. Assets ?v=59.
+- **v60 — la interfaz del ZIP, entera, sobre nuestro motor.** El
+  usuario mando `refine-jarvis-ai-agent.zip` (identico al prototipo
+  amado de v54) y pidio reemplazar por completo la interfaz con el
+  archivo, mas nuestras cosas nuevas. Trasplante completo del
+  sistema visual del prototipo (escenario con rejilla y viñeta,
+  nav pill centrada con lampara En directo, marquesina ember,
+  bienvenida «El tablero esta listo.» con chips que SI envian,
+  tarjetas papel/ember con el 191 real, TV del hero con contador
+  n/16, Showrunner con contador n/24, EQ de voz y canal CH 54,
+  tipos DM Sans/Instrument Serif) SIN importar su cerebro
+  simulado: 191 habilidades reales, bolsillo, labs, memoria/
+  tareas, cara de 3 fuentes y las vistas secundarias siguen
+  iguales; DOM 500 ids. Suite **954 passed** (test_166); guia
+  `docs/MEJORA_INTEGRAL_V60.md`. Assets ?v=60.
+- **v61 — el lote pesado: 238 habilidades y cerebro con conocimiento.**
+  El usuario pidio extender cada herramienta, potenciar el procesamiento
+  (la IA se sentia «muy liviana») y que pesara muchisimo mas. El catalogo
+  pasa de 191 a 238 (236 seguras) con 47 skills nuevas en
+  `core/skills/v61_tools.py`: matematicas profundas, conocimiento
+  verificable sobre la nueva base local `core/knowledge/` (113 paises,
+  los 118 elementos, planetas con lunas conocidas, 63 hitos, 115 hechos
+  recuperables, 147 entradas de sinonimos), texto avanzado (silabas,
+  conjugacion, rimas), finanzas, fechas ISO, razonamiento formal,
+  educacion, seguridad y salud. Las existentes se extienden (conversor
+  con velocidad/presion/energia/datos/angulo, analizador extended,
+  divisores, foco en resumenes, pago extra en prestamos, IMC prime).
+  El cerebro offline suma 19 familias (capitales, elementos, lunas,
+  sinonimos, conjugacion hablada, «que paso en 1492», IMC hablado,
+  recuperacion de hechos, cuadraticas con palabras, sistemas, varianza,
+  combinatoria, logaritmos, progresiones, volumenes, angulos,
+  conversiones nuevas) y multi-intencion con separadores explicitos.
+  El verificador recomputa afirmaciones de conocimiento y de unidades
+  nuevas. El estudio suma las 30 caras de Mr. Puzzles de la lamina D-H aportada
+  por el usuario (46 sprites con mapeos nuevos) y la personalidad
+  gana vena arrogante teatral acotada. DOM 500 ids, assets ?v=61.
+  Suite **973 passed** (test_167, test_168, test_169); guia
+  `docs/MEJORA_INTEGRAL_V61.md`.
+- **v62 — API propia /api/v1 y tareas pesadas en paralelo.**
+  El usuario pidio que la IA tenga su api propia (con claves) y sea
+  mas eficiente en tareas pesadas y complejas. Nueva superficie
+  versionada en `backend/api_v1.py`: salud, capacidades (238/236),
+  chat y jobs asincronos 202/polling, con claves dedicadas
+  X-API-Key/Bearer (`JARVIS_API_KEYS`, leidas por peticion: rotacion
+  sin reinicio; el token maestro tambien vale) verificadas en
+  ApiTokenMiddleware solo para /api/v1/*, rate limit por clave
+  (huella SHA-256) y tags OpenAPI. El JobWorker pasa a pool
+  configurable (`JARVIS_JOB_WORKERS` 1..8, defecto 1) sobre el claim
+  transaccional: trabajos pesados en paralelo sin ejecuciones
+  duplicadas. La API de sesion web conserva token + CSRF intactos.
+  DOM 500 ids, assets ?v=61 (sin cambios de frontend). Suite
+  **978 passed** (test_170); guia `docs/MEJORA_INTEGRAL_V62.md`.
+  **v63 (pesado)**: catalogo 252/250 con 14 skills nuevas puras
+  (`core/skills/v63_tools.py`, `tests/test_171_v63.py`): TOTP
+  RFC 6238 (vector oficial verificado), MAC/EUI-64, transferencias,
+  grafico ASCII, impuestos IGV/IVA por pais, presupuesto 50/30/20,
+  fisica guiada, triangulos rectangulos, complejos, GPA, Cesar,
+  citas APA/MLA, zonas cardiacas y coordenadas DMS; descripciones
+  ajustadas para no robar la promocion de calculator/web_search.
+  Fixes: la calculadora del agente normaliza aritmetica con
+  palabras («calcula 10 entre 4» -> 2.5 tambien via /api/v1) y
+  «212 grados» a secas ya se lee como Celsius declarado. Cerebro
+  offline: impuesto %, DMS<->decimal, zonas por edad y MAC.
+  Robustez LLM: cortocircuito con retroceso 60->120->240->300 s y
+  `provider_health()`; API v1 con cabeceras X-RateLimit-* +
+  Retry-After, `GET /me` (huella, nunca la clave), salud LLM en
+  /health, options en /capabilities y log de rechazos solo con
+  huella. Conteos 238->252 barridos, assets ?v=62, DOM 500 ids.
+  Suite **1001 passed** (test_171); guia
+  `docs/MEJORA_INTEGRAL_V63.md`.
+  **v64 (robusto)**: mejora integral de todo el codigo. 15 skills
+  nuevas (267/265): atipicos IQR, percentiles, gas ideal,
+  decibelios, energia sismica, nota<->Hz (solfeo incluido), ciclos
+  de sueno, ritmo de carrera Riegel, ROI/CAGR, precio por unidad,
+  Eisenhower, intervalos, Beaufort, punto de rocio y curva de
+  notas — auditado antes para no duplicar lo existente (haversine,
+  ISBN, regex, readability...). Robustez: cortocircuito semiabierto
+  (sonda de un intento al expirar el enfriamiento) con
+  `half_open_ready`, jitter +-15% en el backoff (pin de test_104
+  actualizado al nuevo contrato), enfriamiento maximo por entorno
+  (`JARVIS_DOWN_COOLDOWN_MAX`, anunciado en capabilities), jobs
+  listables/cancelables por API (`GET`/`DELETE /api/v1/jobs`, con
+  404/400 segun estado), cabeceras nosniff/no-store en toda v1 y
+  conteos de cola en /health. Calculadora: tolera el articulo que
+  deja el agente («la raiz cuadrada de 81» -> 9 por API) y entiende
+  cuadrado/cubo/percentil hablados (nueva funcion percentile del
+  evaluador seguro, nargs solo para ella). Offline: angulo en
+  ambos sentidos, «fahrenheit a grados» y percentil hablado.
+  Conteos 252->267 barridos, assets ?v=63, DOM 500 ids. Suite
+  **1025 passed** (test_172); guia `docs/MEJORA_INTEGRAL_V64.md`.
+  **v65 (aprende)**: tres bucles de aprendizaje nuevos sobre la
+  infraestructura existente. Ranking con recencia: los ultimos 20
+  resultados pesan en la calidad de cada herramienta y lo no usado
+  en >45 dias se enfria (antes recent_outcomes no se usaba).
+  Memoria declarativa `learn_from_message`: «me llamo X», «tengo N
+  anos», «vivo en...», «trabajo como...», «mi X favorito es...» se
+  aprenden con confianza 0.6 y red anti-secretos (la orden
+  explicita sigue a 1.0), en web y API — verificado en vivo con
+  memory_saved=true. Feedback por API: POST /api/v1/feedback
+  (201, con model_weights_changed=false honesto), GET
+  /learning/stats y GET|POST /learning/examples. API: GET
+  /api/v1/skills con busqueda/filtro/paginacion, POST
+  /api/v1/chat/stream SSE (eventos start/cognition/phase/tool/
+  chunk/end) y offset en GET /jobs. Procesamiento: cache de 60 s
+  para respuestas offline deterministas (fuera hora/fecha). Nueva
+  skill usage_insights (268/266; descripcion ajustada tras cazar
+  el alias «recientes»->search que secuestraba web_search).
+  Assets ?v=64, DOM 500 ids. Suite **1037 passed** (test_173);
+  guia `docs/MEJORA_INTEGRAL_V65.md`.
+  v66 «pulido»: reparacion completa de la cadena CI (los 5 checks
+  en rojo): dependencias de test declaradas (Pillow/openpyxl/docx/
+  pptx/reportlab/numpy), tzdata para zoneinfo en Windows, UTF-8
+  explicito (reads, subprocess y reconfigure de stdio en los CLI),
+  conexiones sqlite cerradas con closing+commit en 5 ficheros de
+  tests (WinError 32 al restaurar backups), VERSION empaquetado en
+  el exe con fallback, y smoke de escritorio a 120 s con volcado
+  de diagnostico. El workflow windows-desktop completo por primera
+  vez (pytest+build+smoke+upload) y el PR quedo con los 3 checks
+  en verde. Skills nuevas: color_palette, base_convert,
+  url_query_build (hint sin la trampa de alias de test_80) y
+  markdown_toc. API: GET /api/v1/skills/{id} y POST
+  /api/v1/jobs/{id}/retry. Catalogo 272/270, assets ?v=65, DOM
+  500 ids. Suite **1044 passed** (test_174); guia
+  `docs/MEJORA_INTEGRAL_V66.md`.
+  v67 «potencia» (solo IA, a peticion expresa): ranking rehecho con
+  pesos por campo + IDF, stemming espanol ligero con plegado de
+  acentos y expansiones medidas (contrasena->password,
+  temporizador->timer, usada->usage...); bonus de actualidad para
+  Investigacion que desempata web_search de knowledge_search;
+  URLs literales fuera de la consulta de ranking. Top-1 medido en
+  sondas: 7/16 -> 14/16 (skills correctas existentes). Cerebro
+  offline: 15 familias exactas nuevas (listas, divisores, primo
+  siguiente, palindromos, media ponderada, duraciones, anos,
+  residuo explicito, semana en palabra, vocales naturales,
+  resumen extractivo de una frase solo con payload explicito);
+  bateria de huecos 5/20 -> 20/20. Temperaturas a 2 decimales y
+  complejidad con preguntas profundas cortas. Catalogo intacto
+  272/270, assets ?v=65, DOM 500 ids. Suite **1054 passed**
+  (test_175); guia `docs/MEJORA_INTEGRAL_V67.md`.
+  v68 «juicio» (solo IA): memoria con plegado de acentos + stemming
+  v67 reutilizado, densidad IDF con suelo anti-ruido 0.18 y recall
+  completo de hechos (fuera la ventana de 300 que los volvia
+  invisibles); get_facts ordena por relevancia, no solo confianza.
+  Verificador: 7 familias nuevas de claims recomputados (factorial,
+  temperatura, romanos canonicos, primos, mcd/mcm, intervalos de
+  fecha a prueba de bisiestos, geometria acotada) y unidades del
+  cerebro offline fusionadas en el checker de unidades: 12/12
+  falsos plantados cazados, 11/11 controles limpios. Multi-intencion
+  offline tambien con « y » bajo la guarda de que todas las partes
+  se respondan solas. Catalogo intacto 272/270, assets ?v=65.
+  Suite **1084 passed** (test_176); guia
+  `docs/MEJORA_INTEGRAL_V68.md`.
+- v69 (aprendizaje): solo IA, desde sonda medida. La memoria aprende 14
+  tipos declarativos nuevos (mascota y familiar con nombre, trabajo en
+  sitio, estudios, gustos con guarda de negacion, cumpleanos, correo
+  declarado, medidas corporales, familiar con edad, estado civil, metas,
+  «vivo cerca de») y corta bien en «pero…» («soy de Arequipa pero vivo en
+  Lima» ya son dos hechos limpios). El clasificador deja de mandar poemas
+  y ecuaciones a la ruta rapida (creative/study) y «explica como funciona»
+  ya no cae a planning. El parseo de planes acepta prosa envolvente y
+  comas finales sin relajar guardas (duplicados/NaN/truncado siguen fuera).
+  Offline suma algebra lineal e inecuaciones verificadas, propina, IVA
+  incluido que extrae la base, trabajo inverso, meta y meses con ano, y
+  corrige «2 dias y medio» (48 h -> 60 h). Catalogo intacto 272/270,
+  assets ?v=65. Suite **1109 passed** (test_177); guia
+  `docs/MEJORA_INTEGRAL_V69.md`.
+- v70 (enlace): solo IA, desde sonda medida. La memoria entiende sinonimos
+  del espanol hablado (carro<->automovil, cobra sueldo<->le pagan, guarda
+  plata<->ahorra dinero) al 0.55x en ambos retrievers lexicos, sin que lo
+  irrelevante vuelva a colarse. El verificador ya no marca falso el
+  verdadero «1/2 + 1/3 = 5/6» (captura la fraccion entera) y suma media/
+  mediana, logaritmos y cuadrado/cubo/radical cubica «de» recomputados.
+  El planner lee por fin «## Dependencias» a secas, las dependencias
+  inline en la linea del paso («va despues del paso 2») y los planes en
+  prosa «Primero... Luego...». Offline escucha numeros en palabra
+  (veinticinco mas diecisiete, el doble de cuarenta y cinco), da el
+  vuelto y el resto tras varios gastos, acepta rangos «de X a Y» y
+  convierte compuestos completos («tres dias y una semana» = 240 h).
+  «borra la base de datos» ahora es riesgo alto. Catalogo intacto 272/270,
+  assets ?v=65. Suite **1133 passed** (test_178); guia
+  `docs/MEJORA_INTEGRAL_V70.md`.

@@ -1,0 +1,10 @@
+[
+  {"name": "Mercurio", "order": 1, "type": "rocoso", "moons_known": 0, "diameter_km": 4879, "fact": "Es el planeta más cercano al Sol y el más pequeño; su año dura solo 88 días terrestres."},
+  {"name": "Venus", "order": 2, "type": "rocoso", "moons_known": 0, "diameter_km": 12104, "fact": "Es el planeta más caliente por su denso efecto invernadero y gira en sentido retrógrado."},
+  {"name": "Tierra", "order": 3, "type": "rocoso", "moons_known": 1, "diameter_km": 12742, "fact": "Es el único planeta conocido con vida; el 71 % de su superficie está cubierto por océanos."},
+  {"name": "Marte", "order": 4, "type": "rocoso", "moons_known": 2, "diameter_km": 6779, "fact": "El monte Olimpo marciano es el volcán más alto del sistema solar, con unos 22 km."},
+  {"name": "Júpiter", "order": 5, "type": "gaseoso", "moons_known": 95, "diameter_km": 139820, "fact": "Es el planeta más grande; su Gran Mancha Roja es una tormenta mayor que la Tierra."},
+  {"name": "Saturno", "order": 6, "type": "gaseoso", "moons_known": 274, "diameter_km": 116460, "fact": "Sus anillos están hechos de hielo y roca; es tan ligero que flotaría en agua suficientemente grande."},
+  {"name": "Urano", "order": 7, "type": "helado", "moons_known": 29, "diameter_km": 50724, "fact": "Gira prácticamente tumbado de lado, con el eje inclinado unos 98 grados."},
+  {"name": "Neptuno", "order": 8, "type": "helado", "moons_known": 16, "diameter_km": 49244, "fact": "Es el planeta más lejano del Sol; sus vientos son los más rápidos del sistema solar."}
+]

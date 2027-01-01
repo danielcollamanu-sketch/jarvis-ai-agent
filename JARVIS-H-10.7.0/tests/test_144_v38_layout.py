@@ -25,7 +25,7 @@ CSS = (ROOT / "frontend" / "static" / "style.css").read_text(encoding="utf-8")
 
 def test_nothing_deleted_dom_inventory_intact():
     ids = re.findall(r'id="([^"]+)"', HTML)
-    assert len(ids) == 487, ids  # 468 (v38) + 6 observador (v40) + 9 opciones/recuerdo (v41) + 2 autoconocimiento (v42) + 1 skip-link (v47) + 1 lab-game-frame (v48)
+    assert len(ids) == 500, ids  # 468 (v38) + 6 observador (v40) + 9 opciones/recuerdo (v41) + 2 autoconocimiento (v42) + 1 skip-link (v47) + 1 lab-game-frame (v48) + 13 estudio v54 (marquesina, bolsillo x5, nota, escenario, acentos x3, calma, sonido)
     assert len(ids) == len(set(ids)), "ids duplicados"
     assert len(re.findall(r"data-tool=", HTML)) >= 82
     assert len(re.findall(r"data-objective=", HTML)) == 12
@@ -35,14 +35,17 @@ def test_nothing_deleted_dom_inventory_intact():
 
 
 def test_chat_visual_order_hero_first_prompt_last():
+    # v52 (orden expresa del usuario: reconstruir la interfaz): el chat se
+    # convierte en transcript protagonista y el prompt queda anclado justo
+    # debajo de la conversación; cabecera compacta arriba y el resto debajo.
     for fragment, order in (
         ("#chat-view .arrival-stage{order:1}", 1),
-        ("#chat-view .executive-deck{order:2}", 2),
-        ("#chat-view .tool-launcher{order:3}", 3),
-        ("#chat-view .cognition-console{order:4}", 4),
-        ("#chat-view .quick-guide{order:5}", 5),
-        ("#chat-view .chat-window{order:6;", 6),
-        ("#chat-view .composer-wrap{order:7}", 7),
+        ("#chat-view .chat-window{order:2}", 2),
+        ("#chat-view .composer-wrap{order:3}", 3),
+        ("#chat-view .executive-deck{order:4}", 4),
+        ("#chat-view .cognition-console{order:5}", 5),
+        ("#chat-view .tool-launcher{order:6}", 6),
+        ("#chat-view .quick-guide{order:7}", 7),
     ):
         assert fragment in CSS, fragment
 
@@ -83,5 +86,5 @@ def test_received_test_batch_already_present():
                  "test_70_workspace.py", "test_81_complex_work.py",
                  "test_90_advanced_cognitive.py"):
         assert (ROOT / "tests" / name).is_file(), name
-    # catálogo vivo: 191 (la skill de autoconciencia llegó en la v42)
-    assert "191 SKILLS" in HTML
+    # catálogo vivo: 238 (creció en la v61)
+    assert "272 SKILLS" in HTML

@@ -33,6 +33,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from core.settings import APP_EDITION, environment_name, get_config, PROJECT_ROOT
 from core.ops.logging_config import configure_logging, log_settings_from_env
 from core.ops.middleware import ApiTokenMiddleware, RequestIdMiddleware, configured_api_token
+from backend.api_v1 import router as api_v1_router  # v62: API pública /api/v1
 from core.brain.llm_manager import LLMManager
 from core.brain.agent import PersonalAgent
 from core.brain import agent_method
@@ -90,6 +91,14 @@ configure_logging(
     backups=_log_settings["backups"],
 )
 logger = logging.getLogger("jarvis.backend")
+
+
+def _job_workers_from_env() -> int:
+    """v62: hilos del pool de jobs (JARVIS_JOB_WORKERS, 1..8; defecto 1)."""
+    try:
+        return max(1, min(int(os.environ.get("JARVIS_JOB_WORKERS", "1") or "1"), 8))
+    except ValueError:
+        return 1
 
 
 class Runtime:
@@ -159,6 +168,7 @@ class Runtime:
             self.job_queue,
             skill_runner=lambda skill_id, arguments: self.skills.run(skill_id, arguments),
             emergency_stopped=self.actions.is_emergency_stopped,
+            workers=_job_workers_from_env(),
         )
         self.job_worker.start()
         self.notifications = NotificationCenter(PROJECT_ROOT / self.config.get("notifications", {}).get("db_path", "data/notifications.db"))
@@ -840,9 +850,9 @@ class SecurityHeadersMiddleware:
                     b"x-frame-options": frame_options,
                     b"x-content-type-options": b"nosniff",
                     b"referrer-policy": b"no-referrer",
-                    b"content-security-policy": (b"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+                    b"content-security-policy": (b"default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; "
                         b"img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self'; "
-                        b"font-src 'self' data:; object-src 'none'; base-uri 'self'; " + frame_ancestors),
+                        b"font-src 'self' https://fonts.gstatic.com data:; object-src 'none'; base-uri 'self'; " + frame_ancestors),
                 }
                 existing = {k.lower() for k, _ in headers}
                 headers.extend((k, v) for k, v in additions.items() if k not in existing)
@@ -872,6 +882,20 @@ class SessionRateLimiter:
                 raise HTTPException(status_code=429, detail="Demasiadas solicitudes al agente. Inténtalo de nuevo más tarde.")
             bucket.append(now)
 
+    def status(self, session_id: str) -> tuple[int, int, float]:
+        """v63: (límite, restantes, segundos al reset) sin consumir cupo."""
+        now = time.monotonic()
+        key = str(session_id)[:128] or "default"
+        with self.lock:
+            bucket = self.calls.get(key)
+            if not bucket:
+                return self.max_per_minute, self.max_per_minute, 0.0
+            while bucket and bucket[0] <= now - self.window_seconds:
+                bucket.popleft()
+            remaining = max(0, self.max_per_minute - len(bucket))
+            reset = max(0.0, (bucket[0] + self.window_seconds) - now) if bucket else 0.0
+            return self.max_per_minute, remaining, reset
+
 
 CHAT_RATE_LIMITER = SessionRateLimiter()
 # The per-IP bucket prevents trivial bypass by generating unlimited new session IDs.
@@ -883,7 +907,10 @@ IMAGE_RATE_LIMITER = SessionRateLimiter(max_per_minute=3, window_seconds=60, max
 VOICE_SYNTH_RATE_LIMITER = SessionRateLimiter(max_per_minute=6, window_seconds=60, max_sessions=256)
 
 
-APP_VERSION = (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip() or "unknown"
+try:
+    APP_VERSION = (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip() or "unknown"
+except OSError:  # empaquetados sin la raíz del proyecto (p. ej. PyInstaller)
+    APP_VERSION = "unknown"
 # En producción la documentación interactiva (OpenAPI) queda cerrada salvo
 # que el operador la abra a propósito con JARVIS_ENABLE_DOCS=1.
 _IS_PRODUCTION = environment_name() == "production"
@@ -891,8 +918,16 @@ _DOCS_ENABLED = not _IS_PRODUCTION or os.environ.get("JARVIS_ENABLE_DOCS") == "1
 app = FastAPI(
     title="JARVIS-H",
     description="Agente IA local de un solo usuario (edición producción): "
-                "conversación, 186 herramientas locales y memoria propia.",
+                "conversación, 272 herramientas locales y memoria propia.",
     version=APP_VERSION,
+    openapi_tags=[
+        {"name": "API pública v1",
+         "description": "API propia versionada con claves dedicadas X-API-Key "
+                              "(JARVIS_API_KEYS): chat, capacidades, salud y trabajos "
+                              "pesados asíncronos con pool de workers."},
+        {"name": "Sesión web",
+         "description": "API interna de la interfaz (token X-Jarvis-Api-Token + CSRF)."},
+    ],
     lifespan=lifespan,
     docs_url="/docs" if _DOCS_ENABLED else None,
     redoc_url="/redoc" if _DOCS_ENABLED else None,
@@ -927,6 +962,7 @@ app.add_middleware(SecurityHeadersMiddleware)
 # peticiones con log de acceso sin cuerpos (RequestId queda el más externo).
 app.add_middleware(ApiTokenMiddleware, token=configured_api_token())
 app.add_middleware(RequestIdMiddleware)
+app.include_router(api_v1_router)  # v62: claves X-API-Key (ver backend/api_v1.py)
 
 
 @app.get("/api/system/capabilities")
@@ -1558,6 +1594,13 @@ async def stream_agent(req: ChatRequest, request: Request, runtime: Runtime = De
         saved_fact = await run_in_threadpool(runtime.memory.remember_explicit_message, req.message)
     except ValueError:
         saved_fact = None
+    if not saved_fact:  # v65: aprendizaje declarativo si no hubo orden explícita
+        try:
+            _learned = await run_in_threadpool(runtime.memory.learn_from_message, req.message)
+            if _learned:
+                saved_fact = "; ".join(_learned)
+        except (ValueError, AttributeError):
+            pass
     desktop_result = await run_in_threadpool(_prepare_desktop_intent, runtime, req.message)
     if desktop_result:
         persisted = await _persist_desktop_intent(runtime, req, desktop_result)
@@ -2103,6 +2146,13 @@ async def chat_endpoint(req: ChatRequest, request: Request, runtime: Runtime = D
         memory_saved = await run_in_threadpool(runtime.memory.remember_explicit_message, message)
     except ValueError:
         memory_saved = None
+    if not memory_saved:  # v65: aprende datos declarados (nombre, edad, ciudad…)
+        try:
+            _learned = await run_in_threadpool(runtime.memory.learn_from_message, message)
+            if _learned:
+                memory_saved = "; ".join(_learned)
+        except (ValueError, AttributeError):
+            pass
 
     desktop_result = await run_in_threadpool(_prepare_desktop_intent, runtime, message)
     if desktop_result:

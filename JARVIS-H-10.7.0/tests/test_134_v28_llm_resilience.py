@@ -175,7 +175,7 @@ def test_offline_self_knowledge():
     version = offline_response("que version eres")
     assert version is not None and "10.7.0" in version
     tools = offline_response("cuantas herramientas tienes")
-    assert tools is not None and "191" in tools and "189 seguras" in tools  # v41: conteo real (antes 186/v28)
+    assert tools is not None and "272" in tools and "270 seguras" in tools  # v41: conteo real (antes 186/v28)
     ollama = offline_response("que es ollama")
     assert ollama is not None and "motor local" in ollama
     model = offline_response("que modelo usas", model_name="modelo-x:1b")

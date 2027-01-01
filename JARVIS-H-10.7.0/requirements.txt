@@ -4,3 +4,6 @@ openai>=1.30,<3.0
 PyYAML>=6.0,<7.0
 pydantic>=2.6,<3.0
 psutil>=5.9,<8.0
+# Datos IANA para zoneinfo: en Windows el SO no trae zoneinfo del sistema
+# y sin este paquete la skill timezone_convert falla (tests/test_118).
+tzdata>=2024.1

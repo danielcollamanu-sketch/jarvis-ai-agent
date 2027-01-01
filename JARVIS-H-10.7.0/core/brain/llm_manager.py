@@ -7,6 +7,7 @@ import os
 import time
 import json
 import math
+import random
 
 from core.runtime.usage import UsageMeter
 
@@ -89,6 +90,7 @@ class LLMManager:
         self.api_key = os.getenv("JARVIS_LLM_API_KEY", ollama.get("api_key", "ollama"))
         self.client = None
         self._provider_down_until = 0.0
+        self._provider_outages = 0
         self._model_down_until: dict[str, float] = {}  # v45: salud por modelo
         self._model_failures: dict[str, int] = {}
         if OpenAI is not None:
@@ -168,6 +170,34 @@ class LLMManager:
             parsed = default
         return max(256, min(parsed, 12000))
 
+    def _cached_offline(self, message: str, model_name: str = "llama3:8b") -> str | None:
+        """v65: caché corta (60 s, 256 entradas) de respuestas locales.
+
+        offline_response es determinista salvo en preguntas de hora/fecha
+        (excluidas abajo); la caché solo guarda aciertos, nunca None.
+        """
+        cache = getattr(self, "_local_cache", None)
+        if cache is None:
+            try:
+                cache = self._local_cache = {}
+            except Exception:
+                cache = None
+        key = None
+        now = time.monotonic()
+        if cache is not None and isinstance(message, str) and 0 < len(message) <= 500:
+            lowered = message.lower()
+            if not any(word in lowered for word in ("hora", "fecha", "hoy", "ahora", "día", "dia de")):
+                key = (str(model_name), " ".join(lowered.split()))
+                hit = cache.get(key)
+                if hit is not None and hit[0] > now:
+                    return hit[1]
+        result = offline_response(message, model_name=model_name)
+        if cache is not None and key is not None and result is not None:
+            if len(cache) >= 256:
+                cache.clear()
+            cache[key] = (now + 60.0, result)
+        return result
+
     def _clip_memory_context(self, value: Any) -> str:
         """Bound retrieved context while retaining its priority-ordered prefix."""
         if not isinstance(value, str) or not value:
@@ -214,6 +244,34 @@ class LLMManager:
         if model in fails:
             fails[model] = 0
 
+    def _next_cooldown(self) -> float:
+        """v63: enfriamiento con retroceso (60s → 120 → 240 → 300 máx).
+
+        Cada caída completa del proveedor suma una racha; un éxito la
+        resetea. Así, si el backend local sigue caído, las pausas entre
+        tormentas de reintentos crecen en vez de repetirse cada minuto.
+        """
+        outages = int(getattr(self, "_provider_outages", 0) or 0) + 1
+        self._provider_outages = outages
+        try:
+            cap = float(os.environ.get("JARVIS_DOWN_COOLDOWN_MAX", "300"))
+        except (TypeError, ValueError):
+            cap = 300.0
+        cap = min(3600.0, max(_DOWN_COOLDOWN_SECONDS, cap))
+        return min(cap, _DOWN_COOLDOWN_SECONDS * (2 ** min(outages - 1, 3)))
+
+    def provider_health(self) -> dict[str, Any]:
+        """v63: salud del proveedor para /api/v1/health (sin tocar la red)."""
+        until = float(getattr(self, "_provider_down_until", 0.0) or 0.0)
+        remaining = max(0.0, until - time.monotonic())
+        return {
+            "status": getattr(self, "last_health_status", "unknown"),
+            "circuit_open": remaining > 0,
+            "cooldown_remaining_s": int(remaining),
+            "consecutive_outages": int(getattr(self, "_provider_outages", 0) or 0),
+            "half_open_ready": remaining <= 0 and int(getattr(self, "_provider_outages", 0) or 0) > 0,
+        }
+
     def _select_for_task(self, task_type: str, message: str) -> str:
         """select_model con mensaje; tolera stubs antiguos de un solo argumento."""
         try:
@@ -237,8 +295,14 @@ class LLMManager:
         lower = text.lower()
         markers = ("analiza", "diseña", "disena", "planifica", "compara", "implementa",
                    "arquitectura", "estrategia", "paso a paso", "detalladamente",
-                   "ventajas y desventajas", "evalúa", "evalua")
-        score += min(0.30, sum(1 for m in markers if m in lower) * 0.12)
+                   "ventajas y desventajas", "evalúa", "evalua",
+                   # v67: preguntas profundas cortas (length solas las infraestima)
+                   "explica cómo", "explica como", "por qué", "por que",
+                   "diferencia entre", "pros y contras", "cómo funciona",
+                   "como funciona", "cuáles son las", "cuales son las",
+                   "pasos para", "en profundidad")
+        _hits = sum(1 for m in markers if m in lower)
+        score += min(0.30, _hits * 0.12) + (0.06 if _hits >= 3 else 0.0)
         extra_questions = max(0, text.count("?") - 1)
         score += min(0.15, extra_questions * 0.05)
         numbered = sum(1 for line in text.splitlines()
@@ -323,16 +387,18 @@ class LLMManager:
         memory_context = memory_context if isinstance(memory_context, str) else ""
         system_addendum = system_addendum if isinstance(system_addendum, str) else ""
         if self.client is None:
-            local = offline_response(message, model_name=self.select_model(task_type))
+            local = self._cached_offline(message, model_name=self.select_model(task_type))
             return local or "No está instalada la biblioteca del motor lingüístico. Ejecuta: pip install -r requirements.txt."
         chosen = model or self._select_for_task(task_type, message)
         # Degradación elegante + cortocircuito: si el proveedor ya demostró
         # estar caído (o está en enfriamiento), lo simple se responde en
         # local al instante y lo demás recibe la guía sin tocar la red.
         _down_until = float(getattr(self, "_provider_down_until", 0.0) or 0.0)
+        _probing = bool(_down_until) and time.monotonic() >= _down_until \
+            and getattr(self, "last_health_status", "unknown") == "offline"  # v64: sonda semiabierta
         if getattr(self, "last_health_status", "unknown") == "offline" \
                 or time.monotonic() < _down_until:
-            local = offline_response(message, model_name=chosen)
+            local = self._cached_offline(message, model_name=chosen)
             if local is not None:
                 return local
             if time.monotonic() < _down_until:
@@ -373,7 +439,7 @@ class LLMManager:
             {"role": "user", "content": message},
         ]
         for index, model_name in enumerate(attempts):
-            retry_limit = self._bounded_int(getattr(self, "max_retries", 0), 0, 0, 2)
+            retry_limit = 0 if _probing else self._bounded_int(getattr(self, "max_retries", 0), 0, 0, 2)  # v64
             retry_backoff = self._bounded_float(getattr(self, "retry_backoff_seconds", 0.0), 0.0, 0.0, 2.0)
             for retry_index in range(retry_limit + 1):
                 try:
@@ -396,6 +462,7 @@ class LLMManager:
                     self.last_health_error = None
                     self.last_health_status = "online"
                     self._provider_down_until = 0.0
+                    self._provider_outages = 0
                     self._mark_model_ok(model_name)  # v45
                     usage = getattr(response, "usage", None)
                     prompt_tokens = getattr(usage, "prompt_tokens", None)
@@ -416,7 +483,7 @@ class LLMManager:
                     if not retryable or retry_index >= retry_limit:
                         self._mark_model_down(model_name)  # v45: salud por modelo
                         break
-                    delay = min(2.0, retry_backoff * (2 ** retry_index))
+                    delay = min(2.0, retry_backoff * (2 ** retry_index)) * random.uniform(0.85, 1.15)  # v64: jitter ±15%
                     if delay > 0:
                         time.sleep(delay)
         # Sin modelo: lo simple se responde en local; lo demás recibe la
@@ -425,8 +492,8 @@ class LLMManager:
         # cortocircuito para que lo simple se responda al instante y lo
         # demás reciba la guía sin reintentos durante el enfriamiento.
         self.last_health_status = "offline"
-        self._provider_down_until = time.monotonic() + _DOWN_COOLDOWN_SECONDS
-        local = offline_response(message, model_name=chosen)
+        self._provider_down_until = time.monotonic() + self._next_cooldown()
+        local = self._cached_offline(message, model_name=chosen)
         if local is not None:
             return local
         return unavailable_message(chosen)
@@ -462,14 +529,16 @@ class LLMManager:
         memory_context = memory_context if isinstance(memory_context, str) else ""
         system_addendum = system_addendum if isinstance(system_addendum, str) else ""
         if self.client is None:
-            local = offline_response(message, model_name=self.select_model(task_type))
+            local = self._cached_offline(message, model_name=self.select_model(task_type))
             yield local or "No está instalada la biblioteca del motor lingüístico. Ejecuta: pip install -r requirements.txt."
             return
         chosen = model or self._select_for_task(task_type, message)
         _down_until = float(getattr(self, "_provider_down_until", 0.0) or 0.0)
+        _probing = bool(_down_until) and time.monotonic() >= _down_until \
+            and getattr(self, "last_health_status", "unknown") == "offline"  # v64: sonda semiabierta
         if getattr(self, "last_health_status", "unknown") == "offline" \
                 or time.monotonic() < _down_until:
-            local = offline_response(message, model_name=chosen)
+            local = self._cached_offline(message, model_name=chosen)
             if local is not None:
                 yield local
                 return
@@ -520,6 +589,7 @@ class LLMManager:
             self.last_health_error = None
             self.last_health_status = "online"
             self._provider_down_until = 0.0
+            self._provider_outages = 0
             self._mark_model_ok(chosen)  # v45
         except Exception as exc:
             self.last_health_error = f"{type(exc).__name__}: consulta el registro local para más detalle."
@@ -527,7 +597,7 @@ class LLMManager:
             if not pieces:
                 # Cortocircuito también aquí: el chat() de respaldo no
                 # debe reintentar todos los modelos otra vez.
-                self._provider_down_until = time.monotonic() + _DOWN_COOLDOWN_SECONDS
+                self._provider_down_until = time.monotonic() + self._next_cooldown()
                 self._mark_model_down(chosen)  # v45
                 record_here = False  # chat() records the fallback call itself.
                 fallback = self.chat(message, model=chosen, memory_context=memory_context,
@@ -553,12 +623,18 @@ class LLMManager:
 
     @staticmethod
     def _parse_plan_json(raw: str, maximum: int = 16) -> dict[str, Any] | None:
-        """Parse and validate a model-produced task graph without executing it."""
+        """Parse and validate a model-produced task graph without executing it.
+
+        v69: además del JSON pelado/fenced estricto, se aceptan la prosa
+        envolvente típica («Aquí va: {...} ¿algo más?») y las comas finales
+        como último recurso. Las guardas duras NO se relajan: claves
+        duplicadas, constantes inválidas (NaN/Infinity) y el límite de
+        tamaño siguen rechazando; el grafo se valida igual con TaskGraph.
+        """
+        import re
+
         candidate = str(raw or "").strip()
-        fenced = __import__("re").fullmatch(r"```(?:json)?\s*(.*?)\s*```", candidate, flags=__import__("re").I | __import__("re").S)
-        if fenced:
-            candidate = fenced.group(1).strip()
-        if not candidate.startswith("{") or not candidate.endswith("}") or len(candidate) > 30000:
+        if not candidate or len(candidate) > 30000:
             return None
 
         def unique_keys(pairs):
@@ -569,17 +645,55 @@ class LLMManager:
                 result[key] = value
             return result
 
-        try:
-            payload = json.loads(
-                candidate,
+        def loads_strict(text_value: str):
+            return json.loads(
+                text_value,
                 object_pairs_hook=unique_keys,
                 parse_constant=lambda value: (_ for _ in ()).throw(ValueError(f"Constante JSON inválida: {value}")),
             )
-            tasks = payload.get("tasks") if isinstance(payload, dict) else None
-            graph = TaskGraph.build(tasks, maximum=maximum).to_dict()
-            return graph
-        except (ValueError, TypeError, json.JSONDecodeError, RecursionError, TaskGraphError):
-            return None
+
+        def validate(payload) -> dict[str, Any] | None:
+            if not isinstance(payload, dict):
+                return None
+            return TaskGraph.build(payload.get("tasks"), maximum=maximum).to_dict()
+
+        # Candidatos en orden de confianza: fence, texto completo, primer
+        # «{» hasta el último «}» (cubre prosa antes/después).
+        texts: list[str] = []
+        fenced = re.search(r"```(?:json)?\s*(.*?)\s*```", candidate, flags=re.I | re.S)
+        if fenced:
+            texts.append(fenced.group(1).strip())
+        texts.append(candidate)
+        start, end = candidate.find("{"), candidate.rfind("}")
+        if 0 <= start < end:
+            texts.append(candidate[start:end + 1])
+        seen: set[str] = set()
+        unique_texts: list[str] = []
+        for item in texts:
+            if item not in seen:
+                seen.add(item)
+                unique_texts.append(item)
+
+        for text_value in unique_texts:
+            try:
+                graph = validate(loads_strict(text_value))
+            except (ValueError, TypeError, json.JSONDecodeError, RecursionError, TaskGraphError):
+                continue
+            if graph is not None:
+                return graph
+        # Último recurso acotado: comas finales antes de } o ] (error típico
+        # de generación). Se revalidan las mismas guardas estrictas encima.
+        for text_value in unique_texts:
+            repaired = re.sub(r",(\s*[}\]])", r"\1", text_value)
+            if repaired == text_value:
+                continue
+            try:
+                graph = validate(loads_strict(repaired))
+            except (ValueError, TypeError, json.JSONDecodeError, RecursionError, TaskGraphError):
+                continue
+            if graph is not None:
+                return graph
+        return None
 
     def plan_task_graph(self, objective: str, execution_brief: str = "", *,
                         model: str | None = None, session_id: str = "default",

@@ -1,3 +1,4 @@
+from contextlib import closing
 from engine.permissions import ApprovalManager, PermissionChecker, PermissionLevel
 
 
@@ -46,7 +47,7 @@ def test_durable_ledger_detects_audit_tampering(tmp_path):
     ledger = SecurityLedger(path)
     ledger.record("action.test", {"tool": "list_files", "status": "success"})
     ledger.close()
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         db.execute("UPDATE security_audit SET details_json='{}' WHERE audit_id=1")
     tampered = SecurityLedger(path)
     try:

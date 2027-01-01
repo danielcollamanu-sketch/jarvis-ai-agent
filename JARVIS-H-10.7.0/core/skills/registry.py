@@ -29,6 +29,11 @@ from core.skills import v20_tools
 from core.skills import v22_tools
 from core.skills import runtime_tools
 from core.skills import v24_tools
+from core.skills import v61_tools
+from core.skills import v63_tools
+from core.skills import v64_tools
+from core.skills import v65_tools
+from core.skills import v66_tools
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlencode, urlsplit
 from urllib.request import Request, urlopen
@@ -102,6 +107,49 @@ class _VisibleHTMLText(HTMLParser):
                 self._link_text.append(clean)
 
 
+def _percentile_fn(pct, *vals):  # v64: percentil interpolado dentro del calculador
+    if not vals:
+        raise SkillError("percentile necesita datos.")
+    ordered = sorted(float(v) for v in vals)
+    if len(ordered) == 1:
+        return ordered[0]
+    rank = (float(pct) / 100.0) * (len(ordered) - 1)
+    low = int(rank)
+    high = min(low + 1, len(ordered) - 1)
+    return ordered[low] + (rank - low) * (ordered[high] - ordered[low])
+
+
+def _percentile_worded_repl(match):  # v64: «percentil 90 de 1 2 3» -> percentile(90,1,2,3)
+    numbers = re.findall(r"-?\d+(?:[.,]\d+)?", match.group(2))
+    if not numbers:
+        return match.group(0)
+    pct = match.group(1).replace(",", ".")
+    return "percentile(" + pct + "," + ",".join(n.replace(",", ".") for n in numbers) + ")"
+
+
+_WORD_MATH_OPS = (
+    (" multiplicado por ", " * "), (" dividido entre ", " / "), (" dividido por ", " / "),
+    (" elevado a ", " ** "),
+    (" por ", " * "), (" más ", " + "), (" mas ", " + "), (" menos ", " - "), (" entre ", " / "),
+    (" al cuadrado", " ** 2"), (" al cubo", " ** 3"),
+)
+
+
+def _normalize_worded_math(expression: str) -> str:
+    """v63: «6 por 7» / «calcula 10 entre 4» -> sintaxis del evaluador seguro."""
+    text = " " + str(expression).strip().lower() + " "
+    text = re.sub(r"\s+(?:calcula|calcular|resuelve|cuanto es|cuánto es)(?:\s+(?:la|el|los|las))?\s+", " ", text, count=1)
+    text = re.sub(r"^ (?:la|el|los|las) ", " ", text, count=1)  # v64: el agente ya quitó el verbo
+    text = re.sub(r"ra[ií]z cuadrada de\s*(-?\d+(?:[.,]\d+)?)", r"sqrt(\1)", text)  # v64
+    text = re.sub(r"\bcuadrado de\s*(-?\d+(?:[.,]\d+)?)", r"(\1 ** 2)", text)  # v64
+    text = re.sub(r"\bcubo de\s*(-?\d+(?:[.,]\d+)?)", r"(\1 ** 3)", text)  # v64
+    text = re.sub(r"ra[ií]z c[uú]bica de\s*(\d+(?:[.,]\d+)?)", r"(\1 ** (1/3))", text)  # v64
+    text = re.sub(r"percentil\s+(\d+(?:[.,]\d+)?)\s+de\s+([0-9.,\s\-]+)", _percentile_worded_repl, text)  # v64
+    for word, symbol in _WORD_MATH_OPS:
+        text = text.replace(word, symbol)
+    return " ".join(text.split())
+
+
 class _SafeCalculator:
     """Evaluador aritmético AST: nunca usa eval/exec ni permite acceso a atributos."""
 
@@ -115,10 +163,11 @@ class _SafeCalculator:
     FUNCTIONS: dict[str, Callable[..., float]] = {
         "sqrt": math.sqrt, "sin": math.sin, "cos": math.cos, "tan": math.tan,
         "asin": math.asin, "acos": math.acos, "atan": math.atan,
-        "log": math.log, "log10": math.log10, "exp": math.exp,
+        "log": math.log, "ln": math.log, "log10": math.log10, "exp": math.exp,
         "floor": math.floor, "ceil": math.ceil, "fabs": math.fabs,
         "factorial": math.factorial, "degrees": math.degrees, "radians": math.radians,
         "log2": math.log2, "sinh": math.sinh, "cosh": math.cosh, "tanh": math.tanh, "abs": abs,
+        "percentile": _percentile_fn,  # v64
     }
 
     @classmethod
@@ -130,6 +179,7 @@ class _SafeCalculator:
             normalized = (expression.replace("×", "*").replace("÷", "/")
                           .replace("−", "-").replace("^", "**"))
             normalized = re.sub(r"(?<=\d),(?=\d)", ".", normalized)
+            normalized = _normalize_worded_math(normalized)  # v63: palabras a operadores
             tree = ast.parse(normalized, mode="eval")
             result = cls._node(tree.body, 0)
         except (SyntaxError, TypeError, ValueError, ZeroDivisionError, OverflowError) as exc:
@@ -163,13 +213,40 @@ class _SafeCalculator:
             return cls.UNARY[type(node.op)](cls._node(node.operand, depth + 1))
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             func = cls.FUNCTIONS.get(node.func.id)
-            if func is None or node.keywords or len(node.args) not in (1, 2):
+            _variadic_ok = node.func.id == "percentile" and 2 <= len(node.args) <= 101  # v64
+            if func is None or node.keywords or (len(node.args) not in (1, 2) and not _variadic_ok):
                 raise SkillError("Función matemática no permitida o argumentos incorrectos.")
             args = [cls._node(arg, depth + 1) for arg in node.args]
             if node.func.id == "factorial" and (len(args) != 1 or int(args[0]) != args[0] or args[0] < 0 or args[0] > 170):
                 raise SkillError("factorial acepta enteros entre 0 y 170.")
             return func(*args)
         raise SkillError("La expresión contiene sintaxis no permitida.")
+
+
+_ACCENT_FOLD = str.maketrans({"á": "a", "é": "e", "í": "i", "ó": "o",
+                                "ú": "u", "ü": "u", "ñ": "n"})
+
+
+def _stem_token(word: str) -> str:
+    """v67: stemming español ligero y conservador (se aplica a ambos lados).
+
+    Solo plurales y vocal final en palabras largas: habilidades→habilidad,
+    usadas→usad, contraseñas→contraseña, texto→text (casa con el inglés
+    «text» de los ids). Los sinónimos de intención van por el diccionario
+    de expansiones de ``SkillRegistry._tokens``; aquí no se inventan.
+    Además pliega acentos (dirección ≡ direccion): en español la tilde
+    nunca debe separar dos formas de la misma palabra.
+    """
+    w = str(word).translate(_ACCENT_FOLD)
+    if "_" in w or any(ch.isdigit() for ch in w):
+        return w
+    if len(w) >= 5 and w.endswith("es") and w[-3] not in "aeiou":
+        w = w[:-2]
+    elif len(w) >= 4 and w.endswith("s") and not w.endswith(("ss", "us")):
+        w = w[:-1]
+    if len(w) >= 5 and w[-1] in "aeo" and w[-2] not in "aeiou":
+        w = w[:-1]
+    return w
 
 
 class SkillRegistry:
@@ -386,6 +463,36 @@ class SkillRegistry:
             ))
         # v24 toolset: 2 skills (see v24_tools).
         for skill_id, name, category, description, hint, executor in v24_tools.V24_SKILL_SPECS:
+            self._register(Skill(
+                skill_id, name, category, description,
+                json.dumps(hint, ensure_ascii=False), executor,
+            ))
+        # v61 toolset: 47 habilidades (see v61_tools).
+        for skill_id, name, category, description, hint, executor in v61_tools.V61_SKILL_SPECS:
+            self._register(Skill(
+                skill_id, name, category, description,
+                json.dumps(hint, ensure_ascii=False), executor,
+            ))
+        # v63 toolset: 14 habilidades (see v63_tools).
+        for skill_id, name, category, description, hint, executor in v63_tools.V63_SKILL_SPECS:
+            self._register(Skill(
+                skill_id, name, category, description,
+                json.dumps(hint, ensure_ascii=False), executor,
+            ))
+        # v64 toolset: 15 habilidades (see v64_tools).
+        for skill_id, name, category, description, hint, executor in v64_tools.V64_SKILL_SPECS:
+            self._register(Skill(
+                skill_id, name, category, description,
+                json.dumps(hint, ensure_ascii=False), executor,
+            ))
+        # v65 toolset: aprendizaje (see v65_tools).
+        for skill_id, name, category, description, hint, executor in v65_tools.V65_SKILL_SPECS:
+            self._register(Skill(
+                skill_id, name, category, description,
+                json.dumps(hint, ensure_ascii=False), executor,
+            ))
+        # v66 toolset: conversiones y documentos (see v66_tools).
+        for skill_id, name, category, description, hint, executor in v66_tools.V66_SKILL_SPECS:
             self._register(Skill(
                 skill_id, name, category, description,
                 json.dumps(hint, ensure_ascii=False), executor,
@@ -687,14 +794,74 @@ class SkillRegistry:
             "raiz": "calculator", "matemática": "calculator", "matematicas": "calculator",
             "matemáticas": "calculator", "operación": "calculator", "operaciones": "calculator",
             "area": "calculator", "área": "calculator", "perímetro": "calculator", "perimetro": "calculator",
+            # v67: vocabulario medido en sondas de ranking (cada par existe
+            # como token de id/desc de alguna skill real del catálogo).
+            "contraseña": "password", "contraseñas": "password", "contrasena": "password",
+            "contrasenas": "password", "dato": "data",
+            "crea": "generator", "crear": "generator", "creación": "generator",
+            "creacion": "generator", "genera": "generator", "generar": "generator",
+            "generador": "generator", "temporizador": "timer", "temporizadores": "timer",
+            "cronometro": "timer", "cronómetro": "timer", "cronometros": "timer",
+            "resumen": "summarize", "resumir": "summarize", "resume": "summarize",
+            "resúmenes": "summarize", "resumiendo": "summarize",
+            "horaria": "hora", "horario": "hora", "horarias": "hora", "horarios": "hora",
+            "usada": "usage", "usadas": "usage", "usado": "usage", "usados": "usage",
+            "uso": "usage", "usos": "usage", "utilizada": "usage", "utilizadas": "usage",
+            "utilizado": "usage", "utiliza": "usage", "utilizan": "usage", "utilizar": "usage",
+            "habilidad": "skill", "habilidades": "skill",
+            "proyecto": "project", "proyectos": "project",
+            "hexadecimal": "base", "octal": "base", "binario": "base", "binaria": "base",
+            "dominio": "direccion",
         }
         # Normalize inflected intent words instead of retaining them as separate
         # terms. Keeping both "calcula" and "calculator" made unrelated tools
         # such as date_calculator appear more relevant than the scientific
         # calculator simply because their descriptions reused the same verb.
-        result = {word for word in words if len(word) > 2 and word not in stop and word not in expansions}
-        result.update(expansions[word] for word in words if word in expansions)
+        result = {_stem_token(word) for word in words
+                  if len(word) > 2 and word not in stop and word not in expansions}
+        result.update(_stem_token(expansions[word]) for word in words if word in expansions)
         return result
+
+    def _ranking_index(self) -> tuple[dict[str, dict[str, float]], dict[str, float]]:
+        """v67: índice token→peso por campo + IDF del catálogo (cacheado).
+
+        Pesos por campo: id 3.0 (incluye las partes tras '_'), nombre 2.0,
+        categoría 1.25, descripción 1.0, hint 0.6. IDF = ln((N+1)/(df+1))+1:
+        los tokens ubicuos («texto», «data») dejan de empatar con los raros
+        («search», «timer») y la calidad ya no decide empates espurios.
+        """
+        catalog = self.list_skills()
+        fingerprint = (len(catalog), hash(tuple(s["id"] for s in catalog)))
+        cached = getattr(self, "_ranking_index_cache", None)
+        if cached is not None and cached[0] == fingerprint:
+            return cached[1], cached[2]
+        field_weights = (("name", 2.0), ("category", 1.25),
+                         ("description", 1.0), ("input_hint", 0.6))
+        weights_by_id: dict[str, dict[str, float]] = {}
+        df: dict[str, int] = {}
+        for item in catalog:
+            weights: dict[str, float] = {}
+            # v67: el id completo pesa 3.0; sus partes tras '_' pesan 1.8 —
+            # «calculator» a secas debe ganar a la familia *_calculator, y
+            # «password» en password_generator no debe valer como el id entero.
+            for token in self._tokens(str(item.get("id", "") or "")):
+                weights[token] = 3.0
+            for part in str(item.get("id", "") or "").split("_"):
+                for token in self._tokens(part):
+                    if 1.8 > weights.get(token, 0.0):
+                        weights[token] = 1.8
+            for field, weight in field_weights:
+                text = str(item.get(field, "") or "")
+                for token in self._tokens(text):
+                    if weight > weights.get(token, 0.0):
+                        weights[token] = weight
+            weights_by_id[item["id"]] = weights
+            for token in weights:
+                df[token] = df.get(token, 0) + 1
+        total = max(1, len(catalog))
+        idf = {token: math.log((total + 1) / (count + 1)) + 1.0 for token, count in df.items()}
+        self._ranking_index_cache = (fingerprint, weights_by_id, idf)
+        return weights_by_id, idf
 
     def rank_skills(self, query: str = "", allowed_ids: set[str] | frozenset[str] | None = None,
                     limit: int | None = None) -> list[dict[str, Any]]:
@@ -703,26 +870,43 @@ class SkillRegistry:
         Bayesian priors keep new tools eligible; a tiny sample never overwhelms relevance.
         This selects order only. It cannot add tools to the reviewed allowlist or grant PC access.
         """
-        terms = self._tokens(query)
+        # v67: las URLs literales son datos, no intención — sus trozos
+        # (www/ejemplo/com/ruta) no deben puntuar contra los hints de ejemplo.
+        query_terms_text = re.sub(r"https?://\S+|www\.\S+", " ", str(query or ""))
+        terms = self._tokens(query_terms_text)
         items = [item for item in self.list_skills() if allowed_ids is None or item["id"] in allowed_ids]
+        weights_by_id, idf = self._ranking_index()  # v67: IDF + pesos por campo
+        max_idf = math.log(len(weights_by_id) + 1) + 1.0
+        query_total = sum(idf.get(token, max_idf) for token in terms) if terms else 0.0
         ranked: list[dict[str, Any]] = []
         with self._usage_lock:
             usage = {key: dict(value) for key, value in self._usage.items()}
         for item in items:
             skill_id = item["id"]
             row = usage.get(skill_id, self._empty_usage_row())
-            joined = " ".join((skill_id, item["name"], item["category"], item["description"], item["input_hint"]))
-            terms_cache = getattr(self, "_skill_terms_cache", None)
-            if terms_cache is None:
-                terms_cache = self._skill_terms_cache = {}
-            cache_key = hash(joined)
-            skill_terms = terms_cache.get(cache_key)
-            if skill_terms is None:
-                skill_terms = terms_cache[cache_key] = self._tokens(joined)
-            overlap = len(terms & skill_terms) / max(1, len(terms)) if terms else 0.0
+            skill_weights = weights_by_id.get(skill_id) or {}
+            if terms and query_total > 0:
+                matched = sum(idf.get(token, max_idf) * skill_weights[token]
+                              for token in terms if token in skill_weights)
+                # v67: relevancia cruda sin clamp duro (los pesos de campo >1
+                # hacen que «casa todo» supere 1; recortarlo borraba justo la
+                # diferencia entre casa-todo y casa-casi-todo y decidía la
+                # calidad). Para el score se comprime con raw/(1+raw/2):
+                # monótona, sin saturación a 1.0 en familia.
+                relevance_raw = matched / query_total
+                relevance = min(1.5, relevance_raw)
+                relevance_eff = relevance_raw / (1.0 + relevance_raw / 2.0)
+            else:
+                relevance = 0.0
+                relevance_eff = 0.0
             # Smooth small samples toward a neutral prior; feedback carries a little extra weight.
             uses = int(row.get("uses", 0))
             success_rate = (int(row.get("successes", 0)) + 2.0) / (uses + 3.0)
+            _recent = row.get("recent_outcomes") or []  # v65: lo reciente pesa más
+            if len(_recent) >= 5:
+                _window = _recent[-20:]
+                _recent_rate = (sum(1 for _ok in _window if _ok) + 1.0) / (len(_window) + 2.0)
+                success_rate = 0.5 * success_rate + 0.5 * _recent_rate
             feedback_count = int(row.get("feedback_count", 0))
             helpful_rate = (int(row.get("helpful", 0)) + 2.0) / (feedback_count + 3.0)
             latency = max(0.0, min(float(row.get("avg_ms", 0.0)), 600000.0))
@@ -731,11 +915,19 @@ class SkillRegistry:
             # A user rating must influence selection even when a tool is new or
             # has only been invoked a few times; one signal must not gate the other.
             success_confidence = min(1.0, uses / 8.0)
+            _last_used = row.get("last_used")  # v65: lo no usado se enfría hacia el prior
+            if isinstance(_last_used, str) and _last_used:
+                try:
+                    _age_days = (datetime.now().astimezone() - datetime.fromisoformat(_last_used)).days
+                    if _age_days > 45:
+                        success_confidence *= 0.5
+                except (TypeError, ValueError):
+                    pass
             feedback_confidence = min(1.0, feedback_count / 4.0)
             success_quality = 0.67 * (1.0 - success_confidence) + success_rate * success_confidence
             feedback_quality = 0.67 * (1.0 - feedback_confidence) + helpful_rate * feedback_confidence
             quality = success_quality * 0.72 + feedback_quality * 0.28
-            relevance = min(1.0, overlap * 1.8)
+            # v67: relevance ya calculada arriba (IDF ponderado por campo).
             # Domain-aware boosts keep specialists ahead of incidental lexical matches.
             domain_bonus = 0.0
             domain_patterns = (
@@ -744,13 +936,16 @@ class SkillRegistry:
                 (r"\b(video|audio|multimedia|storyboard|subt[ií]tulos|animaci[oó]n|edici[oó]n|guion|producci[oó]n visual)\b", {"CREATIVE STUDIO"}),
                 (r"\b(requisito|requisitos|trazabilidad|ruta cr[ií]tica|cronograma|dependencias del proyecto)\b", {"PROJECT COMMAND", "Producción", "Orquestación"}),
                 (r"\b(flujo de herramientas|encadenar herramientas|workflow|pipeline de herramientas|orquestaci[oó]n)\b", {"Orquestación"}),
+                # v67: intención de actualidad/web — desempata web_search frente
+                # a buscadores locales (knowledge_search) con el mismo token.
+                (r"\b(internet|novedades|noticias|actualidad|recientes?|reciente|investiga\w*|búsqueda web|busqueda web|últimas noticias|ultimas noticias)\b", {"Investigación"}),
             )
             for pattern, categories in domain_patterns:
                 if re.search(pattern, str(query), re.I) and item["category"] in categories:
                     domain_bonus = max(domain_bonus, 0.22)
             if re.search(rf"\b{re.escape(skill_id)}\b", str(query), re.I):
                 domain_bonus = max(domain_bonus, 0.30)
-            score = min(1.0, 0.62 * relevance + 0.22 * quality + 0.06 * speed + domain_bonus)
+            score = min(1.0, 0.62 * relevance_eff + 0.22 * quality + 0.06 * speed + domain_bonus)
             ranked.append({"skill_id": skill_id, "score": round(score, 4), "relevance": round(relevance, 4),
                            "reliability": round(success_rate, 4), "helpfulness": round(helpful_rate, 4),
                            "average_ms": round(latency, 2), "uses": uses, "feedback_count": feedback_count,
@@ -1020,6 +1215,20 @@ class SkillRegistry:
             "temperature": {"c": (1, 0), "°c": (1, 0), "celsius": (1, 0),
                             "f": (5/9, -32*5/9), "°f": (5/9, -32*5/9), "fahrenheit": (5/9, -32*5/9),
                             "k": (1, -273.15), "kelvin": (1, -273.15)},
+            # v61: velocidad, presión, energía, datos y ángulo (bases canónicas explícitas).
+            "speed": {"m/s": (1, 0), "km/h": (1000/3600, 0), "kilometros por hora": (1000/3600, 0),
+                      "mph": (0.44704, 0), "millas por hora": (0.44704, 0),
+                      "nudos": (0.514444, 0), "kn": (0.514444, 0)},
+            "pressure": {"pa": (1, 0), "kpa": (1000, 0), "bar": (100000, 0),
+                         "atm": (101325, 0), "psi": (6894.757293168, 0)},
+            "energy": {"j": (1, 0), "julios": (1, 0), "kj": (1000, 0),
+                       "cal": (4.184, 0), "kcal": (4184, 0), "kwh": (3600000, 0)},
+            "data": {"bit": (0.125, 0), "bits": (0.125, 0), "b": (1, 0), "byte": (1, 0),
+                     "bytes": (1, 0), "kb": (1000, 0), "mb": (1000000, 0),
+                     "gb": (1000000000, 0), "tb": (1000000000000, 0)},
+            "angle": {"grados": (1, 0), "grado": (1, 0), "deg": (1, 0),
+                      "radianes": (57.29577951308232, 0), "radian": (57.29577951308232, 0),
+                      "rad": (57.29577951308232, 0)},
         }
         for category, units in groups.items():
             if source in units and target in units:
@@ -1031,7 +1240,7 @@ class SkillRegistry:
                 converted = (base - offset_b) / scale_b
                 return {"value": value, "from": source, "to": target,
                         "converted": round(converted, 10), "category": category}
-        raise SkillError("Unidades incompatibles o no reconocidas. Revisa abreviaturas como cm, m, kg, l, °C o °F.")
+        raise SkillError("Unidades incompatibles o no reconocidas. Revisa abreviaturas como cm, kg, km/h, bar, °C, rad o GB.")
 
     @staticmethod
     def _text_analyzer(args: dict[str, Any]) -> dict[str, Any]:
@@ -1051,12 +1260,24 @@ class SkillRegistry:
             return {"text": text.lower()}
         if mode == "title":
             return {"text": text.title()}
+        if mode == "extended":
+            from core.knowledge.datasets import count_syllables
+            words = re.findall(r"\b[\wáéíóúüñÁÉÍÓÚÜÑ]+\b", text, flags=re.UNICODE)
+            lowered = [w.lower() for w in words]
+            syllables = sum(count_syllables(w) for w in lowered)
+            return {"characters": len(text), "words": len(words),
+                    "unique_words": len(set(lowered)),
+                    "sentences": len(re.findall(r"[.!?]+(?=\s|$)", text)),
+                    "syllables_estimate": syllables,
+                    "avg_syllables_per_word": round(syllables / len(words), 2) if words else 0,
+                    "longest_words": sorted(set(lowered), key=len, reverse=True)[:5],
+                    "note": "Sílabas estimadas con la heurística de core.knowledge (diptongos e hiatos)."}
         if mode == "dedupe_lines":
             lines = text.splitlines()
             seen: set[str] = set()
             unique = [line for line in lines if not (line in seen or seen.add(line))]
             return {"text": "\n".join(unique), "removed_lines": len(lines) - len(unique)}
-        raise SkillError("Modo no válido: stats, uppercase, lowercase, title o dedupe_lines.")
+        raise SkillError("Modo no válido: stats, extended, uppercase, lowercase, title o dedupe_lines.")
 
     @staticmethod
     def _json_formatter(args: dict[str, Any]) -> dict[str, Any]:

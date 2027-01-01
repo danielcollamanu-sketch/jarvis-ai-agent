@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 import json
 import zipfile
 
@@ -101,7 +102,7 @@ def test_audit_export_is_ndjson_and_contains_hash_chain_metadata():
 def test_backup_manifest_is_authenticated_and_tampered_hmac_is_rejected(tmp_path):
     data = tmp_path / "data"
     data.mkdir()
-    with sqlite3.connect(data / "memory.db") as conn:
+    with closing(sqlite3.connect(data / "memory.db")) as conn, conn:
         conn.execute("CREATE TABLE t(value TEXT)")
     service = BackupService(data, tmp_path / "backups", db_paths=["memory.db"])
     created = service.create()
@@ -222,7 +223,7 @@ def test_backup_format_one_is_reported_as_legacy_unauthenticated(tmp_path):
     import hashlib
     data = tmp_path / "data"
     data.mkdir()
-    with sqlite3.connect(data / "legacy.db") as conn:
+    with closing(sqlite3.connect(data / "legacy.db")) as conn, conn:
         conn.execute("CREATE TABLE item(value TEXT)")
         conn.execute("INSERT INTO item VALUES('safe')")
     service = BackupService(data, tmp_path / "backups", db_paths=["legacy.db"])

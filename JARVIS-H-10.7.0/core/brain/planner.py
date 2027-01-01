@@ -46,11 +46,18 @@ class Planner:
         return re.sub(r"\s+", " ", value).strip(" \t-:;.")[:420]
 
     @classmethod
-    def _extract_list(cls, plan: str, heading_names: tuple[str, ...], limit: int = 12) -> list[str]:
+    def _extract_list(cls, plan: str, heading_names: tuple[str, ...], limit: int = 12,
+                      with_lines: bool = False):
+        """Extrae ítems de una sección; con with_lines devuelve (ítem, línea cruda).
+
+        v70: las líneas crudas permiten alinear cada paso aceptado con su
+        texto original (para leer dependencias declaradas en la propia línea).
+        """
         lines = str(plan or "").splitlines()
         active = False
         found_heading = False
         output: list[str] = []
+        output_lines: list[tuple[str, str]] = []
         heading_pattern = re.compile(r"^\s{0,3}#{1,6}\s*(.*?)\s*$|^\s*([A-ZÁÉÍÓÚÜÑ][A-ZÁÉÍÓÚÜÑ /_-]{2,})\s*:?\s*$", re.I)
         for line in lines:
             heading = heading_pattern.match(line)
@@ -65,9 +72,34 @@ class Planner:
                 item = cls._clean_item(match.group(1))
                 if len(item) >= 5 and item not in output:
                     output.append(item)
+                    output_lines.append((item, line))
                     if len(output) >= limit:
                         break
-        return output
+        return output_lines if with_lines else output
+
+    @classmethod
+    def _prose_step_sentences(cls, plan: str) -> list[str]:
+        """v70: planes en prosa («Primero… Luego… Después…») sin ninguna lista."""
+        text = re.sub(r"\s+", " ", str(plan or "")).strip()
+        markers = ("primero", "luego", "después", "despues", "finalmente",
+                   "por último", "por ultimo", "a continuación", "a continuacion",
+                   "en primer lugar", "en segundo lugar", "en tercer lugar",
+                   "para empezar", "al principio")
+        picked: list[str] = []
+        # v70: «…y finalmente se vende» encadena dos etapas en una frase.
+        fragments = re.split(
+            r"\s+y\s+(?=(?:finalmente|luego|despu[eé]s|por\s+[uú]ltimo)\b)", text, flags=re.I)
+        sentences = [s for frag in fragments for s in re.split(r"(?<=[.!?])\s+", frag)]
+        for sentence in sentences:
+            lowered = sentence.strip().lower().lstrip("¿¡#-*•> ")
+            if not any(lowered.startswith(marker) for marker in markers):
+                continue
+            title = cls._clean_item(sentence.strip().rstrip(".!?"))
+            if len(title) >= 12 and title not in picked:
+                picked.append(title)
+            if len(picked) >= 20:
+                break
+        return picked
 
     @classmethod
     def _extract_steps(cls, plan: str) -> list[dict[str, Any]]:
@@ -83,6 +115,8 @@ class Planner:
                         items.append(item)
                 if len(items) >= 20:
                     break
+        if not items:
+            items = cls._prose_step_sentences(plan)  # v70: prosa secuencial
         return [
             {"id": index + 1, "title": title, "status": "proposed", "dependencies": [],
              "requires_approval": True}
@@ -100,7 +134,7 @@ class Planner:
         heading = re.compile(r"^\s{0,3}#{1,6}\s*(.*?)\s*$", re.I)
         relation = re.compile(
             r"(?:paso|step)\s*(\d{1,2})\s*"
-            r"(?:depende\s+(?:de|del)|requiere|va despu[eé]s de|despu[eé]s de|tras)\s*"
+            r"(?:depende\s+(?:del|de)|requiere|va\s+despu[eé]s\s+(?:del|de)|despu[eé]s\s+(?:del|de)|tras)\s*"
             r"(?:(?:los|las)\s+)?(?:(?:pasos?|steps?)\s*)?"
             r"((?:\d{1,2})(?:[\s,;y]+\d{1,2})*)", re.I,
         )
@@ -109,7 +143,9 @@ class Planner:
             if head:
                 name = re.sub(r"[^a-záéíóúüñ]+", " ", head.group(1).lower()).strip()
                 in_dependency_section = any(term in name for term in (
-                    "mapa de dependencias", "dependencias entre pasos", "dependency map", "dependencies",
+                    # v70: un encabezado pelado «## Dependencias» no activaba
+                    # (exigía «mapa de dependencias» literal).
+                    "dependencias", "dependency map", "dependencies",
                 ))
                 continue
             if not in_dependency_section:
@@ -124,6 +160,20 @@ class Planner:
             for parent in parents:
                 if 1 <= parent <= len(steps) and parent != target:
                     relations.setdefault(target, set()).add(parent)
+        # v70: dependencia declarada en la propia línea del paso
+        # («2. Crear la API (depende del paso 1)»): el paso es el portador.
+        inline = re.compile(
+            r"(?:depende\s+(?:del|de\s+la|de)|despu[eé]s\s+(?:del|de)|"
+            r"luego\s+(?:del|de)|tras\s+el|requiere\s+(?:el\s+)?)\s*paso\s*(\d{1,2})", re.I)
+        step_lines = Planner._extract_list(
+            plan, ("pasos", "etapas", "plan de accion", "plan de acción",
+                   "ejecucion", "ejecución", "steps", "milestones"), 20, with_lines=True)
+        if len(step_lines) == len(steps):
+            for index, (_title, raw_line) in enumerate(step_lines, start=1):
+                for parent_s in inline.findall(raw_line):
+                    parent = int(parent_s)
+                    if 1 <= parent <= len(steps) and parent != index:
+                        relations.setdefault(index, set()).add(parent)
         for index, step in enumerate(steps, start=1):
             step["key"] = f"step-{index}"
             step["depends_on"] = [f"step-{parent}" for parent in sorted(relations.get(index, set()))]

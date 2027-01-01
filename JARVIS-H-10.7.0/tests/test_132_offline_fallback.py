@@ -60,9 +60,9 @@ def test_offline_time_identity_capabilities_and_status():
     identity = offline_response("¿quién eres?")
     assert identity is not None and "JARVIS-H" in identity and "No soy una persona" in identity
     caps = offline_response("¿qué puedes hacer?")
-    assert caps is not None and "191" in caps and "herramientas locales" in caps.lower()
+    assert caps is not None and "272" in caps and "herramientas locales" in caps.lower()
     tools = offline_response("¿cuántas herramientas tienes?")
-    assert tools is not None and "191" in tools and "189 seguras" in tools  # v41: conteo real v39
+    assert tools is not None and "272" in tools and "270 seguras" in tools  # v41: conteo real v39
     status = offline_response("¿por qué no respondes? Ollama parece caído")
     assert status is not None and "ollama pull" in status
     assert offline_response("gracias") is not None

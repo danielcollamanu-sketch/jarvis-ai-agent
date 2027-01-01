@@ -1,4 +1,4 @@
-"""v49 — pulido estético sin cambiar el orden: mismo DOM (487 ids), mismos
+"""v49 — pulido estético sin cambiar el orden: mismo DOM (500 ids), mismos
 fragmentos order:N del layout v38 y bloque v49 exclusivamente cosmético
 (sin propiedades de layout, sin backdrop-filter ni transition:all)."""
 import re
@@ -8,11 +8,12 @@ ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / "frontend/templates/index.html").read_text(encoding="utf-8")
 CSS = (ROOT / "frontend/static/style.css").read_text(encoding="utf-8")
 V49_MARKER = "v49 — pulido estetico SOLO visual"
+V50_MARKER = "v50 — segunda capa de acabado visual"
 
 
 def test_dom_and_visual_order_unchanged():
     ids = re.findall(r'id="([^"]+)"', HTML)
-    assert len(ids) == 487 and len(ids) == len(set(ids))
+    assert len(ids) == 500 and len(ids) == len(set(ids))
     assert len(re.findall(r"data-objective=", HTML)) == 12
     assert HTML.index('<aside class="left-rail">') < \
         HTML.index('<section class="main-stage">') < \
@@ -42,7 +43,7 @@ def test_polish_block_present():
 
 
 def test_polish_block_does_not_touch_layout():
-    block = CSS[CSS.index(V49_MARKER):]
+    block = CSS[CSS.index(V49_MARKER):CSS.index(V50_MARKER)]  # v52: corte antes de la reconstruccion
     # propiedades de reparto al inicio de una declaracion (no dentro de
     # nombres como border-color:): precededidas por ; { o salto de linea.
     layout = re.search(r"(?:^|[;{\n])\s*(order|grid-template[a-z-]*|grid-area|position|display)\s*:", block)

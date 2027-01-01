@@ -12,7 +12,16 @@ Uso:
 """
 import argparse
 import re
+import sys
 from pathlib import Path, PurePosixPath
+
+# Consola en Windows (cp1252 por defecto): fuerza UTF-8 al imprimir
+# rutas y mensajes en español (evita UnicodeEncodeError/mojibake).
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, OSError, ValueError):
+        pass
 
 HEADER = re.compile(
     r"^===== ARCHIVO: JARVIS-H-10\.7\.0/([^\r\n]+?) =====[ \t]*\r?\n",

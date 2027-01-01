@@ -150,6 +150,7 @@ def case_convert(args: dict[str, Any]) -> dict[str, Any]:
 def summarize_text(args: dict[str, Any]) -> dict[str, Any]:
     """Extractive summary: ranks sentences by stopword-filtered word frequency."""
     text = _required_text(args, "text")
+    focus_terms = set(re.findall(r"[a-záéíóúñ]+", str(args.get("focus") or "").lower()))
     count = _int_arg(args, "sentences", 3, 1, 10)
     words = re.findall(r"[a-záéíóúñü0-9]+", text.lower())
     freq = Counter(w for w in words if len(w) > 1 and w not in _STOPWORDS)
@@ -160,6 +161,8 @@ def summarize_text(args: dict[str, Any]) -> dict[str, Any]:
     for idx, sentence in enumerate(sentences):
         toks = re.findall(r"[a-záéíóúñü0-9]+", sentence.lower())
         score = sum(freq.get(t, 0) for t in toks) / math.sqrt(max(1, len(toks)))
+        if focus_terms:
+            score += 2.0 * sum(1 for t in toks if t in focus_terms)
         scored.append((idx, score, sentence))
     chosen_idx = sorted(i for i, _, _ in sorted(scored, key=lambda r: (-r[1], r[0]))[:count])
     summary = " ".join(sentences[i] for i in chosen_idx)
@@ -167,7 +170,8 @@ def summarize_text(args: dict[str, Any]) -> dict[str, Any]:
             "sentences_total": len(sentences),
             "sentences_selected": len(chosen_idx),
             "keywords": [{"word": w, "count": c} for w, c in freq.most_common(8)],
-            "compression_ratio": round(len(summary) / max(1, len(text)), 3)}
+            "compression_ratio": round(len(summary) / max(1, len(text)), 3),
+            "focus_terms": sorted(focus_terms)}
 
 
 # --------------------------------------------------------------------------- #
@@ -390,14 +394,14 @@ def integer_tools(args: dict[str, Any]) -> dict[str, Any]:
     """Primes, factorization, gcd/lcm, factorial and Fibonacci for integers."""
     operation = str(args.get("operation") or "").strip().lower()
     value = _int_arg(args, "value") if args.get("value") is not None else None
-    if operation in ("is_prime", "factors", "next_prime", "prev_prime", "factorial", "fibonacci"):
+    if operation in ("is_prime", "factors", "next_prime", "prev_prime", "factorial", "fibonacci", "divisors"):
         if value is None:
             raise ValueError(f"La operación «{operation}» requiere «value».")
     elif operation == "gcd_lcm":
         if value is None or args.get("second_value") is None:
             raise ValueError("La operación «gcd_lcm» requiere «value» y «second_value».")
     else:
-        raise ValueError("«operation» debe ser: is_prime, factors, next_prime, prev_prime, gcd_lcm, factorial o fibonacci.")
+        raise ValueError("«operation» debe ser: is_prime, factors, next_prime, prev_prime, gcd_lcm, factorial, fibonacci o divisors.")
     assert value is not None
     if operation == "is_prime":
         if value >= 1 << 64:
@@ -443,6 +447,21 @@ def integer_tools(args: dict[str, Any]) -> dict[str, Any]:
         if value < 0 or value > 200:
             raise ValueError("«factorial» admite valores entre 0 y 200.")
         return {"operation": operation, "value": value, "factorial": math.factorial(value)}
+    if operation == "divisors":
+        if value < 1 or value > 10**12:
+            raise ValueError("«divisors» admite valores entre 1 y 10^12.")
+        small: list[int] = []
+        large: list[int] = []
+        d = 1
+        while d * d <= value:
+            if value % d == 0:
+                small.append(d)
+                if d * d != value:
+                    large.append(value // d)
+            d += 1
+        divisors = small + large[::-1]
+        return {"operation": operation, "value": value, "divisors": divisors,
+                "count": len(divisors)}
     # fibonacci
     if value < 0 or value > 1000:
         raise ValueError("«fibonacci» admite entre 0 y 1000 términos.")

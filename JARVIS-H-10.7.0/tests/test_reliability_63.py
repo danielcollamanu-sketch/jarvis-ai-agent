@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -31,15 +32,15 @@ def test_backup_restore_requires_valid_hmac_and_creates_pre_restore_copy(tmp_pat
     data = tmp_path / "data"
     data.mkdir()
     db_path = data / "memory.db"
-    with sqlite3.connect(db_path) as db:
+    with closing(sqlite3.connect(db_path)) as db, db:
         db.execute("CREATE TABLE notes(value TEXT)")
         db.execute("INSERT INTO notes VALUES('original')")
     service = BackupService(data, tmp_path / "backups", db_paths=["memory.db"])
     source = service.create()
-    with sqlite3.connect(db_path) as db:
+    with closing(sqlite3.connect(db_path)) as db, db:
         db.execute("UPDATE notes SET value='changed'")
     result = service.restore(source["name"])
-    with sqlite3.connect(db_path) as db:
+    with closing(sqlite3.connect(db_path)) as db, db:
         value = db.execute("SELECT value FROM notes").fetchone()[0]
     assert value == "original"
     assert result["restart_required"] is True
@@ -54,7 +55,7 @@ def test_backup_restore_rejects_unsigned_legacy(tmp_path):
     import zipfile
     data = tmp_path / "data"
     data.mkdir()
-    with sqlite3.connect(data / "memory.db") as db:
+    with closing(sqlite3.connect(data / "memory.db")) as db, db:
         db.execute("CREATE TABLE t(value TEXT)")
     service = BackupService(data, tmp_path / "backups", db_paths=["memory.db"])
     created = service.create()
@@ -81,7 +82,7 @@ def test_pinned_sessions_survive_opt_in_retention_cleanup(tmp_path):
     memory = MemoryEngine(str(tmp_path / "memory.db"))
     memory.add_message("stale", "user", "old message", "default")
     memory.add_message("keep", "user", "pinned message", "default")
-    with sqlite3.connect(memory.db_path) as db:
+    with closing(sqlite3.connect(memory.db_path)) as db, db:
         db.execute("UPDATE conversation_context SET timestamp='2000-01-01T00:00:00.000Z'")
     assert memory.pin_session("keep", "default", True) is True
     cleaned = memory.cleanup_sessions(older_than_days=30)
@@ -199,12 +200,12 @@ def test_restore_failure_rolls_back_to_pre_restore_database(tmp_path, monkeypatc
     data = tmp_path / "data"
     data.mkdir()
     db_path = data / "memory.db"
-    with sqlite3.connect(db_path) as db:
+    with closing(sqlite3.connect(db_path)) as db, db:
         db.execute("CREATE TABLE notes(value TEXT)")
         db.execute("INSERT INTO notes VALUES('backup-state')")
     service = BackupService(data, tmp_path / "backups", db_paths=["memory.db"])
     source = service.create()
-    with sqlite3.connect(db_path) as db:
+    with closing(sqlite3.connect(db_path)) as db, db:
         db.execute("UPDATE notes SET value='live-state'")
 
     real_replace = backup_module.os.replace
@@ -217,6 +218,6 @@ def test_restore_failure_rolls_back_to_pre_restore_database(tmp_path, monkeypatc
     monkeypatch.setattr(backup_module.os, "replace", fail_first_install)
     with pytest.raises(BackupError, match="estado previo fue recuperado"):
         service.restore(source["name"])
-    with sqlite3.connect(db_path) as db:
+    with closing(sqlite3.connect(db_path)) as db, db:
         restored_value = db.execute("SELECT value FROM notes").fetchone()[0]
     assert restored_value == "live-state"

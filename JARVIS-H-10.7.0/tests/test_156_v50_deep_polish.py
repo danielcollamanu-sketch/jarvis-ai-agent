@@ -1,4 +1,4 @@
-"""v50 — segunda capa de acabado estetico, orden intacto: mismo DOM (487
+"""v50 — segunda capa de acabado estetico, orden intacto: mismo DOM (500
 ids), mismos fragmentos order:N v38, bloque v49 conservado y bloque v50
 exclusivamente de pintura (sin propiedades de reparto/posicion, sin
 desenfoque de fondo ni animaciones genericas)."""
@@ -9,11 +9,12 @@ ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / "frontend/templates/index.html").read_text(encoding="utf-8")
 CSS = (ROOT / "frontend/static/style.css").read_text(encoding="utf-8")
 V50_MARKER = "v50 — segunda capa de acabado visual"
+V52_MARKER = "v52 — reconstruccion total estilo terminal"
 
 
 def test_dom_and_visual_order_unchanged_v50():
     ids = re.findall(r'id="([^"]+)"', HTML)
-    assert len(ids) == 487 and len(ids) == len(set(ids))
+    assert len(ids) == 500 and len(ids) == len(set(ids))
     assert len(re.findall(r"data-objective=", HTML)) == 12
     assert HTML.index('<aside class="left-rail">') < \
         HTML.index('<section class="main-stage">') < \
@@ -48,7 +49,7 @@ def test_v50_block_present_and_v49_kept():
 
 
 def test_v50_block_does_not_touch_layout():
-    block = CSS[CSS.index(V50_MARKER):]
+    block = CSS[CSS.index(V50_MARKER):CSS.index(V52_MARKER)]  # v52: corte antes de la reconstruccion
     layout = re.search(r"(?:^|[;{\n])\s*(order|grid-template[a-z-]*|grid-area|position|display)\s*:", block)
     assert layout is None, layout.group(0) if layout else None
     assert "backdrop-filter" not in block

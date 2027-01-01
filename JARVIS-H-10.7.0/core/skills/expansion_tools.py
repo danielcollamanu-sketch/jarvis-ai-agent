@@ -663,10 +663,37 @@ def loan_schedule(args: dict[str, Any]) -> dict[str, Any]:
             balance_after = _round(principal * (1 + monthly_rate) ** k - payment * (((1 + monthly_rate) ** k - 1) / monthly_rate)) if monthly_rate else _round(principal - payment * k)
         except OverflowError:
             raise ValueError("La combinación de capital, tasa y plazo produce valores fuera de rango; reduce la tasa o el plazo.") from None
+    extra_payment = None
+    months_with_extra = interest_with_extra = interest_saved = None
+    if args.get("extra_monthly_payment") is not None:
+        try:
+            extra_payment = float(args["extra_monthly_payment"])
+        except (TypeError, ValueError):
+            raise ValueError("«extra_monthly_payment» debe ser numérico.") from None
+        if extra_payment < 0 or not math.isfinite(extra_payment):
+            raise ValueError("«extra_monthly_payment» debe ser un número ≥ 0.")
+        balance_now = principal
+        interest_with_extra = 0.0
+        months_with_extra = 0
+        while balance_now > 0 and months_with_extra < 1200:
+            interest_now = balance_now * monthly_rate
+            if payment + extra_payment <= interest_now and balance_now > 0:
+                raise ValueError("Con ese pago extra la deuda no baja: no cubre los intereses del mes.")
+            interest_with_extra += interest_now
+            balance_now = balance_now + interest_now - min(payment + extra_payment, balance_now + interest_now)
+            if balance_now < 1e-9:
+                balance_now = 0.0
+            months_with_extra += 1
+        interest_saved = (total_paid - principal) - interest_with_extra
     return {"principal": _round(principal), "annual_rate_percent": annual_rate, "months": months,
             "monthly_payment": _round(payment), "total_paid": _round(total_paid),
             "total_interest": _round(total_paid - principal), "balance_after_month": balance_after_param,
-            "balance_after": balance_after}
+            "balance_after": balance_after,
+            "extra_monthly_payment": _round(extra_payment, 2) if extra_payment is not None else None,
+            "months_with_extra": months_with_extra,
+            "months_saved": (months - months_with_extra) if months_with_extra is not None else None,
+            "interest_with_extra": _round(interest_with_extra, 2) if interest_with_extra is not None else None,
+            "interest_saved": _round(interest_saved, 2) if interest_saved is not None else None}
 
 
 def bmi_calculator(args: dict[str, Any]) -> dict[str, Any]:
@@ -706,7 +733,8 @@ def bmi_calculator(args: dict[str, Any]) -> dict[str, Any]:
         category = "Obesidad clase III"
     return {"weight_kg": weight, "height_m": _round(height, 3), "bmi": _round(bmi, 2),
             "category": category,
-            "healthy_weight_range_kg": [_round(18.5 * height ** 2, 1), _round(24.9 * height ** 2, 1)]}
+            "healthy_weight_range_kg": [_round(18.5 * height ** 2, 1), _round(24.9 * height ** 2, 1)],
+            "bmi_prime": _round(bmi / 25, 2)}
 
 
 def haversine_distance(args: dict[str, Any]) -> dict[str, Any]:

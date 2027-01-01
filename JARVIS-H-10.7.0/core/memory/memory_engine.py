@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 import sqlite3
 import math
+import unicodedata
 import struct
 import time
 from contextlib import contextmanager
@@ -37,6 +38,99 @@ _STOPWORDS = frozenset({  # v47: una sola lista para toda la búsqueda local
     "hacer", "tengo", "tiene", "donde", "cuando", "porque", "sabes", "dime",
     "the", "and", "with", "that", "this", "have", "from", "your", "you",
 })
+
+
+def _fold_text(value: str) -> str:
+    """v68: minúsculas sin acentos para comparar justo (música ≡ musica)."""
+    decomposed = unicodedata.normalize("NFKD", str(value or ""))
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch)).lower()
+
+
+_STEM_CACHE: dict[str, str] = {}
+
+
+def _memory_stem(word: str) -> str:
+    """Mismo stemming ligero que el ranking v67 (import perezoso, sin ciclo)."""
+    cached = _STEM_CACHE.get(word)
+    if cached is None:
+        try:
+            from core.skills.registry import _stem_token
+            cached = _stem_token(word)
+        except Exception:
+            cached = word
+        _STEM_CACHE[word] = cached
+    return cached
+
+
+def _memory_terms(query: str) -> list[str]:
+    """Términos de búsqueda: plegados, sin stopwords plegadas, únicos."""
+    folded = _fold_text(query)
+    terms: list[str] = []
+    for tok in re.findall(r"[\w]{3,}", folded):
+        if tok not in _STOPWORDS and tok not in terms:
+            terms.append(tok)
+    return terms
+
+
+def _memory_body_index(body: str) -> tuple[str, set[str]]:
+    folded = _fold_text(body)
+    stems = {_memory_stem(w) for w in re.findall(r"[\w]{3,}", folded)}
+    return folded, stems
+
+
+def _memory_match(folded_body: str, body_stems: set[str], term: str) -> float:
+    """1.0 si el stem casa exacto; 0.5 si solo substring plegado; 0 si nada."""
+    if _memory_stem(term) in body_stems:
+        return 1.0
+    if term in folded_body:
+        return 0.5
+    return 0.0
+
+
+# v70: sinónimos frecuentes del español hablado que el léxico no igualaba
+# («carro» no encontraba «automóvil», «cobra su sueldo» no encontraba
+# «le pagan», «guarda plata» no encontraba «ahorra dinero»). Grupos cerrados
+# y cortos sobre palabras plegadas: un sinónimo casa al 0.55× del factor
+# exacto, así que nunca desplaza a una coincidencia literal ni rescata ruido.
+_SYNONYM_GROUPS: tuple[tuple[str, ...], ...] = (
+    ("carro", "auto", "automovil", "coche", "vehiculo", "camioneta"),
+    ("computadora", "ordenador", "computador", "portatil", "laptop"),
+    ("dinero", "plata", "efectivo", "sueldo", "salario", "pago", "paga",
+     "pagan", "pagar", "cobrar", "cobra", "cobran", "ingreso", "ingresos"),
+    ("ahorrar", "ahorra", "ahorro", "ahorros", "guardar", "guarda", "guardando"),
+    ("trabajo", "empleo", "chamba"),
+    ("casa", "hogar", "vivienda", "domicilio", "residencia"),
+    ("viaje", "viajar", "viajando", "paseo"),
+    ("celular", "movil", "telefono"),
+    ("internet", "conexion", "wifi"),
+    ("gusta", "gustan", "encanta", "encantan", "prefiere", "prefieren",
+     "favorito", "favorita"),
+)
+_SYNONYMS: dict[str, tuple[str, ...]] = {}
+for _group in _SYNONYM_GROUPS:
+    for _word in _group:
+        _SYNONYMS[_word] = tuple(other for other in _group if other != _word)
+
+
+def _memory_match_expanded(folded_body: str, body_stems: set[str], term: str) -> float:
+    """Como _memory_match, pero un sinónimo del grupo vale 0.55× su factor."""
+    factor = _memory_match(folded_body, body_stems, term)
+    if factor >= 1.0:
+        return factor
+    for synonym in _SYNONYMS.get(term, ()):
+        syn_factor = _memory_match(folded_body, body_stems, synonym)
+        if syn_factor:
+            factor = max(factor, 0.55 * syn_factor)
+    return factor
+
+
+def _memory_synonym_stems(terms: list[str]) -> set[str]:
+    """Stems de los sinónimos de los términos, para el prefiltro de recall."""
+    stems: set[str] = set()
+    for term in terms:
+        for synonym in _SYNONYMS.get(term, ()):
+            stems.add(_memory_stem(synonym))
+    return stems
 
 
 class MemoryEngine:
@@ -492,9 +586,172 @@ class MemoryEngine:
         self._store_embedding("fact", fact_id, fact)
         return fact
 
+    def learn_from_message(self, message: str) -> list[str]:
+        """v65: aprende datos declarados en primera persona (nombre, edad, ciudad…).
+
+        Complemento gradual de remember_explicit_message: solo patrones
+        declarativos estrictos, confianza 0.6 (los hechos explícitos valen
+        1.0) y con la misma red anti-secretos de add_fact. Repetir un dato
+        lo refuerza vía la deduplicación por clave ya existente.
+        Devuelve los hechos aprendidos (sin duplicar en la lista).
+        """
+        try:
+            text = self._validate_text(message, "message", 12000)
+        except ValueError:
+            return []
+
+        def _clean(value: str) -> str:
+            value = re.sub(r"\s+", " ", value).strip(" \t\r\n.!?;:,\"'«»")
+            # v69: «soy de Arequipa pero vivo en Lima» cortaba mal en «pero vivo…».
+            value = re.split(r"\s+pero\b.*$", value, flags=re.I)[0]
+            value = re.split(r"\s+y\s+(?:tengo|soy|vivo|trabajo|me|estudio|quiero)\b", value, flags=re.I)[0]
+            return value.strip(" \t\r\n.!?;:,\"'«»")
+
+        patterns = [
+            (r"(?i)\b(?:me llamo|mi nombre es)\s+([A-ZÁÉÍÓÚÑ][\wáéíóúñü'’\- ]{1,40})", "name"),
+            (r"(?i)\btengo\s+(\d{1,3})\s+años\b", "age"),
+            (r"(?i)\bvivo\s+(en|cerca de)\s+([A-ZÁÉÍÓÚÑ][^.!?\n]{1,60})", "city"),
+            (r"(?i)\bsoy de\s+([A-ZÁÉÍÓÚÑ][^.!?\n]{1,60})", "origin"),
+            (r"(?i)\btrabajo\s+((?:como|de)\s+[^.!?\n]{1,60})", "job"),
+            (r"(?i)\bmi\s+(\w+)\s+(favorit[oa])\s+es\s+([^.!?\n]{1,60})", "favorite"),
+            # v69: segunda oleada declarativa acotada (mascotas, estudios,
+            # gustos, familia, datos físicos…). Mismos guardas que v65:
+            # primera persona, valor corto y red anti-secretos de add_fact.
+            (r"(?i)\bmi\s+(perro|gato|mascota|caballo|pájaro|pez|loro)\s+se\s+llama\s+([A-ZÁÉÍÓÚÑ][\wáéíóúñü'’\-]{0,30})", "pet"),
+            (r"(?i)\bmi\s+(hermano|hermana|hijo|hija|madre|padre|esposo|esposa|novio|novia|amigo|amiga|abuelo|abuela)\s+se\s+llama\s+([A-ZÁÉÍÓÚÑ][\wáéíóúñü'’\-]{0,30})", "relative_name"),
+            (r"(?i)\btrabajo\s+en\s+((?:un|una|el|la|mi)\s+)?([^.!?\n]{2,60})", "job_place"),
+            (r"(?i)\bestudio\s+([^.!?\n]{2,60})", "studies"),
+            (r"(?i)\bsoy\s+estudiante\s+de\s+([^.!?\n]{2,60})", "student"),
+            (r"(?i)\bmi\s+cumpleaños\s+es\s+(?:el\s+)?(\d{1,2}\s+de\s+[a-záéíóúñ]+)", "birthday"),
+            (r"(?i)\bme\s+(gustan?|encanta|encantan)\s+(?:mucho\s+)?([^.!?\n]{2,60})", "likes"),
+            (r"(?i)\bodio\s+((?:las|los|la|el|a)\s+)?([^.!?\n]{2,50})", "dislikes"),
+            (r"(?i)\bmi\s+correo(?:\s+electr[oó]nico)?\s+es\s+([\w.+\-]+@[\w\-]+\.[\w.\-]+)", "email"),
+            (r"(?i)\bmido\s+(\d+(?:[.,]\d{1,2})?)\s*(cent[ií]metros|cm|metros|m)?\b", "height"),
+            (r"(?i)\b(?:mi peso es|peso)\s+(\d+(?:[.,]\d{1,2})?)\s*(kilos?|kg|gramos|g)?\b", "weight"),
+            (r"(?i)\btengo\s+(un|una)\s+(hijo|hija|hermano|hermana|nieto|nieta|sobrino|sobrina)\s+de\s+(\d{1,3})\s+años\b", "family_age"),
+            (r"(?i)\bestoy\s+(casad[oa]|solter[oa]|divorciad[oa]|viud[oa])\b", "marital"),
+            (r"(?i)\bquiero\s+aprender\s+([^.!?\n]{2,50})", "learn_goal"),
+        ]
+        learned: list[str] = []
+        for pattern, kind in patterns:
+            match = re.search(pattern, text)
+            if not match:
+                continue
+            fact = None
+            try:
+                if kind == "age":
+                    years = int(match.group(1))
+                    if 1 <= years <= 119:
+                        fact = f"El usuario tiene {years} años"
+                elif kind == "favorite":
+                    thing, fav, value = _clean(match.group(1)), match.group(2).lower(), _clean(match.group(3))
+                    if len(thing) >= 3 and len(value) >= 2:
+                        fact = f"Preferencia del usuario: su {thing} {fav} es {value}"
+                elif kind == "name":
+                    _words = []
+                    for _word in _clean(match.group(1)).split()[:3]:
+                        if _word.lower().strip(".,") in {"y", "e", "con", "mi", "tengo", "soy", "vivo", "trabajo"}:
+                            break
+                        _words.append(_word)
+                    name = " ".join(_words)
+                    if len(name) >= 2 and not any(ch.isdigit() for ch in name):
+                        fact = f"El usuario se llama {name}"
+                elif kind == "city":
+                    value = _clean(match.group(2))
+                    if len(value) >= 2:
+                        fact = f"El usuario vive {match.group(1).lower()} {value}"
+                elif kind == "origin":
+                    value = _clean(match.group(1))
+                    if len(value) >= 2:
+                        fact = f"El usuario es de {value}"
+                elif kind == "job":
+                    value = _clean(match.group(1))
+                    if len(value) >= 4:
+                        fact = f"El usuario trabaja {value}"
+                elif kind == "pet":
+                    animal, pet_name = match.group(1).lower(), _clean(match.group(2))
+                    if len(pet_name) >= 2 and not any(ch.isdigit() for ch in pet_name):
+                        fact = f"La mascota del usuario ({animal}) se llama {pet_name}"
+                elif kind == "relative_name":
+                    relative = match.group(1).lower()
+                    rel_name = _clean(match.group(2))
+                    article = "La" if relative.endswith("a") else "El"
+                    if len(rel_name) >= 2 and not any(ch.isdigit() for ch in rel_name):
+                        fact = f"{article} {relative} del usuario se llama {rel_name}"
+                elif kind == "job_place":
+                    value = _clean(((match.group(1) or "") + match.group(2)).strip())
+                    if len(value) >= 3 and not value[0].isdigit():
+                        fact = f"El usuario trabaja en {value}"
+                elif kind == "studies":
+                    value = _clean(match.group(1))
+                    if len(value) >= 3 and not value[0].isdigit():
+                        fact = f"El usuario estudia {value}"
+                elif kind == "student":
+                    value = _clean(match.group(1))
+                    if len(value) >= 3 and not value[0].isdigit():
+                        fact = f"El usuario es estudiante de {value}"
+                elif kind == "birthday":
+                    fact = f"El cumpleaños del usuario es el {match.group(1).lower()}"
+                elif kind == "likes":
+                    if text[:match.start()].rstrip().lower().endswith("no"):
+                        continue  # «no me gusta…» no es un gusto declarado
+                    value = _clean(match.group(2))
+                    verb = match.group(1).lower()
+                    if len(value) >= 3 and not value.lower().startswith("que "):
+                        gusta = "gustan" if verb in {"gustan", "encantan"} else "gusta"
+                        encanta = verb.startswith("encanta")
+                        fact = (f"Al usuario le {gusta} mucho {value}" if encanta
+                                else f"Al usuario le {gusta} {value}")
+                elif kind == "dislikes":
+                    article = (match.group(1) or "").strip()
+                    value = _clean(match.group(2))
+                    if len(value) >= 2:
+                        fact = f"El usuario detesta {article + ' ' if article else ''}{value}"
+                elif kind == "email":
+                    value = _clean(match.group(1))
+                    if "@" in value and len(value) >= 5:
+                        fact = f"El correo del usuario es {value}"
+                elif kind == "height":
+                    metres = float(match.group(1).replace(",", "."))
+                    unit = (match.group(2) or "").lower()
+                    if unit in {"cm", "centímetros", "centimetros"} or (not unit and metres > 3):
+                        metres = metres / 100.0
+                        shown = f"{metres:.2f} m"
+                    else:
+                        shown = f"{metres:.2f} m"
+                    if 0.4 <= metres <= 2.8:
+                        fact = f"El usuario mide {shown}"
+                elif kind == "weight":
+                    kilos = float(match.group(1).replace(",", "."))
+                    unit = (match.group(2) or "kilos").lower()
+                    if unit in {"g", "gramos"}:
+                        kilos = kilos / 1000.0
+                        unit = "kilos"
+                    if 20.0 <= kilos <= 600.0:
+                        shown = f"{kilos:g}".replace(".", ",")
+                        fact = f"El usuario pesa {shown} {unit}"
+                elif kind == "family_age":
+                    age_years = int(match.group(3))
+                    if 0 <= age_years <= 119:
+                        fact = (f"El usuario tiene {match.group(1)} {match.group(2).lower()} "
+                                f"de {age_years} años")
+                elif kind == "marital":
+                    fact = f"El usuario está {match.group(1).lower()}"
+                elif kind == "learn_goal":
+                    value = _clean(match.group(1))
+                    if len(value) >= 3 and not value[0].isdigit():
+                        fact = f"El usuario quiere aprender {value}"
+                if fact:
+                    self.add_fact(fact, "conversacion_declarada", 0.6)
+                    if fact not in learned:
+                        learned.append(fact)
+            except ValueError:
+                continue
+        return learned
+
     def get_facts(self, query: str = "", limit: int = 5) -> list[str]:
         limit = max(1, min(int(limit), 20))
-        terms = [t for t in re.findall(r"[\wáéíóúñü]{3,}", query.lower()) if t and t not in _STOPWORDS][:8]  # v47
+        terms = _memory_terms(query)[:8]  # v68: plegado (antes LIKE con acentos)
         with self._connection() as conn:
             if not terms:
                 rows = conn.execute(
@@ -502,13 +759,42 @@ class MemoryEngine:
                     (limit,),
                 ).fetchall()
                 return [row["fact"] for row in rows]
-            clauses = " OR ".join("LOWER(fact) LIKE ?" for _ in terms)
-            params = [f"%{term}%" for term in terms] + [limit]
+            # v68: relevancia real en Python (densidad IDF); antes mandaba solo
+            # la confianza y un acierto de 1 término ganaba a uno de 5.
             rows = conn.execute(
-                f"SELECT fact FROM long_term_facts WHERE {clauses} "
-                "ORDER BY (confidence - MIN(0.3, MAX(0.0, (julianday('now') - julianday(created_at)) * 0.001))) DESC, id DESC LIMIT ?", params
+                "SELECT id, fact, confidence, created_at FROM long_term_facts "
+                "ORDER BY id DESC"
             ).fetchall()
-        return [row["fact"] for row in rows]
+        # v68: prefiltro por stem plegado (recall completo, como el LIKE de
+        # antes, pero ciego a acentos no: «musica» encuentra «música»).
+        stems = {_memory_stem(term) for term in terms} | _memory_synonym_stems(terms)
+        rows = [row for row in rows
+                if any(stem in _fold_text(str(row["fact"])) for stem in stems)]
+        df: dict[str, int] = {term: 0 for term in terms}
+        indexed = []
+        for row in rows:
+            folded_body, body_stems = _memory_body_index(str(row["fact"]))
+            factors = {term: _memory_match_expanded(folded_body, body_stems, term) for term in terms}
+            indexed.append((row, factors))
+            for term, factor in factors.items():
+                if factor > 0:
+                    df[term] += 1
+        total_rows = max(1, len(rows))
+        idf = {term: math.log((total_rows + 1) / (count + 1)) + 1.0
+               for term, count in df.items()}
+        query_total = sum(idf[term] for term in terms) or 1.0
+        scored: list[tuple[float, float, int, str]] = []
+        for row, factors in indexed:
+            matched = sum(idf[term] * factor for term, factor in factors.items())
+            if matched <= 0:
+                continue
+            density = matched / query_total
+            if density < 0.18:
+                continue
+            decayed_confidence = float(row["confidence"]) - self._age_decay(row["created_at"])
+            scored.append((density, decayed_confidence, int(row["id"]), str(row["fact"])))
+        scored.sort(key=lambda item: (item[0], item[1], item[2]), reverse=True)
+        return [fact for _, _, _, fact in scored[:limit]]
 
     def list_facts(self, limit: int = 100) -> list[dict]:
         limit = max(1, min(int(limit), 250))
@@ -597,15 +883,15 @@ class MemoryEngine:
         """
         query = self._validate_text(query, "query", 4000)
         limit = max(1, min(int(limit), 20))
-        stop = _STOPWORDS
-        terms = list(dict.fromkeys(t for t in re.findall(r"[\wáéíóúñü]{3,}", query.lower())
-                                   if t not in stop))[:18]
+        terms = _memory_terms(query)[:18]  # v68: plegado + stopwords plegadas
         if not terms:
             return []
         with self._connection() as conn:
+            # v68: sin ventana por antigüedad para hechos (antes LIMIT 300 los
+            # volvía invisibles); el prefiltro por stem de abajo acota el coste.
             facts = conn.execute(
                 "SELECT id, fact AS text, 'fact' AS kind, confidence AS weight, created_at AS ts "
-                "FROM long_term_facts ORDER BY id DESC LIMIT 300"
+                "FROM long_term_facts ORDER BY id DESC"
             ).fetchall()
             corrections = conn.execute(
                 "SELECT id, contexto || ' | Error: ' || error || ' | Solución: ' || correccion AS text, "
@@ -623,15 +909,39 @@ class MemoryEngine:
                 "FROM conversation_context WHERE role IN ('user','assistant') AND profile_id=? ORDER BY id DESC LIMIT 250",
                 (profile_id,),
             ).fetchall()
+        # v68: densidad ponderada por IDF sobre el corpus recuperado (un token
+        # ubicuo como «usuario» pesa poco; el suelo 0.18 descarta el ruido de
+        # un solo acierto común). Stem exacto = 1.0, substring plegado = 0.5.
+        # Prefiltro: solo pasan hechos cuyo texto plegado contiene algún stem
+        # (superconjunto de ambos tipos de acierto) — el resto no se tokeniza.
+        stems = {_memory_stem(term) for term in terms} | _memory_synonym_stems(terms)
+        facts = [row for row in facts
+                 if any(stem in _fold_text(str(row["text"])) for stem in stems)]
+        rows = [*facts, *corrections, *experiences, *conversations]
+        indexed = []
+        df: dict[str, int] = {term: 0 for term in terms}
+        for row in rows:
+            folded_body, body_stems = _memory_body_index(str(row["text"]))
+            factors = {term: _memory_match_expanded(folded_body, body_stems, term) for term in terms}
+            indexed.append((row, folded_body, factors))
+            for term, factor in factors.items():
+                if factor > 0:
+                    df[term] += 1
+        total_rows = max(1, len(rows))
+        idf = {term: math.log((total_rows + 1) / (count + 1)) + 1.0
+               for term, count in df.items()}
+        query_total = sum(idf[term] for term in terms) or 1.0
+        folded_query = _fold_text(query)
         candidates = []
-        for row in [*facts, *corrections, *experiences, *conversations]:
-            body = str(row["text"])
-            lowered = body.lower()
-            hits = sum(1 for term in terms if term in lowered)
-            if not hits:
+        for row, folded_body, factors in indexed:
+            matched = sum(idf[term] * factor for term, factor in factors.items())
+            if matched <= 0:
                 continue
-            density = hits / max(1, len(terms))
-            phrase_bonus = 0.2 if query.lower() in lowered else 0.0
+            density = matched / query_total
+            if density < 0.18:
+                continue
+            body = str(row["text"])
+            phrase_bonus = 0.2 if folded_query and folded_query in folded_body else 0.0
             kind_bonus = (0.12 if row["kind"] == "fact" else
                           0.08 if row["kind"] == "correction" else
                           0.03 if row["kind"] == "conversation" else 0.0)

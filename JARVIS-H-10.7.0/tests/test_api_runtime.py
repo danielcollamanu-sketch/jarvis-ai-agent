@@ -21,7 +21,7 @@ def test_runtime_status_and_memory_learning_endpoints():
 
         skills = client.get("/api/skills")
         assert skills.status_code == 200
-        assert skills.json()["count"] == 191
+        assert skills.json()["count"] == 272
         assert {"calculator", "text_diff", "hash_text", "base64_codec", "csv_to_json", "json_diff", "url_inspector"}.issubset({item["id"] for item in skills.json()["skills"]})
 
         insights = client.get("/api/memory/learning-insights")

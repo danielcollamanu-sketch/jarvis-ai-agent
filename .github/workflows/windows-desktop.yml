@@ -66,6 +66,7 @@ jobs:
             --add-data "backend;backend" `
             --add-data "tools;tools" `
             --add-data "voice;voice" `
+            --add-data "VERSION;." `
             desktop_app.py
           if (-not (Test-Path "dist/JARVIS-H/JARVIS-H.exe")) { throw "PyInstaller did not produce JARVIS-H.exe" }
 
@@ -77,18 +78,27 @@ jobs:
         run: |
           $exe = (Resolve-Path "dist/JARVIS-H/JARVIS-H.exe").Path
           $work = (Resolve-Path "dist/JARVIS-H").Path
-          $process = Start-Process -FilePath $exe -WorkingDirectory $work -PassThru
+          $outFile = Join-Path $PWD "smoke_stdout.txt"
+          $errFile = Join-Path $PWD "smoke_stderr.txt"
+          $process = Start-Process -FilePath $exe -WorkingDirectory $work -PassThru -RedirectStandardOutput $outFile -RedirectStandardError $errFile
           $ready = $false
           try {
-            for ($i = 0; $i -lt 45; $i++) {
+            # 120 s: el primer arranque importa el bundle completo y el
+            # antivirus del runner lo escanea; 45 s resulto justo (flaky).
+            for ($i = 0; $i -lt 120; $i++) {
               Start-Sleep -Seconds 1
-              if ($process.HasExited) { throw "JARVIS-H.exe exited early with code $($process.ExitCode)" }
+              if ($process.HasExited) { break }
               try {
                 $health = Invoke-RestMethod -Uri "http://127.0.0.1:8000/healthz" -TimeoutSec 2
                 if ($health.status -eq "ok") { $ready = $true; break }
               } catch { }
             }
-            if (-not $ready) { throw "Packaged desktop app did not start its local health endpoint." }
+            if (-not $ready) {
+              if (Test-Path $errFile) {
+                Get-Content $errFile | Where-Object { $_ -match "Traceback|Error|Exception in thread" } | Select-Object -First 40 | ForEach-Object { Write-Host "::error title=SMOKE-STDERR::$_" }
+              }
+              throw "Packaged desktop app did not start its local health endpoint."
+            }
           }
           finally {
             if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
