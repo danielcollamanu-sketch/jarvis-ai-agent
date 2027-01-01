@@ -223,6 +223,32 @@ class _SafeCalculator:
         raise SkillError("La expresión contiene sintaxis no permitida.")
 
 
+_ACCENT_FOLD = str.maketrans({"á": "a", "é": "e", "í": "i", "ó": "o",
+                                "ú": "u", "ü": "u", "ñ": "n"})
+
+
+def _stem_token(word: str) -> str:
+    """v67: stemming español ligero y conservador (se aplica a ambos lados).
+
+    Solo plurales y vocal final en palabras largas: habilidades→habilidad,
+    usadas→usad, contraseñas→contraseña, texto→text (casa con el inglés
+    «text» de los ids). Los sinónimos de intención van por el diccionario
+    de expansiones de ``SkillRegistry._tokens``; aquí no se inventan.
+    Además pliega acentos (dirección ≡ direccion): en español la tilde
+    nunca debe separar dos formas de la misma palabra.
+    """
+    w = str(word).translate(_ACCENT_FOLD)
+    if "_" in w or any(ch.isdigit() for ch in w):
+        return w
+    if len(w) >= 5 and w.endswith("es") and w[-3] not in "aeiou":
+        w = w[:-2]
+    elif len(w) >= 4 and w.endswith("s") and not w.endswith(("ss", "us")):
+        w = w[:-1]
+    if len(w) >= 5 and w[-1] in "aeo" and w[-2] not in "aeiou":
+        w = w[:-1]
+    return w
+
+
 class SkillRegistry:
     """Registro acotado de habilidades. Cada habilidad recibe argumentos validados."""
 
@@ -768,14 +794,74 @@ class SkillRegistry:
             "raiz": "calculator", "matemática": "calculator", "matematicas": "calculator",
             "matemáticas": "calculator", "operación": "calculator", "operaciones": "calculator",
             "area": "calculator", "área": "calculator", "perímetro": "calculator", "perimetro": "calculator",
+            # v67: vocabulario medido en sondas de ranking (cada par existe
+            # como token de id/desc de alguna skill real del catálogo).
+            "contraseña": "password", "contraseñas": "password", "contrasena": "password",
+            "contrasenas": "password", "dato": "data",
+            "crea": "generator", "crear": "generator", "creación": "generator",
+            "creacion": "generator", "genera": "generator", "generar": "generator",
+            "generador": "generator", "temporizador": "timer", "temporizadores": "timer",
+            "cronometro": "timer", "cronómetro": "timer", "cronometros": "timer",
+            "resumen": "summarize", "resumir": "summarize", "resume": "summarize",
+            "resúmenes": "summarize", "resumiendo": "summarize",
+            "horaria": "hora", "horario": "hora", "horarias": "hora", "horarios": "hora",
+            "usada": "usage", "usadas": "usage", "usado": "usage", "usados": "usage",
+            "uso": "usage", "usos": "usage", "utilizada": "usage", "utilizadas": "usage",
+            "utilizado": "usage", "utiliza": "usage", "utilizan": "usage", "utilizar": "usage",
+            "habilidad": "skill", "habilidades": "skill",
+            "proyecto": "project", "proyectos": "project",
+            "hexadecimal": "base", "octal": "base", "binario": "base", "binaria": "base",
+            "dominio": "direccion",
         }
         # Normalize inflected intent words instead of retaining them as separate
         # terms. Keeping both "calcula" and "calculator" made unrelated tools
         # such as date_calculator appear more relevant than the scientific
         # calculator simply because their descriptions reused the same verb.
-        result = {word for word in words if len(word) > 2 and word not in stop and word not in expansions}
-        result.update(expansions[word] for word in words if word in expansions)
+        result = {_stem_token(word) for word in words
+                  if len(word) > 2 and word not in stop and word not in expansions}
+        result.update(_stem_token(expansions[word]) for word in words if word in expansions)
         return result
+
+    def _ranking_index(self) -> tuple[dict[str, dict[str, float]], dict[str, float]]:
+        """v67: índice token→peso por campo + IDF del catálogo (cacheado).
+
+        Pesos por campo: id 3.0 (incluye las partes tras '_'), nombre 2.0,
+        categoría 1.25, descripción 1.0, hint 0.6. IDF = ln((N+1)/(df+1))+1:
+        los tokens ubicuos («texto», «data») dejan de empatar con los raros
+        («search», «timer») y la calidad ya no decide empates espurios.
+        """
+        catalog = self.list_skills()
+        fingerprint = (len(catalog), hash(tuple(s["id"] for s in catalog)))
+        cached = getattr(self, "_ranking_index_cache", None)
+        if cached is not None and cached[0] == fingerprint:
+            return cached[1], cached[2]
+        field_weights = (("name", 2.0), ("category", 1.25),
+                         ("description", 1.0), ("input_hint", 0.6))
+        weights_by_id: dict[str, dict[str, float]] = {}
+        df: dict[str, int] = {}
+        for item in catalog:
+            weights: dict[str, float] = {}
+            # v67: el id completo pesa 3.0; sus partes tras '_' pesan 1.8 —
+            # «calculator» a secas debe ganar a la familia *_calculator, y
+            # «password» en password_generator no debe valer como el id entero.
+            for token in self._tokens(str(item.get("id", "") or "")):
+                weights[token] = 3.0
+            for part in str(item.get("id", "") or "").split("_"):
+                for token in self._tokens(part):
+                    if 1.8 > weights.get(token, 0.0):
+                        weights[token] = 1.8
+            for field, weight in field_weights:
+                text = str(item.get(field, "") or "")
+                for token in self._tokens(text):
+                    if weight > weights.get(token, 0.0):
+                        weights[token] = weight
+            weights_by_id[item["id"]] = weights
+            for token in weights:
+                df[token] = df.get(token, 0) + 1
+        total = max(1, len(catalog))
+        idf = {token: math.log((total + 1) / (count + 1)) + 1.0 for token, count in df.items()}
+        self._ranking_index_cache = (fingerprint, weights_by_id, idf)
+        return weights_by_id, idf
 
     def rank_skills(self, query: str = "", allowed_ids: set[str] | frozenset[str] | None = None,
                     limit: int | None = None) -> list[dict[str, Any]]:
@@ -784,23 +870,35 @@ class SkillRegistry:
         Bayesian priors keep new tools eligible; a tiny sample never overwhelms relevance.
         This selects order only. It cannot add tools to the reviewed allowlist or grant PC access.
         """
-        terms = self._tokens(query)
+        # v67: las URLs literales son datos, no intención — sus trozos
+        # (www/ejemplo/com/ruta) no deben puntuar contra los hints de ejemplo.
+        query_terms_text = re.sub(r"https?://\S+|www\.\S+", " ", str(query or ""))
+        terms = self._tokens(query_terms_text)
         items = [item for item in self.list_skills() if allowed_ids is None or item["id"] in allowed_ids]
+        weights_by_id, idf = self._ranking_index()  # v67: IDF + pesos por campo
+        max_idf = math.log(len(weights_by_id) + 1) + 1.0
+        query_total = sum(idf.get(token, max_idf) for token in terms) if terms else 0.0
         ranked: list[dict[str, Any]] = []
         with self._usage_lock:
             usage = {key: dict(value) for key, value in self._usage.items()}
         for item in items:
             skill_id = item["id"]
             row = usage.get(skill_id, self._empty_usage_row())
-            joined = " ".join((skill_id, item["name"], item["category"], item["description"], item["input_hint"]))
-            terms_cache = getattr(self, "_skill_terms_cache", None)
-            if terms_cache is None:
-                terms_cache = self._skill_terms_cache = {}
-            cache_key = hash(joined)
-            skill_terms = terms_cache.get(cache_key)
-            if skill_terms is None:
-                skill_terms = terms_cache[cache_key] = self._tokens(joined)
-            overlap = len(terms & skill_terms) / max(1, len(terms)) if terms else 0.0
+            skill_weights = weights_by_id.get(skill_id) or {}
+            if terms and query_total > 0:
+                matched = sum(idf.get(token, max_idf) * skill_weights[token]
+                              for token in terms if token in skill_weights)
+                # v67: relevancia cruda sin clamp duro (los pesos de campo >1
+                # hacen que «casa todo» supere 1; recortarlo borraba justo la
+                # diferencia entre casa-todo y casa-casi-todo y decidía la
+                # calidad). Para el score se comprime con raw/(1+raw/2):
+                # monótona, sin saturación a 1.0 en familia.
+                relevance_raw = matched / query_total
+                relevance = min(1.5, relevance_raw)
+                relevance_eff = relevance_raw / (1.0 + relevance_raw / 2.0)
+            else:
+                relevance = 0.0
+                relevance_eff = 0.0
             # Smooth small samples toward a neutral prior; feedback carries a little extra weight.
             uses = int(row.get("uses", 0))
             success_rate = (int(row.get("successes", 0)) + 2.0) / (uses + 3.0)
@@ -829,7 +927,7 @@ class SkillRegistry:
             success_quality = 0.67 * (1.0 - success_confidence) + success_rate * success_confidence
             feedback_quality = 0.67 * (1.0 - feedback_confidence) + helpful_rate * feedback_confidence
             quality = success_quality * 0.72 + feedback_quality * 0.28
-            relevance = min(1.0, overlap * 1.8)
+            # v67: relevance ya calculada arriba (IDF ponderado por campo).
             # Domain-aware boosts keep specialists ahead of incidental lexical matches.
             domain_bonus = 0.0
             domain_patterns = (
@@ -838,13 +936,16 @@ class SkillRegistry:
                 (r"\b(video|audio|multimedia|storyboard|subt[ií]tulos|animaci[oó]n|edici[oó]n|guion|producci[oó]n visual)\b", {"CREATIVE STUDIO"}),
                 (r"\b(requisito|requisitos|trazabilidad|ruta cr[ií]tica|cronograma|dependencias del proyecto)\b", {"PROJECT COMMAND", "Producción", "Orquestación"}),
                 (r"\b(flujo de herramientas|encadenar herramientas|workflow|pipeline de herramientas|orquestaci[oó]n)\b", {"Orquestación"}),
+                # v67: intención de actualidad/web — desempata web_search frente
+                # a buscadores locales (knowledge_search) con el mismo token.
+                (r"\b(internet|novedades|noticias|actualidad|recientes?|reciente|investiga\w*|búsqueda web|busqueda web|últimas noticias|ultimas noticias)\b", {"Investigación"}),
             )
             for pattern, categories in domain_patterns:
                 if re.search(pattern, str(query), re.I) and item["category"] in categories:
                     domain_bonus = max(domain_bonus, 0.22)
             if re.search(rf"\b{re.escape(skill_id)}\b", str(query), re.I):
                 domain_bonus = max(domain_bonus, 0.30)
-            score = min(1.0, 0.62 * relevance + 0.22 * quality + 0.06 * speed + domain_bonus)
+            score = min(1.0, 0.62 * relevance_eff + 0.22 * quality + 0.06 * speed + domain_bonus)
             ranked.append({"skill_id": skill_id, "score": round(score, 4), "relevance": round(relevance, 4),
                            "reliability": round(success_rate, 4), "helpfulness": round(helpful_rate, 4),
                            "average_ms": round(latency, 2), "uses": uses, "feedback_count": feedback_count,

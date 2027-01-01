@@ -1,6 +1,6 @@
 # Changelog — JARVIS-H 10.7.0
 
-## Actualizaciones posteriores a la 10.7.0 (v39 → v66)
+## Actualizaciones posteriores a la 10.7.0 (v39 → v67)
 
 El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
 
@@ -210,6 +210,8 @@ El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
 Validación vigente: `VALIDATION.txt` (suite completa en verde).
 
 - **v66 (pulido)**: reparación completa de la cadena de CI en Windows (dependencias declaradas en los requirements de test, `tzdata`, encoding UTF-8 explícito, conexiones sqlite cerradas con `closing`, `VERSION` empaquetado en el exe con fallback, smoke robusto a 120 s): el workflow de escritorio completa por primera vez pytest + build + smoke y el PR queda con los 3 checks en verde. Cuatro skills nuevas (`color_palette`, `base_convert`, `url_query_build`, `markdown_toc`) y API: detalle de habilidad por id y `POST /jobs/{id}/retry`. Catálogo: 272 herramientas (270 seguras). Suite: **1044 passed** (`test_174`).
+
+- **v67 (potencia)**: solo IA — ranking ponderado por campo + IDF con stemming español (top-1 medido 7/16 → 14/16 en sondas con skill correcta; bonus de actualidad para Investigación), cerebro offline con 15 familias exactas nuevas (listas, divisores, primo siguiente, palíndromos, media ponderada, duraciones, años, residuo explícito, semana en palabra, vocales, resumen extractivo de una frase), temperaturas a 2 decimales y complejidad con preguntas profundas. Catálogo sin cambios (272/270). Suite: **1054 passed** (`test_175`).
 
 ## 10.7.0 — Conversación adaptativa, actuación emocional y herramientas guiadas
 

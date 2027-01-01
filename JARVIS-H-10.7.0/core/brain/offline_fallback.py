@@ -124,6 +124,17 @@ def _try_arithmetic(normalized: str) -> str | None:
             return ("No se puede calcular el resto al dividir entre cero: "
                     "no existe un número que, multiplicado por 0, dé el dividendo.")
         return f"El resto de dividir {_format_number(_ra)} entre {_format_number(_rb)} es {_format_number(_ra % _rb)}."
+    # v67: «divide 100 entre 8 y dime el residuo» / «residuo de dividir 100 entre 8»
+    # (enteros; el cociente también se dice porque la pregunta lo implica).
+    residuo_m = (re.fullmatch(r"(?:divide|dividir) (-?\d+) entre (-?\d+) (?:y )?(?:dime |calcula |muestrame )?(?:el )?(?:residuo|resto)", text)
+                 or re.fullmatch(r"(?:cual es )?(?:el )?(?:residuo|resto)(?: de dividir| de) (-?\d+) entre (-?\d+)", text))
+    if residuo_m:
+        _ra = int(residuo_m.group(1))
+        _rb = int(residuo_m.group(2))
+        if _rb == 0:
+            return ("No se puede calcular el resto al dividir entre cero: "
+                    "no existe un número que, multiplicado por 0, dé el dividendo.")
+        return f"{_ra} entre {_rb} = {_ra // _rb} con residuo {_ra % _rb}."
     # v58: imperativos «suma 12 y 18», «resta 50 menos 20», «multiplica 6 por 7»
     # (sobre el texto sin transformar; «divide» lo cubre div_m tras los reemplazos).
     imp_suma = re.fullmatch(r"(?:suma|sumar|anade|anadir) (-?\d+(?:[.,]\d+)?) (?:y|con) (-?\d+(?:[.,]\d+)?)", text)
@@ -481,6 +492,7 @@ _UNIT_FACTORS: dict[str, tuple[str, float]] = {
     "horas": ("min", 60.0), "hora": ("min", 60.0),
     "minutos": ("min", 1.0), "min": ("min", 1.0),
     "dias": ("min", 1440.0), "dia": ("min", 1440.0),
+    "semanas": ("min", 10080.0), "semana": ("min", 10080.0),  # v67
     "kg": ("g", 1000.0), "gramos": ("g", 1.0), "g": ("g", 1.0),
     "litros": ("ml", 1000.0), "litro": ("ml", 1000.0), "ml": ("ml", 1.0),
     # v61: velocidad, presión, energía y datos (bases m/s, pa, j, b).
@@ -493,7 +505,7 @@ _UNIT_FACTORS: dict[str, tuple[str, float]] = {
     "byte": ("b", 1.0), "bytes": ("b", 1.0), "kb": ("b", 1000.0),
     "mb": ("b", 1000000.0), "gb": ("b", 1000000000.0), "tb": ("b", 1000000000000.0),
 }
-_UNIT_RE = r"(km/h|m/s|kilometros?|centimetros?|milimetros?|pulgadas?|galones?|metros?|millas?|pies|pie|horas?|segundos?|minutos|min|dias|dia|kg|kilos?|gramos?|litros?|ml|mph|nudos|kpa|psi|bar|atm|pa|julios?|kj|kcal|kwh|cal|bits?|bytes?|kb|mb|gb|tb|km|g)"
+_UNIT_RE = r"(km/h|m/s|kilometros?|centimetros?|milimetros?|pulgadas?|galones?|metros?|millas?|pies|pie|horas?|segundos?|minutos|min|dias|dia|semanas?|kg|kilos?|gramos?|litros?|ml|mph|nudos|kpa|psi|bar|atm|pa|julios?|kj|kcal|kwh|cal|bits?|bytes?|kb|mb|gb|tb|km|g)"
 
 
 def _date_phrase(moment: datetime) -> str:
@@ -591,10 +603,14 @@ def _try_units(text: str) -> str | None:
                 return f"{fmt(value)} {match.group(2)} = {fmt(result)} {match.group(3)}."
         except (ValueError, OverflowError):
             return None
-    match = re.search(r"(?:cuantos|cuantas)\s+" + _UNIT_RE + r"\s+(?:son|es|hay en)\s+(\d+(?:[.,]\d+)?)\s*" + _UNIT_RE + r"\b", text)
+    # v67: también con número en palabra («¿cuántos segundos hay en una semana?»).
+    match = re.search(r"(?:cuantos|cuantas)\s+" + _UNIT_RE + r"\s+(?:son|es|hay en)\s+(\d+(?:[.,]\d+)?|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|doce)\s*" + _UNIT_RE + r"\b", text)
     if match:
         try:
-            value = float(match.group(2).replace(",", "."))
+            _raw_num = match.group(2)
+            value = _V67_WORD_NUMBERS.get(_raw_num)
+            if value is None:
+                value = float(_raw_num.replace(",", "."))
             result = convert(value, match.group(3), match.group(1))
             if result is not None:
                 return f"{fmt(value)} {match.group(3)} = {fmt(result)} {match.group(1)}."
@@ -1192,29 +1208,29 @@ def _try_temperature(text: str) -> str | None:
         value = float(m.group(1).replace(",", "."))
         src, dst = m.group(2), m.group(3)
         result = from_celsius(to_celsius(value, src), dst)
-        return f"{_format_number(value)} {label(src)} = {_format_number(result)} {label(dst)}."
+        return f"{_fmt_pct(value)} {label(src)} = {_fmt_pct(result)} {label(dst)}."
     m = re.search(r"cuantos?\s+(?:grados?\s*)?" + unit_re + r"\s+(?:son|es)?\s*(-?\d+(?:[.,]\d+)?)\s*(?:grados?\s*)?" + unit_re + r"\b", text)
     if m:
         dst = m.group(1)
         value = float(m.group(2).replace(",", "."))
         src = m.group(3)
         result = from_celsius(to_celsius(value, src), dst)
-        return f"{_format_number(value)} {label(src)} = {_format_number(result)} {label(dst)}."
+        return f"{_fmt_pct(value)} {label(src)} = {_fmt_pct(result)} {label(dst)}."
     # v63: «212 grados» a secas — se lee como Celsius, y se declara.
     m = re.search(r"cuantos?\s+(fahrenheit|celsius|centigrados)\s+(?:son|es)?\s*(-?\d+(?:[.,]\d+)?)\s+grados?\b", text)
     if m:
         dst = m.group(1)
         value = float(m.group(2).replace(",", "."))
         result = from_celsius(value, dst)
-        return (f"{_format_number(value)} °C = {_format_number(result)} {label(dst)} "
-                f"(leo «{_format_number(value)} grados» como grados Celsius).")
+        return (f"{_fmt_pct(value)} °C = {_fmt_pct(result)} {label(dst)} "
+                f"(leo «{_fmt_pct(value)} grados» como grados Celsius).")
     # v64: «212 fahrenheit a grados» — destino «grados» a secas = Celsius.
     m = re.search(r"(-?\d+(?:[.,]\d+)?)\s+(fahrenheit|celsius|centigrados|kelvin)\s+(?:a|en)\s+grados\b", text)
     if m:
         value = float(m.group(1).replace(",", "."))
         src = m.group(2)
         result = from_celsius(to_celsius(value, src), "celsius")
-        return (f"{_format_number(value)} {label(src)} = {_format_number(result)} °C "
+        return (f"{_fmt_pct(value)} {label(src)} = {_fmt_pct(result)} °C "
                 f"(leo «grados» como grados Celsius).")
     return None
 
@@ -1301,10 +1317,15 @@ def _try_date_offset(text: str, now: datetime) -> str | None:
 
 def _try_extract(text: str, raw: str = "") -> str | None:
     # v55: contar vocales y extraer numeros/correos/urls de un texto (crudo).
-    m = re.fullmatch(r"cuenta las vocales de (.+)", text)
+    # v67: «¿cuántas vocales tiene la frase …?» además de «cuenta las vocales de …».
+    m = (re.fullmatch(r"cuenta las vocales de (.+)", text)
+         or re.fullmatch(r"cuantas vocales tiene(?:n)? (?:la frase |la oracion |la palabra |el texto )?(.+)", text)
+         or re.fullmatch(r"cuenta las vocales que tiene (.+)", text)
+         or re.search(r"cuantas vocales hay en (?:la frase |la oracion |el texto )?(.+)$", text))
     if m:
-        count = sum(1 for ch in m.group(1) if ch in "aeiou")
-        return f"«{m.group(1)}» tiene {count} vocal(es)."
+        payload = m.group(1).strip()
+        count = sum(1 for ch in payload if ch in "aeiou")
+        return f"«{payload}» tiene {count} vocal(es)."
     m = re.search(r"(?i)extrae (?:los |las |el |la )?(numeros|correos(?: electronicos)?|urls?|dominios?) (?:de|en) (.+)$", raw or "", re.S)
     if not m:
         return None
@@ -2172,6 +2193,304 @@ def _try_system_q(text: str) -> str | None:
     y = (a1 * c2 - a2 * c1) / det
     return f"La solución del sistema es x = {_format_number(x)}, y = {_format_number(y)}."
 
+# ------------------------------------------------------------------- v67
+_V67_WORD_NUMBERS = {"un": 1.0, "una": 1.0, "dos": 2.0, "tres": 3.0, "cuatro": 4.0,
+                     "cinco": 5.0, "seis": 6.0, "siete": 7.0, "ocho": 8.0, "nueve": 9.0,
+                     "diez": 10.0, "doce": 12.0}
+
+
+def _v67_number_list(rest: str) -> list[float] | None:
+    """Lista numérica separada por comas/espacios; None si algo no es número."""
+    tokens = [t for t in re.split(r"[\s,;]+", rest.strip().strip(".:;")) if t]
+    if not (2 <= len(tokens) <= 200):
+        return None
+    values: list[float] = []
+    for tok in tokens:
+        if not re.fullmatch(r"-?\d+(?:[.,]\d+)?", tok):
+            return None
+        values.append(float(tok.replace(",", ".")))
+    return values
+
+
+def _v67_word_list(rest: str) -> list[str] | None:
+    tokens = []
+    for tok in re.split(r"[\s,;]+", rest.strip()):
+        tok = tok.strip("¿¡!?.:;,\"'")
+        if tok and re.fullmatch(r"[a-záéíóúüñ-]+", tok):
+            tokens.append(tok)
+    if not (2 <= len(tokens) <= 200):
+        return None
+    return tokens
+
+
+def _v67_is_prime(n: int) -> bool:
+    if n < 2:
+        return False
+    if n % 2 == 0:
+        return n == 2
+    root = int(n ** 0.5)
+    factor = 3
+    while factor <= root:
+        if n % factor == 0:
+            return False
+        factor += 2
+    return True
+
+
+_V67_FILLER = {"esta", "este", "estos", "estas", "ese", "esa", "la", "el", "los", "las",
+               "un", "una", "lista", "palabra", "palabras", "numero", "numeros",
+               "elementos", "de", "del"}
+
+
+def _v67_strip_payload(rest: str) -> str:
+    """Quita relleno inicial («esta lista de…», «de menor a mayor:») del payload."""
+    text = rest.strip()
+    changed = True
+    while changed and text:
+        changed = False
+        for phrase in ("de menor a mayor", "de mayor a menor", "alfabeticamente",
+                       "numericamente", "en orden"):
+            if text.startswith(phrase):
+                text = text[len(phrase):].strip(" :")
+                changed = True
+        first, _, tail = text.partition(" ")
+        if first.rstrip(":") in _V67_FILLER:
+            text = tail.strip(" :")
+            changed = True
+        if text.startswith(":"):
+            text = text[1:].strip()
+            changed = True
+    return text
+
+
+def _try_v67_families(text: str) -> str | None:
+    """v67: divisores, primo siguiente/anterior, letras/palíndromos, media
+    ponderada, duración entre horas, años entre años, operaciones de lista
+    y el problema de compra «N cosas a P cada uno». Todo exacto o None."""
+    # --- divisores ---
+    div_count = re.search(r"cuantos divisores tiene (?:(?:el|la)\s+)?(?:numero\s+)?(\d{1,10})\b", text)
+    div_list = re.search(r"(?:lista de |los )?divisores (?:de|del) (\d{1,10})\b", text)
+    div_match = div_count or div_list
+    if div_match:
+        n = int(div_match.group(1))
+        if n == 0:
+            return "El 0 tiene infinitos divisores: todo entero distinto de cero lo divide."
+        divisors = set()
+        root = int(n ** 0.5)
+        for d in range(1, root + 1):
+            if n % d == 0:
+                divisors.add(d)
+                divisors.add(n // d)
+        ordered = sorted(divisors)
+        shown = ordered[:25]
+        suffix = f" … y {len(ordered) - 25} más" if len(ordered) > 25 else ""
+        listing = ", ".join(str(d) for d in shown) + suffix
+        if div_list and not div_count:
+            return f"Los divisores de {n} son ({len(ordered)}): {listing}."
+        return f"{n} tiene {len(ordered)} divisor(es): {listing}."
+
+    # --- primo siguiente / anterior ---
+    prime_next = (re.search(r"(?:siguiente|proximo)\s+(?:numero\s+)?primo\s+(?:despues de|despues del|a partir de|mayor que|tras(?: el)?)\s+(\d{1,12})\b", text)
+                  or re.search(r"primo\s+(?:siguiente|proximo)\s+(?:a|de)\s+(?:el\s+)?(\d{1,12})\b", text))
+    if prime_next:
+        n = int(prime_next.group(1))
+        candidate = n + 1
+        steps = 0
+        while not _v67_is_prime(candidate) and steps < 200000:
+            candidate += 1
+            steps += 1
+        if steps < 200000:
+            return f"El siguiente número primo después de {n} es {candidate}."
+        return None
+    prime_prev = re.search(r"(?:numero\s+)?primo\s+anterior\s+a\s+(?:el\s+)?(\d{1,12})\b", text)
+    if prime_prev:
+        n = int(prime_prev.group(1))
+        candidate = n - 1
+        steps = 0
+        while candidate >= 2 and not _v67_is_prime(candidate) and steps < 200000:
+            candidate -= 1
+            steps += 1
+        if candidate >= 2 and steps < 200000:
+            return f"El número primo anterior a {n} es {candidate}."
+        if n <= 2:
+            return f"No hay ningún número primo menor que {n}."
+        return None
+
+    # --- letras de una palabra/frase y palíndromos ---
+    letters = re.search(r"cuant[oa]s\s+(?:letras|caracteres)\s+tiene\s+(?:la\s+palabra\s+|el\s+vocablo\s+)?\"?([a-z]+)\"?", text)
+    if letters:
+        word = letters.group(1)
+        return f"«{word}» tiene {len(word)} letras."
+    letters_phrase = re.search(r"cuant[oa]s\s+(?:letras|caracteres)\s+tiene\s+(?:la\s+frase|la\s+oracion)\s+(.+)$", text)
+    if letters_phrase:
+        phrase = letters_phrase.group(1).strip()
+        count = sum(1 for ch in phrase if ch.isalpha())
+        return f"«{phrase}» tiene {count} letras (sin contar espacios)."
+    pal = (re.search(r"([a-z]+)\s+es\s+(?:un\s+|una\s+)?palindromo\b", text)
+           or re.search(r"(?:comprueba|verifica|revisa)\s+si\s+(?:la\s+palabra\s+)?([a-z]+)\s+es\s+palindromo\b", text)
+           or re.search(r"palindromo\s+(?:de\s+)?(?:la\s+palabra\s+)?([a-z]+)\b", text))
+    if pal:
+        word = pal.group(1)
+        reversed_word = word[::-1]
+        if word == reversed_word:
+            return f"Sí: «{word}» es un palíndromo (se lee igual al revés)."
+        return f"No: «{word}» al revés es «{reversed_word}», que es distinto."
+
+    # --- media ponderada ---
+    weighted = re.search(r"media ponderada de\s+(.+)$", text)
+    if weighted:
+        pairs = re.findall(r"(-?\d+(?:[.,]\d+)?)\s+con peso\s+(-?\d+(?:[.,]\d+)?)", weighted.group(1))
+        if pairs:
+            weight_sum = sum(float(w.replace(",", ".")) for _, w in pairs)
+            if weight_sum == 0:
+                return "No se puede calcular: la suma de los pesos es cero."
+            total = sum(float(v.replace(",", ".")) * float(w.replace(",", "."))
+                        for v, w in pairs)
+            terms = " + ".join(
+                f"{_format_number(float(v.replace(',', '.')))}×{_format_number(float(w.replace(',', '.')))}"
+                for v, w in pairs)
+            return (f"La media ponderada es {_format_number(total / weight_sum)} "
+                    f"({terms} = {_format_number(total)} / {_format_number(weight_sum)}).")
+
+    # --- duración entre dos horas ---
+    duration = re.search(r"entre\s+(?:las\s+|la\s+)?(\d{1,2}):(\d{2})\s+(?:y|a)\s+(?:las\s+|la\s+)?(\d{1,2}):(\d{2})", text)
+    if duration and any(k in text for k in ("cuanto tiempo", "duracion", "tiempo hay")):
+        h1, m1, h2, m2 = (int(duration.group(i)) for i in range(1, 5))
+        if h1 <= 23 and h2 <= 23 and m1 <= 59 and m2 <= 59:
+            diff = (h2 * 60 + m2) - (h1 * 60 + m1)
+            note = ""
+            if diff < 0:
+                diff += 1440
+                note = " (contado hasta el día siguiente)"
+            hours, minutes = divmod(diff, 60)
+            if diff == 0:
+                phrase = "0 minutos"
+            elif hours and minutes:
+                phrase = f"{hours} hora(s) y {minutes} minuto(s)"
+            elif hours:
+                phrase = f"{hours} hora(s)"
+            else:
+                phrase = f"{minutes} minuto(s)"
+            return f"Hay {phrase} entre las {h1}:{m1:02d} y las {h2}:{m2:02d}{note}."
+
+    # --- años entre años (sin fechas completas) ---
+    years = re.search(r"(?:cuantos anos hay entre|anos de diferencia entre|diferencia(?: en anos)? entre)\s+(\d{4})\s+y\s+(\d{4})\b", text)
+    if years:
+        first, second = int(years.group(1)), int(years.group(2))
+        return f"Entre {first} y {second} hay {abs(second - first)} años."
+
+    # --- ordenar / mayor / menor / deduplicar una lista explícita ---
+    dedup = re.search(r"(?:elimina|quita|remueve|borra)(?:\s+los|\s+las)?\s+duplicados?\b(.+)$", text)
+    if dedup:
+        payload = _v67_strip_payload(dedup.group(1))
+        numbers = _v67_number_list(payload)
+        if numbers is not None:
+            seen: list[float] = []
+            for value in numbers:
+                if value not in seen:
+                    seen.append(value)
+            listing = ", ".join(_format_number(v) for v in seen)
+            return f"Sin duplicados: {listing} (quedan {len(seen)} de {len(numbers)} elementos)."
+        words = _v67_word_list(payload)
+        if words is not None:
+            seen_words: list[str] = []
+            for word in words:
+                if word not in seen_words:
+                    seen_words.append(word)
+            return (f"Sin duplicados: {', '.join(seen_words)} "
+                    f"(quedan {len(seen_words)} de {len(words)} elementos).")
+    extremum = re.search(r"(?:cual es|halla|dime)?\s*(?:el\s+|la\s+)?(mayor|menor|maximo|minimo)\s+(?:numero\s+)?(?:de\s+(?:esta|la)\s+lista|en\s+(?:esta|la)\s+lista)?\s*:?\s*(.+)$", text)
+    if extremum and ("lista" in text or ":" in text):
+        payload = _v67_strip_payload(extremum.group(2))
+        numbers = _v67_number_list(payload)
+        if numbers is not None:
+            kind = extremum.group(1)
+            extreme = max(numbers) if kind in ("mayor", "maximo") else min(numbers)
+            label = "El mayor es" if kind in ("mayor", "maximo") else "El menor es"
+            return f"{label} {_format_number(extreme)}."
+    sort_match = re.search(r"\bordena(?:r)?\b(.+)$", text)
+    if sort_match:
+        descending = "mayor a menor" in sort_match.group(1)
+        payload = _v67_strip_payload(sort_match.group(1))
+        numbers = _v67_number_list(payload)
+        if numbers is not None:
+            ordered_nums = sorted(numbers, reverse=descending)
+            listing = ", ".join(_format_number(v) for v in ordered_nums)
+            direction = "de mayor a menor" if descending else "de menor a mayor"
+            return f"Ordenados {direction}: {listing}."
+        words = _v67_word_list(payload)
+        if words is not None and ("alfabeticamente" in sort_match.group(1) or "palabras" in sort_match.group(1)):
+            ordered_words = sorted(words, reverse=descending)
+            direction = "en orden inverso" if descending else "alfabéticamente"
+            return f"Ordenadas {direction}: {', '.join(ordered_words)}."
+
+    # --- problema de compra: «N <objetos> a P <moneda> cada uno» ---
+    if "cada uno" in text and any(w in text for w in ("cuanto", "total", "pago", "gasto")):
+        buy = re.search(r"(\d{1,6})\s+([a-z]{3,20})\s+a\s+(\d+(?:[.,]\d+)?)(?:\s+(?!cada\b|uno\b|cuanto\b)([a-z]{3,12}))?\s+cada uno\b", text)
+        if buy:
+            try:
+                count = int(buy.group(1))
+                price = float(buy.group(3).replace(",", "."))
+                total = count * price
+                currency = buy.group(4) or ""
+                suffix = f" {currency}" if currency else ""
+                return (f"{count} × {_format_number(price)} = {_format_number(total)}{suffix} "
+                        f"(«{buy.group(2)}» a {_format_number(price)}{suffix} cada uno).")
+            except (ValueError, OverflowError):
+                return None
+    return None
+
+
+_SUMMARY_STOP = {"para", "como", "sobre", "entre", "cuando", "donde", "tambien",
+                 "tiene", "tienen", "habia", "habian", "este", "esta", "esto",
+                 "estos", "estas", "muy", "pero", "porque", "desde", "hasta",
+                 "siendo", "ser", "fueron", "eran"}
+
+
+def _try_summary(text: str, raw: str = "") -> str | None:
+    """v67: resumen extractivo de una frase sobre el texto CRUDO (con acentos).
+
+    Elige la frase real más representativa por frecuencia de palabras;
+    nunca genera texto nuevo. Sin payload suficiente: None (honesto).
+    """
+    if "resum" not in text:
+        return None
+    source = str(raw or "")
+    # Solo forma con dos puntos («resume …: <texto>»): sin payload explícito
+    # («Resume el capítulo 4 de un libro que no te doy») debe callar — ese
+    # resto es una referencia, no el texto (contrato fijado en test_132).
+    m = re.search(r"(?is)^\s*[¿¡]?\s*(?:resume|resumir|resumen(?:\s+de)?|hazme un resumen de|crea un resumen de)\b[^:]{0,40}:\s*(.+)$", source)
+    if not m:
+        return None
+    body = m.group(1).strip()
+    for _instr in ("en una frase:", "en una sola frase:", "en pocas palabras:", "brevemente:"):
+        if body.casefold().startswith(_instr):
+            body = body[len(_instr):].strip()
+            break
+    if len(body) < 30:
+        return None
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", body) if len(s.strip()) >= 12]
+    if not sentences:
+        return None
+    if len(sentences) == 1:
+        return f"El texto ya es una sola frase: «{sentences[0]}»"
+    from collections import Counter
+    freq: Counter[str] = Counter()
+    for word in re.findall(r"[a-záéíóúüñ]{4,}", body.casefold()):
+        if word not in _SUMMARY_STOP:
+            freq[word] += 1
+
+    def _score(sentence: str) -> float:
+        words = [w for w in re.findall(r"[a-záéíóúüñ]{4,}", sentence.casefold())
+                 if w not in _SUMMARY_STOP]
+        if not words:
+            return 0.0
+        return sum(math.log1p(freq.get(w, 0)) for w in words) / math.sqrt(len(words))
+
+    best = max(sentences, key=_score)
+    return f"Resumen extractivo (1 frase): «{best}»"
+
+
 def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | None:
     """Respuesta local sin modelo para intenciones simples; None si no aplica."""
     raw = _bounded(message)
@@ -2213,13 +2532,13 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     studio_math = (_try_statistics(text) or _try_primes_factor(text)
                    or _try_rule_of_three(text) or _try_compound_interest(text)
                    or _try_temperature(text) or _try_v63_families(text) or _try_encoding(text, raw)
-                   or _try_date_offset(text, now) or _try_extract(text, raw)
+                   or _try_date_offset(text, now) or _try_extract(text, raw) or _try_summary(text, raw)  # v67
                    or _try_hash_password(text, raw)  # v55 lote 2
                    or _try_reparte(text) or _try_geometry_more(text)
                    or _try_year_parts(text) or _try_discount_price(text)
                    or _try_polygon_sides(text) or _try_clock_countdown(text, now)  # v57 lote 3
                    or _try_gcd_lcm(text) or _try_percent_change(text)
-                   or _try_abs_value(text))  # v58 lote 4  # v54: familias exactas del estudio
+                   or _try_abs_value(text) or _try_v67_families(text))  # v58 lote 4 + v67  # v54: familias exactas del estudio
     if studio_math:
         return studio_math
 

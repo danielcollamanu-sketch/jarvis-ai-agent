@@ -295,8 +295,14 @@ class LLMManager:
         lower = text.lower()
         markers = ("analiza", "diseña", "disena", "planifica", "compara", "implementa",
                    "arquitectura", "estrategia", "paso a paso", "detalladamente",
-                   "ventajas y desventajas", "evalúa", "evalua")
-        score += min(0.30, sum(1 for m in markers if m in lower) * 0.12)
+                   "ventajas y desventajas", "evalúa", "evalua",
+                   # v67: preguntas profundas cortas (length solas las infraestima)
+                   "explica cómo", "explica como", "por qué", "por que",
+                   "diferencia entre", "pros y contras", "cómo funciona",
+                   "como funciona", "cuáles son las", "cuales son las",
+                   "pasos para", "en profundidad")
+        _hits = sum(1 for m in markers if m in lower)
+        score += min(0.30, _hits * 0.12) + (0.06 if _hits >= 3 else 0.0)
         extra_questions = max(0, text.count("?") - 1)
         score += min(0.15, extra_questions * 0.05)
         numbered = sum(1 for line in text.splitlines()

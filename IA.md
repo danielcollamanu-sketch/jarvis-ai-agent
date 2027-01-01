@@ -1185,3 +1185,18 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   /api/v1/jobs/{id}/retry. Catalogo 272/270, assets ?v=65, DOM
   500 ids. Suite **1044 passed** (test_174); guia
   `docs/MEJORA_INTEGRAL_V66.md`.
+  v67 «potencia» (solo IA, a peticion expresa): ranking rehecho con
+  pesos por campo + IDF, stemming espanol ligero con plegado de
+  acentos y expansiones medidas (contrasena->password,
+  temporizador->timer, usada->usage...); bonus de actualidad para
+  Investigacion que desempata web_search de knowledge_search;
+  URLs literales fuera de la consulta de ranking. Top-1 medido en
+  sondas: 7/16 -> 14/16 (skills correctas existentes). Cerebro
+  offline: 15 familias exactas nuevas (listas, divisores, primo
+  siguiente, palindromos, media ponderada, duraciones, anos,
+  residuo explicito, semana en palabra, vocales naturales,
+  resumen extractivo de una frase solo con payload explicito);
+  bateria de huecos 5/20 -> 20/20. Temperaturas a 2 decimales y
+  complejidad con preguntas profundas cortas. Catalogo intacto
+  272/270, assets ?v=65, DOM 500 ids. Suite **1054 passed**
+  (test_175); guia `docs/MEJORA_INTEGRAL_V67.md`.
