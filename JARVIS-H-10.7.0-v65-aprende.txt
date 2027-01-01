@@ -745,7 +745,7 @@ c7c282cdc4cc6a4291a50c1f23d2ae3297cc858d8c38189429e9054e88b220a8  tests/test_new
 5ca11b51105d99eaf27560f9679d19e447797eb1934474589228c2d3f6c100a6  tests/test_permissions.py
 b99e1f04a96445cceb65afc77f801823d48b5bf1d7fa3ef557fff042dba7c6b6  tests/test_personality_profile.py
 281bc87a74f5ecd891d1304afb3b821931d19bc217d76f6aefc26c832d3efc05  tests/test_profiles_backup.py
-0013e8c0a099d8f82bde349c48c40d1e21eabf795d2df2a6e0167f78d82aa2c0  tests/test_reliability_63.py
+8ab2882e75580155d1c50d98045c33f19dd6e438d0d1ceadde53887eaec7a776  tests/test_reliability_63.py
 00426ada11256d652ddfc11d1abd50da3c2ff7d311964a30cf435e6fdd272397  tests/test_script_tools.py
 d9592ea93e78156e739fd38ef6ea6c56f91cd91cbd698019d92cb94cd9f65921  tests/test_security_hardening_62.py
 ba7248445bafc1bc1f7811c14d9949925ea85a288211a8d604d136b8cc93b9af  tests/test_self_improvement.py
@@ -61044,6 +61044,7 @@ from __future__ import annotations
 
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -61073,15 +61074,15 @@ def test_backup_restore_requires_valid_hmac_and_creates_pre_restore_copy(tmp_pat
     data = tmp_path / "data"
     data.mkdir()
     db_path = data / "memory.db"
-    with sqlite3.connect(db_path) as db:
+    with closing(sqlite3.connect(db_path)) as db, db:
         db.execute("CREATE TABLE notes(value TEXT)")
         db.execute("INSERT INTO notes VALUES('original')")
     service = BackupService(data, tmp_path / "backups", db_paths=["memory.db"])
     source = service.create()
-    with sqlite3.connect(db_path) as db:
+    with closing(sqlite3.connect(db_path)) as db, db:
         db.execute("UPDATE notes SET value='changed'")
     result = service.restore(source["name"])
-    with sqlite3.connect(db_path) as db:
+    with closing(sqlite3.connect(db_path)) as db, db:
         value = db.execute("SELECT value FROM notes").fetchone()[0]
     assert value == "original"
     assert result["restart_required"] is True
@@ -61096,7 +61097,7 @@ def test_backup_restore_rejects_unsigned_legacy(tmp_path):
     import zipfile
     data = tmp_path / "data"
     data.mkdir()
-    with sqlite3.connect(data / "memory.db") as db:
+    with closing(sqlite3.connect(data / "memory.db")) as db, db:
         db.execute("CREATE TABLE t(value TEXT)")
     service = BackupService(data, tmp_path / "backups", db_paths=["memory.db"])
     created = service.create()
@@ -61123,7 +61124,7 @@ def test_pinned_sessions_survive_opt_in_retention_cleanup(tmp_path):
     memory = MemoryEngine(str(tmp_path / "memory.db"))
     memory.add_message("stale", "user", "old message", "default")
     memory.add_message("keep", "user", "pinned message", "default")
-    with sqlite3.connect(memory.db_path) as db:
+    with closing(sqlite3.connect(memory.db_path)) as db, db:
         db.execute("UPDATE conversation_context SET timestamp='2000-01-01T00:00:00.000Z'")
     assert memory.pin_session("keep", "default", True) is True
     cleaned = memory.cleanup_sessions(older_than_days=30)
@@ -61241,12 +61242,12 @@ def test_restore_failure_rolls_back_to_pre_restore_database(tmp_path, monkeypatc
     data = tmp_path / "data"
     data.mkdir()
     db_path = data / "memory.db"
-    with sqlite3.connect(db_path) as db:
+    with closing(sqlite3.connect(db_path)) as db, db:
         db.execute("CREATE TABLE notes(value TEXT)")
         db.execute("INSERT INTO notes VALUES('backup-state')")
     service = BackupService(data, tmp_path / "backups", db_paths=["memory.db"])
     source = service.create()
-    with sqlite3.connect(db_path) as db:
+    with closing(sqlite3.connect(db_path)) as db, db:
         db.execute("UPDATE notes SET value='live-state'")
 
     real_replace = backup_module.os.replace
@@ -61259,7 +61260,7 @@ def test_restore_failure_rolls_back_to_pre_restore_database(tmp_path, monkeypatc
     monkeypatch.setattr(backup_module.os, "replace", fail_first_install)
     with pytest.raises(BackupError, match="estado previo fue recuperado"):
         service.restore(source["name"])
-    with sqlite3.connect(db_path) as db:
+    with closing(sqlite3.connect(db_path)) as db, db:
         restored_value = db.execute("SELECT value FROM notes").fetchone()[0]
     assert restored_value == "live-state"
 
