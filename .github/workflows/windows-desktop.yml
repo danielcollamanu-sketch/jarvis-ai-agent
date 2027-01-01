@@ -78,45 +78,18 @@ jobs:
         run: |
           $exe = (Resolve-Path "dist/JARVIS-H/JARVIS-H.exe").Path
           $work = (Resolve-Path "dist/JARVIS-H").Path
-          $outFile = Join-Path $PWD "smoke_stdout.txt"
-          $errFile = Join-Path $PWD "smoke_stderr.txt"
-          $process = Start-Process -FilePath $exe -WorkingDirectory $work -PassThru -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+          $process = Start-Process -FilePath $exe -WorkingDirectory $work -PassThru
           $ready = $false
-          $lastResp = $null
           try {
             for ($i = 0; $i -lt 45; $i++) {
               Start-Sleep -Seconds 1
-              if ($process.HasExited) { break }
+              if ($process.HasExited) { throw "JARVIS-H.exe exited early with code $($process.ExitCode)" }
               try {
-                $lastResp = Invoke-WebRequest -Uri "http://127.0.0.1:8000/healthz" -TimeoutSec 2 -SkipHttpErrorCheck
-                if ($lastResp.StatusCode -eq 200 -and $lastResp.Content -match '"status"\s*:\s*"ok"') { $ready = $true; break }
+                $health = Invoke-RestMethod -Uri "http://127.0.0.1:8000/healthz" -TimeoutSec 2
+                if ($health.status -eq "ok") { $ready = $true; break }
               } catch { }
             }
-            if (-not $ready) {
-              $codeStr = "vivo"
-              if ($process.HasExited) { $codeStr = "salio con codigo $($process.ExitCode)" }
-              Write-Host "::error title=SMOKE-ESTADO::proceso $codeStr"
-              if ($null -ne $lastResp) { Write-Host "::error title=SMOKE-HEALTHZ::status=$($lastResp.StatusCode) body=$($lastResp.Content)" } else { Write-Host "::error title=SMOKE-HEALTHZ::sin respuesta HTTP" }
-              function Dump-Anno([string]$title, [string[]]$lines) {
-                if ($null -eq $lines -or $lines.Count -eq 0) { return }
-                $safe = $lines | Select-Object -First 40 | ForEach-Object { $_ -replace "%", "%25" }
-                Write-Host "::error title=$title::$(($safe -join "%0A"))"
-              }
-              $errLines = @()
-              if (Test-Path $errFile) { $errLines = Get-Content $errFile }
-              $idx = -1
-              for ($j = 0; $j -lt $errLines.Count; $j++) { if ($errLines[$j] -match "Exception in thread") { $idx = $j; break } }
-              if ($idx -ge 0) {
-                Dump-Anno "SMOKE-TB-STDERR" $errLines[$idx..([Math]::Min($idx + 35, $errLines.Count - 1))]
-              } else {
-                Dump-Anno "SMOKE-STDERR-HEAD" $errLines
-              }
-              $logs = Get-ChildItem -Path $work -Recurse -Filter "jarvis.log" -ErrorAction SilentlyContinue | Select-Object -First 3
-              foreach ($lg in $logs) {
-                Dump-Anno "SMOKE-APPLOG" (Get-Content $lg.FullName | Select-Object -Last 40)
-              }
-              throw "Packaged desktop app did not start its local health endpoint."
-            }
+            if (-not $ready) { throw "Packaged desktop app did not start its local health endpoint." }
           }
           finally {
             if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
