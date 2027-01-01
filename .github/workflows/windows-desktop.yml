@@ -100,11 +100,42 @@ jobs:
         run: |
           python -m pytest tests/test_learning_api_and_diagnostics.py tests/test_learning_engine.py tests/test_local_voice.py tests/test_memory.py tests/test_missions.py tests/test_model_routing.py tests/test_new_api_modules.py tests/test_permissions.py tests/test_personality_profile.py -q --disable-warnings
           if ($LASTEXITCODE -ne 0) { Write-Host "::error title=GRUPO-11-FALLO::grupo 11 en rojo" }
-      - name: Pytest grupo 12 (test_profiles_backup.py .. test_workflow_variables.py)
+      - name: Pytest test_profiles_backup.py
         shell: pwsh
         run: |
-          python -m pytest tests/test_profiles_backup.py tests/test_reliability_63.py tests/test_script_tools.py tests/test_security_hardening_62.py tests/test_self_improvement.py tests/test_skills.py tests/test_system_monitor.py tests/test_task_manager.py tests/test_workflow_variables.py -q --disable-warnings
-          if ($LASTEXITCODE -ne 0) { Write-Host "::error title=GRUPO-12-FALLO::grupo 12 en rojo" }
+          python -m pytest tests/test_profiles_backup.py -q --disable-warnings
+      - name: Pytest test_reliability_63.py
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_reliability_63.py -q --disable-warnings
+      - name: Pytest test_script_tools.py
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_script_tools.py -q --disable-warnings
+      - name: Pytest test_security_hardening_62.py
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_security_hardening_62.py -q --disable-warnings
+      - name: Pytest test_self_improvement.py
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_self_improvement.py -q --disable-warnings
+      - name: Pytest test_skills.py
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_skills.py -q --disable-warnings
+      - name: Pytest test_system_monitor.py
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_system_monitor.py -q --disable-warnings
+      - name: Pytest test_task_manager.py
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_task_manager.py -q --disable-warnings
+      - name: Pytest test_workflow_variables.py
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_workflow_variables.py -q --disable-warnings
 
       - name: Build Windows desktop application
         shell: pwsh
