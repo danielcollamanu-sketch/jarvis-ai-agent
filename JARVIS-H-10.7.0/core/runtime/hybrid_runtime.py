@@ -261,11 +261,13 @@ class PersistentJobQueue:
         offset = max(0, min(int(offset), 100000))
         with self._lock:
             self._ensure_open()
+            # rowid DESC como desempate: sin él, dos jobs con el mismo
+            # created_at pueden cambiar de orden entre páginas (offset).
             if status:
-                rows = self._db.execute("SELECT * FROM hybrid_jobs WHERE status=? ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                rows = self._db.execute("SELECT * FROM hybrid_jobs WHERE status=? ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?",
                                         (status, limit, offset)).fetchall()
             else:
-                rows = self._db.execute("SELECT * FROM hybrid_jobs ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                rows = self._db.execute("SELECT * FROM hybrid_jobs ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?",
                                         (limit, offset)).fetchall()
         return [self._decode(row) for row in rows]
 

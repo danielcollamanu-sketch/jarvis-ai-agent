@@ -168,15 +168,17 @@ def test_v1_chat_stream_sse(monkeypatch):
 
 def test_v1_jobs_offset_pagination(monkeypatch):
     with _open_client(monkeypatch) as client:
+        created_ids = set()
         for _ in range(3):
             created = client.post("/api/v1/jobs", json={
                 "skill_id": "calculator", "arguments": {"expression": "6*7"}})
             assert created.status_code == 202, created.text
-        deadline = time.time() + 15
+            created_ids.add(created.json()["job"]["job_id"])
+        deadline = time.time() + 30
         while time.time() < deadline:
             listed = client.get("/api/v1/jobs", params={
-                "status": "succeeded", "limit": 5}).json()["jobs"]
-            if len(listed) >= 3:
+                "status": "succeeded", "limit": 10}).json()["jobs"]
+            if created_ids <= {j["job_id"] for j in listed}:
                 break
             time.sleep(0.2)
         page1 = client.get("/api/v1/jobs", params={
@@ -186,3 +188,4 @@ def test_v1_jobs_offset_pagination(monkeypatch):
         ids1 = {j["job_id"] for j in page1}
         ids2 = {j["job_id"] for j in page2}
         assert len(page1) == 2 and ids1.isdisjoint(ids2)
+        assert created_ids <= (ids1 | ids2)

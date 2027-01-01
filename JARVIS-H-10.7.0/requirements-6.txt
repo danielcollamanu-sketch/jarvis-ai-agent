@@ -5,5 +5,18 @@
 pypdf>=4.2.0,<7.0
 python-docx>=1.1.0,<2.0
 
+# Pillow: usado por los tests de iconografía y rostro (tests/test_105,
+# test_106, test_111 y test_140 importan PIL). Sin esto, pytest aborta
+# en la colección en CI («No module named 'PIL'»).
+Pillow>=10.0,<12.0
+
+# La fábrica de artefactos Office completa (tests/test_70 genera txt/xlsx/
+# docx/pptx/pdf) y numpy (ruta TTS en memoria). Estaban en el venv local
+# pero no declarados: en CI los tests caían con ArtifactError/ModuleNotFound.
+openpyxl>=3.1.0,<4.0
+python-pptx>=1.0.0,<2.0
+reportlab>=4.0,<5.0
+numpy>=1.26,<3.0
+
 # OpenWakeWord no se habilita en 6.0: se mantiene fuera del entorno por defecto.
 # openwakeword>=0.6.0
