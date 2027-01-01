@@ -36,7 +36,10 @@ from core.runtime.hybrid_runtime import JobError
 from core.settings import PROJECT_ROOT
 from core.ops.middleware import configured_api_keys, configured_api_token
 
-APP_VERSION = (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip() or "unknown"
+try:
+    APP_VERSION = (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip() or "unknown"
+except OSError:  # empaquetados sin la raíz del proyecto (p. ej. PyInstaller)
+    APP_VERSION = "unknown"
 
 router = APIRouter(prefix="/api/v1", tags=["API pública v1"])
 

@@ -66,6 +66,7 @@ jobs:
             --add-data "backend;backend" `
             --add-data "tools;tools" `
             --add-data "voice;voice" `
+            --add-data "VERSION;." `
             desktop_app.py
           if (-not (Test-Path "dist/JARVIS-H/JARVIS-H.exe")) { throw "PyInstaller did not produce JARVIS-H.exe" }
 

@@ -907,7 +907,10 @@ IMAGE_RATE_LIMITER = SessionRateLimiter(max_per_minute=3, window_seconds=60, max
 VOICE_SYNTH_RATE_LIMITER = SessionRateLimiter(max_per_minute=6, window_seconds=60, max_sessions=256)
 
 
-APP_VERSION = (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip() or "unknown"
+try:
+    APP_VERSION = (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip() or "unknown"
+except OSError:  # empaquetados sin la raíz del proyecto (p. ej. PyInstaller)
+    APP_VERSION = "unknown"
 # En producción la documentación interactiva (OpenAPI) queda cerrada salvo
 # que el operador la abra a propósito con JARVIS_ENABLE_DOCS=1.
 _IS_PRODUCTION = environment_name() == "production"
