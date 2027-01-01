@@ -1227,3 +1227,18 @@ Tests: **524 passed** (515 + 9 en `test_116_expansion_tools.py`) + 6 `.cjs`.
   corrige «2 dias y medio» (48 h -> 60 h). Catalogo intacto 272/270,
   assets ?v=65. Suite **1109 passed** (test_177); guia
   `docs/MEJORA_INTEGRAL_V69.md`.
+- v70 (enlace): solo IA, desde sonda medida. La memoria entiende sinonimos
+  del espanol hablado (carro<->automovil, cobra sueldo<->le pagan, guarda
+  plata<->ahorra dinero) al 0.55x en ambos retrievers lexicos, sin que lo
+  irrelevante vuelva a colarse. El verificador ya no marca falso el
+  verdadero «1/2 + 1/3 = 5/6» (captura la fraccion entera) y suma media/
+  mediana, logaritmos y cuadrado/cubo/radical cubica «de» recomputados.
+  El planner lee por fin «## Dependencias» a secas, las dependencias
+  inline en la linea del paso («va despues del paso 2») y los planes en
+  prosa «Primero... Luego...». Offline escucha numeros en palabra
+  (veinticinco mas diecisiete, el doble de cuarenta y cinco), da el
+  vuelto y el resto tras varios gastos, acepta rangos «de X a Y» y
+  convierte compuestos completos («tres dias y una semana» = 240 h).
+  «borra la base de datos» ahora es riesgo alto. Catalogo intacto 272/270,
+  assets ?v=65. Suite **1133 passed** (test_178); guia
+  `docs/MEJORA_INTEGRAL_V70.md`.

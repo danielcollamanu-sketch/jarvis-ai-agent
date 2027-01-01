@@ -86,7 +86,10 @@ class CognitiveEngine:
         r"\b(elimina definitivamente|borra todo|formatea|destruye|desactiva la seguridad|"
         r"ejecuta como administrador|credenciales|contrase[ñn]a|llave privada|medicaci[oó]n|"
         r"diagn[oó]stico m[eé]dico|invertir todos mis ahorros|transferencia bancaria|"
-        r"publica|env[ií]a a todos|compra inmediatamente|borrar la base de datos)\b", re.I
+        r"publica|env[ií]a a todos|compra inmediatamente|borrar la base de datos|"
+        # v70: «borra la base de datos» no casa «borrar…»: la orden real caía a medio.
+        r"borra\w*\s+(?:toda?\s+)?(?:la\s+)?(?:base de datos|bd)|"
+        r"elimina\w*\s+(?:todo|toda|la base de datos)|borrar\s+(?:todo|toda))\b", re.I
     )
     MEDIUM_RISK = re.compile(
         r"\b(instala|desinstala|modifica|sobrescribe|compra|vende|presupuesto|dinero|"

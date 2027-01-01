@@ -1,6 +1,6 @@
 # Changelog — JARVIS-H 10.7.0
 
-## Actualizaciones posteriores a la 10.7.0 (v39 → v69)
+## Actualizaciones posteriores a la 10.7.0 (v39 → v70)
 
 El historial completo y verificado está en `IA.md` y en `docs/`. Resumen:
 
@@ -216,6 +216,8 @@ Validación vigente: `VALIDATION.txt` (suite completa en verde).
 - **v68 (juicio)**: solo IA — memoria con plegado de acentos, stemming compartido, densidad IDF con suelo anti-ruido y recall completo de hechos («llamado» ya no secuestra a «se llama»; lo antiguo ya no es invisible), verificador con 7 familias nuevas de claims recomputados (factorial, temperatura, romanos, primos, MCD/MCM, intervalos de fecha, geometría; unidades offline fusionadas) y multi-intención offline con « y » bajo guarda estricta. Catálogo sin cambios (272/270). Suite: **1084 passed** (`test_176`).
 
 - **v69 (aprendizaje)**: solo IA, nacido de sonda medida — memoria que aprende 14 tipos declarativos nuevos (mascota/familiar con nombre, trabajo en sitio, estudios, gustos con guarda de negación, cumpleaños, correo declarado, medidas corporales, familiar con edad, estado civil, metas, «vivo cerca de»), con corte correcto en «pero…»/«y estudio…» («soy de Arequipa pero vivo en Lima» ya no guarda la frase entera); clasificador cognitivo con boosts inequívocos (poemas/chistes a creative en ES/EN, ecuaciones a study, «explica cómo funciona» a study en vez de planning); parseo de planes tolerante a prosa envolvente y comas finales sin relajar guardas (duplicados/NaN/truncado siguen fuera); offline con álgebra lineal e inecuaciones verificadas, propina, IVA incluido (extrae la base), trabajo inverso, meta y meses con año, más la corrección de «2 días y medio» (48 h → 60 h). Catálogo sin cambios (272/270). Suite: **1109 passed** (`test_177`).
+
+- **v70 (enlace)**: solo IA, también desde sonda — memoria con sinónimos del español hablado (carro↔automóvil, cobra sueldo↔le pagan, guarda plata↔ahorra dinero) al 0.55× en ambos retrievers léxicos («¿qué carro tiene?» ya encuentra el hecho); verificador sin el falso positivo «1/2 + 1/3 = 5/6» (el lado derecho fraccionario se captura entero) y con media/mediana, logaritmos y cuadrado/cubo/raíz cúbica «de» recomputados; planner que por fin lee «## Dependencias» a secas, dependencias inline en la línea del paso («va después del paso 2») y planes en prosa «Primero… Luego…»; offline que escucha números en palabra (parser 0–9999: «veinticinco más diecisiete», «el doble de cuarenta y cinco»), vuelto y resto tras varios gastos, rangos «de X a Y»/enteros y unidades compuestas («tres días y una semana» = 240 h, antes ignoraba la semana); «borra la base de datos» ahora es riesgo alto. Catálogo sin cambios (272/270). Suite: **1133 passed** (`test_178`).
 
 ## 10.7.0 — Conversación adaptativa, actuación emocional y herramientas guiadas
 

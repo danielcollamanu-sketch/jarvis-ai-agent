@@ -194,7 +194,7 @@ def _try_arithmetic(normalized: str) -> str | None:
             return (f"La media de {', '.join(_format_number(v) for v in vals)} "
                     f"es {_format_number(sum(vals) / len(vals))}.")
     # v51: suma de un rango («suma de los números del 1 al 10»).
-    suma_m = re.fullmatch(r"(?:la )?suma(?: de los numeros)? del (\d+) al (\d+)", text)
+    suma_m = re.fullmatch(r"(?:la )?suma(?: de los (?:numeros|enteros)| los (?:numeros|enteros))? (?:del|de) (\d+) (?:al|a) (\d+)", text)
     if suma_m:
         lo, hi = sorted((int(suma_m.group(1)), int(suma_m.group(2))))
         total = (lo + hi) * (hi - lo + 1) // 2
@@ -306,7 +306,7 @@ def _try_arithmetic(normalized: str) -> str | None:
             return f"El producto de los números del {_lo} al {_hi} es {_prod}."
         return "El producto es enorme (miles de dígitos): no lo escribo entero de memoria."
     # v53: suma de pares/impares de un rango (serie aritmética).
-    par_m = re.fullmatch(r"(?:la )?suma de los (pares|impares) del (\d+) al (\d+)", text)
+    par_m = re.fullmatch(r"(?:la )?suma de los (pares|impares) (?:del|de) (\d+) (?:al|a) (\d+)", text)
     if par_m:
         _want_par = par_m.group(1) == "pares"
         _lo, _hi = sorted((int(par_m.group(2)), int(par_m.group(3))))
@@ -609,6 +609,38 @@ def _try_units(text: str) -> str | None:
             if result is not None:
                 return f"{fmt(value)} {match.group(2)} = {fmt(result)} {match.group(3)}."
         except (ValueError, OverflowError):
+            return None
+    # v70: compuestos «¿cuántas horas son 2 días y 3 horas?» (antes se
+    # convertía solo el primer término y el resto se perdía en silencio).
+    compound = re.search(r"(?:cuantos|cuantas)\s+" + _UNIT_RE + r"\s+(?:son|es|hay en)\s+(\d+(?:[.,]\d+)?)\s*" + _UNIT_RE + r"\s+y\s+(\d+(?:[.,]\d+)?)\s*" + _UNIT_RE + r"\b", text)
+    if compound:
+        try:
+            target_u = compound.group(1)
+            n1 = float(compound.group(2).replace(",", "."))
+            n2 = float(compound.group(4).replace(",", "."))
+            r1 = convert(n1, compound.group(3), target_u)
+            r2 = convert(n2, compound.group(5), target_u)
+            if r1 is not None and r2 is not None:
+                return (f"{fmt(n1)} {compound.group(3)} y {fmt(n2)} {compound.group(5)} "
+                        f"= {fmt(r1 + r2)} {target_u}.")
+        except (ValueError, OverflowError):
+            return None
+    # v70: compuesto con palabras («¿cuántas horas hay en tres días y una
+    # semana?»): la rama v67 convertía solo el primer término.
+    _num_word = r"(\d+(?:[.,]\d+)?|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|doce)"
+    compound_w = re.search(r"(?:cuantos|cuantas)\s+" + _UNIT_RE + r"\s+(?:son|es|hay en)\s+" + _num_word + r"\s*" + _UNIT_RE + r"\s+y\s+" + _num_word + r"\s*" + _UNIT_RE + r"\b", text)
+    if compound_w:
+        def _nw(raw: str) -> float:
+            return float(raw.replace(",", ".")) if raw[0].isdigit() else _V67_WORD_NUMBERS[raw]
+        try:
+            target_u = compound_w.group(1)
+            n1, n2 = _nw(compound_w.group(2)), _nw(compound_w.group(4))
+            r1 = convert(n1, compound_w.group(3), target_u)
+            r2 = convert(n2, compound_w.group(5), target_u)
+            if r1 is not None and r2 is not None:
+                return (f"{fmt(n1)} {compound_w.group(3)} y {fmt(n2)} {compound_w.group(5)} "
+                        f"= {fmt(r1 + r2)} {target_u}.")
+        except (ValueError, OverflowError, KeyError):
             return None
     # v67: también con número en palabra («¿cuántos segundos hay en una semana?»).
     match = re.search(r"(?:cuantos|cuantas)\s+" + _UNIT_RE + r"\s+(?:son|es|hay en)\s+(\d+(?:[.,]\d+)?|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|doce)\s*" + _UNIT_RE + r"\b", text)
@@ -1906,6 +1938,185 @@ def _try_age_at_date(text: str) -> str | None:
             f"(según el mes exacto puede variar en uno).")
 
 
+_ES_SMALL = {"cero": 0, "un": 1, "una": 1, "dos": 2, "tres": 3, "cuatro": 4,
+             "cinco": 5, "seis": 6, "siete": 7, "ocho": 8, "nueve": 9,
+             "diez": 10, "once": 11, "doce": 12, "trece": 13, "catorce": 14,
+             "quince": 15, "dieciseis": 16, "diecisiete": 17, "dieciocho": 18,
+             "diecinueve": 19, "veinte": 20, "veintiuno": 21, "veintiun": 21,
+             "veintidos": 22, "veintitres": 23, "veinticuatro": 24,
+             "veinticinco": 25, "veintiseis": 26, "veintisiete": 27,
+             "veintiocho": 28, "veintinueve": 29}
+_ES_TENS = {"treinta": 30, "cuarenta": 40, "cincuenta": 50, "sesenta": 60,
+            "setenta": 70, "ochenta": 80, "noventa": 90}
+_ES_HUNDREDS = {"ciento": 100, "doscientos": 200, "trescientos": 300,
+                "cuatrocientos": 400, "quinientos": 500, "seiscientos": 600,
+                "setecientos": 700, "ochocientos": 800, "novecientos": 900}
+
+
+def _spanish_number_value(tokens: list[str]) -> float | None:
+    """v70: valor de tokens plegados que forman UN número en palabra (0..9999)."""
+    if not tokens:
+        return None
+    sign = 1.0
+    if tokens[0] == "menos":
+        sign = -1.0
+        tokens = tokens[1:]
+        if not tokens:
+            return None
+    if "mil" in tokens:
+        idx = tokens.index("mil")
+        left, right = tokens[:idx], tokens[idx + 1:]
+        if idx == 0:
+            thousands = 1.0
+        else:
+            thousands = _spanish_number_value(left)
+            if thousands is None or not (1 <= thousands <= 99):
+                return None
+        rest = 0.0
+        if right:
+            rest = _spanish_number_value(right)
+            if rest is None or rest >= 1000:
+                return None
+        return sign * (thousands * 1000 + rest)
+    if len(tokens) == 1:
+        tok = tokens[0]
+        if tok in _ES_SMALL:
+            return sign * _ES_SMALL[tok]
+        if tok in _ES_TENS:
+            return sign * _ES_TENS[tok]
+        if tok == "cien":
+            return sign * 100.0
+        if tok in _ES_HUNDREDS:
+            return sign * _ES_HUNDREDS[tok]
+        return None
+    if tokens[0] in _ES_HUNDREDS:
+        rest = _spanish_number_value(tokens[1:])
+        if rest is None or rest >= 100:
+            return None
+        return sign * (_ES_HUNDREDS[tokens[0]] + rest)
+    if tokens[0] in _ES_TENS and tokens[1] == "y" and len(tokens) == 3 \
+            and _ES_SMALL.get(tokens[2], 99) < 10:
+        return sign * (_ES_TENS[tokens[0]] + _ES_SMALL[tokens[2]])
+    if tokens[0] in _ES_TENS and len(tokens) == 2 \
+            and _ES_SMALL.get(tokens[1], 99) < 10:
+        return sign * (_ES_TENS[tokens[0]] + _ES_SMALL[tokens[1]])
+    return None
+
+
+def _try_worded_math(text: str) -> str | None:
+    """v70: aritmética hablada («veinticinco más diecisiete», «el doble de
+    cuarenta y cinco»). Solo dispara si hay palabra-número: los dígitos
+    siguen siendo de la calculadora v51+ intacta."""
+    _f = _format_number
+
+    def _tokens(span: str) -> list[str]:
+        return [tok for tok in re.split(r"\s+", span.strip(" ¿?¡!.,;:")) if tok]
+
+    def _has_word(tokens: list[str]) -> bool:
+        return any(tok in _ES_SMALL or tok in _ES_TENS or tok in _ES_HUNDREDS
+                   or tok in ("mil", "cien") for tok in tokens)
+
+    def _word_value(tokens: list[str]) -> float | None:
+        if len(tokens) == 1 and re.fullmatch(r"\d+(?:[.,]\d+)?", tokens[0]):
+            return float(tokens[0].replace(",", "."))
+        return _spanish_number_value(tokens)
+
+    def _parse_right(tokens: list[str]) -> float | None:
+        for take in range(len(tokens), 0, -1):
+            value = _word_value(tokens[:take])
+            if value is not None:
+                return value
+        return None
+
+    def _clean_left(tokens: list[str]) -> list[str]:
+        while tokens and tokens[0] in {"cuanto", "es", "calcula", "calcular", "resuelve", "halla", "cuanto"}:
+            tokens = tokens[1:]
+        return tokens
+
+    # «cinco al cuadrado menos tres»
+    pot = re.search(r"^(.+?)\s+al\s+(cuadrado|cubo)\s+(mas|menos)\s+(.+)$", text)
+    if pot:
+        base_tokens = _clean_left(_tokens(pot.group(1)))
+        base = _spanish_number_value(base_tokens) if _has_word(base_tokens) else None
+        rest = _parse_right(_tokens(pot.group(4)))
+        if base is not None and rest is not None:
+            powered = base * base if pot.group(2) == "cuadrado" else base ** 3
+            result = powered + rest if pot.group(3) == "mas" else powered - rest
+            sign_word = "más" if pot.group(3) == "mas" else "menos"
+            return (f"{_f(base)} al {pot.group(2)} {sign_word} {_f(rest)} es {_f(result)} "
+                    f"({_f(base)}{'^2' if pot.group(2) == 'cuadrado' else '^3'} = {_f(powered)}).")
+    # «el doble/triple/cuadrado/cubo de <palabra>» y «la mitad de <palabra>»
+    mult = re.search(r"\b(?:el\s+)?(doble|triple|cuadrado|cubo|mitad)\s+de\s+(.+)$", text)
+    if mult:
+        tokens = _tokens(mult.group(2))
+        value = _spanish_number_value(tokens) if _has_word(tokens) else None
+        if value is not None:
+            kind = mult.group(1)
+            factor = {"doble": 2, "triple": 3, "mitad": 0.5}.get(kind)
+            if factor is not None:
+                article = "La mitad" if kind == "mitad" else f"El {kind}"
+                return f"{article} de {_f(value)} es {_f(value * factor)}."
+            powered = value * value if kind == "cuadrado" else value ** 3
+            return f"El {kind} de {_f(value)} es {_f(powered)}."
+    # «quince por ciento de doscientos»
+    pct = re.search(r"^(.+?)\s+por\s+ciento\s+de\s+(.+)$", text)
+    if pct:
+        left_tokens, right_tokens = _clean_left(_tokens(pct.group(1))), _tokens(pct.group(2))
+        pct_value = _word_value(left_tokens)
+        base_value = _parse_right(right_tokens)
+        if pct_value is not None and base_value is not None \
+                and (_has_word(left_tokens) or _has_word(right_tokens)):
+            return f"El {_f(pct_value)}% de {_f(base_value)} es {_f(pct_value * base_value / 100)}."
+    # binario hablado: «<a> mas/menos/por/entre <b>»
+    binary = re.search(r"^(.+?)\s+(multiplicado\s+por|dividido\s+(?:entre|por)|mas|menos|por|entre)\s+(.+)$", text)
+    if binary:
+        left_tokens = _clean_left(_tokens(binary.group(1)))
+        right_tokens = _tokens(binary.group(3))
+        left = _word_value(left_tokens)
+        right = _parse_right(right_tokens)
+        if left is not None and right is not None \
+                and (_has_word(left_tokens) or _has_word(right_tokens)):
+            op = re.sub(r"\s+", " ", binary.group(2))
+            if op in ("por", "multiplicado por"):
+                return f"{_f(left)} × {_f(right)} = {_f(left * right)}."
+            if op in ("entre", "dividido entre", "dividido por"):
+                if right == 0:
+                    return "No se puede dividir entre cero."
+                return f"{_f(left)} ÷ {_f(right)} = {_f(left / right)}."
+            if op == "mas":
+                return f"{_f(left)} + {_f(right)} = {_f(left + right)}."
+            return f"{_f(left)} − {_f(right)} = {_f(left - right)}."
+    return None
+
+
+def _try_money(text: str) -> str | None:
+    """v70: vuelto al pagar y resto tras varios gastos («tengo… gasto…»)."""
+    _f = _format_number
+    pago = re.search(r"pag[oa]\s+con\s+(?:un\s+billete\s+de\s+)?(\d+(?:[.,]\d+)?)", text)
+    cuesta = re.search(r"cuesta\s+(\d+(?:[.,]\d+)?)", text)
+    if pago and cuesta:
+        paid = float(pago.group(1).replace(",", "."))
+        cost = float(cuesta.group(1).replace(",", "."))
+        if paid >= cost:
+            return (f"Te dan {_f(paid - cost)} de vuelto (pagas con {_f(paid)} "
+                    f"un costo de {_f(cost)}).")
+        return (f"No alcanza: pagas {_f(paid)} y cuesta {_f(cost)}; "
+                f"faltan {_f(cost - paid)}.")
+    tengo = re.search(r"\btengo\s+(\d+(?:[.,]\d+)?)", text)
+    gastos = [float(g.replace(",", ".")) for g in re.findall(r"\bgasto\s+(\d+(?:[.,]\d+)?)", text)]
+    # v70: «gasto 35 y luego 28»: el segundo importe no repite «gasto».
+    gastos += [float(g.replace(",", ".")) for g in re.findall(r"\by\s+luego\s+(\d+(?:[.,]\d+)?)", text)]
+    if tengo and gastos and re.search(r"\bcuanto\b[^?]*\b(?:queda|tengo|restan?)\b", text):
+        start = float(tengo.group(1).replace(",", "."))
+        detail = " + ".join(_f(g) for g in gastos)
+        left = start - sum(gastos)
+        if left >= 0:
+            return f"Te quedan {_f(left)} (de {_f(start)} restas {detail})."
+        return (f"No te alcanza: de {_f(start)} restas {detail} "
+                f"y faltarían {_f(-left)}.")
+    return None
+
+
 def _parse_linear_side(expr: str) -> tuple[float, float] | None:
     """(a, b) para a·x + b; None si algún término no es lineal simple."""
     expr = re.sub(r"\s+", " ", expr).strip().strip("¿?¡!.,;:").strip()
@@ -2779,7 +2990,8 @@ def offline_response(message: str, *, model_name: str = "llama3:8b") -> str | No
     # propina, IVA incluido, trabajo inverso, meta y meses con año).
     v69_math = (_try_algebra(text) or _try_tip(text) or _try_vat_included(text)
                 or _try_work_inverse(text) or _try_missing_to(text)
-                or _try_months_between_years(text))
+                or _try_months_between_years(text)
+                or _try_money(text) or _try_worded_math(text))  # v70
     if v69_math:
         return v69_math
 

@@ -78,7 +78,9 @@ class ResponseVerifier:
     @classmethod
     def _arith_claims_mismatch(cls, answer: str) -> bool:
         """Recomputa afirmaciones «expr = número» del texto; True si alguna no cuadra."""
-        pattern = re.compile(r"([0-9][0-9\s+\-*/×÷().,%^]{1,60}?)\s*=\s*(-?\d+(?:[.,]\d+)?)")  # v53: coma decimal dentro de la expresión
+        # v70: el lado derecho también puede ser una fracción («= 5/6»); antes
+        # solo se capturaba el numerador y «1/2 + 1/3 = 5/6» se marcaba falso.
+        pattern = re.compile(r"([0-9][0-9\s+\-*/×÷().,%^]{1,60}?)\s*=\s*(-?\d+(?:[.,]\d+)?(?:\s*/\s*\d+(?:[.,]\d+)?)?)")  # v53: coma decimal dentro de la expresión
         pos = 0
         while pos < len(answer):
             found = pattern.search(answer, pos)
@@ -92,7 +94,15 @@ class ResponseVerifier:
                 pos = found.start() + 1
                 continue
             try:
-                claimed_value = float(claimed.replace(",", "."))
+                if "/" in claimed:  # v70: «5/6» completo, no solo el numerador
+                    _num, _den = claimed.split("/", 1)
+                    _den_f = float(_den.replace(",", ".").strip())
+                    if _den_f == 0:
+                        pos = found.end()
+                        continue
+                    claimed_value = float(_num.replace(",", ".").strip()) / _den_f
+                else:
+                    claimed_value = float(claimed.replace(",", "."))
             except ValueError:
                 pos = found.end()
                 continue
@@ -620,6 +630,83 @@ class ResponseVerifier:
                 return True
         return False
 
+    @classmethod
+    def _stats_claims_mismatch(cls, answer: str) -> bool:
+        """v70: «la media/promedio/mediana de <nums> es <num>» recomputados."""
+
+        def _numbers(text_value: str) -> list[float]:
+            return [float(v.replace(",", ".")) for v in re.findall(r"-?\d+(?:[.,]\d+)?", text_value)]
+
+        def _close(claimed: float, expected: float) -> bool:
+            return abs(claimed - expected) <= max(0.02, 0.01 * abs(expected))
+
+        for kind, listing, claimed in re.findall(
+                r"\b(media|promedio|mediana)\s+de\s+([-\d][\d\s,.;y\-]*?)\s+es\s+(-?\d+(?:[.,]\d+)?)",
+                answer, flags=re.I):
+            values = _numbers(listing)
+            if len(values) < 2:
+                continue
+            try:
+                claimed_f = float(claimed.replace(",", "."))
+            except ValueError:
+                continue
+            if kind.lower() == "mediana":
+                ordered = sorted(values)
+                mid = len(ordered) // 2
+                expected = ordered[mid] if len(ordered) % 2 else (ordered[mid - 1] + ordered[mid]) / 2
+            else:
+                expected = sum(values) / len(values)
+            if not _close(claimed_f, expected):
+                return True
+        return False
+
+    @classmethod
+    def _log_claims_mismatch(cls, answer: str) -> bool:
+        """v70: «logaritmo en base B de N es R» / «logB(N) = R» recomputados."""
+        patterns = (
+            r"\blogaritmo\s+en\s+base\s+(\d+(?:[.,]\d+)?)\s+de\s+(\d+(?:[.,]\d+)?)\s+(?:es|=)\s+(-?\d+(?:[.,]\d+)?)",
+            r"\blog_\{?(\d+(?:[.,]\d+)?)\}?\s*\(\s*(\d+(?:[.,]\d+)?)\s*\)\s*=\s*(-?\d+(?:[.,]\d+)?)",
+            r"\blog\s*(\d+(?:[.,]\d+)?)\s*\(\s*(\d+(?:[.,]\d+)?)\s*\)\s*=\s*(-?\d+(?:[.,]\d+)?)",
+        )
+        for pattern in patterns:
+            for base_s, num_s, claimed_s in re.findall(pattern, answer, flags=re.I):
+                try:
+                    base = float(base_s.replace(",", "."))
+                    number = float(num_s.replace(",", "."))
+                    claimed = float(claimed_s.replace(",", "."))
+                except ValueError:
+                    continue
+                if base <= 1 or number <= 0:
+                    continue
+                expected = math.log(number, base)
+                if abs(claimed - expected) > max(0.02, 0.01 * abs(expected)):
+                    return True
+        return False
+
+    @classmethod
+    def _power_claims_mismatch(cls, answer: str) -> bool:
+        """v70: «el cuadrado/cubo de N es M» y «raíz cúbica de N es M»."""
+
+        def _close(claimed: float, expected: float) -> bool:
+            return abs(claimed - expected) <= max(0.02, 0.001 * abs(expected))
+
+        checks = (
+            (r"\bcuadrado\s+de\s+(-?\d+(?:[.,]\d+)?)\s+es\s+(-?\d+(?:[.,]\d+)?)", lambda n: n * n),
+            (r"\bcubo\s+de\s+(-?\d+(?:[.,]\d+)?)\s+es\s+(-?\d+(?:[.,]\d+)?)", lambda n: n ** 3),
+            (r"\bra[ií]z\s+c[uú]bica\s+de\s+(-?\d+(?:[.,]\d+)?)\s+es\s+(-?\d+(?:[.,]\d+)?)",
+             lambda n: math.copysign(abs(n) ** (1.0 / 3.0), n) if n != 0 else 0.0),
+        )
+        for pattern, func in checks:
+            for num_s, claimed_s in re.findall(pattern, answer, flags=re.I):
+                try:
+                    number = float(num_s.replace(",", "."))
+                    claimed = float(claimed_s.replace(",", "."))
+                except ValueError:
+                    continue
+                if not _close(claimed, func(number)):
+                    return True
+        return False
+
     def audit(self, request: str, answer: str, tool_trace: list[dict[str, Any]] | None = None,
               profile: dict[str, Any] | None = None) -> dict[str, Any]:
         answer = str(answer or "").strip()
@@ -741,6 +828,23 @@ class ResponseVerifier:
              "geometry_claim_mismatch", r"\b(per[ií]metro|[aá]rea) de un"),
         )
         for _mismatch, _check_name, _issue_name, _presence in _v68_checks:
+            if _mismatch:
+                checks.append(f"independent_{_check_name}")
+                independent_checks.append(_check_name)
+                issues.append(_issue_name)
+            elif re.search(_presence, answer, re.I):
+                checks.append(f"independent_{_check_name}")
+                independent_checks.append(_check_name)
+        # v70: media/mediana, logaritmos y potencias explícitas «de».
+        _v70_checks = (
+            (self._stats_claims_mismatch(answer), "statistics_recompute",
+             "statistics_claim_mismatch", r"\b(media|promedio|mediana)\b"),
+            (self._log_claims_mismatch(answer), "logarithm_recompute",
+             "logarithm_claim_mismatch", r"\blogaritmo|\blog\b|\blog_"),
+            (self._power_claims_mismatch(answer), "power_recompute",
+             "power_claim_mismatch", r"cuadrado de|cubo de|ra[ií]z c[uú]bica"),
+        )
+        for _mismatch, _check_name, _issue_name, _presence in _v70_checks:
             if _mismatch:
                 checks.append(f"independent_{_check_name}")
                 independent_checks.append(_check_name)

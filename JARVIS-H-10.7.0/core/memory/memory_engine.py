@@ -87,6 +87,52 @@ def _memory_match(folded_body: str, body_stems: set[str], term: str) -> float:
     return 0.0
 
 
+# v70: sinónimos frecuentes del español hablado que el léxico no igualaba
+# («carro» no encontraba «automóvil», «cobra su sueldo» no encontraba
+# «le pagan», «guarda plata» no encontraba «ahorra dinero»). Grupos cerrados
+# y cortos sobre palabras plegadas: un sinónimo casa al 0.55× del factor
+# exacto, así que nunca desplaza a una coincidencia literal ni rescata ruido.
+_SYNONYM_GROUPS: tuple[tuple[str, ...], ...] = (
+    ("carro", "auto", "automovil", "coche", "vehiculo", "camioneta"),
+    ("computadora", "ordenador", "computador", "portatil", "laptop"),
+    ("dinero", "plata", "efectivo", "sueldo", "salario", "pago", "paga",
+     "pagan", "pagar", "cobrar", "cobra", "cobran", "ingreso", "ingresos"),
+    ("ahorrar", "ahorra", "ahorro", "ahorros", "guardar", "guarda", "guardando"),
+    ("trabajo", "empleo", "chamba"),
+    ("casa", "hogar", "vivienda", "domicilio", "residencia"),
+    ("viaje", "viajar", "viajando", "paseo"),
+    ("celular", "movil", "telefono"),
+    ("internet", "conexion", "wifi"),
+    ("gusta", "gustan", "encanta", "encantan", "prefiere", "prefieren",
+     "favorito", "favorita"),
+)
+_SYNONYMS: dict[str, tuple[str, ...]] = {}
+for _group in _SYNONYM_GROUPS:
+    for _word in _group:
+        _SYNONYMS[_word] = tuple(other for other in _group if other != _word)
+
+
+def _memory_match_expanded(folded_body: str, body_stems: set[str], term: str) -> float:
+    """Como _memory_match, pero un sinónimo del grupo vale 0.55× su factor."""
+    factor = _memory_match(folded_body, body_stems, term)
+    if factor >= 1.0:
+        return factor
+    for synonym in _SYNONYMS.get(term, ()):
+        syn_factor = _memory_match(folded_body, body_stems, synonym)
+        if syn_factor:
+            factor = max(factor, 0.55 * syn_factor)
+    return factor
+
+
+def _memory_synonym_stems(terms: list[str]) -> set[str]:
+    """Stems de los sinónimos de los términos, para el prefiltro de recall."""
+    stems: set[str] = set()
+    for term in terms:
+        for synonym in _SYNONYMS.get(term, ()):
+            stems.add(_memory_stem(synonym))
+    return stems
+
+
 class MemoryEngine:
     """Memoria SQLite thread-safe: conversaciones, preferencias, hechos y aprendizaje."""
 
@@ -721,14 +767,14 @@ class MemoryEngine:
             ).fetchall()
         # v68: prefiltro por stem plegado (recall completo, como el LIKE de
         # antes, pero ciego a acentos no: «musica» encuentra «música»).
-        stems = {_memory_stem(term) for term in terms}
+        stems = {_memory_stem(term) for term in terms} | _memory_synonym_stems(terms)
         rows = [row for row in rows
                 if any(stem in _fold_text(str(row["fact"])) for stem in stems)]
         df: dict[str, int] = {term: 0 for term in terms}
         indexed = []
         for row in rows:
             folded_body, body_stems = _memory_body_index(str(row["fact"]))
-            factors = {term: _memory_match(folded_body, body_stems, term) for term in terms}
+            factors = {term: _memory_match_expanded(folded_body, body_stems, term) for term in terms}
             indexed.append((row, factors))
             for term, factor in factors.items():
                 if factor > 0:
@@ -868,7 +914,7 @@ class MemoryEngine:
         # un solo acierto común). Stem exacto = 1.0, substring plegado = 0.5.
         # Prefiltro: solo pasan hechos cuyo texto plegado contiene algún stem
         # (superconjunto de ambos tipos de acierto) — el resto no se tokeniza.
-        stems = {_memory_stem(term) for term in terms}
+        stems = {_memory_stem(term) for term in terms} | _memory_synonym_stems(terms)
         facts = [row for row in facts
                  if any(stem in _fold_text(str(row["text"])) for stem in stems)]
         rows = [*facts, *corrections, *experiences, *conversations]
@@ -876,7 +922,7 @@ class MemoryEngine:
         df: dict[str, int] = {term: 0 for term in terms}
         for row in rows:
             folded_body, body_stems = _memory_body_index(str(row["text"]))
-            factors = {term: _memory_match(folded_body, body_stems, term) for term in terms}
+            factors = {term: _memory_match_expanded(folded_body, body_stems, term) for term in terms}
             indexed.append((row, folded_body, factors))
             for term, factor in factors.items():
                 if factor > 0:
