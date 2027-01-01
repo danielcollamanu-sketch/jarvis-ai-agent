@@ -96,8 +96,10 @@ jobs:
               if ($process.HasExited) { $codeStr = "salio con codigo $($process.ExitCode)" }
               Write-Host "::error title=SMOKE-ESTADO::proceso $codeStr"
               if ($null -ne $lastResp) { Write-Host "::error title=SMOKE-HEALTHZ::status=$($lastResp.StatusCode) body=$($lastResp.Content)" } else { Write-Host "::error title=SMOKE-HEALTHZ::sin respuesta HTTP" }
-              if (Test-Path $errFile) { Get-Content $errFile | Select-Object -Last 45 | ForEach-Object { Write-Host "::error title=SMOKE-STDERR::$_" } }
-              if (Test-Path $outFile) { Get-Content $outFile | Select-Object -Last 45 | ForEach-Object { Write-Host "::error title=SMOKE-STDOUT::$_" } }
+              if (Test-Path $errFile) { Get-Content $errFile | Where-Object { $_ -match "Traceback|Error|error|File |import|Exception|line \d+|ModuleNotFound" } | Select-Object -First 60 | ForEach-Object { Write-Host "::error title=SMOKE-STDERR::$_" } }
+              if (Test-Path $outFile) { Get-Content $outFile | Where-Object { $_ -match "Traceback|Error|error|File |import|Exception|line \d+|ModuleNotFound" } | Select-Object -First 60 | ForEach-Object { Write-Host "::error title=SMOKE-STDOUT::$_" } }
+              $appLog = Join-Path $work "data/logs/jarvis.log"
+              if (Test-Path $appLog) { Get-Content $appLog | Select-Object -Last 60 | ForEach-Object { Write-Host "::error title=SMOKE-APPLOG::$_" } }
               throw "Packaged desktop app did not start its local health endpoint."
             }
           }
