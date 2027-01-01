@@ -38,11 +38,102 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements-dev.txt -r requirements-desktop.txt "pyinstaller>=6,<7"
 
-      - name: Compile and run test suite
+      - name: Compile check
         shell: pwsh
         run: |
           python -m compileall -q .
-          python -m pytest tests -q --disable-warnings
+
+      # TEMP-DIAG: pytest por grupos con continue-on-error para aislar
+      # los ficheros que fallan solo en Windows; el gate reproduce el rojo.
+      - name: Pytest grupo 01 (test_101_adaptive_creator_studios.py .. test_109_interface_wireframe.py)
+        id: g01
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_101_adaptive_creator_studios.py tests/test_102_advanced_tool_orchestration.py tests/test_102_creator_production_suite.py tests/test_103_reasoning_reliability.py tests/test_104_precision_upgrade.py tests/test_105_interface_icon_didactics.py tests/test_106_showrunner_engine_didactics.py tests/test_107_interaction_and_tools.py tests/test_108_best_of_processing.py tests/test_109_interface_wireframe.py -q --disable-warnings
+      - name: Pytest grupo 02 (test_110_agent_method_processing.py .. test_119_v15_tools.py)
+        id: g02
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_110_agent_method_processing.py tests/test_111_autonomous_face.py tests/test_112_model_profile.py tests/test_113_coder_tools.py tests/test_114_deep_reasoning.py tests/test_115_autonomy.py tests/test_116_expansion_tools.py tests/test_117_v13_coder_tools.py tests/test_118_v14_tools.py tests/test_119_v15_tools.py -q --disable-warnings
+      - name: Pytest grupo 03 (test_120_v16_processing.py .. test_129_v23_lab_rebuilder.py)
+        id: g03
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_120_v16_processing.py tests/test_121_connectivity_and_depth.py tests/test_122_v17_complex_tools.py tests/test_123_v18_perfection.py tests/test_124_opus56_benchmark.py tests/test_125_v19_tools_and_processing.py tests/test_126_v20_complex_tasks.py tests/test_127_preview_and_face.py tests/test_128_v22_centered_emotion.py tests/test_129_v23_lab_rebuilder.py -q --disable-warnings
+      - name: Pytest grupo 04 (test_130_v24_lab_skills.py .. test_139_v33_integrations.py)
+        id: g04
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_130_v24_lab_skills.py tests/test_131_v25_production.py tests/test_132_offline_fallback.py tests/test_133_v27_mr_puzzles_voice.py tests/test_134_v28_llm_resilience.py tests/test_135_v29_labs.py tests/test_136_v30_interface.py tests/test_137_v31_asset_versioning.py tests/test_138_v32_features.py tests/test_139_v33_integrations.py -q --disable-warnings
+      - name: Pytest grupo 05 (test_140_v34_antiglitch_game.py .. test_149_v43_showrunner.py)
+        id: g05
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_140_v34_antiglitch_game.py tests/test_141_v35_sprite_voice.py tests/test_142_v36_wireframe.py tests/test_143_v37_voice_hardening.py tests/test_144_v38_layout.py tests/test_145_v39_runtime_capabilities.py tests/test_146_v40_observer.py tests/test_147_v41_processing_options.py tests/test_148_v42_self_awareness.py tests/test_149_v43_showrunner.py -q --disable-warnings
+      - name: Pytest grupo 06 (test_150_v44_hardening.py .. test_159_v53_more.py)
+        id: g06
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_150_v44_hardening.py tests/test_151_v45_futuristic_infrastructure.py tests/test_152_v46_integral_improvement.py tests/test_153_v47_second_pass.py tests/test_154_v48_error_hunt.py tests/test_155_v49_aesthetic_polish.py tests/test_156_v50_deep_polish.py tests/test_157_v51_integral.py tests/test_158_v52_rebuild.py tests/test_159_v53_more.py -q --disable-warnings
+      - name: Pytest grupo 07 (test_160_v54_fusion.py .. test_169_v61_studio_faces.py)
+        id: g07
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_160_v54_fusion.py tests/test_161_v55_preview_plus.py tests/test_162_v56_look.py tests/test_163_v57_more_exact.py tests/test_164_v58_exact.py tests/test_165_v59_tv_frame.py tests/test_166_v60_prototype_transplant.py tests/test_167_v61_heavy_catalog.py tests/test_168_v61_brain.py tests/test_169_v61_studio_faces.py -q --disable-warnings
+      - name: Pytest grupo 08 (test_170_v62_api.py .. test_80_adaptive_evolution.py)
+        id: g08
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_170_v62_api.py tests/test_171_v63.py tests/test_172_v64.py tests/test_173_v65.py tests/test_67_toolbox_and_attachments.py tests/test_68_tool_launcher.py tests/test_70_workspace.py tests/test_75_strategic_adaptive.py tests/test_80_adaptive_evolution.py -q --disable-warnings
+      - name: Pytest grupo 09 (test_81_complex_work.py .. test_automation_services.py)
+        id: g09
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_81_complex_work.py tests/test_90_advanced_cognitive.py tests/test_91_showrunner_game_studio.py tests/test_action_engine.py tests/test_adaptive_performance_66.py tests/test_agent.py tests/test_agent_react.py tests/test_api_runtime.py tests/test_automation_services.py -q --disable-warnings
+      - name: Pytest grupo 10 (test_cognition.py .. test_interaction_profiles.py)
+        id: g10
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_cognition.py tests/test_desktop_intents.py tests/test_desktop_scope.py tests/test_embeddings.py tests/test_emotion_voice.py tests/test_filesystem.py tests/test_hybrid_runtime.py tests/test_ingest.py tests/test_interaction_profiles.py -q --disable-warnings
+      - name: Pytest grupo 11 (test_learning_api_and_diagnostics.py .. test_personality_profile.py)
+        id: g11
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_learning_api_and_diagnostics.py tests/test_learning_engine.py tests/test_local_voice.py tests/test_memory.py tests/test_missions.py tests/test_model_routing.py tests/test_new_api_modules.py tests/test_permissions.py tests/test_personality_profile.py -q --disable-warnings
+      - name: Pytest grupo 12 (test_profiles_backup.py .. test_workflow_variables.py)
+        id: g12
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_profiles_backup.py tests/test_reliability_63.py tests/test_script_tools.py tests/test_security_hardening_62.py tests/test_self_improvement.py tests/test_skills.py tests/test_system_monitor.py tests/test_task_manager.py tests/test_workflow_variables.py -q --disable-warnings
+      - name: Gate de grupos TEMP-DIAG
+        shell: pwsh
+        run: |
+          $bad = @()
+          if ("${{ steps.g01.outcome }}" -ne "success") { $bad += "g01" }
+          if ("${{ steps.g02.outcome }}" -ne "success") { $bad += "g02" }
+          if ("${{ steps.g03.outcome }}" -ne "success") { $bad += "g03" }
+          if ("${{ steps.g04.outcome }}" -ne "success") { $bad += "g04" }
+          if ("${{ steps.g05.outcome }}" -ne "success") { $bad += "g05" }
+          if ("${{ steps.g06.outcome }}" -ne "success") { $bad += "g06" }
+          if ("${{ steps.g07.outcome }}" -ne "success") { $bad += "g07" }
+          if ("${{ steps.g08.outcome }}" -ne "success") { $bad += "g08" }
+          if ("${{ steps.g09.outcome }}" -ne "success") { $bad += "g09" }
+          if ("${{ steps.g10.outcome }}" -ne "success") { $bad += "g10" }
+          if ("${{ steps.g11.outcome }}" -ne "success") { $bad += "g11" }
+          if ("${{ steps.g12.outcome }}" -ne "success") { $bad += "g12" }
+          if ($bad.Count -gt 0) { throw "Grupos en rojo: $($bad -join ', ')" }
 
       - name: Build Windows desktop application
         shell: pwsh
