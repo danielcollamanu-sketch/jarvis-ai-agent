@@ -104,10 +104,46 @@ jobs:
         shell: pwsh
         run: |
           python -m pytest tests/test_profiles_backup.py -q --disable-warnings
-      - name: Pytest test_reliability_63.py
+      - name: Pytest r63 test_process_lock_prevents_second_runtime_and_releases
         shell: pwsh
         run: |
-          python -m pytest tests/test_reliability_63.py -q --disable-warnings
+          python -m pytest tests/test_reliability_63.py::test_process_lock_prevents_second_runtime_and_releases -q --disable-warnings
+      - name: Pytest r63 test_backup_restore_requires_valid_hmac_and_creates_pre_restore_copy
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_reliability_63.py::test_backup_restore_requires_valid_hmac_and_creates_pre_restore_copy -q --disable-warnings
+      - name: Pytest r63 test_backup_restore_rejects_unsigned_legacy
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_reliability_63.py::test_backup_restore_rejects_unsigned_legacy -q --disable-warnings
+      - name: Pytest r63 test_pinned_sessions_survive_opt_in_retention_cleanup
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_reliability_63.py::test_pinned_sessions_survive_opt_in_retention_cleanup -q --disable-warnings
+      - name: Pytest r63 test_session_rate_limiter_is_thread_safe_under_contention
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_reliability_63.py::test_session_rate_limiter_is_thread_safe_under_contention -q --disable-warnings
+      - name: Pytest r63 test_fastapi_chat_pipeline_handles_concurrent_sessions
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_reliability_63.py::test_fastapi_chat_pipeline_handles_concurrent_sessions -q --disable-warnings
+      - name: Pytest r63 test_public_health_reports_degraded_state_when_core_check_fails
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_reliability_63.py::test_public_health_reports_degraded_state_when_core_check_fails -q --disable-warnings
+      - name: Pytest r63 test_web_runtime_holds_exclusive_data_lock
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_reliability_63.py::test_web_runtime_holds_exclusive_data_lock -q --disable-warnings
+      - name: Pytest r63 test_chat_ip_limiter_cannot_be_bypassed_with_new_session_ids
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_reliability_63.py::test_chat_ip_limiter_cannot_be_bypassed_with_new_session_ids -q --disable-warnings
+      - name: Pytest r63 test_restore_failure_rolls_back_to_pre_restore_database
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_reliability_63.py::test_restore_failure_rolls_back_to_pre_restore_database -q --disable-warnings
       - name: Pytest test_script_tools.py
         shell: pwsh
         run: |
